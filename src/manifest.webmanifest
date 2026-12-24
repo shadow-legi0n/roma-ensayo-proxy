@@ -1,0 +1,2 @@
+{ "name": "ROMA — a city-builder in seven ages", "short_name": "ROMA", "start_url": "./", "display": "standalone", "background_color": "#2a1a10", "theme_color": "#3b2414",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

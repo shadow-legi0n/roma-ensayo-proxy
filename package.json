@@ -1,0 +1,14 @@
+{
+  "name": "roma",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node build.mjs",
+    "e2e": "node e2e/run.mjs",
+    "serve": "node serve.mjs dist 8080"
+  },
+  "devDependencies": {
+    "playwright": "1.66.1"
+  }
+}

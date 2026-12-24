@@ -1,0 +1,62 @@
+// Spanish and English. The language follows the browser, and the player can switch it.
+const STR = {
+  en: {
+    title: 'ROMA', subtitle: 'Rome wasn\'t built in a day.', tag: 'Raise a village on the Seven Hills into an empire, in seven ages.',
+    newGame: 'Found a new city', cont: 'Continue', tour: 'Tour of the ages', demos: 'Ready-made cities', back: 'Back',
+    food: 'Food', wood: 'Wood', stone: 'Stone', gold: 'Gold', pop: 'Citizens', happy: 'Happiness', housing: 'housing',
+    goals: 'To reach the', advance: 'Proclaim the', ageWord: 'Age', progress: 'Progress', perSec: '/s',
+    cats: { house: 'Homes', prod: 'Work', civic: 'Civic', infra: 'Ways', mil: 'Army', wonder: 'Wonders' },
+    demolish: 'Demolish', cost: 'Cost', jobs: 'workers', houses: 'residents', amen: 'happiness', unlock: 'Unlocks in the', locked: 'Locked',
+    why: { occupied: 'Something is already here', water: 'Cannot build on the Tiber', marsh: 'Marsh: drain it first (Cloaca Maxima)', steep: 'Too steep: needs flat ground',
+      needHill: 'Must be on a hill', needShore: 'Must touch the river', cost: 'Not enough resources', locked: 'Not yet invented', unique: 'Only one can be built', bounds: 'Off the map', needMarsh: 'Must be near a marsh', sacred: 'The Casa Romuli is sacred' },
+    req: { pop: 'Citizens', wonders: 'Wonders' },
+    feed: { welcome: 'Romulus has ploughed the sacred furrow on the Palatine. Build huts and farms!', newAge: 'A new age dawns: {age}', drained: 'The marsh is drained: {n} tiles of new land.', eventDone: '' },
+    speed: 'Speed', paused: 'Paused', saved: 'Saved', sound: 'Sound', music: 'Music', lang: 'Español',
+    help: 'Drag to pan · wheel to zoom · right-click to cancel',
+    starving: 'Famine! Build farms.', homeless: 'No room: build homes.', idle: 'Not enough workers.',
+    tourCaption: 'Tour', next: 'Next', exitTour: 'Leave tour', playThis: 'Play this city', ofAge: 'Age',
+    yearBC: '{y} BC', yearAD: 'AD {y}', menu: 'Menu', saveQuit: 'Save & title', close: 'Close', info: 'Info',
+    advanceTitle: 'A new age', advanceBtn: 'Onward', choose: 'Choose', legacyTitle: 'The Eternal City',
+    welcomeTitle: 'Ab Urbe Condita', welcomeText: '21 April 753 BC. Romulus has traced the sacred furrow around the Palatine. Your people need homes, food, timber and stone.',
+    welcomeSteps: ['Build Huts so citizens can settle.', 'Build Farms on flat meadow to feed them.', 'A Woodcutter by the forest, a Quarry on a hill.', 'Meet the goals on the left to reach the Kingdom.'],
+    begin: 'Begin', resume: 'Resume', newCityConfirm: 'Start over? Your current city will be replaced.',
+  },
+  es: {
+    title: 'ROMA', subtitle: 'Roma no se construyó en un día.', tag: 'Convierte una aldea de las Siete Colinas en un imperio, en siete edades.',
+    newGame: 'Fundar una ciudad', cont: 'Continuar', tour: 'Recorrido por las edades', demos: 'Ciudades ya hechas', back: 'Volver',
+    food: 'Comida', wood: 'Madera', stone: 'Piedra', gold: 'Oro', pop: 'Ciudadanos', happy: 'Felicidad', housing: 'vivienda',
+    goals: 'Para llegar a la edad', advance: 'Proclamar la edad', ageWord: 'Edad', progress: 'Progreso', perSec: '/s',
+    cats: { house: 'Casas', prod: 'Trabajo', civic: 'Cívico', infra: 'Vías', mil: 'Ejército', wonder: 'Maravillas' },
+    demolish: 'Demoler', cost: 'Coste', jobs: 'trabajadores', houses: 'residentes', amen: 'felicidad', unlock: 'Se desbloquea en la edad', locked: 'Bloqueado',
+    why: { occupied: 'Ya hay algo aquí', water: 'No se puede construir en el Tíber', marsh: 'Marisma: drénala antes (Cloaca Máxima)', steep: 'Demasiado empinado: necesita terreno llano',
+      needHill: 'Debe estar en una colina', needShore: 'Debe tocar el río', cost: 'Faltan recursos', locked: 'Aún no inventado', unique: 'Solo se puede construir uno', bounds: 'Fuera del mapa', needMarsh: 'Debe estar cerca de una marisma', sacred: 'La Casa Romuli es sagrada' },
+    req: { pop: 'Ciudadanos', wonders: 'Maravillas' },
+    feed: { welcome: 'Rómulo ha trazado el surco sagrado en el Palatino. ¡Construye chozas y granjas!', newAge: 'Amanece una nueva edad: {age}', drained: 'La marisma está drenada: {n} casillas de tierra nueva.', eventDone: '' },
+    speed: 'Velocidad', paused: 'En pausa', saved: 'Guardado', sound: 'Sonido', music: 'Música', lang: 'English',
+    help: 'Arrastra para mover · rueda para acercar · clic derecho para cancelar',
+    starving: '¡Hambruna! Construye granjas.', homeless: 'No hay sitio: construye casas.', idle: 'Faltan trabajadores.',
+    tourCaption: 'Recorrido', next: 'Siguiente', exitTour: 'Salir del recorrido', playThis: 'Jugar esta ciudad', ofAge: 'Edad',
+    yearBC: '{y} a. C.', yearAD: '{y} d. C.', menu: 'Menú', saveQuit: 'Guardar y salir', close: 'Cerrar', info: 'Info',
+    advanceTitle: 'Una nueva edad', advanceBtn: 'Adelante', choose: 'Elige', legacyTitle: 'La Ciudad Eterna',
+    welcomeTitle: 'Ab Urbe Condita', welcomeText: '21 de abril del 753 a. C. Rómulo ha trazado el surco sagrado alrededor del Palatino. Tu pueblo necesita casas, comida, madera y piedra.',
+    welcomeSteps: ['Construye Chozas para que se asienten los ciudadanos.', 'Construye Granjas en prado llano para alimentarlos.', 'Un Leñador junto al bosque, una Cantera en una colina.', 'Cumple los objetivos de la izquierda para llegar al Reino.'],
+    begin: 'Comenzar', resume: 'Reanudar', newCityConfirm: '¿Empezar de nuevo? Tu ciudad actual será reemplazada.',
+  },
+};
+
+let lang = (() => {
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'es' || q === 'en') return q; } catch {}
+  try { const l = localStorage.getItem('roma.lang'); if (l) return l; } catch {}
+  return (typeof navigator !== 'undefined' && /^es/i.test(navigator.language || '')) ? 'es' : 'en';
+})();
+
+export function getLang() { return lang; }
+export function setLang(l) { lang = l; try { localStorage.setItem('roma.lang', l); } catch {} document.documentElement.lang = l; }
+export function t(path, args) {
+  let v = path.split('.').reduce((o, k) => (o ? o[k] : undefined), STR[lang]);
+  if (v === undefined) v = path.split('.').reduce((o, k) => (o ? o[k] : undefined), STR.en);
+  if (typeof v === 'string' && args) v = v.replace(/\{(\w+)\}/g, (_, k) => args[k] ?? '');
+  return v ?? path;
+}
+export function L(obj) { return obj ? (obj[lang] || obj.en) : ''; }
+export function fmtYear(y) { return y < 0 ? t('yearBC', { y: -y }) : t('yearAD', { y }); }

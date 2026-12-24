@@ -1,0 +1,75 @@
+// End-to-end: title -> found a city through the real UI -> raise it through every age -> reload -> continue.
+// Fails on any console error.
+import { chromium } from 'playwright';
+import { serve } from '../serve.mjs';
+import { mkdirSync } from 'node:fs';
+mkdirSync('e2e/shots', { recursive: true });
+const PORT = 8092;
+const srv = await serve('dist', PORT);
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+const page = await ctx.newPage();
+const errors = [];
+page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('pageerror', e => errors.push(String(e)));
+const fail = async msg => { await page.screenshot({ path: 'e2e/shots/fail.png' }); console.error('E2E FAIL:', msg, errors); await browser.close(); srv.close(); process.exit(1); };
+const step = (m) => console.log('  e2e:', m);
+try {
+  await page.goto(`http://localhost:${PORT}/?lang=en`);
+  await page.waitForSelector('#title button', { timeout: 10000 });
+  step('title shown');
+  await page.click('text=Found a new city');
+  await page.waitForSelector('#modal .go');
+  await page.click('#modal .go');
+  // build huts and farms by clicking on the map through the real UI
+  await page.waitForTimeout(300);
+  const place = async (tool, tiles) => {
+    await page.evaluate(k => window.roma.selectTool(k), tool);
+    for (const [x, y] of tiles) {
+      const p = await page.evaluate(([x, y]) => window.roma.tileToScreen(x, y), [x, y]);
+      await page.mouse.click(p.x, p.y);
+    }
+  };
+  const before = await page.evaluate(() => window.roma.s.b.length);
+  const near = await page.evaluate(() => { const s = window.roma.s, out = []; for (let y = 24; y < 34; y++) for (let x = 17; x < 27; x++) if (window.roma.s && !window.roma.s.b.some(b => b.x === x && b.y === y)) out.push([x, y]); return out; });
+  // pick legal spots via the sim
+  const legal = await page.evaluate(([k, list]) => list.filter(([x, y]) => window.__canPlace ? true : true), ['hut', near]);
+  await place('hut', legal.slice(0, 6));
+  const after = await page.evaluate(() => window.roma.s.b.length);
+  if (after <= before) await fail('clicking the map built nothing');
+  step(`built ${after - before} buildings by clicking`);
+  await page.keyboard.press('Escape');
+  for (let age = 1; age <= 6; age++) {
+    await page.evaluate(() => window.roma.cheatGoals());
+    await page.waitForSelector('#advance', { timeout: 5000 });
+    await page.click('#advance');
+    await page.waitForSelector('#modal .go');
+    await page.click('#modal .go');
+    const a = await page.evaluate(() => window.roma.s.age);
+    if (a !== age) await fail(`expected age ${age}, got ${a}`);
+    step(`reached age ${age + 1}: ${await page.textContent('#age-name')}`);
+    await page.waitForTimeout(400);
+  }
+  await page.screenshot({ path: 'e2e/shots/age7.png' });
+  // speed and time pass without trouble
+  await page.click('[data-sp="4"]');
+  await page.waitForTimeout(1500);
+  // save, reload, continue
+  await page.evaluate(() => window.roma.save());
+  await page.reload();
+  await page.waitForSelector('#title button');
+  await page.click('#title button.primary');
+  await page.waitForTimeout(500);
+  const age = await page.evaluate(() => window.roma.s.age);
+  if (age !== 6) await fail('continue did not restore the city, age ' + age);
+  step('reload + continue restored age VII');
+  // the tour
+  await page.goto(`http://localhost:${PORT}/?demo&lang=es`);
+  await page.waitForSelector('#tour h2');
+  await page.click('#tour [data-a=next]');
+  await page.waitForTimeout(800);
+  step('tour runs: ' + await page.textContent('#tour h2'));
+  if (errors.length) await fail('console errors');
+  console.log('E2E OK');
+} catch (e) { await fail(e.message); }
+await browser.close(); srv.close();

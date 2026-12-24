@@ -1,0 +1,369 @@
+// The city on screen: ground layer, sorted objects, people, smoke, clouds, day and night.
+import { TW, TH, EH, OX, OY, WORLD_W, WORLD_H, iso, tileElev, screenToTile, cornerHeights } from './iso.js';
+import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain.js';
+import { sprite, treeSprite, S, person } from './sprites.js';
+import { mapOf, mapVersion, buildingAt } from '../sim/sim.js';
+import { BUILDINGS } from '../sim/data.js';
+import { T, N, idx, inBounds } from '../sim/map.js';
+import { hash2, clamp, lerp } from '../sim/util.js';
+
+const LINE = { road: 1, wall: 1, aqueduct: 1 };
+
+export class Renderer {
+  constructor(canvas) {
+    this.cv = canvas;
+    this.g = canvas.getContext('2d');
+    this.terrain = makeCanvas(WORLD_W, WORLD_H);
+    this.ground = makeCanvas(WORLD_W, WORLD_H);
+    this.cam = { x: WORLD_W / 2, y: WORLD_H / 2, z: 0.8 };
+    this.s = null; this.mapVer = -1; this.terrVer = ''; this.objs = []; this.walkers = []; this.smoke = [];
+    this.ghost = null; this.hover = null; this.selected = null;
+    this.tod = 0.3; this.dayLen = 300; this.autoDay = true;
+    this.glow = this.makeGlow();
+    this.cloud = this.makeCloud();
+    this.clouds = Array.from({ length: 6 }, (_, i) => ({ x: hash2(i, 1, 5) * WORLD_W, y: hash2(1, i, 5) * WORLD_H, s: 0.7 + hash2(i, i, 5) * 0.8 }));
+    this.birds = { x: -200, y: 300, t: 0 };
+    this.lastFrame = 0; this.fps = 60;
+    this.resize();
+  }
+
+  resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = dpr;
+    this.cv.width = Math.floor(this.cv.clientWidth * dpr);
+    this.cv.height = Math.floor(this.cv.clientHeight * dpr);
+  }
+
+  setState(s) {
+    this.s = s; this.mapVer = -1; this.terrKey = null; this.walkers = []; this.smoke = [];
+  }
+
+  makeGlow() {
+    const c = makeCanvas(64, 64), g = c.getContext('2d');
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,190,90,0.9)'); gr.addColorStop(0.3, 'rgba(255,150,60,0.35)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c;
+  }
+  makeCloud() {
+    const c = makeCanvas(400, 200), g = c.getContext('2d');
+    for (let i = 0; i < 9; i++) {
+      const x = 80 + hash2(i, 2, 3) * 240, y = 60 + hash2(2, i, 3) * 80, r = 40 + hash2(i, 7, 3) * 50;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(40,40,70,0.16)'); gr.addColorStop(1, 'rgba(40,40,70,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 400, 200);
+    }
+    return c;
+  }
+
+  // --- world <-> screen
+  toScreen(wx, wy) {
+    return { x: (wx - this.cam.x) * this.cam.z * this.dpr + this.cv.width / 2, y: (wy - this.cam.y) * this.cam.z * this.dpr + this.cv.height / 2 };
+  }
+  toWorld(sx, sy) {
+    return { x: (sx * this.dpr - this.cv.width / 2) / (this.cam.z * this.dpr) + this.cam.x, y: (sy * this.dpr - this.cv.height / 2) / (this.cam.z * this.dpr) + this.cam.y };
+  }
+  tileAt(sx, sy) { const w = this.toWorld(sx, sy); return screenToTile(mapOf(this.s), w.x, w.y); }
+  pan(dx, dy) { this.cam.x -= dx / this.cam.z; this.cam.y -= dy / this.cam.z; this.clampCam(); }
+  zoomAt(f, sx, sy) {
+    const a = this.toWorld(sx, sy);
+    this.cam.z = clamp(this.cam.z * f, 0.3, 2.6);
+    const b = this.toWorld(sx, sy);
+    this.cam.x += a.x - b.x; this.cam.y += a.y - b.y; this.clampCam();
+  }
+  clampCam() { this.cam.x = clamp(this.cam.x, 0, WORLD_W); this.cam.y = clamp(this.cam.y, 0, WORLD_H); }
+  centerOn(gx, gy, z) { const p = iso(gx, gy, 1); this.cam.x = p.x; this.cam.y = p.y; if (z) this.cam.z = z; }
+  fitAll() { this.cam.x = WORLD_W / 2; this.cam.y = WORLD_H / 2 - 30; this.cam.z = Math.min(this.cv.width / this.dpr / WORLD_W, this.cv.height / this.dpr / WORLD_H) * 1.05; }
+
+  // --- layers
+  refresh() {
+    const s = this.s, m = mapOf(s);
+    const v = mapVersion(s);
+    if (v === this.mapVer) return;
+    const key = Object.keys(s.mods).length + ':' + s.seed;
+    if (key !== this.terrKey) {
+      const prevMods = this.prevMods || {};
+      const changed = Object.keys(s.mods).filter(k => prevMods[k] !== s.mods[k]);
+      if (!this.terrKey || changed.length > 12 || s.seed !== this.seed) renderTerrain(m, this.terrain);
+      else for (const k of changed) rerenderRegion(m, this.terrain, (+k) % N, Math.floor(+k / N), 1);
+      this.prevMods = { ...s.mods }; this.terrKey = key; this.seed = s.seed;
+      this.H = cornerHeights(m);
+      this.water = waterTiles(m);
+    }
+    this.buildGround();
+    this.buildObjects();
+    this.mapVer = v;
+  }
+
+  gp(gx, gy) { // ground point with bilinear corner heights
+    const H = this.H, n = N + 1;
+    const x0 = clamp(Math.floor(gx), 0, N - 1), y0 = clamp(Math.floor(gy), 0, N - 1);
+    const fx = gx - x0, fy = gy - y0;
+    const h = lerp(lerp(H[y0 * n + x0], H[y0 * n + x0 + 1], fx), lerp(H[(y0 + 1) * n + x0], H[(y0 + 1) * n + x0 + 1], fx), fy);
+    const p = iso(gx, gy, h); return [p.x, p.y];
+  }
+
+  buildGround() {
+    const g = this.ground.getContext('2d');
+    g.clearRect(0, 0, WORLD_W, WORLD_H);
+    g.drawImage(this.terrain, 0, 0);
+    const s = this.s;
+    const quad = (pts, fill, stroke) => { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath(); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } };
+    for (const b of s.b) {
+      const B = BUILDINGS[b.k], sz = B.size;
+      if (b.k === 'road') {
+        const w = 0.27, c = [b.x + 0.5, b.y + 0.5];
+        const m = this.mask(b);
+        const rect = (u0, v0, u1, v1) => quad([this.gp(b.x + u0, b.y + v0), this.gp(b.x + u1, b.y + v0), this.gp(b.x + u1, b.y + v1), this.gp(b.x + u0, b.y + v1)], '#8a8378', 'rgba(70,64,56,0.6)');
+        rect(0.5 - w, 0.5 - w, 0.5 + w, 0.5 + w);
+        if (m & 1) rect(0.5, 0.5 - w, 1, 0.5 + w);
+        if (m & 4) rect(0, 0.5 - w, 0.5, 0.5 + w);
+        if (m & 2) rect(0.5 - w, 0.5, 0.5 + w, 1);
+        if (m & 8) rect(0.5 - w, 0, 0.5 + w, 0.5);
+        for (let i = 0; i < 7; i++) {
+          const p = this.gp(c[0] + (hash2(b.x, i, b.y) - 0.5) * 0.4, c[1] + (hash2(i, b.y, b.x) - 0.5) * 0.4);
+          g.fillStyle = 'rgba(160,152,140,0.8)'; g.beginPath(); g.ellipse(p[0], p[1], 2.4, 1.3, 0, 0, 7); g.fill();
+        }
+      } else if (b.k === 'forum' || b.k === 'temple' || b.k === 'palace' || b.k === 'pantheon' || b.k === 'library' || b.k === 'colosseum' || b.k === 'circus') {
+        quad([this.gp(b.x, b.y), this.gp(b.x + sz, b.y), this.gp(b.x + sz, b.y + sz), this.gp(b.x, b.y + sz)], '#ddd0b2', 'rgba(150,130,100,0.7)');
+        g.strokeStyle = 'rgba(160,140,110,0.5)'; g.lineWidth = 0.7;
+        for (let i = 1; i < sz * 4; i++) {
+          let a = this.gp(b.x + i / 4, b.y), c = this.gp(b.x + i / 4, b.y + sz); g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke();
+          a = this.gp(b.x, b.y + i / 4); c = this.gp(b.x + sz, b.y + i / 4); g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke();
+        }
+      }
+    }
+  }
+
+  mask(b) {
+    const s = this.s;
+    const same = (x, y) => { const o = buildingAt(s, x, y); return o && (o.k === b.k || (b.k === 'road' && (o.k === 'forum' || o.k === 'arch')) || (b.k === 'wall' && o.k === 'arch')); };
+    return (same(b.x + 1, b.y) ? 1 : 0) | (same(b.x, b.y + 1) ? 2 : 0) | (same(b.x - 1, b.y) ? 4 : 0) | (same(b.x, b.y - 1) ? 8 : 0);
+  }
+
+  buildObjects() {
+    const s = this.s, m = mapOf(s), objs = [];
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const i = idx(x, y), t = m.terr[i];
+      if (buildingAt(s, x, y)) continue;
+      const forest = t === T.FOREST;
+      const count = forest ? 2 + (hash2(x, y, 4) > 0.5 ? 1 : 0) : (t === T.MEADOW && hash2(x, y, 6) < 0.05) ? 1 : 0;
+      for (let k = 0; k < count; k++) {
+        const fx = 0.2 + hash2(x * 3 + k, y, 1) * 0.6, fy = 0.2 + hash2(x, y * 3 + k, 2) * 0.6;
+        const r = hash2(x + k, y + k, 3);
+        const kind = forest ? (r < 0.4 ? 'pine' : r < 0.6 ? 'cypress' : 'oak') : (r < 0.5 ? 'cypress' : 'pine');
+        const p = this.gp(x + fx, y + fy);
+        objs.push({ d: x + fx + y + fy, sp: treeSprite(kind, Math.floor(hash2(x, y + k, 8) * 8)), x: p[0], y: p[1] });
+      }
+    }
+    for (const b of s.b) {
+      const B = BUILDINGS[b.k];
+      if (b.k === 'road') continue;
+      const sz = B.size;
+      const e = tileElev(m, b.x, b.y, sz);
+      const p = iso(b.x, b.y, e);
+      const mask = LINE[b.k] ? this.mask(b) : 0;
+      objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, (b.id * 7) % 6, mask), x: p.x, y: p.y, b, e });
+    }
+    objs.sort((a, b) => a.d - b.d);
+    this.objs = objs;
+    this.homes = s.b.filter(b => BUILDINGS[b.k].house);
+    this.works = s.b.filter(b => BUILDINGS[b.k].jobs || BUILDINGS[b.k].amen);
+  }
+
+  // --- animated folk
+  stepWalkers(dt) {
+    const s = this.s;
+    const want = Math.min(90, Math.floor(s.pop / 4));
+    const m = mapOf(s);
+    while (this.walkers.length < want && this.homes.length && this.works.length) {
+      const h = this.homes[Math.floor(Math.random() * this.homes.length)];
+      const w = this.works[Math.floor(Math.random() * this.works.length)];
+      this.walkers.push({ x: h.x + 0.5, y: h.y + 0.9, tx: w.x + 0.5, ty: w.y + BUILDINGS[w.k].size + 0.1, sp: 0.35 + Math.random() * 0.3, c: Math.floor(Math.random() * 6) });
+    }
+    if (this.walkers.length > want) this.walkers.length = want;
+    for (const w of this.walkers) {
+      const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy);
+      if (d < 0.1) {
+        const pool = Math.random() < 0.5 ? this.homes : this.works;
+        if (!pool.length) continue;
+        const o = pool[Math.floor(Math.random() * pool.length)];
+        w.tx = o.x + 0.5; w.ty = o.y + BUILDINGS[o.k].size + 0.1;
+        continue;
+      }
+      // walk in an L: first along x then y, like streets
+      const step = w.sp * dt;
+      if (Math.abs(dx) > 0.05) w.x += Math.sign(dx) * Math.min(step, Math.abs(dx)); else w.y += Math.sign(dy) * Math.min(step, Math.abs(dy));
+      const ix = Math.floor(w.x), iy = Math.floor(w.y);
+      if (inBounds(ix, iy) && m.terr[idx(ix, iy)] === T.WATER) { w.x = w.tx; w.y = w.ty; }
+    }
+  }
+
+  stepSmoke(dt, night) {
+    if (this.homes && this.homes.length && Math.random() < dt * Math.min(12, this.homes.length * 0.4)) {
+      const h = this.homes[Math.floor(Math.random() * this.homes.length)];
+      const m = mapOf(this.s);
+      const top = h.k === 'hut' ? 32 : h.k === 'domus' ? 22 : 44;
+      const p = iso(h.x + 0.5, h.y + 0.5, tileElev(m, h.x, h.y));
+      this.smoke.push({ x: p.x, y: p.y - top, a: 0.5, r: 2, vx: 4 + Math.random() * 3 });
+    }
+    for (const q of this.smoke) { q.y -= 9 * dt; q.x += q.vx * dt; q.r += 3 * dt; q.a -= 0.12 * dt; }
+    this.smoke = this.smoke.filter(q => q.a > 0);
+    void night;
+  }
+
+  // --- light
+  light() {
+    // tod: 0 dawn, .25 noon, .5 dusk, .75 midnight
+    const t = this.tod;
+    const keys = [
+      [0.0, [255, 170, 110], 0.28, 0.0],
+      [0.1, [255, 235, 200], 0.10, 0.0],
+      [0.38, [255, 225, 185], 0.12, 0.0],
+      [0.5, [255, 140, 90], 0.36, 0.2],
+      [0.58, [70, 80, 150], 0.55, 0.85],
+      [0.9, [60, 70, 140], 0.58, 1.0],
+      [1.0, [255, 170, 110], 0.28, 0.0],
+    ];
+    let a = keys[0], b = keys[1];
+    for (let i = 0; i < keys.length - 1; i++) if (t >= keys[i][0] && t <= keys[i + 1][0]) { a = keys[i]; b = keys[i + 1]; }
+    const f = (t - a[0]) / (b[0] - a[0] || 1);
+    return { col: a[1].map((v, i) => Math.round(lerp(v, b[1][i], f))), amt: lerp(a[2], b[2], f), night: lerp(a[3], b[3], f) };
+  }
+
+  frame(now, dt) {
+    const s = this.s; if (!s) return;
+    this.refresh();
+    if (this.autoDay) this.tod = (this.tod + dt / this.dayLen) % 1;
+    const L = this.light();
+    this.stepWalkers(dt); this.stepSmoke(dt, L.night);
+    const g = this.g, W = this.cv.width, Hh = this.cv.height;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // sky / sea of haze around the diorama
+    const sky = g.createLinearGradient(0, 0, 0, Hh);
+    const n = L.night;
+    sky.addColorStop(0, `rgb(${lerp(236, 30, n)},${lerp(214, 36, n)},${lerp(170, 70, n)})`);
+    sky.addColorStop(1, `rgb(${lerp(214, 18, n)},${lerp(176, 22, n)},${lerp(130, 48, n)})`);
+    g.fillStyle = sky; g.fillRect(0, 0, W, Hh);
+    if (n > 0.3) { g.fillStyle = `rgba(255,250,230,${(n - 0.3) * 0.9})`; for (let i = 0; i < 80; i++) g.fillRect(hash2(i, 1, 2) * W, hash2(2, i, 2) * Hh, 1.5, 1.5); }
+    const z = this.cam.z * this.dpr;
+    g.setTransform(z, 0, 0, z, W / 2 - this.cam.x * z, Hh / 2 - this.cam.y * z);
+    g.imageSmoothingEnabled = true;
+    g.drawImage(this.ground, 0, 0);
+    // water shimmer
+    const tt = now / 1000;
+    g.strokeStyle = 'rgba(255,250,230,0.35)'; g.lineWidth = 1.2;
+    g.beginPath();
+    for (const [x, y] of this.water) {
+      const ph = hash2(x, y, 9) * 6.28;
+      const k = Math.sin(tt * 1.3 + ph);
+      if (k < 0.3) continue;
+      const p = iso(x + 0.5 + Math.sin(tt * 0.5 + ph) * 0.2, y + 0.5 + ((tt * 0.12 + hash2(y, x, 1)) % 1 - 0.5) * 0.8, -0.1);
+      g.moveTo(p.x - 4, p.y); g.lineTo(p.x + 4, p.y + 2);
+    }
+    g.stroke();
+    // objects + walkers, depth sorted
+    const view = this.viewRect();
+    const list = this.objs.slice();
+    const m = mapOf(s);
+    for (const w of this.walkers) {
+      const ix = clamp(Math.floor(w.x), 0, N - 1), iy = clamp(Math.floor(w.y), 0, N - 1);
+      const p = this.gp(w.x, w.y);
+      list.push({ d: w.x + w.y, walker: w, x: p[0], y: p[1] });
+      void ix; void iy; void m;
+    }
+    list.sort((a, b) => a.d - b.d);
+    const inv = 1 / S;
+    for (const o of list) {
+      if (o.x < view.x0 - 200 || o.x > view.x1 + 200 || o.y < view.y0 - 60 || o.y > view.y1 + 260) continue;
+      if (o.walker) { person(g, o.x, o.y, o.walker.c); continue; }
+      const sp = o.sp;
+      if (o.b && this.fadeIds && this.fadeIds.has(o.b.id)) g.globalAlpha = 0.25;
+      g.drawImage(sp.cv, o.x - sp.ax, o.y - sp.ay, sp.cv.width * inv, sp.cv.height * inv);
+      g.globalAlpha = 1;
+    }
+    // smoke
+    for (const q of this.smoke) { g.fillStyle = `rgba(220,215,205,${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
+    // ghost / selection
+    this.drawOverlay(g);
+    // cloud shadows, clipped to the land
+    g.save();
+    { const a = iso(0, 0), b = iso(N, 0), c = iso(N, N), d = iso(0, N); g.beginPath(); g.moveTo(a.x, a.y - 40); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y + 40); g.lineTo(d.x, d.y); g.closePath(); g.clip(); }
+    for (const c of this.clouds) {
+      c.x += dt * 9; if (c.x > WORLD_W + 300) c.x = -400;
+      g.globalAlpha = 1 - n * 0.8;
+      g.drawImage(this.cloud, c.x, c.y, 400 * c.s, 200 * c.s);
+    }
+    g.globalAlpha = 1;
+    g.restore();
+    // birds
+    this.birds.t += dt;
+    if (this.birds.x > WORLD_W + 200 || this.birds.t > 60) { this.birds = { x: -100, y: 200 + Math.random() * 700, t: 0 }; }
+    this.birds.x += dt * 40;
+    if (n < 0.5) {
+      g.strokeStyle = 'rgba(40,30,30,0.7)'; g.lineWidth = 1.2;
+      for (let i = 0; i < 7; i++) {
+        const bx = this.birds.x - i * 14 - (i % 2) * 6, by = this.birds.y + Math.abs(i - 3) * 8 + Math.sin(tt * 4 + i) * 2;
+        const f = Math.sin(tt * 9 + i) * 2.5;
+        g.beginPath(); g.moveTo(bx - 4, by - f); g.lineTo(bx, by); g.lineTo(bx + 4, by - f); g.stroke();
+      }
+    }
+    // light: tint and night glows
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = `rgba(${L.col[0]},${L.col[1]},${L.col[2]},${L.amt})`;
+    g.fillRect(0, 0, W, Hh);
+    g.globalCompositeOperation = 'source-over';
+    if (n > 0.05) {
+      g.setTransform(z, 0, 0, z, W / 2 - this.cam.x * z, Hh / 2 - this.cam.y * z);
+      g.globalCompositeOperation = 'lighter';
+      g.globalAlpha = Math.min(1, n * 1.1);
+      for (const o of this.objs) {
+        if (!o.b) continue;
+        const B = BUILDINGS[o.b.k];
+        if (!B.house && !B.amen && !B.jobs) continue;
+        if (o.x < view.x0 - 100 || o.x > view.x1 + 100 || o.y < view.y0 - 100 || o.y > view.y1 + 100) continue;
+        const r = 18 + B.size * 14 + (hash2(o.b.id, 1, 1) * 6) + Math.sin(tt * 3 + o.b.id) * 1.5;
+        const c = iso(o.b.x + B.size / 2, o.b.y + B.size / 2, o.e);
+        g.drawImage(this.glow, c.x - r, c.y - r * 0.7 - 6, r * 2, r * 1.4);
+      }
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = 'source-over';
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  viewRect() {
+    const a = this.toWorld(0, 0), b = this.toWorld(this.cv.width / this.dpr, this.cv.height / this.dpr);
+    return { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
+  }
+
+  drawOverlay(g) {
+    const s = this.s, m = mapOf(s);
+    const gh = this.ghost;
+    const diamond = (x, y, sz, fill, stroke) => {
+      const pts = [this.gp(x, y), this.gp(x + sz, y), this.gp(x + sz, y + sz), this.gp(x, y + sz)];
+      g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath();
+      g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke();
+    };
+    if (gh && gh.tiles) {
+      for (const t of gh.tiles) {
+        const sz = BUILDINGS[gh.k] ? BUILDINGS[gh.k].size : 1;
+        if (!inBounds(t.x, t.y)) continue;
+        diamond(t.x, t.y, sz, t.ok ? 'rgba(120,220,120,0.25)' : 'rgba(230,80,60,0.3)', t.ok ? 'rgba(220,255,200,0.9)' : 'rgba(255,120,100,0.9)');
+        if (gh.k !== 'demolish' && t.ok) {
+          const sp = sprite(gh.k, 0, gh.k === 'wall' || gh.k === 'aqueduct' ? (t.mask ?? 5) : 0);
+          const e = tileElev(m, Math.min(N - sz, t.x), Math.min(N - sz, t.y), sz);
+          const p = iso(t.x, t.y, e);
+          g.globalAlpha = 0.65;
+          g.drawImage(sp.cv, p.x - sp.ax, p.y - sp.ay, sp.cv.width / S, sp.cv.height / S);
+          g.globalAlpha = 1;
+        }
+      }
+    }
+    if (this.selected) {
+      const b = this.selected, sz = BUILDINGS[b.k].size;
+      diamond(b.x, b.y, sz, 'rgba(255,230,150,0.18)', 'rgba(255,240,190,0.95)');
+    }
+    if (this.hover && !gh) diamond(this.hover.x, this.hover.y, 1, 'rgba(255,255,255,0.08)', 'rgba(255,250,230,0.5)');
+  }
+}

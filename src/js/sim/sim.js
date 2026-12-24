@@ -1,0 +1,297 @@
+// The simulation: pure, deterministic, DOM-free. Runs in the browser and in node tests.
+import { BUILDINGS, AGES, AGE_REQS, FOOD_PER_POP, RES } from './data.js';
+import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
+import { clamp, mulberry32 } from './util.js';
+import { stepEvents } from './events.js';
+
+export const SAVE_VERSION = 1;
+const derived = new WeakMap();
+
+export function newGame(seed = 753) {
+  const s = {
+    v: SAVE_VERSION, seed, t: 0, age: 0, year: -753, yearF: 0,
+    res: { food: 80, wood: 60, stone: 15, gold: 0 },
+    pop: 5, happy: 60, b: [], nextId: 1, mods: {}, log: [], stats: { built: 0 }, flags: {},
+    feed: [], ev: { next: 70, pending: null, seen: {} }, rng: seed * 7 + 1,
+  };
+  const m = mapOf(s);
+  // Casa Romuli: the founder's hut on the Palatine.
+  const p = HILLS.find(h => h.id === 'palatine');
+  const spot = nearestFree(s, 'hut', Math.floor(p.x), Math.floor(p.y));
+  if (spot) build(s, 'hut', spot.x, spot.y, { free: true });
+  s.flags.casaRomuli = spot ? spot : null;
+  void m;
+  push(s, 'welcome');
+  return s;
+}
+
+function D(s) {
+  let d = derived.get(s);
+  if (!d) {
+    d = { map: generateMap(s.seed), occ: new Int32Array(N * N).fill(0), byId: new Map(), dirty: true, ver: 0 };
+    for (const [k, v] of Object.entries(s.mods)) d.map.terr[+k] = v;
+    for (const b of s.b) occupy(d, b, b.id);
+    derived.set(s, d);
+  }
+  return d;
+}
+export function mapOf(s) { return D(s).map; }
+export function occAt(s, x, y) { return inBounds(x, y) ? D(s).occ[idx(x, y)] : -1; }
+export function buildingAt(s, x, y) { const id = occAt(s, x, y); return id > 0 ? D(s).byId.get(id) : null; }
+export function mapVersion(s) { return D(s).ver; }
+
+function occupy(d, b, val) {
+  const sz = BUILDINGS[b.k].size;
+  for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) d.occ[idx(b.x + dx, b.y + dy)] = val;
+  if (val) d.byId.set(b.id, b); else d.byId.delete(b.id);
+}
+
+export function push(s, key, args = {}) {
+  s.feed.push({ t: s.t, key, args });
+  if (s.feed.length > 60) s.feed.splice(0, s.feed.length - 60);
+}
+
+export function rand(s) {
+  const r = mulberry32(s.rng)();
+  s.rng = (s.rng + 0x9e3779b1) >>> 0;
+  return r;
+}
+
+export function count(s, k) { let n = 0; for (const b of s.b) if (b.k === k) n++; return n; }
+export function wonders(s) { let n = 0; for (const b of s.b) if (BUILDINGS[b.k].cat === 'wonder' && b.k !== 'arch') n++; return n; }
+
+export function slopeAt(s, x, y, sz = 1) {
+  const m = mapOf(s);
+  let lo = 9, hi = -9;
+  for (let dy = -1; dy <= sz; dy++) for (let dx = -1; dx <= sz; dx++) {
+    const xx = x + dx, yy = y + dy;
+    if (!inBounds(xx, yy)) continue;
+    const e = m.elev[idx(xx, yy)];
+    lo = Math.min(lo, e); hi = Math.max(hi, e);
+  }
+  return hi - lo;
+}
+
+export function costOf(s, k) {
+  const c = { ...BUILDINGS[k].cost };
+  // Each extra hut costs a bit more, gently.
+  return c;
+}
+export function canAfford(s, k) {
+  const c = costOf(s, k);
+  return RES.every(r => (s.res[r] || 0) >= (c[r] || 0));
+}
+
+export function canPlace(s, k, x, y) {
+  const B = BUILDINGS[k];
+  if (!B) return { ok: false, why: 'unknown' };
+  if (B.age > s.age) return { ok: false, why: 'locked' };
+  if (B.unique && count(s, k) > 0) return { ok: false, why: 'unique' };
+  const m = mapOf(s);
+  const sz = B.size;
+  let shore = false, hill = false;
+  for (let dy = 0; dy < sz; dy++) for (let dx = 0; dx < sz; dx++) {
+    const xx = x + dx, yy = y + dy;
+    if (!inBounds(xx, yy)) return { ok: false, why: 'bounds' };
+    const i = idx(xx, yy);
+    if (D(s).occ[i]) return { ok: false, why: 'occupied' };
+    const t = m.terr[i];
+    if (t === T.WATER) return { ok: false, why: 'water' };
+    if (t === T.MARSH && k !== 'cloaca') return { ok: false, why: 'marsh' };
+    if (m.elev[i] > 1.05 || t === T.ROCK) hill = true;
+  }
+  if (k === 'cloaca') {
+    let nearMarsh = false;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++)
+      if (inBounds(x + dx, y + dy) && m.terr[idx(x + dx, y + dy)] === T.MARSH) nearMarsh = true;
+    if (!nearMarsh) return { ok: false, why: 'needMarsh' };
+  }
+  for (let dy = -1; dy <= sz; dy++) for (let dx = -1; dx <= sz; dx++) {
+    const xx = x + dx, yy = y + dy;
+    if (inBounds(xx, yy) && m.terr[idx(xx, yy)] === T.WATER) shore = true;
+  }
+  if (B.place === 'flat' && slopeAt(s, x, y, sz) > 0.9) return { ok: false, why: 'steep' };
+  if (B.place === 'hill' && !hill) return { ok: false, why: 'needHill' };
+  if (B.place === 'shore' && !shore) return { ok: false, why: 'needShore' };
+  if (!canAfford(s, k)) return { ok: false, why: 'cost' };
+  return { ok: true };
+}
+
+export function build(s, k, x, y, opt = {}) {
+  if (!opt.free) {
+    const c = canPlace(s, k, x, y);
+    if (!c.ok) return c;
+    const cost = costOf(s, k);
+    for (const r of RES) if (cost[r]) s.res[r] -= cost[r];
+  }
+  const d = D(s);
+  const B = BUILDINGS[k];
+  const b = { id: s.nextId++, k, x, y, at: Math.round(s.t) };
+  // Clearing forest yields timber.
+  for (let dy = 0; dy < B.size; dy++) for (let dx = 0; dx < B.size; dx++) {
+    const i = idx(x + dx, y + dy);
+    if (d.map.terr[i] === T.FOREST) { setTerr(s, i, T.MEADOW); s.res.wood += 4; }
+  }
+  s.b.push(b);
+  occupy(d, b, b.id);
+  s.log.push([Math.round(s.t), 'b', k, x, y]);
+  s.stats.built++;
+  if (k === 'cloaca') drainMarsh(s, x, y);
+  d.ver++;
+  return { ok: true, b };
+}
+
+function setTerr(s, i, t) { D(s).map.terr[i] = t; s.mods[i] = t; D(s).ver++; }
+
+function drainMarsh(s, x, y) {
+  const m = mapOf(s);
+  let n = 0;
+  for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) {
+    const i = idx(xx, yy);
+    if (m.terr[i] === T.MARSH && Math.hypot(xx - x, yy - y) < 7) { setTerr(s, i, T.MEADOW); n++; }
+  }
+  push(s, 'drained', { n });
+}
+
+export function demolish(s, x, y) {
+  const b = buildingAt(s, x, y);
+  if (!b) return { ok: false };
+  if (s.flags.casaRomuli && b.x === s.flags.casaRomuli.x && b.y === s.flags.casaRomuli.y && b.k === 'hut') return { ok: false, why: 'sacred' };
+  const d = D(s);
+  occupy(d, b, 0);
+  s.b.splice(s.b.indexOf(b), 1);
+  const c = BUILDINGS[b.k].cost;
+  for (const r of RES) if (c[r]) s.res[r] += Math.floor(c[r] / 2);
+  s.log.push([Math.round(s.t), 'd', b.k, b.x, b.y]);
+  d.ver++;
+  return { ok: true, b };
+}
+
+export function nearestFree(s, k, cx, cy, maxR = 20, pred) {
+  for (let r = 0; r <= maxR; r++) {
+    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      const x = cx + dx, y = cy + dy;
+      const c = canPlace(s, k, x, y);
+      if ((c.ok || (c.why === 'cost')) && (!pred || pred(x, y))) return { x, y };
+    }
+  }
+  return null;
+}
+
+// --- Economy -------------------------------------------------------------
+function near(s, b, r, test) {
+  const m = mapOf(s); let n = 0;
+  const sz = BUILDINGS[b.k].size;
+  for (let dy = -r; dy < sz + r; dy++) for (let dx = -r; dx < sz + r; dx++) {
+    const x = b.x + dx, y = b.y + dy;
+    if (!inBounds(x, y)) continue;
+    if (test(m.terr[idx(x, y)], x, y)) n++;
+  }
+  return n;
+}
+function nearB(s, b, r, k) {
+  const sz = BUILDINGS[b.k].size;
+  for (let dy = -r; dy < sz + r; dy++) for (let dx = -r; dx < sz + r; dx++) {
+    const o = buildingAt(s, b.x + dx, b.y + dy);
+    if (o && o.k === k && o !== b) return true;
+  }
+  return false;
+}
+
+export function houseCap(s, b) {
+  const B = BUILDINGS[b.k];
+  let cap = B.house || 0;
+  if (!cap) return 0;
+  if (nearB(s, b, 1, 'road')) cap += 2;
+  if (nearB(s, b, 3, 'aqueduct')) cap += 4;
+  return cap;
+}
+
+export function bonusOf(s, b) {
+  const B = BUILDINGS[b.k];
+  let f = 1;
+  if (b.k === 'woodcutter') f *= 1 + 0.6 * Math.min(1, near(s, b, 2, t => t === T.FOREST) / 3);
+  if (b.k === 'quarry') f *= near(s, b, 1, t => t === T.ROCK) ? 1.4 : 1;
+  if (b.k === 'farm') {
+    const t = mapOf(s).terr[idx(b.x, b.y)];
+    if (t === T.SAND) f *= 0.7;
+    if (nearB(s, b, 3, 'warehouse')) f *= 1.25;
+    if (nearB(s, b, 1, 'aqueduct')) f *= 1.15;
+    f *= 1 + 0.3 * s.age; // better ploughs, villae rusticae, crop rotation
+  }
+  if (B.prod && B.prod.gold && b.k !== 'forum' && nearB(s, b, 2, 'road')) f *= 1.2;
+  return f;
+}
+
+export function economy(s) {
+  let housing = 0, jobs = 0, amen = 0;
+  for (const b of s.b) {
+    const B = BUILDINGS[b.k];
+    housing += houseCap(s, b);
+    jobs += B.jobs || 0;
+    amen += B.amen || 0;
+  }
+  const workforce = s.pop * 0.8;
+  const staff = jobs ? Math.min(1, workforce / jobs) : 1;
+  const rate = { food: -s.pop * FOOD_PER_POP, wood: 0, stone: 0, gold: 0 };
+  for (const b of s.b) {
+    const B = BUILDINGS[b.k];
+    if (!B.prod) continue;
+    const f = bonusOf(s, b) * staff;
+    for (const [r, v] of Object.entries(B.prod)) rate[r] += v * f;
+  }
+  if (s.age >= 1) rate.gold += s.pop * 0.004;
+  if (s.flags.decrees) for (const d of s.flags.decrees) applyDecreeRate(d, rate, s);
+  const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) - (s.res.food <= 0 ? 25 : 0), 0, 100);
+  return { housing, jobs, workforce, staff, rate, amen, happy };
+}
+
+function applyDecreeRate() {}
+
+export function step(s, dt) {
+  const e = economy(s);
+  s.t += dt;
+  for (const r of RES) s.res[r] = Math.max(0, (s.res[r] || 0) + e.rate[r] * dt);
+  s.happy += (e.happy - s.happy) * Math.min(1, dt * 0.5);
+  // Population
+  if (s.res.food <= 0) s.pop = Math.max(2, s.pop - 0.25 * dt);
+  else if (s.pop < e.housing) {
+    const g = (0.25 + s.pop * 0.014) * (s.happy / 60) * dt;
+    s.pop = Math.min(e.housing, s.pop + g);
+  } else if (s.pop > e.housing) s.pop = Math.max(e.housing, s.pop - 0.5 * dt);
+  if (s.happy < 20) s.pop = Math.max(2, s.pop - 0.1 * dt);
+  // Year advances with progress toward the next age.
+  const A = AGES[s.age];
+  const p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
+  s.yearF = Math.max(s.yearF, p * 0.97);
+  s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
+  stepEvents(s, dt);
+  return e;
+}
+
+export function reqValue(s, q) {
+  if (q.k === 'pop') return Math.floor(s.pop);
+  if (q.k === 'count') return count(s, q.b);
+  if (q.k === 'wonders') return wonders(s);
+  if (q.k === 'stat') return s.stats[q.s] || 0;
+  return 0;
+}
+
+export function reqProgress(s) {
+  const reqs = AGE_REQS[s.age] || [];
+  const list = reqs.map(q => ({ ...q, have: reqValue(s, q), done: reqValue(s, q) >= q.n }));
+  const frac = list.length ? list.reduce((a, q) => a + Math.min(1, q.have / q.n), 0) / list.length : 1;
+  return { list, frac, ready: list.length > 0 && list.every(q => q.done) };
+}
+
+export function advanceAge(s) {
+  if (!reqProgress(s).ready) return false;
+  s.age++;
+  s.yearF = 0;
+  s.year = AGES[s.age].start;
+  s.log.push([Math.round(s.t), 'a', s.age, 0, 0]);
+  if (s.age === 6) s.flags.legacyAt = s.t;
+  push(s, 'newAge', { age: s.age });
+  return true;
+}

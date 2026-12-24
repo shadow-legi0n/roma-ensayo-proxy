@@ -1,0 +1,525 @@
+// ROMA — boot, title, input, HUD and the game loop.
+import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford } from './sim/sim.js';
+import { AGES, BUILDINGS, AGE_REQS, RES } from './sim/data.js';
+import { eventById, chooseEvent } from './sim/events.js';
+import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
+import { planCity, topUp } from './sim/planner.js';
+import { hillAt } from './sim/map.js';
+import { Renderer } from './render/renderer.js';
+import { buildIcon } from './render/sprites.js';
+import { Audio } from './audio/audio.js';
+import { t, L, getLang, setLang, fmtYear } from './ui/i18n.js';
+
+const $ = s => document.querySelector(s);
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+const ICON = {
+  food: '<svg viewBox="0 0 24 24"><path d="M12 22V8" stroke="#8a6a2a" stroke-width="1.6"/><g fill="#e2b84e" stroke="#9a7426" stroke-width=".6"><ellipse cx="9" cy="7" rx="2" ry="3.4" transform="rotate(-25 9 7)"/><ellipse cx="15" cy="7" rx="2" ry="3.4" transform="rotate(25 15 7)"/><ellipse cx="9" cy="12" rx="2" ry="3.4" transform="rotate(-25 9 12)"/><ellipse cx="15" cy="12" rx="2" ry="3.4" transform="rotate(25 15 12)"/><ellipse cx="12" cy="4" rx="1.8" ry="3"/></g></svg>',
+  wood: '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="17" height="7" rx="3.5" fill="#8a5a33" stroke="#5a3a1e"/><ellipse cx="19" cy="12.5" rx="2.6" ry="3.5" fill="#d8b27e" stroke="#5a3a1e"/><ellipse cx="19" cy="12.5" rx="1.2" ry="1.7" fill="none" stroke="#a07a4a"/></svg>',
+  stone: '<svg viewBox="0 0 24 24"><path d="M4 16l3-8 9-2 4 6-3 7H7z" fill="#c4a674" stroke="#7a6440"/><path d="M7 8l9-2 4 6-8 1z" fill="#e0c898"/></svg>',
+  gold: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#e2b84e" stroke="#9a7426" stroke-width="1.2"/><circle cx="12" cy="12" r="5.8" fill="none" stroke="#b8902e"/><text x="12" y="15.5" font-size="9" text-anchor="middle" fill="#7a5a1a" font-family="Georgia">D</text></svg>',
+  pop: '<svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.4" fill="#e0b08a"/><path d="M5 21c0-6 3-9 7-9s7 3 7 9z" fill="#efe6d4" stroke="#a8322a" stroke-width="1.2"/></svg>',
+  happy: '<svg viewBox="0 0 24 24"><g fill="#7a9a4a"><ellipse cx="6" cy="10" rx="1.6" ry="3" transform="rotate(-30 6 10)"/><ellipse cx="5" cy="15" rx="1.6" ry="3" transform="rotate(-60 5 15)"/><ellipse cx="18" cy="10" rx="1.6" ry="3" transform="rotate(30 18 10)"/><ellipse cx="19" cy="15" rx="1.6" ry="3" transform="rotate(60 19 15)"/><ellipse cx="8" cy="6" rx="1.4" ry="2.6"/><ellipse cx="16" cy="6" rx="1.4" ry="2.6"/></g><path d="M7 18q5 4 10 0" stroke="#7a9a4a" stroke-width="1.6" fill="none"/></svg>',
+};
+const LAUREL = '<svg class="laurel" viewBox="0 0 220 40"><g fill="#c9a24a">' + Array.from({ length: 9 }, (_, i) => `<ellipse cx="${100 - i * 10}" cy="${20 + i * 1.5}" rx="6" ry="2.6" transform="rotate(${-20 - i * 4} ${100 - i * 10} ${20 + i * 1.5})"/><ellipse cx="${120 + i * 10}" cy="${20 + i * 1.5}" rx="6" ry="2.6" transform="rotate(${20 + i * 4} ${120 + i * 10} ${20 + i * 1.5})"/>`).join('') + '</g><circle cx="110" cy="20" r="4" fill="#a8322a"/></svg>';
+
+class Game {
+  constructor() {
+    this.canvas = $('#game');
+    this.r = new Renderer(this.canvas);
+    this.audio = new Audio();
+    this.s = null; this.speed = 1; this.tool = null; this.cat = 'house'; this.mode = 'title';
+    this.acc = 0; this.lastSave = 0; this.modalOpen = false; this.drag = null; this.toastSeen = 0;
+    this.params = new URLSearchParams(location.search);
+    this.errors = [];
+    window.addEventListener('resize', () => this.r.resize());
+    this.bindInput();
+    this.buildStaticUI();
+    window.roma = this; // test hook
+    if (this.params.has('demo')) this.startTour();
+    else this.showTitle();
+    this.last = performance.now();
+    requestAnimationFrame(n => this.loop(n));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
+    window.addEventListener('pagehide', () => this.save());
+  }
+
+  // ---------------------------------------------------------------- title
+  showTitle(sub) {
+    this.mode = 'title'; this.tool = null;
+    $('#ui').hidden = true; $('#tour').hidden = true; $('#info').hidden = true;
+    if (!this.titleCity) this.titleCity = planCity(5);
+    this.s = this.titleCity; this.r.setState(this.s); this.r.autoDay = true;
+    this.r.fitAll(); this.r.cam.z *= 1.6; this.r.centerOn(24, 24);
+    const el = $('#title'); el.hidden = false;
+    const saved = loadFrom(localStorage);
+    if (sub === 'ages') {
+      el.innerHTML = `${LAUREL}<h1>ROMA</h1><div class="tag">${t('demos')}</div><div class="ages">${AGES.map((a, i) => `<button data-age="${i}"><b>${ROMAN[i]}</b>${L(a.name)}</button>`).join('')}<button data-back>${t('back')}</button></div>`;
+      el.querySelectorAll('[data-age]').forEach(b => b.onclick = () => this.playDemo(+b.dataset.age));
+      el.querySelector('[data-back]').onclick = () => this.showTitle();
+    } else {
+      el.innerHTML = `${LAUREL}<h1>ROMA</h1><div class="sub">${t('subtitle')}</div><div class="tag">${t('tag')}</div>
+        <div class="menu">
+          ${saved ? `<button class="primary" data-a="cont">${t('cont')} <small>· ${ROMAN[saved.age]} ${L(AGES[saved.age].name)}, ${fmtYear(saved.year)}</small></button>` : ''}
+          <button class="${saved ? '' : 'primary'}" data-a="new">${t('newGame')}</button>
+          <button data-a="tour">${t('tour')}</button>
+          <button data-a="ages">${t('demos')}</button>
+        </div>
+        <div class="foot"><button data-a="lang">${t('lang')}</button><button data-a="snd">${t('sound')}: ${this.audio.on ? 'ON' : 'OFF'}</button><span>MIT · drawn & scored in code</span></div>`;
+      el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+        this.audio.start(); this.audio.play('click');
+        const a = b.dataset.a;
+        if (a === 'cont') this.startGame(loadFrom(localStorage));
+        if (a === 'new') { if (!saved || confirm(t('newCityConfirm'))) this.startGame(null); }
+        if (a === 'tour') this.startTour();
+        if (a === 'ages') this.showTitle('ages');
+        if (a === 'lang') { setLang(getLang() === 'es' ? 'en' : 'es'); this.buildStaticUI(); this.showTitle(); }
+        if (a === 'snd') { this.audio.setOn(!this.audio.on); this.showTitle(); }
+      });
+    }
+  }
+
+  playDemo(age) {
+    const saved = loadFrom(localStorage);
+    if (saved && !confirm(t('newCityConfirm'))) return;
+    this.startGame(planCity(age));
+  }
+
+  startGame(s) {
+    this.audio.start();
+    const fresh = !s;
+    this.s = s || newGame(753);
+    this.r.setState(this.s);
+    this.mode = 'play';
+    $('#title').hidden = true; $('#tour').hidden = true; $('#ui').hidden = false;
+    this.r.centerOn(21, 27, 1.15);
+    if (this.s.age > 0) { this.r.fitAll(); this.r.cam.z *= 1.5; this.r.centerOn(23, 25); }
+    this.audio.setAge(this.s.age);
+    this.cat = 'house'; this.tool = null;
+    this.speed = 1;
+    this.renderPalette(); this.updateHUD(true);
+    this.save();
+    if (fresh) this.showWelcome();
+  }
+
+  showWelcome() {
+    this.modal(`<h2>${t('welcomeTitle')}</h2><div class="date">753 BC · ${L(AGES[0].name)}</div><p>${t('welcomeText')}</p><ol>${t('welcomeSteps').map(x => `<li>${x}</li>`).join('')}</ol><div style="text-align:center"><button class="go">${t('begin')}</button></div>`,
+      card => { card.querySelector('.go').onclick = () => { this.closeModal(); this.selectTool('hut'); }; });
+  }
+
+  // ---------------------------------------------------------------- tour
+  startTour() {
+    this.mode = 'tour';
+    $('#title').hidden = true; $('#ui').hidden = true;
+    this.tourCities = this.tourCities || [];
+    this.tourIdx = -1;
+    this.nextTour();
+  }
+  nextTour() {
+    this.tourIdx = (this.tourIdx + 1) % 7;
+    const i = this.tourIdx;
+    if (!this.tourCities[i]) this.tourCities[i] = planCity(i);
+    this.s = this.tourCities[i];
+    this.r.setState(this.s);
+    this.audio.setAge(i);
+    this.tourT = 0;
+    const A = AGES[i];
+    const el = $('#tour'); el.hidden = false;
+    el.innerHTML = `<div class="num">${t('ofAge')} ${ROMAN[i]}</div><h2>${L(A.name)}</h2><div class="yr">${fmtYear(A.start)} – ${fmtYear(A.end)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
+      <div class="btns"><button data-a="next">${t('next')} ›</button><button data-a="play">${t('playThis')}</button><button data-a="exit">${t('exitTour')}</button></div>
+      <div class="dots">${AGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
+    el.querySelector('[data-a=next]').onclick = () => { this.audio.start(); this.nextTour(); };
+    el.querySelector('[data-a=play]').onclick = () => { const saved = loadFrom(localStorage); if (!saved || confirm(t('newCityConfirm'))) this.startGame(deserialize(serialize(this.s))); };
+    el.querySelector('[data-a=exit]').onclick = () => { history.replaceState(null, '', location.pathname); this.showTitle(); };
+    // camera path: sweep from the Palatine across the city
+    const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[19, 24, 1.3], [26, 22, 0.9]], [[22, 23, 1.2], [36, 21, 0.8]], [[12, 32, 1.1], [18, 15, 0.8]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[24, 24, 0.7], [24, 24, 0.5]]];
+    this.tourPath = paths[i];
+    this.r.tod = [0.05, 0.15, 0.25, 0.32, 0.42, 0.2, 0.47][i];
+  }
+  stepTour(dt) {
+    this.tourT += dt;
+    const [a, b] = this.tourPath; const f = Math.min(1, this.tourT / 16);
+    const e = f * f * (3 - 2 * f);
+    this.r.centerOn(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e);
+    if (this.tourT > 17) this.nextTour();
+  }
+
+  // ---------------------------------------------------------------- static UI
+  buildStaticUI() {
+    document.documentElement.lang = getLang();
+    $('#res').innerHTML = ['food', 'wood', 'stone', 'gold', 'pop', 'happy'].map(k => `<div class="chip" id="r-${k}" data-tip="res:${k}">${ICON[k]}<span class="v">0</span><span class="rate"></span></div>`).join('');
+    $('#controls').innerHTML = `<button class="ib" data-sp="0" title="${t('paused')}">❚❚</button><button class="ib" data-sp="1">▶</button><button class="ib" data-sp="2">▶▶</button><button class="ib" data-sp="4">▶▶▶</button>
+      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
+    $('#controls').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { this.speed = +b.dataset.sp; this.updateHUD(true); this.audio.play('click'); });
+    $('#b-music').onclick = () => { this.audio.setMusic(!this.audio.musicOn); this.updateHUD(true); };
+    $('#b-snd').onclick = () => { this.audio.setOn(!this.audio.on); this.updateHUD(true); };
+    $('#b-lang').onclick = () => { setLang(getLang() === 'es' ? 'en' : 'es'); this.buildStaticUI(); this.renderPalette(); this.updateHUD(true); };
+    $('#b-menu').onclick = () => { this.save(); this.showTitle(); };
+    $('#help').textContent = t('help');
+    this.iconCache = this.iconCache || {};
+  }
+
+  renderPalette() {
+    if (!this.s) return;
+    const cats = ['house', 'prod', 'civic', 'infra', 'mil', 'wonder'];
+    const avail = cats.filter(c => Object.values(BUILDINGS).some(B => B.cat === c && B.age <= this.s.age + 1));
+    if (!avail.includes(this.cat)) this.cat = 'house';
+    $('#cats').innerHTML = avail.map(c => `<button data-c="${c}" class="${c === this.cat ? 'on' : ''}">${t('cats.' + c)}</button>`).join('') + `<button data-c="demolish" class="${this.tool === 'demolish' ? 'on' : ''}">${PICK} ${t('demolish')}</button>`;
+    $('#cats').querySelectorAll('button').forEach(b => b.onclick = () => {
+      this.audio.play('click');
+      if (b.dataset.c === 'demolish') { this.selectTool(this.tool === 'demolish' ? null : 'demolish'); return; }
+      this.cat = b.dataset.c; this.renderPalette();
+    });
+    const tools = $('#tools'); tools.innerHTML = '';
+    for (const [k, B] of Object.entries(BUILDINGS)) {
+      if (B.cat !== this.cat || B.age > this.s.age + 1) continue;
+      const btn = document.createElement('button');
+      btn.className = 'tool' + (this.tool === k ? ' on' : '') + (B.age > this.s.age ? ' locked' : '');
+      btn.dataset.k = k; btn.dataset.tip = 'b:' + k;
+      if (!this.iconCache[k]) this.iconCache[k] = buildIcon(k);
+      const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
+      btn.appendChild(ic);
+      btn.insertAdjacentHTML('beforeend', `${L(B.name)}<span class="c">${costStr(B.cost)}</span>${B.age > this.s.age ? `<span class="lock">${LOCK}</span>` : ''}`);
+      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } this.audio.play('click'); this.selectTool(this.tool === k ? null : k); };
+      tools.appendChild(btn);
+    }
+  }
+
+  selectTool(k) {
+    this.tool = k; this.r.ghost = null; this.drag = null;
+    this.canvas.classList.toggle('tool', !!k);
+    if (k) { this.r.selected = null; $('#info').hidden = true; }
+    this.renderPalette();
+  }
+
+  updateHUD(force) {
+    const s = this.s; if (!s || this.mode !== 'play') return;
+    const e = this.econ || economy(s);
+    const A = AGES[s.age];
+    $('#age-num').textContent = ROMAN[s.age];
+    $('#age-name').textContent = L(A.name);
+    $('#age-year').textContent = fmtYear(s.year);
+    for (const k of RES) {
+      const el = $('#r-' + k);
+      el.querySelector('.v').textContent = Math.floor(s.res[k]);
+      const r = e.rate[k];
+      const re = el.querySelector('.rate');
+      re.textContent = (r >= 0 ? '+' : '') + r.toFixed(1);
+      re.classList.toggle('neg', r < -0.01);
+      el.classList.toggle('warn', k === 'food' && r < 0 && s.res.food < 30);
+    }
+    $('#r-pop .v').textContent = `${Math.floor(s.pop)}/${e.housing}`;
+    $('#r-pop .rate').textContent = '';
+    $('#r-happy .v').textContent = Math.round(s.happy) + '%';
+    $('#r-happy .rate').textContent = '';
+    $('#r-gold').hidden = s.age < 1 && s.res.gold < 1;
+    $('#controls').querySelectorAll('[data-sp]').forEach(b => b.classList.toggle('on', +b.dataset.sp === this.speed));
+    $('#b-music').classList.toggle('on', this.audio.musicOn);
+    $('#b-snd').innerHTML = SPEAKER(this.audio.on);
+    // goals
+    const g = $('#goals');
+    if (s.age < AGE_REQS.length) {
+      const p = reqProgress(s);
+      const key = JSON.stringify(p.list.map(q => [q.have, q.done])) + p.ready + getLang();
+      if (force || key !== this.goalKey) {
+        this.goalKey = key;
+        const next = AGES[s.age + 1];
+        g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
+          const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : t('req.' + q.k);
+          return `<div class="goal ${q.done ? 'done' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+        }).join('') + (p.ready ? `<button id="advance">${t('advance')} ${L(next.name)}</button>` : '') + `<div class="hint"></div>`;
+        const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
+        g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
+      }
+      const hint = g.querySelector('.hint');
+      if (hint) hint.textContent = s.res.food <= 0 ? t('starving') : (e.staff < 0.7 ? t('idle') : (s.pop >= e.housing - 0.5 ? t('homeless') : ''));
+    } else {
+      g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3>`;
+    }
+    // palette affordability
+    document.querySelectorAll('#tools .tool').forEach(b => b.classList.toggle('poor', !canAfford(s, b.dataset.k)));
+  }
+
+  doAdvance() {
+    const s = this.s;
+    if (!advanceAge(s)) return;
+    this.audio.play('age'); this.audio.setAge(s.age);
+    const A = AGES[s.age];
+    this.modal(`<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
+      <p><b>${t('unlock').replace(/ (la edad|the)$/, '')}:</b> ${Object.values(BUILDINGS).filter(B => B.age === s.age).map(B => L(B.name)).join(', ')}</p><div style="text-align:center"><button class="go">${t('advanceBtn')}</button></div>`,
+      card => card.querySelector('.go').onclick = () => this.closeModal());
+    this.renderPalette(); this.updateHUD(true); this.save();
+  }
+
+  // ---------------------------------------------------------------- modal
+  modal(html, bind) {
+    this.modalOpen = true;
+    const m = $('#modal'); m.hidden = false;
+    const card = m.querySelector('.card'); card.innerHTML = html;
+    if (bind) bind(card);
+  }
+  closeModal() { this.modalOpen = false; $('#modal').hidden = true; this.audio.play('click'); }
+
+  showEvent() {
+    const s = this.s, e = eventById(s.ev.pending);
+    if (!e) { s.ev.pending = null; return; }
+    this.audio.play('event');
+    const fxStr = fx => Object.entries(fx).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
+    this.modal(`<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}">${L(c.label)}<span class="fx">${fxStr(c.fx)}</span></button>`).join('')}</div>`,
+      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); }));
+  }
+
+  // ---------------------------------------------------------------- input
+  bindInput() {
+    const cv = this.canvas;
+    const pointers = new Map();
+    let pinch = null, downAt = null, moved = false, panning = false;
+    cv.addEventListener('contextmenu', e => e.preventDefault());
+    cv.addEventListener('pointerdown', e => {
+      this.audio.start();
+      cv.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; this.drag = null; return; }
+      if (e.button === 2) { this.selectTool(null); return; }
+      downAt = { x: e.clientX, y: e.clientY }; moved = false;
+      panning = !this.tool || e.button === 1 || this.mode !== 'play';
+      if (!panning && this.mode === 'play') {
+        const tile = this.r.tileAt(e.clientX, e.clientY);
+        this.drag = { start: tile, end: tile, painted: new Set() };
+        if (!BUILDINGS[this.tool]?.line) this.paint(tile);
+      }
+    });
+    cv.addEventListener('pointermove', e => {
+      const p = pointers.get(e.pointerId);
+      if (pinch && pointers.size === 2) {
+        p.x = e.clientX; p.y = e.clientY;
+        const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+        this.r.zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch.d = d; return;
+      }
+      if (p && panning) { this.r.pan(e.clientX - p.x, e.clientY - p.y); }
+      if (p) { p.x = e.clientX; p.y = e.clientY; if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) moved = true; }
+      if (this.mode !== 'play') return;
+      const tile = this.r.tileAt(e.clientX, e.clientY);
+      this.r.hover = tile;
+      if (this.drag) {
+        this.drag.end = tile;
+        if (!BUILDINGS[this.tool]?.line) this.paint(tile);
+      }
+      this.updateGhost(tile);
+      this.hoverTip(e, tile);
+    });
+    const up = e => {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (this.mode !== 'play') { downAt = null; return; }
+      if (this.drag && BUILDINGS[this.tool]?.line) this.buildLine();
+      if (this.drag && this.tool === 'demolish') {}
+      if (!this.tool && downAt && !moved && e.button === 0) this.selectAt(this.r.tileAt(e.clientX, e.clientY));
+      this.drag = null; downAt = null; panning = false;
+      if (this.r.hover) this.updateGhost(this.r.hover);
+    };
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', () => { $('#tip').hidden = true; this.r.hover = null; this.r.ghost = null; });
+    cv.addEventListener('wheel', e => { e.preventDefault(); this.r.zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY); }, { passive: false });
+    this.keys = new Set();
+    window.addEventListener('keydown', e => {
+      if (e.target.tagName === 'INPUT') return;
+      this.keys.add(e.key.toLowerCase());
+      if (e.key === 'Escape') { if (this.modalOpen) return; this.selectTool(null); this.r.selected = null; $('#info').hidden = true; }
+      if (this.mode === 'play' && !this.modalOpen) {
+        if (e.key === ' ') { this.speed = this.speed ? 0 : 1; this.updateHUD(true); e.preventDefault(); }
+        if (e.key === '1') this.speed = 1; if (e.key === '2') this.speed = 2; if (e.key === '3') this.speed = 4;
+      }
+    });
+    window.addEventListener('keyup', e => this.keys.delete(e.key.toLowerCase()));
+    // tooltips on HUD
+    document.addEventListener('pointerover', e => {
+      const el = e.target.closest && e.target.closest('[data-tip]');
+      if (!el) return;
+      this.showTip(el.dataset.tip, el);
+    });
+    document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) $('#tip').hidden = true; });
+  }
+
+  paint(tile) {
+    const key = tile.x + ',' + tile.y;
+    if (this.drag.painted.has(key)) return;
+    this.drag.painted.add(key);
+    if (this.tool === 'demolish') {
+      const r = demolish(this.s, tile.x, tile.y);
+      if (r.ok) { this.audio.play('demolish'); if (this.r.selected === r.b) this.r.selected = null; }
+      else if (r.why === 'sacred') this.toast(t('why.sacred'));
+      return;
+    }
+    const k = this.tool, sz = BUILDINGS[k].size;
+    const x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
+    const r = build(this.s, k, x, y);
+    if (r.ok) { this.audio.play('build'); this.updateHUD(); }
+    else if (this.drag.painted.size === 1) { this.audio.play('error'); this.toast(t('why.' + r.why)); }
+  }
+
+  lineTiles(a, b) {
+    // L-shaped path: along x first, then y
+    const out = [];
+    const sx = Math.sign(b.x - a.x), sy = Math.sign(b.y - a.y);
+    let x = a.x, y = a.y; out.push({ x, y });
+    while (x !== b.x) { x += sx; out.push({ x, y }); }
+    while (y !== b.y) { y += sy; out.push({ x, y }); }
+    return out.slice(0, 80);
+  }
+
+  buildLine() {
+    const tiles = this.lineTiles(this.drag.start, this.drag.end);
+    let n = 0, why = null;
+    for (const p of tiles) { const r = build(this.s, this.tool, p.x, p.y); if (r.ok) n++; else if (r.why !== 'occupied') why = why || r.why; }
+    if (n) this.audio.play('build'); else { this.audio.play('error'); if (why) this.toast(t('why.' + why)); }
+    this.updateHUD();
+  }
+
+  updateGhost(tile) {
+    if (!this.tool) { this.r.ghost = null; return; }
+    if (this.tool === 'demolish') { const b = buildingAt(this.s, tile.x, tile.y); this.r.ghost = { k: 'demolish', tiles: b ? [{ x: b.x, y: b.y, ok: false }] : [{ ...tile, ok: false }] }; return; }
+    const B = BUILDINGS[this.tool];
+    if (B.line && this.drag) {
+      const tiles = this.lineTiles(this.drag.start, this.drag.end).map(p => ({ ...p, ok: canPlace(this.s, this.tool, p.x, p.y).ok }));
+      for (let i = 0; i < tiles.length; i++) {
+        const a = tiles[i - 1], b = tiles[i + 1], c = tiles[i]; let m = 0;
+        for (const o of [a, b]) if (o) m |= o.x > c.x ? 1 : o.y > c.y ? 2 : o.x < c.x ? 4 : 8;
+        c.mask = m || 5;
+      }
+      this.r.ghost = { k: this.tool, tiles };
+    } else {
+      const sz = B.size, x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
+      const c = canPlace(this.s, this.tool, x, y);
+      this.r.ghost = { k: this.tool, tiles: [{ x, y, ok: c.ok, why: c.why }] };
+    }
+  }
+
+  hoverTip(e, tile) {
+    const tip = $('#tip');
+    if (this.tool && this.r.ghost && this.r.ghost.tiles.length === 1 && !this.r.ghost.tiles[0].ok && this.r.ghost.tiles[0].why) {
+      tip.innerHTML = `<span class="bad">${t('why.' + this.r.ghost.tiles[0].why)}</span>`;
+      this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
+    }
+    if (!this.tool) {
+      const h = hillAt(tile.x, tile.y);
+      if (h && !buildingAt(this.s, tile.x, tile.y)) { tip.innerHTML = `<h4>${L(h.name)}</h4>`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+    }
+    tip.hidden = true;
+  }
+
+  showTip(key, el) {
+    const tip = $('#tip'); const s = this.s;
+    let html = '';
+    if (key.startsWith('b:')) {
+      const k = key.slice(2), B = BUILDINGS[k];
+      const parts = [];
+      if (B.house) parts.push(`${B.house} ${t('houses')}`);
+      if (B.jobs) parts.push(`${B.jobs} ${t('jobs')}`);
+      if (B.prod) for (const [r, v] of Object.entries(B.prod)) parts.push(`+${v} ${t(r)}${t('perSec')}`);
+      if (B.amen) parts.push(`+${B.amen} ${t('amen')}`);
+      html = `<h4>${L(B.name)}</h4>${L(B.desc)}<br><b>${t('cost')}:</b> ${costStr(B.cost)}${parts.length ? '<br>' + parts.join(' · ') : ''}${s && B.age > s.age ? `<br><span class="bad">${t('unlock')} ${L(AGES[B.age].name)}</span>` : ''}<div class="hist">${L(B.hist)}</div>`;
+    } else if (key.startsWith('res:')) {
+      const k = key.slice(4);
+      const label = k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k);
+      html = `<h4>${label}</h4>` + (k === 'pop' && this.econ ? `${Math.floor(s.pop)} / ${this.econ.housing} ${t('housing')}` : '');
+    } else if (key === 'age' && s) {
+      const A = AGES[s.age];
+      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span><div class="hist">${L(A.hist)}</div>`;
+    }
+    if (!html) return;
+    tip.innerHTML = html; tip.hidden = false;
+    const r = el.getBoundingClientRect();
+    this.placeTip(r.left, r.top > innerHeight / 2 ? r.top - tip.offsetHeight - 8 : r.bottom + 8);
+  }
+  placeTip(x, y) {
+    const tip = $('#tip');
+    tip.style.left = Math.max(6, Math.min(innerWidth - tip.offsetWidth - 6, x)) + 'px';
+    tip.style.top = Math.max(6, Math.min(innerHeight - tip.offsetHeight - 6, y)) + 'px';
+  }
+
+  selectAt(tile) {
+    const b = buildingAt(this.s, tile.x, tile.y);
+    this.r.selected = b;
+    const el = $('#info');
+    if (!b) { el.hidden = true; return; }
+    this.audio.play('click');
+    const B = BUILDINGS[b.k];
+    const rows = [];
+    if (B.house) rows.push([t('houses'), houseCap(this.s, b)]);
+    if (B.prod) for (const [r, v] of Object.entries(B.prod)) rows.push([t(r), '+' + (v * bonusOf(this.s, b) * (this.econ?.staff ?? 1)).toFixed(2) + t('perSec')]);
+    if (B.jobs) rows.push([t('jobs'), B.jobs]);
+    if (B.amen) rows.push([t('amen'), '+' + B.amen]);
+    const casa = this.s.flags.casaRomuli && b.x === this.s.flags.casaRomuli.x && b.y === this.s.flags.casaRomuli.y && b.k === 'hut';
+    el.innerHTML = `<h2>${casa ? 'Casa Romuli' : L(B.name)}</h2><div>${L(B.desc)}</div>${rows.map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="hist">${L(B.hist)}</div>${casa ? '' : `<button data-a="demo">${PICK} ${t('demolish')}</button>`}<button data-a="close">${t('close')}</button>`;
+    el.hidden = false;
+    const d = el.querySelector('[data-a=demo]'); if (d) d.onclick = () => { demolish(this.s, b.x, b.y); this.audio.play('demolish'); el.hidden = true; this.r.selected = null; };
+    el.querySelector('[data-a=close]').onclick = () => { el.hidden = true; this.r.selected = null; };
+  }
+
+  toast(msg) {
+    if (!msg) return;
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+    $('#toasts').appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+    while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
+  }
+
+  drainFeed() {
+    const s = this.s;
+    while (s.feed.length) {
+      const f = s.feed.shift();
+      if (f.key === 'eventDone') continue;
+      const args = { ...f.args };
+      if (f.key === 'newAge') args.age = L(AGES[args.age].name);
+      this.toast(t('feed.' + f.key, args));
+    }
+  }
+
+  // test & debug helpers
+  tileToScreen(x, y) { const m = mapOf(this.s); const e = m.elev[y * m.n + x]; const w = this.r.gp(x + 0.5, y + 0.5); return { x: (w[0] - this.r.cam.x) * this.r.cam.z + this.canvas.clientWidth / 2, y: (w[1] - this.r.cam.y) * this.r.cam.z + this.canvas.clientHeight / 2, e }; }
+  cheatGoals() { topUp(this.s); this.updateHUD(true); }
+
+  save() { if (this.mode === 'play' && this.s) { saveTo(localStorage, this.s); this.lastSave = performance.now(); } }
+
+  // ---------------------------------------------------------------- loop
+  loop(now) {
+    requestAnimationFrame(n => this.loop(n));
+    let dt = Math.min(0.1, (now - this.last) / 1000); this.last = now;
+    this.fpsAcc = (this.fpsAcc || 0) * 0.95 + dt * 0.05; this.fps = 1 / this.fpsAcc;
+    const kp = 600 * dt;
+    if (this.keys.has('arrowleft') || this.keys.has('a')) this.r.pan(kp, 0);
+    if (this.keys.has('arrowright') || this.keys.has('d')) this.r.pan(-kp, 0);
+    if (this.keys.has('arrowup') || this.keys.has('w')) this.r.pan(0, kp);
+    if (this.keys.has('arrowdown') || this.keys.has('s')) this.r.pan(0, -kp);
+    if (this.mode === 'play') {
+      if (!this.modalOpen && this.speed > 0) {
+        this.acc += dt * this.speed;
+        let n = 0;
+        while (this.acc >= 0.25 && n++ < 20) { this.econ = step(this.s, 0.25); this.acc -= 0.25; }
+      } else this.econ = economy(this.s);
+      if (!this.modalOpen && this.s.ev.pending) this.showEvent();
+      this.drainFeed();
+      this.hudT = (this.hudT || 0) + dt;
+      if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }
+      if (now - this.lastSave > 10000) this.save();
+    } else if (this.mode === 'tour') this.stepTour(dt);
+    else if (this.mode === 'title') { this.r.cam.x += dt * 6; if (this.r.cam.x > 2600) this.r.cam.x = 600; }
+    this.r.frame(now, dt);
+    if (this.audio.ctx) this.audio.setNight(this.r.light().night);
+  }
+}
+
+function costStr(c) {
+  return Object.entries(c).map(([k, v]) => `${v}<i class="ri">${ICON[k]}</i>`).join(' ');
+}
+const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="1.6" fill="none"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8"/>'}</svg>`;
+const PICK = '<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px"><path d="M3 8q9-7 18 0q-9-3-18 0z" fill="#c9c2b0"/><path d="M12 6l-1 16h2z" fill="#a07a4a"/></svg>';
+const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12"><rect x="5" y="10" width="14" height="11" rx="2" fill="#e8d6b0"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#e8d6b0" stroke-width="2" fill="none"/></svg>';
+
+window.addEventListener('error', e => { (window.__romaErrors = window.__romaErrors || []).push(String(e.message)); });
+new Game();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}

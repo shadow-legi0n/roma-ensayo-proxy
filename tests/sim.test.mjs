@@ -1,0 +1,126 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { newGame, build, canPlace, step, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt } from '../src/js/sim/sim.js';
+import { serialize, deserialize } from '../src/js/sim/save.js';
+import { planCity } from '../src/js/sim/planner.js';
+import { chooseEvent, EVENTS } from '../src/js/sim/events.js';
+import { AGES, BUILDINGS, AGE_REQS } from '../src/js/sim/data.js';
+import { T, idx, N } from '../src/js/sim/map.js';
+import { runNewcomer } from './bot.mjs';
+
+test('a new city starts with the Casa Romuli on the Palatine', () => {
+  const s = newGame();
+  assert.equal(s.b.length, 1);
+  assert.equal(s.b[0].k, 'hut');
+  assert.equal(s.age, 0);
+  assert.equal(s.year, -753);
+  assert.ok(s.pop >= 5);
+});
+
+test('placement rules: water, marsh, hills, uniqueness', () => {
+  const s = newGame();
+  const m = mapOf(s);
+  s.res.wood = s.res.stone = 1000;
+  let water, marsh, flat, hill;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const t = m.terr[idx(x, y)];
+    if (t === T.WATER && !water) water = { x, y };
+    if (t === T.MARSH && !marsh) marsh = { x, y };
+    if (t === T.MEADOW && m.elev[idx(x, y)] < 0.5 && !flat && !buildingAt(s, x, y)) flat = { x, y };
+    if (m.elev[idx(x, y)] > 1.5 && t !== T.WATER && !hill && !buildingAt(s, x, y)) hill = { x, y };
+  }
+  assert.equal(canPlace(s, 'hut', water.x, water.y).why, 'water');
+  assert.equal(canPlace(s, 'hut', marsh.x, marsh.y).why, 'marsh');
+  assert.equal(canPlace(s, 'quarry', flat.x, flat.y).why, 'needHill');
+  assert.ok(canPlace(s, 'quarry', hill.x, hill.y).ok);
+  assert.equal(canPlace(s, 'forum', flat.x, flat.y).why, 'locked');
+  assert.ok(build(s, 'farm', flat.x, flat.y).ok);
+  assert.equal(canPlace(s, 'farm', flat.x, flat.y).why, 'occupied');
+});
+
+test('building costs resources; demolishing refunds half', () => {
+  const s = newGame();
+  const w = s.res.wood;
+  const p = { x: 24, y: 40 };
+  const r = build(s, 'hut', p.x, p.y);
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.ok(s.res.wood <= w - 10 + 4 * 1);
+  const w2 = s.res.wood;
+  assert.ok(demolish(s, p.x, p.y).ok);
+  assert.equal(s.res.wood, w2 + 5);
+});
+
+test('farms feed the people; famine shrinks the city', () => {
+  const s = newGame();
+  s.res.food = 0;
+  s.pop = 6;
+  for (let i = 0; i < 40; i++) step(s, 0.25);
+  assert.ok(s.pop < 6);
+  const s2 = newGame();
+  s2.res.wood = 200;
+  for (let x = 26; x < 34; x++) build(s2, 'farm', x, 39);
+  assert.ok(economy(s2).rate.food > 0);
+});
+
+test('a newcomer reaches the Kingdom within three minutes of play', () => {
+  const s = newGame();
+  const t = runNewcomer(s, 400);
+  assert.ok(t > 0, 'never reached age II');
+  assert.ok(t <= 180, `took ${t}s`);
+  assert.equal(s.age, 1);
+});
+
+test('the planner raises a city through every age, meeting real requirements', () => {
+  const s = planCity(6);
+  assert.equal(s.age, 6);
+  assert.equal(s.year, AGES[6].start);
+  for (let a = 0; a < 6; a++) {
+    for (const q of AGE_REQS[a]) if (q.k === 'count') assert.ok(count(s, q.b) >= q.n, `${q.b} for age ${a}`);
+  }
+  assert.ok(economy(s).rate.food > 0);
+});
+
+test('save round-trip preserves the city', () => {
+  const s = planCity(2);
+  for (let i = 0; i < 20; i++) step(s, 0.25);
+  const t = deserialize(serialize(s));
+  assert.equal(t.b.length, s.b.length);
+  assert.equal(t.age, s.age);
+  assert.deepEqual(t.mods, s.mods);
+  assert.equal(economy(t).housing, economy(s).housing);
+});
+
+test('old saves still load (frozen fixtures)', () => {
+  const dir = new URL('./fixtures/', import.meta.url);
+  const v1 = new URL('save-v1.json', dir);
+  if (!existsSync(v1)) { const s = planCity(1); writeFileSync(v1, serialize(s)); }
+  for (const f of ['save-v1.json']) {
+    const s = deserialize(readFileSync(new URL(f, dir), 'utf8'));
+    assert.ok(s.b.length > 0);
+    for (let i = 0; i < 8; i++) step(s, 0.25);
+    assert.ok(Number.isFinite(s.pop));
+  }
+});
+
+test('events offer choices and apply their effects', () => {
+  const s = newGame();
+  s.pop = 20; s.res.food = 100;
+  s.ev.pending = 'harvest';
+  chooseEvent(s, 0);
+  assert.equal(s.res.food, 150);
+  assert.equal(s.ev.pending, null);
+  for (const e of EVENTS) { assert.ok(e.title.en && e.title.es && e.text.es); assert.ok(e.choices.length >= 2); }
+});
+
+test('every building has Spanish and English text and a history note', () => {
+  for (const [k, B] of Object.entries(BUILDINGS)) {
+    for (const f of ['name', 'desc', 'hist']) { assert.ok(B[f].en, k + f); assert.ok(B[f].es, k + f); }
+  }
+});
+
+test('advancing requires meeting goals', () => {
+  const s = newGame();
+  assert.equal(advanceAge(s), false);
+  assert.equal(reqProgress(s).ready, false);
+});

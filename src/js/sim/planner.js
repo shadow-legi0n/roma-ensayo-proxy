@@ -1,0 +1,150 @@
+// A city planner: raises a handsome city up to a target age. Used by demo cities, the Tour and tests.
+import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count } from './sim.js';
+import { AGE_REQS, BUILDINGS } from './data.js';
+import { T, idx, inBounds, HILLS, riverX, riverW } from './map.js';
+
+const H = id => HILLS.find(h => h.id === id);
+
+function place(s, k, cx, cy, pred, r = 22) {
+  const p = nearestFree(s, k, Math.round(cx), Math.round(cy), r, pred);
+  if (!p) return null;
+  const c = canPlace(s, k, p.x, p.y);
+  if (!c.ok && c.why !== 'cost') return null;
+  s.t += 2;
+  return build(s, k, p.x, p.y, { free: true }).b;
+}
+
+function line(s, k, pts) {
+  let n = 0;
+  for (let i = 0; i + 1 < pts.length; i++) {
+    let [x0, y0] = pts[i]; const [x1, y1] = pts[i + 1];
+    const dx = Math.abs(x1 - x0), dy = Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1;
+    let err = dx - dy;
+    for (;;) {
+      const c = canPlace(s, k, x0, y0);
+      if (c.ok || c.why === 'cost') { s.t += 0.5; build(s, k, x0, y0, { free: true }); n++; }
+      if (x0 === x1 && y0 === y1) break;
+      const e2 = 2 * err;
+      if (e2 > -dy && x0 !== x1) { err -= dy; x0 += sx; }
+      else if (y0 !== y1) { err += dx; y0 += sy; }
+    }
+  }
+  return n;
+}
+
+function terr(s, x, y) { return inBounds(x, y) ? mapOf(s).terr[idx(x, y)] : -1; }
+const nearForest = s => (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (terr(s, x + dx, y + dy) === T.FOREST) return true; return false; };
+const flatMeadow = s => (x, y) => terr(s, x, y) === T.MEADOW && mapOf(s).elev[idx(x, y)] < 0.9;
+
+function houses(s, k, n, cx, cy) {
+  for (let i = 0; i < n; i++) place(s, k, cx, cy, (x, y) => (x + y) % 3 !== 0 || k === 'hut');
+}
+
+const RECIPES = [
+  s => { // Founding
+    const p = H('palatine');
+    houses(s, 'hut', 9, p.x, p.y);
+    for (let i = 0; i < 5; i++) place(s, 'farm', 27 + i, 39, flatMeadow(s));
+    for (let i = 0; i < 2; i++) place(s, 'farm', 12, 9, flatMeadow(s));
+    place(s, 'woodcutter', 31, 41, nearForest(s));
+    place(s, 'woodcutter', 6, 26, nearForest(s));
+    place(s, 'quarry', H('capitoline').x, H('capitoline').y);
+    place(s, 'quarry', H('aventine').x, H('aventine').y);
+    place(s, 'shrine', 20, 25); place(s, 'well', 23, 27);
+  },
+  s => { // Kingdom
+    place(s, 'cloaca', 19, 25);
+    place(s, 'forum', 19, 24);
+    place(s, 'temple', H('capitoline').x - 1, H('capitoline').y - 1);
+    line(s, 'road', [[21, 24], [26, 24], [31, 22], [36, 22]]);
+    line(s, 'road', [[20, 26], [21, 30], [26, 34]]);
+    line(s, 'road', [[18, 23], [20, 16], [22, 10]]);
+    const cx = 23.5, cy = 24, R = 13.5;
+    const ring = [];
+    for (let a = 0; a <= 64; a++) { const t = a / 64 * Math.PI * 2; ring.push([Math.round(cx + Math.cos(t) * R), Math.round(cy + Math.sin(t) * R * 0.95)]); }
+    line(s, 'wall', ring);
+    place(s, 'market', 17, 28);
+    houses(s, 'domus', 9, 25, 22);
+  },
+  s => { // Republic
+    place(s, 'curia', 21, 23);
+    line(s, 'aqueduct', [[47, 20], [38, 21], [33, 25]]);
+    houses(s, 'insula', 7, 27, 25);
+    place(s, 'baths', 30, 27);
+    houses(s, 'domus', 4, 26, 18);
+  },
+  s => { // Expansion
+    place(s, 'port', riverX(33) + 2, 33);
+    place(s, 'barracks', 15, 14);
+    place(s, 'warehouse', 14, 31);
+    place(s, 'warehouse', 28, 38);
+    houses(s, 'insula', 6, 28, 20);
+  },
+  s => { // Empire
+    place(s, 'colosseum', 25, 27);
+    place(s, 'palace', H('palatine').x - 1, H('palatine').y - 1);
+    place(s, 'vigiles', 24, 22); place(s, 'vigiles', 30, 30);
+    houses(s, 'insula', 7, 31, 18);
+  },
+  s => { // Golden Age
+    place(s, 'pantheon', 14, 18);
+    place(s, 'column', 21, 21);
+    place(s, 'circus', 17, 30);
+    place(s, 'library', 22, 20);
+    houses(s, 'insula', 6, 34, 26);
+  },
+  s => { // Legacy
+    place(s, 'arch', 23, 25); place(s, 'arch', 22, 31);
+  },
+];
+
+export function feed(s) {
+  let guard = 0;
+  while (economy(s).rate.food < 0.5 && guard++ < 40) {
+    if (!place(s, 'farm', 30 + (guard % 8), 40 - (guard >> 3), flatMeadow(s), 30)) break;
+  }
+}
+
+export function topUp(s) {
+  // Ensure requirements of the current age are met (counts first, then population).
+  const reqs = AGE_REQS[s.age] || [];
+  for (const q of reqs) {
+    if (q.k === 'count') {
+      let guard = 0;
+      while (count(s, q.b) < q.n && guard++ < 40) {
+        const B = BUILDINGS[q.b];
+        if (B.line) { const y = 8 + ((guard * 7) % 34), x = 14 + ((guard * 5) % 20); line(s, q.b, [[x, y], [Math.min(46, x + 8), y]]); }
+        else if (!place(s, q.b, 24, 24)) break;
+      }
+    }
+    if (q.k === 'wonders') {
+      for (const k of ['pantheon', 'column', 'circus']) if (!count(s, k)) place(s, k, 24, 24);
+    }
+  }
+  for (const q of reqs) if (q.k === 'pop') {
+    let guard = 0;
+    while (economy(s).housing < q.n + 2 && guard++ < 60) place(s, s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut', 26, 24);
+    s.pop = Math.max(s.pop, Math.min(economy(s).housing, q.n + 2));
+  }
+  feed(s);
+}
+
+export function planCity(target, seed = 753) {
+  const s = newGame(seed);
+  s.flags.noEvents = true;
+  for (let a = 0; a <= target; a++) {
+    RECIPES[a](s);
+    if (a < target) { topUp(s); s.res.food += 200; for (let i = 0; i < 20; i++) step(s, 0.5); topUp(s); advanceAge(s); }
+  }
+  s.pop = economy(s).housing * 0.96;
+  feed(s);
+  const e = economy(s);
+  s.res = { food: 400 + target * 200, wood: 300 + target * 150, stone: 250 + target * 200, gold: target * 250 };
+  s.happy = e.happy;
+  s.feed = [];
+  delete s.flags.noEvents;
+  s.ev.next = 90;
+  return s;
+}
+
+export function readyToAdvance(s) { return reqProgress(s).ready; }
