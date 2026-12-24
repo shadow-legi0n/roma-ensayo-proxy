@@ -142,3 +142,4 @@ button { font-family: var(--serif); cursor: pointer; }
 
 #goals h3 { cursor: pointer; }
 #goals.mini h3::after { content: ' ▸'; color: #e8c878; }
+#tip .good { color: #4a7a1a; font-weight: bold; }

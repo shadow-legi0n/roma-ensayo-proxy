@@ -243,7 +243,11 @@ class Game {
     if (s.age < AGE_REQS.length) {
       const p = reqProgress(s);
       const q = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age);
-      if (q) hintK = q.b;
+      const cnt = k => s.b.filter(b => b.k === k).length;
+      if (e.rate.wood <= 0.05 && s.res.wood < 25) hintK = 'woodcutter';
+      else if (s.res.food < 25 && e.rate.food < 0.1) hintK = 'farm';
+      else if (e.rate.stone <= 0.05 && s.res.stone < 15 && q && (BUILDINGS[q.b].cost.stone || 0) > s.res.stone && cnt('quarry') === 0) hintK = 'quarry';
+      else if (q) hintK = q.b;
       else if (p.list.some(q => !q.done && q.k === 'pop')) hintK = s.res.food < 20 || e.rate.food < 0.2 ? 'farm' : (s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut');
     }
     document.querySelectorAll('#tools .tool').forEach(b => { b.classList.toggle('poor', !canAfford(s, b.dataset.k)); b.classList.toggle('hint', b.dataset.k === hintK && this.tool !== hintK); });
@@ -408,7 +412,13 @@ class Game {
 
   hoverTip(e, tile) {
     const tip = $('#tip');
-    if (this.tool && this.r.ghost && this.r.ghost.tiles.length === 1 && !this.r.ghost.tiles[0].ok && this.r.ghost.tiles[0].why) {
+    const gt = this.r.ghost && this.r.ghost.tiles.length === 1 && this.r.ghost.tiles[0];
+    if (this.tool && gt && gt.ok && BUILDINGS[this.tool].prod) {
+      const B = BUILDINGS[this.tool], f = bonusOf(this.s, { k: this.tool, x: gt.x, y: gt.y, id: -1 });
+      tip.innerHTML = Object.entries(B.prod).map(([r, v]) => `<b>+${(v * f).toFixed(2)}</b> ${t(r)}${t('perSec')}`).join(' · ') + (Math.abs(f - 1) > 0.01 ? ` <span class="${f > 1 ? 'good' : 'bad'}">(${f > 1 ? '+' : ''}${Math.round((f - 1) * 100)}%)</span>` : '');
+      this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
+    }
+    if (this.tool && gt && !gt.ok && gt.why) {
       tip.innerHTML = `<span class="bad">${t('why.' + this.r.ghost.tiles[0].why)}</span>`;
       this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
     }
@@ -525,6 +535,7 @@ class Game {
 }
 
 function costStr(c) {
+  if (!Object.keys(c).length) return t('free');
   return Object.entries(c).map(([k, v]) => `${v}<i class="ri">${ICON[k]}</i>`).join(' ');
 }
 const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="1.6" fill="none"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8"/>'}</svg>`;

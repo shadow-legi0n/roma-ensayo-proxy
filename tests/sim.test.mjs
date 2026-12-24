@@ -124,3 +124,13 @@ test('advancing requires meeting goals', () => {
   assert.equal(advanceAge(s), false);
   assert.equal(reqProgress(s).ready, false);
 });
+
+test('no softlock: a woodcutter can always be built even with no wood', () => {
+  const s = newGame();
+  s.res.wood = 0;
+  let ok = false;
+  for (let y = 30; y < 45 && !ok; y++) for (let x = 24; x < 40 && !ok; x++) ok = build(s, 'woodcutter', x, y).ok;
+  assert.ok(ok);
+  for (let i = 0; i < 40; i++) step(s, 0.25);
+  assert.ok(s.res.wood > 0);
+});
