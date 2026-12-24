@@ -44,7 +44,7 @@ class Game {
     if (this.params.has('demo')) this.startTour();
     else this.showTitle();
     this.last = performance.now();
-    requestAnimationFrame(n => this.loop(n));
+    requestAnimationFrame(n => { this.loop(n); const sp = $('#splash'); if (sp) { sp.classList.add('gone'); setTimeout(() => sp.remove(), 600); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
     window.addEventListener('pagehide', () => this.save());
   }

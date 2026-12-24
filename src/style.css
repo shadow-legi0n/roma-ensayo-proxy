@@ -155,3 +155,9 @@ button { font-family: var(--serif); cursor: pointer; }
 .annals { max-height: 50vh; overflow: auto; border-top: 1px solid #b8943f66; border-bottom: 1px solid #b8943f66; margin: 8px 0; }
 .annals div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 5px 2px; border-bottom: 1px dotted #b8943f44; font-size: 15px; }
 .annals b { color: #7a1f19; }
+
+#splash { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 14px; background: radial-gradient(ellipse at center, #5a3418, #2a1a10); transition: opacity 0.5s; }
+#splash b { font-size: clamp(60px, 12vw, 140px); letter-spacing: 0.22em; padding-left: 0.22em; color: #f7e6b8; font-weight: normal; text-shadow: 0 3px 0 #7a1f19; }
+#splash i { width: 120px; height: 3px; background: linear-gradient(90deg, #0000, #e8b85a, #0000); animation: sweep 1s infinite alternate; }
+@keyframes sweep { from { transform: scaleX(0.3); } to { transform: scaleX(1); } }
+#splash.gone { opacity: 0; pointer-events: none; }
