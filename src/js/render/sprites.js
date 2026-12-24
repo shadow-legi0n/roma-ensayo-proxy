@@ -74,8 +74,10 @@ function drawTree(g, kind, v) {
 // ---- ground shadow under every building
 function shadow(g, sz, k = 1) {
   const c = P(sz / 2, sz / 2);
-  g.fillStyle = `rgba(50,35,15,${0.18 * k})`;
-  g.beginPath(); g.ellipse(c[0] + 6, c[1] + 2, sz * TW * 0.5, sz * TH * 0.5, 0, 0, 7); g.fill();
+  const gr = g.createRadialGradient(c[0] + 5, c[1] + 1, 0, c[0] + 5, c[1] + 1, sz * TW * 0.42);
+  gr.addColorStop(0, `rgba(50,35,15,${0.22 * k})`); gr.addColorStop(1, 'rgba(50,35,15,0)');
+  g.fillStyle = gr;
+  g.beginPath(); g.ellipse(c[0] + 5, c[1] + 1, sz * TW * 0.42, sz * TH * 0.42, 0, 0, 7); g.fill();
 }
 
 function smallDoor(g, u, v, z = 0, h = 9) { faceL(g, u - 0.07, u + 0.07, v, z, z + h, C.dark); }

@@ -60,7 +60,7 @@ function buildTexture(map, H) {
     const nl = Math.hypot(dzx, dzy, 1);
     const lam = (-dzx * L[0] - dzy * L[1] + L[2]) / nl;
     const h = hAt(gx, gy);
-    let shade = clamp(0.34 + lam * 0.8 + h * 0.03, 0.66, 1.3);
+    let shade = clamp(0.5 + lam * 0.62 + h * 0.04, 0.76, 1.28);
     // painterly mottling
     const m1 = valueNoise(gx * 1.3, gy * 1.3, 5) - 0.5, m2 = valueNoise(gx * 4.1, gy * 4.1, 6) - 0.5;
     shade *= 1 + m1 * 0.12 + m2 * 0.07;

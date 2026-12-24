@@ -186,6 +186,7 @@ class Game {
 
   selectTool(k) {
     this.tool = k; this.r.ghost = null; this.drag = null;
+    if (k && BUILDINGS[k]) this.cat = BUILDINGS[k].cat;
     this.canvas.classList.toggle('tool', !!k);
     if (k) { this.r.selected = null; $('#info').hidden = true; }
     this.renderPalette();
@@ -479,6 +480,7 @@ class Game {
   // test & debug helpers
   tileToScreen(x, y) { const m = mapOf(this.s); const e = m.elev[y * m.n + x]; const w = this.r.gp(x + 0.5, y + 0.5); return { x: (w[0] - this.r.cam.x) * this.r.cam.z + this.canvas.clientWidth / 2, y: (w[1] - this.r.cam.y) * this.r.cam.z + this.canvas.clientHeight / 2, e }; }
   cheatGoals() { topUp(this.s); this.updateHUD(true); }
+  debugBuild(k, x, y) { return build(this.s, k, x, y); }
 
   save() { if (this.mode === 'play' && this.s) { saveTo(localStorage, this.s); this.lastSave = performance.now(); } }
 

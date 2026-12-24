@@ -1,5 +1,5 @@
 import { N } from '../sim/map.js';
-export const TW = 64, TH = 32, EH = 16;
+export const TW = 64, TH = 32, EH = 21;
 export const OX = N * TW / 2 + 40;   // world origin of tile (0,0) top corner
 export const OY = 80;
 export const WORLD_W = N * TW + 80;

@@ -35,7 +35,7 @@ export class Renderer {
   }
 
   setState(s) {
-    this.s = s; this.mapVer = -1; this.terrKey = null; this.walkers = []; this.smoke = [];
+    this.s = s; this.mapVer = -1; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
   }
 
   makeGlow() {
@@ -49,7 +49,7 @@ export class Renderer {
     for (let i = 0; i < 9; i++) {
       const x = 80 + hash2(i, 2, 3) * 240, y = 60 + hash2(2, i, 3) * 80, r = 40 + hash2(i, 7, 3) * 50;
       const gr = g.createRadialGradient(x, y, 0, x, y, r);
-      gr.addColorStop(0, 'rgba(40,40,70,0.16)'); gr.addColorStop(1, 'rgba(40,40,70,0)');
+      gr.addColorStop(0, 'rgba(40,40,70,0.1)'); gr.addColorStop(1, 'rgba(40,40,70,0)');
       g.fillStyle = gr; g.fillRect(0, 0, 400, 200);
     }
     return c;
@@ -83,14 +83,27 @@ export class Renderer {
     if (key !== this.terrKey) {
       const prevMods = this.prevMods || {};
       const changed = Object.keys(s.mods).filter(k => prevMods[k] !== s.mods[k]);
-      if (!this.terrKey || changed.length > 12 || s.seed !== this.seed) renderTerrain(m, this.terrain);
+      this.changedTiles = changed.map(Number);
+      if (!this.terrKey || changed.length > 12 || s.seed !== this.seed) { renderTerrain(m, this.terrain); this.terrFull = true; }
       else for (const k of changed) rerenderRegion(m, this.terrain, (+k) % N, Math.floor(+k / N), 1);
       this.prevMods = { ...s.mods }; this.terrKey = key; this.seed = s.seed;
       this.H = cornerHeights(m);
       this.water = waterTiles(m);
     }
+    // which buildings changed since the last refresh? only their neighbourhood needs repainting
+    const cur = new Map(s.b.map(b => [b.id, b]));
+    let rects = null;
+    if (this.prevB && !this.terrFull) {
+      rects = [];
+      const add = b => { const sz = BUILDINGS[b.k].size; const a = iso(b.x - 1.5, b.y + sz + 1.5), c = iso(b.x + sz + 1.5, b.y - 1.5), t = iso(b.x - 1.5, b.y - 1.5), u = iso(b.x + sz + 1.5, b.y + sz + 1.5); rects.push({ x0: a.x, x1: c.x, y0: t.y - 260, y1: u.y + 40 }); };
+      for (const [id, b] of cur) if (!this.prevB.has(id)) add(b);
+      for (const [id, b] of this.prevB) if (!cur.has(id)) add(b);
+      for (const k of this.changedTiles || []) add({ k: 'hut', x: k % N, y: Math.floor(k / N) });
+    }
+    this.prevB = cur; this.changedTiles = []; this.terrFull = false;
     this.buildGround();
     this.buildObjects();
+    this.invalidate(rects);
     this.mapVer = v;
   }
 
@@ -248,39 +261,11 @@ export class Renderer {
     const z = this.cam.z * this.dpr;
     g.setTransform(z, 0, 0, z, W / 2 - this.cam.x * z, Hh / 2 - this.cam.y * z);
     g.imageSmoothingEnabled = true;
-    g.drawImage(this.ground, 0, 0);
-    // water shimmer
-    const tt = now / 1000;
-    g.strokeStyle = 'rgba(255,250,230,0.35)'; g.lineWidth = 1.2;
-    g.beginPath();
-    for (const [x, y] of this.water) {
-      const ph = hash2(x, y, 9) * 6.28;
-      const k = Math.sin(tt * 1.3 + ph);
-      if (k < 0.3) continue;
-      const p = iso(x + 0.5 + Math.sin(tt * 0.5 + ph) * 0.2, y + 0.5 + ((tt * 0.12 + hash2(y, x, 1)) % 1 - 0.5) * 0.8, -0.1);
-      g.moveTo(p.x - 4, p.y); g.lineTo(p.x + 4, p.y + 2);
-    }
-    g.stroke();
-    // objects + walkers, depth sorted
     const view = this.viewRect();
-    const list = this.objs.slice();
-    const m = mapOf(s);
-    for (const w of this.walkers) {
-      const ix = clamp(Math.floor(w.x), 0, N - 1), iy = clamp(Math.floor(w.y), 0, N - 1);
-      const p = this.gp(w.x, w.y);
-      list.push({ d: w.x + w.y, walker: w, x: p[0], y: p[1] });
-      void ix; void iy; void m;
-    }
-    list.sort((a, b) => a.d - b.d);
-    const inv = 1 / S;
-    for (const o of list) {
-      if (o.x < view.x0 - 200 || o.x > view.x1 + 200 || o.y < view.y0 - 60 || o.y > view.y1 + 260) continue;
-      if (o.walker) { person(g, o.x, o.y, o.walker.c); continue; }
-      const sp = o.sp;
-      if (o.b && this.fadeIds && this.fadeIds.has(o.b.id)) g.globalAlpha = 0.25;
-      g.drawImage(sp.cv, o.x - sp.ax, o.y - sp.ay, sp.cv.width * inv, sp.cv.height * inv);
-      g.globalAlpha = 1;
-    }
+    this.drawChunks(g, view);
+    const tt = now / 1000;
+    this.drawWater(g, tt);
+    for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
     // smoke
     for (const q of this.smoke) { g.fillStyle = `rgba(220,215,205,${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
     // ghost / selection
@@ -330,6 +315,72 @@ export class Renderer {
       g.globalCompositeOperation = 'source-over';
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  drawWater(g, tt) {
+    // shimmer only where the cache cannot hold it (it is animated); drawn under objects when not cached
+    g.strokeStyle = 'rgba(255,250,230,0.35)'; g.lineWidth = 1.2;
+    g.beginPath();
+    for (const [x, y] of this.water) {
+      const ph = hash2(x, y, 9) * 6.28;
+      if (Math.sin(tt * 1.3 + ph) < 0.3) continue;
+      const p = iso(x + 0.5 + Math.sin(tt * 0.5 + ph) * 0.2, y + 0.5 + ((tt * 0.12 + hash2(y, x, 1)) % 1 - 0.5) * 0.8, -0.1);
+      g.moveTo(p.x - 4, p.y); g.lineTo(p.x + 4, p.y + 2);
+    }
+    g.stroke();
+  }
+
+  // Static scene (ground + trees + buildings) baked into 512px chunks per zoom bucket; LRU; partial invalidation.
+  drawChunks(g, view) {
+    const want = this.cam.z * this.dpr;
+    const B = [0.5, 0.75, 1, 1.5, 2, 2.6, 3.4];
+    const sc = B.find(b => b >= want * 0.92) || 3.4;
+    const CH = 512, cw = CH / sc;
+    if (!this.chunks) this.chunks = new Map();
+    const cx0 = Math.max(0, Math.floor(view.x0 / cw)), cy0 = Math.max(0, Math.floor(view.y0 / cw));
+    const cx1 = Math.min(Math.floor(WORLD_W / cw), Math.floor(view.x1 / cw)), cy1 = Math.min(Math.floor(WORLD_H / cw), Math.floor(view.y1 / cw));
+    this.tick = (this.tick || 0) + 1;
+    let built = 0;
+    for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
+      const key = sc + ':' + cx + ':' + cy;
+      let c = this.chunks.get(key);
+      if (!c) {
+        // fall back to a coarser chunk while new ones are being painted (keeps frames smooth)
+        if (built >= 3) { this.drawFallback(g, cx * cw, cy * cw, cw); continue; }
+        c = this.paintChunk(sc, cx, cy, CH, cw); this.chunks.set(key, c); built++;
+      }
+      c.used = this.tick;
+      g.drawImage(c.cv, cx * cw - 1 / sc, cy * cw - 1 / sc, cw + 2 / sc, cw + 2 / sc);
+    }
+    if (this.chunks.size > 48) {
+      const old = [...this.chunks.entries()].sort((a, b) => a[1].used - b[1].used).slice(0, this.chunks.size - 40);
+      for (const [k, c] of old) { this.pool = this.pool || []; this.pool.push(c.cv); this.chunks.delete(k); }
+    }
+  }
+  drawFallback(g, x, y, cw) { g.drawImage(this.ground, x, y, cw, cw, x, y, cw, cw); }
+  paintChunk(sc, cx, cy, CH, cw) {
+    const cv = (this.pool && this.pool.pop()) || makeCanvas(CH + 2, CH + 2);
+    const g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CH + 2, CH + 2);
+    const ox = cx * cw - 1 / sc, oy = cy * cw - 1 / sc;
+    g.setTransform(sc, 0, 0, sc, -ox * sc, -oy * sc);
+    g.drawImage(this.ground, ox, oy, cw + 2 / sc, cw + 2 / sc, ox, oy, cw + 2 / sc, cw + 2 / sc);
+    const inv = 1 / S, x1 = ox + cw + 2 / sc, y1 = oy + cw + 2 / sc;
+    for (const o of this.objs) {
+      const l = o.x - o.sp.ax, t = o.y - o.sp.ay;
+      if (l > x1 || t > y1 || l + o.sp.w < ox || t + o.sp.h < oy) continue;
+      g.drawImage(o.sp.cv, l, t, o.sp.cv.width * inv, o.sp.cv.height * inv);
+    }
+    return { cv, used: 0 };
+  }
+  invalidate(rects) {
+    if (!this.chunks) return;
+    if (!rects) { for (const c of this.chunks.values()) (this.pool = this.pool || []).push(c.cv); this.chunks.clear(); return; }
+    for (const [k, c] of this.chunks) {
+      const [sc, cx, cy] = k.split(':').map(Number), cw = 512 / sc;
+      const x0 = cx * cw, y0 = cy * cw;
+      if (rects.some(r => r.x0 < x0 + cw && r.x1 > x0 && r.y0 < y0 + cw && r.y1 > y0)) { (this.pool = this.pool || []).push(c.cv); this.chunks.delete(k); }
+    }
   }
 
   viewRect() {
