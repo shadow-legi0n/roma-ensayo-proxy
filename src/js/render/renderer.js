@@ -17,7 +17,7 @@ export class Renderer {
     this.ground = makeCanvas(WORLD_W, WORLD_H);
     this.cam = { x: WORLD_W / 2, y: WORLD_H / 2, z: 0.8 };
     this.s = null; this.mapVer = -1; this.terrVer = ''; this.objs = []; this.walkers = []; this.smoke = [];
-    this.ghost = null; this.hover = null; this.selected = null;
+    this.ghost = null; this.hover = null; this.selected = null; this.born = new Map(); this.floaters = [];
     this.tod = 0.3; this.dayLen = 300; this.autoDay = true;
     this.glow = this.makeGlow();
     this.cloud = this.makeCloud();
@@ -96,7 +96,7 @@ export class Renderer {
     if (this.prevB && !this.terrFull) {
       rects = [];
       const add = b => { const sz = BUILDINGS[b.k].size; const a = iso(b.x - 1.5, b.y + sz + 1.5), c = iso(b.x + sz + 1.5, b.y - 1.5), t = iso(b.x - 1.5, b.y - 1.5), u = iso(b.x + sz + 1.5, b.y + sz + 1.5); rects.push({ x0: a.x, x1: c.x, y0: t.y - 260, y1: u.y + 40 }); };
-      for (const [id, b] of cur) if (!this.prevB.has(id)) add(b);
+      for (const [id, b] of cur) if (!this.prevB.has(id)) { add(b); this.born.set(id, performance.now()); this.dust(b); }
       for (const [id, b] of this.prevB) if (!cur.has(id)) add(b);
       for (const k of this.changedTiles || []) add({ k: 'hut', x: k % N, y: Math.floor(k / N) });
     }
@@ -176,7 +176,7 @@ export class Renderer {
       const p = iso(b.x, b.y, e);
       const mask = LINE[b.k] ? this.mask(b) : 0;
       const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : (b.id * 7) % 6;
-      objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant, mask), x: p.x, y: p.y, b, e });
+      objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant, mask), x: p.x, y: p.y, b, e, anim: this.born.has(b.id) });
     }
     objs.sort((a, b) => a.d - b.d);
     this.objs = objs;
@@ -220,7 +220,7 @@ export class Renderer {
       const p = iso(h.x + 0.5, h.y + 0.5, tileElev(m, h.x, h.y));
       this.smoke.push({ x: p.x, y: p.y - top, a: 0.5, r: 2, vx: 4 + Math.random() * 3 });
     }
-    for (const q of this.smoke) { q.y -= 9 * dt; q.x += q.vx * dt; q.r += 3 * dt; q.a -= 0.12 * dt; }
+    for (const q of this.smoke) { q.y -= (q.col ? 4 : 9) * dt; q.x += q.vx * dt; q.r += 3 * dt; q.a -= (q.col ? 0.6 : 0.12) * dt; if (q.col) q.vx *= 0.95; }
     this.smoke = this.smoke.filter(q => q.a > 0);
     void night;
   }
@@ -267,8 +267,10 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
+    this.drawBirths(g, now);
+    this.drawFloaters(g, dt, view);
     // smoke
-    for (const q of this.smoke) { g.fillStyle = `rgba(220,215,205,${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
+    for (const q of this.smoke) { g.fillStyle = `rgba(${q.col || '220,215,205'},${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
     // ghost / selection
     this.drawOverlay(g);
     // cloud shadows, clipped to the land
@@ -316,6 +318,51 @@ export class Renderer {
       g.globalCompositeOperation = 'source-over';
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  dust(b) {
+    const sz = BUILDINGS[b.k].size, m = mapOf(this.s);
+    for (let i = 0; i < 8 + sz * 4; i++) {
+      const p = iso(b.x + Math.random() * sz, b.y + Math.random() * sz, tileElev(m, b.x, b.y, sz));
+      this.smoke.push({ x: p.x, y: p.y, a: 0.55, r: 3 + Math.random() * 3, vx: (Math.random() - 0.5) * 30, col: '200,175,130' });
+    }
+  }
+  drawBirths(g, now) {
+    if (!this.born.size) return;
+    const inv = 1 / S, done = [];
+    for (const o of this.objs) {
+      if (!o.anim) continue;
+      const t0 = this.born.get(o.b.id);
+      const f = t0 === undefined ? 1 : Math.min(1, (now - t0) / 650);
+      if (f >= 1) { done.push(o); continue; }
+      const k = 1 + 2.2 * Math.pow(f - 1, 3) + 1.2 * Math.pow(f - 1, 2); // ease-out-back
+      g.save(); g.translate(o.x, o.y); g.scale(1, Math.max(0.05, k)); g.globalAlpha = Math.min(1, f * 2);
+      g.drawImage(o.sp.cv, -o.sp.ax, -o.sp.ay, o.sp.cv.width * inv, o.sp.cv.height * inv);
+      g.restore();
+    }
+    if (done.length) {
+      const rects = [];
+      for (const o of done) { o.anim = false; this.born.delete(o.b.id); rects.push({ x0: o.x - o.sp.ax, x1: o.x - o.sp.ax + o.sp.w, y0: o.y - o.sp.ay, y1: o.y - o.sp.ay + o.sp.h }); }
+      this.invalidate(rects);
+    }
+  }
+  drawFloaters(g, dt, view) {
+    const s = this.s;
+    if (this.cam.z > 0.65 && this.works && this.works.length && Math.random() < dt * 1.6) {
+      const b = this.works[Math.floor(Math.random() * this.works.length)];
+      const B = BUILDINGS[b.k];
+      if (B.prod) {
+        const r = Object.keys(B.prod)[0];
+        const p = iso(b.x + B.size / 2, b.y + B.size / 2, tileElev(mapOf(s), b.x, b.y, B.size));
+        if (p.x > view.x0 && p.x < view.x1 && p.y > view.y0 && p.y < view.y1) this.floaters.push({ x: p.x, y: p.y - 30, r, t: 0 });
+      }
+    }
+    for (const f of this.floaters) {
+      f.t += dt;
+      const a = f.t < 0.3 ? f.t / 0.3 : Math.max(0, 1 - (f.t - 0.3) / 1.4);
+      g.globalAlpha = a; resIcon(g, f.r, f.x, f.y - f.t * 18); g.globalAlpha = 1;
+    }
+    this.floaters = this.floaters.filter(f => f.t < 1.7);
   }
 
   drawWater(g, tt) {
@@ -368,6 +415,7 @@ export class Renderer {
     g.drawImage(this.ground, ox, oy, cw + 2 / sc, cw + 2 / sc, ox, oy, cw + 2 / sc, cw + 2 / sc);
     const inv = 1 / S, x1 = ox + cw + 2 / sc, y1 = oy + cw + 2 / sc;
     for (const o of this.objs) {
+      if (o.anim) continue;
       const l = o.x - o.sp.ax, t = o.y - o.sp.ay;
       if (l > x1 || t > y1 || l + o.sp.w < ox || t + o.sp.h < oy) continue;
       g.drawImage(o.sp.cv, l, t, o.sp.cv.width * inv, o.sp.cv.height * inv);
@@ -418,4 +466,14 @@ export class Renderer {
     }
     if (this.hover && !gh) diamond(this.hover.x, this.hover.y, 1, 'rgba(255,255,255,0.08)', 'rgba(255,250,230,0.5)');
   }
+}
+
+function resIcon(g, r, x, y) {
+  g.save(); g.translate(x, y);
+  g.fillStyle = 'rgba(30,20,10,0.45)'; g.beginPath(); g.arc(0, 0, 7.5, 0, 7); g.fill();
+  if (r === 'food') { g.fillStyle = '#e8c050'; for (let i = -1; i <= 1; i++) { g.beginPath(); g.ellipse(i * 2.6, -1, 1.6, 3.6, i * 0.4, 0, 7); g.fill(); } g.strokeStyle = '#9a7426'; g.beginPath(); g.moveTo(0, 1); g.lineTo(0, 6); g.stroke(); }
+  else if (r === 'wood') { g.fillStyle = '#8a5a33'; g.fillRect(-5, -2.5, 9, 5); g.fillStyle = '#e0bc88'; g.beginPath(); g.ellipse(4, 0, 2, 2.5, 0, 0, 7); g.fill(); }
+  else if (r === 'stone') { g.fillStyle = '#d0b483'; g.beginPath(); g.moveTo(-5, 3); g.lineTo(-3, -3); g.lineTo(3, -4); g.lineTo(5, 3); g.fill(); }
+  else { g.fillStyle = '#f0c850'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill(); g.strokeStyle = '#9a7426'; g.stroke(); }
+  g.restore();
 }

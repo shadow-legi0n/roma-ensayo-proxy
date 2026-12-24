@@ -97,6 +97,7 @@ class Game {
     this.cat = 'house'; this.tool = null;
     this.speed = 1;
     this.renderPalette(); this.updateHUD(true);
+    $('#goals').classList.toggle('mini', innerWidth < 760 && !fresh);
     this.save();
     if (fresh) this.showWelcome();
   }
@@ -229,6 +230,7 @@ class Game {
           return `<div class="goal ${q.done ? 'done' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('advance')} ${L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
+        g.querySelector('h3').onclick = () => g.classList.toggle('mini');
         g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
       }
       const hint = g.querySelector('.hint');

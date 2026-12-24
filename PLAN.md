@@ -19,17 +19,18 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 0 (WOOD, I Founding) · doing: ./ship, scaffold, core sim + renderer · next: huts/farms/resources, autosave, Pages deploy
+Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 4 (03:05 UTC), CHRONICLE, rest
 
 ## Visit 0 works (biggest first)
-- [ ] Painterly isometric terrain: Seven Hills, Tiber, warm light, day/night
-- [ ] Build huts, farms, woodcutters, quarries; food/wood/stone/pop economy
-- [ ] Title screen: New city / Continue / Demo cities / Tour (?demo)
-- [ ] Autosave + load (versioned, migratable)
-- [ ] Sound & music made in code (WebAudio)
-- [ ] ES/EN, history tooltips with real dates
-- [ ] Pages workflow, service worker (offline, never stale)
-- [ ] Unit tests (sim) + e2e (raises a city through all ages)
+- [x] Painterly isometric terrain: Seven Hills, Tiber, warm light, day/night
+- [x] Huts, farms, woodcutters, quarries, shrine, well; food/wood/stone/pop economy
+- [x] Title: Continue / New / Ready-made cities / Tour (?demo)
+- [x] Autosave + load (versioned, frozen fixture)
+- [x] Music & sound in code; ES/EN; history tooltips with dates
+- [x] Pages workflow, service worker; unit tests + e2e through all ages
+- [x] 60 fps (chunk cache); construction animation; floaters; goal hints; mobile layout
+- [ ] Keyboard shortcuts; placement bonus preview (forest/rock %)
+- [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Backlog
 - I Founding: Romulus & Remus intro, she-wolf, flood events of Tiber
