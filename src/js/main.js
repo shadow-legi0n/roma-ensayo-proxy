@@ -12,6 +12,11 @@ import { t, L, getLang, setLang, fmtYear } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
 
 const $ = s => document.querySelector(s);
+// Storage that survives private mode and sandboxed frames.
+const STORE = (() => {
+  try { const s = window.localStorage; s.setItem('roma.t', '1'); s.removeItem('roma.t'); return s; }
+  catch { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; }
+})();
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
 const ICON = {
   food: '<svg viewBox="0 0 24 24"><path d="M12 22V8" stroke="#8a6a2a" stroke-width="1.6"/><g fill="#e2b84e" stroke="#9a7426" stroke-width=".6"><ellipse cx="9" cy="7" rx="2" ry="3.4" transform="rotate(-25 9 7)"/><ellipse cx="15" cy="7" rx="2" ry="3.4" transform="rotate(25 15 7)"/><ellipse cx="9" cy="12" rx="2" ry="3.4" transform="rotate(-25 9 12)"/><ellipse cx="15" cy="12" rx="2" ry="3.4" transform="rotate(25 15 12)"/><ellipse cx="12" cy="4" rx="1.8" ry="3"/></g></svg>',
@@ -52,7 +57,7 @@ class Game {
     this.s = this.titleCity; this.r.setState(this.s); this.r.autoDay = true;
     this.r.fitAll(); this.r.cam.z *= 1.6; this.r.centerOn(24, 24);
     const el = $('#title'); el.hidden = false;
-    const saved = loadFrom(localStorage);
+    const saved = loadFrom(STORE);
     if (sub === 'ages') {
       el.innerHTML = `${LAUREL}<h1>ROMA</h1><div class="tag">${t('demos')}</div><div class="ages">${AGES.map((a, i) => `<button data-age="${i}"><b>${ROMAN[i]}</b>${L(a.name)}</button>`).join('')}<button data-back>${t('back')}</button></div>`;
       el.querySelectorAll('[data-age]').forEach(b => b.onclick = () => this.playDemo(+b.dataset.age));
@@ -69,7 +74,7 @@ class Game {
       el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
         this.audio.start(); this.audio.play('click');
         const a = b.dataset.a;
-        if (a === 'cont') this.startGame(loadFrom(localStorage));
+        if (a === 'cont') this.startGame(loadFrom(STORE));
         if (a === 'new') { if (!saved || confirm(t('newCityConfirm'))) this.startGame(null); }
         if (a === 'tour') this.startTour();
         if (a === 'ages') this.showTitle('ages');
@@ -80,7 +85,7 @@ class Game {
   }
 
   playDemo(age) {
-    const saved = loadFrom(localStorage);
+    const saved = loadFrom(STORE);
     if (saved && !confirm(t('newCityConfirm'))) return;
     this.startGame(planCity(age));
   }
@@ -133,7 +138,7 @@ class Game {
       <div class="btns"><button data-a="next">${t('next')} ›</button><button data-a="play">${t('playThis')}</button><button data-a="exit">${t('exitTour')}</button></div>
       <div class="dots">${AGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
     el.querySelector('[data-a=next]').onclick = () => { this.audio.start(); this.nextTour(); };
-    el.querySelector('[data-a=play]').onclick = () => { const saved = loadFrom(localStorage); if (!saved || confirm(t('newCityConfirm'))) this.startGame(deserialize(serialize(this.s))); };
+    el.querySelector('[data-a=play]').onclick = () => { const saved = loadFrom(STORE); if (!saved || confirm(t('newCityConfirm'))) this.startGame(deserialize(serialize(this.s))); };
     el.querySelector('[data-a=exit]').onclick = () => { history.replaceState(null, '', location.pathname); this.showTitle(); };
     // camera path: sweep from the Palatine across the city
     const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[19, 24, 1.3], [26, 22, 0.9]], [[22, 23, 1.2], [36, 21, 0.8]], [[12, 32, 1.1], [18, 15, 0.8]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[24, 24, 0.7], [24, 24, 0.5]]];
@@ -153,13 +158,14 @@ class Game {
     document.documentElement.lang = getLang();
     $('#res').innerHTML = ['food', 'wood', 'stone', 'gold', 'pop', 'happy'].map(k => `<div class="chip" id="r-${k}" data-tip="res:${k}">${ICON[k]}<span class="v">0</span><span class="rate"></span></div>`).join('');
     $('#controls').innerHTML = `<button class="ib" data-sp="0" title="${t('paused')}">❚❚</button><button class="ib" data-sp="1">▶</button><button class="ib" data-sp="2">▶▶</button><button class="ib" data-sp="4">▶▶▶</button>
-      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-help" title="?">?</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
+      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-annals" title="${t('annals')}"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="ib" id="b-help" title="?">?</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
     $('#controls').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { this.speed = +b.dataset.sp; this.updateHUD(true); this.audio.play('click'); });
     $('#b-music').onclick = () => { this.audio.setMusic(!this.audio.musicOn); this.updateHUD(true); };
     $('#b-snd').onclick = () => { this.audio.setOn(!this.audio.on); this.updateHUD(true); };
     $('#b-lang').onclick = () => { setLang(getLang() === 'es' ? 'en' : 'es'); this.buildStaticUI(); this.renderPalette(); this.updateHUD(true); };
     $('#b-menu').onclick = () => { this.save(); this.toast(t('saved')); this.showTitle(); };
     $('#b-help').onclick = () => this.showHelp();
+    $('#b-annals').onclick = () => this.showAnnals();
     $('#help').textContent = t('help');
     this.iconCache = this.iconCache || {};
   }
@@ -264,6 +270,20 @@ class Game {
     }
     document.querySelectorAll('#tools .tool').forEach(b => { b.classList.toggle('poor', !canAfford(s, b.dataset.k)); b.classList.toggle('hint', b.dataset.k === hintK && this.tool !== hintK); });
     document.querySelectorAll('#cats button').forEach(b => b.classList.toggle('hint', !!hintK && b.dataset.c === BUILDINGS[hintK].cat && this.cat !== b.dataset.c));
+  }
+
+  annalText(a) {
+    if (a.key === 'founded') return t('an.founded');
+    if (a.key === 'age') return t('an.age', { age: L(AGES[a.args.age].name) });
+    if (a.key === 'first') return t('an.first', { b: L(BUILDINGS[a.args.k].name) });
+    if (a.key === 'pop') return t('an.pop', { n: a.args.n });
+    if (a.key === 'event') { const e = eventById(a.args.id); return e ? `${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}` : ''; }
+    return '';
+  }
+  showAnnals() {
+    const list = (this.s.annals || []).slice().reverse();
+    this.modal(`<h2>${t('annals')}</h2><div class="date">${t('annalsSub')}</div><div class="annals">${list.map(a => `<div><b>${fmtYear(a.y)}</b><span>${this.annalText(a)}</span></div>`).join('')}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`,
+      card => card.querySelector('.go').onclick = () => this.closeModal());
   }
 
   showHelp() {
@@ -530,7 +550,7 @@ class Game {
   cheatGoals() { topUp(this.s); this.updateHUD(true); }
   debugBuild(k, x, y) { return build(this.s, k, x, y); }
 
-  save() { if (this.mode === 'play' && this.s) { saveTo(localStorage, this.s); this.lastSave = performance.now(); } }
+  save() { if (this.mode === 'play' && this.s) { saveTo(STORE, this.s); this.lastSave = performance.now(); } }
 
   // ---------------------------------------------------------------- loop
   loop(now) {

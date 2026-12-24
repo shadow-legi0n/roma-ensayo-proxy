@@ -151,3 +151,7 @@ button { font-family: var(--serif); cursor: pointer; }
 #prologue .cap.in { animation: capin 4.2s ease-in-out forwards; }
 @keyframes capin { 0% { opacity: 0; transform: translate(-50%, 8px); } 12%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
 #prologue .skip { position: absolute; right: 18px; top: 16px; background: #1d120bcc; color: #f0c890; border: 1px solid #e6a86c; border-radius: 8px; padding: 7px 14px; font-size: 15px; }
+
+.annals { max-height: 50vh; overflow: auto; border-top: 1px solid #b8943f66; border-bottom: 1px solid #b8943f66; margin: 8px 0; }
+.annals div { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 5px 2px; border-bottom: 1px dotted #b8943f44; font-size: 15px; }
+.annals b { color: #7a1f19; }

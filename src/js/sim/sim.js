@@ -25,6 +25,7 @@ export function newGame(seed = 753) {
   const fic = nearestFree(s, 'ficus', Math.floor(p.x - 6), Math.floor(p.y), 6, (x, y) => mapOf(s).terr[idx(x, y)] === T.SAND || mapOf(s).terr[idx(x, y)] === T.MEADOW);
   if (fic) build(s, 'ficus', fic.x, fic.y, { free: true });
   void m;
+  annal(s, 'founded');
   push(s, 'welcome');
   return s;
 }
@@ -53,6 +54,11 @@ function occupy(d, b, val) {
 export function push(s, key, args = {}) {
   s.feed.push({ t: s.t, key, args });
   if (s.feed.length > 60) s.feed.splice(0, s.feed.length - 60);
+}
+
+export function annal(s, key, args = {}) {
+  (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key, args });
+  if (s.annals.length > 400) s.annals.splice(1, s.annals.length - 400);
 }
 
 export function rand(s) {
@@ -140,6 +146,10 @@ export function build(s, k, x, y, opt = {}) {
   occupy(d, b, b.id);
   s.log.push([Math.round(s.t), 'b', k, x, y]);
   s.stats.built++;
+  if (!opt.free || s.t > 0) {
+    s.stats.first = s.stats.first || {};
+    if (!s.stats.first[k] && !['road', 'wall', 'aqueduct', 'hut', 'farm', 'woodcutter'].includes(k)) { s.stats.first[k] = 1; annal(s, 'first', { k }); }
+  }
   if (k === 'cloaca') drainMarsh(s, x, y);
   d.ver++;
   return { ok: true, b };
@@ -266,6 +276,7 @@ export function step(s, dt) {
     s.pop = Math.min(e.housing, s.pop + g);
   } else if (s.pop > e.housing) s.pop = Math.max(e.housing, s.pop - 0.5 * dt);
   if (s.happy < 20) s.pop = Math.max(2, s.pop - 0.1 * dt);
+  for (const m of [50, 100, 250, 500, 1000]) if (s.pop >= m && !(s.stats.popM >= m)) { s.stats.popM = m; annal(s, 'pop', { n: m }); }
   // Year advances with progress toward the next age.
   const A = AGES[s.age];
   const p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
@@ -298,5 +309,6 @@ export function advanceAge(s) {
   s.log.push([Math.round(s.t), 'a', s.age, 0, 0]);
   if (s.age === 6) s.flags.legacyAt = s.t;
   push(s, 'newAge', { age: s.age });
+  annal(s, 'age', { age: s.age });
   return true;
 }

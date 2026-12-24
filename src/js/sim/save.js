@@ -33,6 +33,7 @@ export function deserialize(json) {
   o.ev = o.ev || { next: 60, pending: null, seen: {} };
   o.ev.seen = o.ev.seen || {};
   o.yearF = o.yearF || 0;
+  o.annals = o.annals || [];
   o.rng = o.rng || 12345;
   o.b = o.b.filter(b => BUILDINGS[b.k]);
   o.nextId = Math.max(o.nextId || 1, ...o.b.map(b => b.id + 1), 1);

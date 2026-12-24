@@ -104,6 +104,7 @@ export function chooseEvent(s, i) {
   s.ev.last = e.id;
   s.ev.pending = null;
   s.feed.push({ t: s.t, key: 'eventDone', args: { id: e.id, i } });
+  (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'event', args: { id: e.id, i } });
   return true;
 }
 
