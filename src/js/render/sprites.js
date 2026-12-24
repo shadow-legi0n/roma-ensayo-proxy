@@ -171,22 +171,40 @@ const DRAW = {
   },
 
   wall(g, sz, v, m) {
-    const col = C.tuff, h = 17;
-    const arm = (dir) => {
-      if (dir === 0) box(g, 0.5, 0.36, 1.0, 0.64, 0, h, col);
-      if (dir === 1) box(g, 0.36, 0.5, 0.64, 1.0, 0, h, col);
-      if (dir === 2) box(g, 0.0, 0.36, 0.5, 0.64, 0, h, col);
-      if (dir === 3) box(g, 0.36, 0.0, 0.64, 0.5, 0, h, col);
+    // v = 1 marks a tower; otherwise a continuous curtain wall following the neighbours
+    const col = C.tuff, h = 16, t0 = 0.36, t1 = 0.64;
+    const straight = m === 5 || m === 10;
+    const tower = v === 1 || !straight;
+    const arm = dir => {
+      if (dir === 0) box(g, 0.5, t0, 1.0, t1, 0, h, col);
+      if (dir === 1) box(g, t0, 0.5, t1, 1.0, 0, h, col);
+      if (dir === 2) box(g, 0.0, t0, 0.5, t1, 0, h, col);
+      if (dir === 3) box(g, t0, 0.0, t1, 0.5, 0, h, col);
     };
-    shadow(g, 1, 0.6);
-    if (m & 8) arm(3); if (m & 4) arm(2);
-    box(g, 0.3, 0.3, 0.7, 0.7, 0, h + 5, col);
-    // merlons on the tower
-    for (const [u, w] of [[0.3, 0.38], [0.48, 0.56], [0.62, 0.7]]) box(g, u, 0.62, w, 0.7, h + 5, 4, col);
-    if (m & 1) arm(0); if (m & 2) arm(1);
-    // block courses
-    g.strokeStyle = 'rgba(90,70,40,0.35)'; g.lineWidth = 0.6;
-    for (let z = 4; z < h; z += 4.5) { const a = P(0.3, 0.7, z), b = P(0.7, 0.7, z); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
+    const merlons = (u0, v0, u1, v1, z) => {
+      const along = (u1 - u0) > (v1 - v0);
+      for (let k = 0; k < 3; k++) {
+        const f = k / 3;
+        if (along) box(g, u0 + (u1 - u0) * f, v1 - 0.08, u0 + (u1 - u0) * (f + 0.17), v1, z, 3.5, col, { edge: null });
+        else box(g, u1 - 0.08, v0 + (v1 - v0) * f, u1, v0 + (v1 - v0) * (f + 0.17), z, 3.5, col, { edge: null });
+      }
+    };
+    shadow(g, 1, 0.5);
+    if (m & 8) { arm(3); merlons(t0, 0, t1, 0.5, h); }
+    if (m & 4) { arm(2); merlons(0, t0, 0.5, t1, h); }
+    if (tower) {
+      box(g, 0.28, 0.28, 0.72, 0.72, 0, h + 8, col);
+      for (const [u, w] of [[0.28, 0.38], [0.47, 0.57], [0.62, 0.72]]) box(g, u, 0.64, w, 0.72, h + 8, 4, col);
+      for (const [q, w] of [[0.28, 0.38], [0.47, 0.57]]) box(g, 0.64, q, 0.72, w, h + 8, 4, col);
+      faceL(g, 0.46, 0.54, 0.72, h - 2, h + 4, 'rgba(40,30,20,0.7)');
+    } else {
+      box(g, m === 5 ? 0.3 : t0, m === 5 ? t0 : 0.3, m === 5 ? 0.7 : t1, m === 5 ? t1 : 0.7, 0, h, col);
+    }
+    if (m & 1) { arm(0); merlons(0.5, t0, 1, t1, h); }
+    if (m & 2) { arm(1); merlons(t0, 0.5, t1, 1, h); }
+    if (!m) box(g, 0.3, 0.3, 0.7, 0.7, 0, h, col);
+    g.strokeStyle = 'rgba(90,70,40,0.3)'; g.lineWidth = 0.6;
+    for (let z = 4; z < h; z += 4.5) { const a = P(t0, t1, z), b = P(t1, t1, z); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
   },
 
   domus(g, sz, v) {

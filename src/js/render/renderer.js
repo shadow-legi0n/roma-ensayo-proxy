@@ -175,7 +175,8 @@ export class Renderer {
       const e = tileElev(m, b.x, b.y, sz);
       const p = iso(b.x, b.y, e);
       const mask = LINE[b.k] ? this.mask(b) : 0;
-      objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, (b.id * 7) % 6, mask), x: p.x, y: p.y, b, e });
+      const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : (b.id * 7) % 6;
+      objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant, mask), x: p.x, y: p.y, b, e });
     }
     objs.sort((a, b) => a.d - b.d);
     this.objs = objs;
@@ -305,9 +306,9 @@ export class Renderer {
       for (const o of this.objs) {
         if (!o.b) continue;
         const B = BUILDINGS[o.b.k];
-        if (!B.house && !B.amen && !B.jobs) continue;
+        if (B.line ? (o.b.k !== 'wall' || (o.b.x * 3 + o.b.y) % 5) : (!B.house && B.cat !== 'civic' && B.cat !== 'wonder' && o.b.k !== 'market' && o.b.k !== 'port' && o.b.k !== 'barracks')) continue;
         if (o.x < view.x0 - 100 || o.x > view.x1 + 100 || o.y < view.y0 - 100 || o.y > view.y1 + 100) continue;
-        const r = 18 + B.size * 14 + (hash2(o.b.id, 1, 1) * 6) + Math.sin(tt * 3 + o.b.id) * 1.5;
+        const r = (B.line ? 12 : 18 + B.size * 14) + (hash2(o.b.id, 1, 1) * 6) + Math.sin(tt * 3 + o.b.id) * 1.5;
         const c = iso(o.b.x + B.size / 2, o.b.y + B.size / 2, o.e);
         g.drawImage(this.glow, c.x - r, c.y - r * 0.7 - 6, r * 2, r * 1.4);
       }

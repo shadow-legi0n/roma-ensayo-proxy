@@ -91,7 +91,7 @@ button { font-family: var(--serif); cursor: pointer; }
 #modal .numeral { font-size: 64px; color: #a8322a; text-align: center; line-height: 1; margin-top: 4px; }
 
 /* Title */
-#title { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, #0000 30%, #1a0c0488 75%, #120802dd); text-align: center; }
+#title { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse 34% 40% at 50% 52%, #1a0c04aa, #1a0c0400 100%), radial-gradient(ellipse at center, #0000 45%, #1a0c0477 80%, #120802cc); text-align: center; }
 #title h1 { font-size: clamp(64px, 13vw, 150px); margin: 0; letter-spacing: 0.22em; padding-left: 0.22em; color: #f7e6b8; text-shadow: 0 3px 0 #7a1f19, 0 6px 26px #000c; font-weight: normal; }
 #title .sub { font-size: clamp(17px, 2.4vw, 24px); font-style: italic; color: #f3dfb0; text-shadow: 0 2px 8px #000; margin-top: -6px; }
 #title .tag { font-size: 16px; color: #ead6a8; margin: 6px 0 22px; text-shadow: 0 2px 6px #000; }
@@ -127,3 +127,8 @@ button { font-family: var(--serif); cursor: pointer; }
 }
 .ri svg { width: 13px; height: 13px; vertical-align: -2px; }
 .ri { font-style: normal; }
+
+.tool.hint { border-color: #ffe08a; animation: glow 0.9s infinite alternate; }
+.tool.hint::after { content: ""; position: absolute; left: 50%; top: 1px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #ffe08a; animation: bob 0.6s infinite alternate; }
+@keyframes bob { to { top: 5px; } }
+#cats button.hint { box-shadow: 0 0 0 1px #ffe08a; opacity: 1; }
