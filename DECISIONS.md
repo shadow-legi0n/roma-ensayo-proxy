@@ -8,3 +8,8 @@
 - Ages advance by meeting visible goals, then the player proclaims the new age (a ceremony moment). The year advances with progress through the age's historical span.
 - A `newcomer bot` test enforces the five-minute rule: it must reach Age II in ≤180 s of game time (currently ~56 s).
 - Service worker is network-first with cache fallback: offline works, and online is never stale.
+- Woodcutter is free: a newcomer who spends all timber on huts must never be stuck with no way to earn wood.
+- The hint system glows the tool the next goal needs, but switches to Woodcutter/Farm/Quarry when the matching resource is starving. A real-time UI bot (`e2e/newcomer.mjs`) that clicks only glowing buttons reached Age II in 83 s.
+- The founding legend plays as a 17-second black-figure prologue before a new city; skippable by click/Space/Esc, and `?noprologue` disables it for tests.
+- Landmarks (Lupercal, Ficus Ruminalis) are buildings with `age: 99` so the player cannot build or demolish them; they ride along in saves like any building.
+- Map generation is now frozen in spirit: later changes to terrain would shift land under old saves. Tweak only rendering, not `generateMap`, from here on.

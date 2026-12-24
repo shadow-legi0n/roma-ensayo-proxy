@@ -43,6 +43,31 @@ export const EVENTS = [
       { label: { en: 'Endow the order (−20 stone)', es: 'Dotar la orden (−20 piedra)' }, fx: { stone: -20, happy: 12 } },
       { label: { en: 'Not yet', es: 'Todavía no' }, fx: { happy: -3 } },
     ] },
+  { id: 'asylum', age: [0, 0], once: true, minPop: 8, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
+    title: { en: 'The Asylum of Romulus', es: 'El Asilo de Rómulo' },
+    text: { en: 'Between the two summits of the Capitoline, Romulus may open a sanctuary for outlaws and runaways, so the empty city fills with men.',
+            es: 'Entre las dos cumbres del Capitolio, Rómulo puede abrir un santuario para proscritos y fugitivos, y así llenar de hombres la ciudad vacía.' },
+    choices: [
+      { label: { en: 'Open the Asylum', es: 'Abrir el Asilo' }, fx: { pop: 6, happy: -6 } },
+      { label: { en: 'Keep the city for its founders', es: 'Reservar la ciudad a sus fundadores' }, fx: { happy: 5 } },
+    ] },
+  { id: 'spolia', age: [0, 1], once: true, minPop: 18, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
+    title: { en: 'The Spolia Opima', es: 'Los spolia opima' },
+    text: { en: 'Romulus has slain King Acron of Caenina in single combat. He may hang the armour on an oak for Jupiter Feretrius, the first temple of Rome.',
+            es: 'Rómulo ha matado en combate singular al rey Acrón de Caenina. Puede colgar su armadura en un roble para Júpiter Feretrio: el primer templo de Roma.' },
+    choices: [
+      { label: { en: 'Dedicate the spoils (−15 wood)', es: 'Consagrar los despojos (−15 madera)' }, fx: { wood: -15, happy: 10 } },
+      { label: { en: 'Melt the bronze for tools', es: 'Fundir el bronce para herramientas' }, fx: { stone: 15, happy: -3 } },
+    ] },
+  { id: 'veii', age: [0, 2], minPop: 25, date: { en: 'wars of 8th–5th c. BC; Veii fell 396 BC', es: 'guerras de los siglos VIII–V a. C.; Veyes cayó en el 396 a. C.' },
+    title: { en: 'War with Veii', es: 'Guerra con Veyes' },
+    text: { en: 'The Etruscan city of Veii, across the Tiber, raids the salt-beds at the river mouth.',
+            es: 'La ciudad etrusca de Veyes, al otro lado del Tíber, asalta las salinas de la desembocadura.' },
+    choices: [
+      { label: { en: 'March out (−5 citizens, +wood, +stone)', es: 'Salir a luchar (−5 ciudadanos, +madera, +piedra)' }, fx: { pop: -5, wood: 30, stone: 20 } },
+      { label: { en: 'Buy a truce (−30 food)', es: 'Comprar una tregua (−30 comida)' }, fx: { food: -30 } },
+      { label: { en: 'Hold the walls', es: 'Defender las murallas' }, fx: { food: -10, happy: -6 } },
+    ] },
 ];
 
 export function stepEvents(s, dt) {

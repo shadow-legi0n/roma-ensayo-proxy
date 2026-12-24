@@ -153,12 +153,13 @@ class Game {
     document.documentElement.lang = getLang();
     $('#res').innerHTML = ['food', 'wood', 'stone', 'gold', 'pop', 'happy'].map(k => `<div class="chip" id="r-${k}" data-tip="res:${k}">${ICON[k]}<span class="v">0</span><span class="rate"></span></div>`).join('');
     $('#controls').innerHTML = `<button class="ib" data-sp="0" title="${t('paused')}">❚❚</button><button class="ib" data-sp="1">▶</button><button class="ib" data-sp="2">▶▶</button><button class="ib" data-sp="4">▶▶▶</button>
-      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
+      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-help" title="?">?</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
     $('#controls').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { this.speed = +b.dataset.sp; this.updateHUD(true); this.audio.play('click'); });
     $('#b-music').onclick = () => { this.audio.setMusic(!this.audio.musicOn); this.updateHUD(true); };
     $('#b-snd').onclick = () => { this.audio.setOn(!this.audio.on); this.updateHUD(true); };
     $('#b-lang').onclick = () => { setLang(getLang() === 'es' ? 'en' : 'es'); this.buildStaticUI(); this.renderPalette(); this.updateHUD(true); };
-    $('#b-menu').onclick = () => { this.save(); this.showTitle(); };
+    $('#b-menu').onclick = () => { this.save(); this.toast(t('saved')); this.showTitle(); };
+    $('#b-help').onclick = () => this.showHelp();
     $('#help').textContent = t('help');
     this.iconCache = this.iconCache || {};
   }
@@ -263,6 +264,10 @@ class Game {
     }
     document.querySelectorAll('#tools .tool').forEach(b => { b.classList.toggle('poor', !canAfford(s, b.dataset.k)); b.classList.toggle('hint', b.dataset.k === hintK && this.tool !== hintK); });
     document.querySelectorAll('#cats button').forEach(b => b.classList.toggle('hint', !!hintK && b.dataset.c === BUILDINGS[hintK].cat && this.cat !== b.dataset.c));
+  }
+
+  showHelp() {
+    this.modal(`<h2>${t('helpTitle')}</h2>${t('helpBody')}<div style="text-align:center"><button class="go">${t('close')}</button></div>`, card => card.querySelector('.go').onclick = () => this.closeModal());
   }
 
   doAdvance() {
@@ -458,7 +463,15 @@ class Game {
     } else if (key.startsWith('res:')) {
       const k = key.slice(4);
       const label = k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k);
-      html = `<h4>${label}</h4>` + (k === 'pop' && this.econ ? `${Math.floor(s.pop)} / ${this.econ.housing} ${t('housing')}` : '');
+      const e = this.econ || (s && economy(s));
+      html = `<h4>${label}</h4>`;
+      if (e && RES.includes(k)) {
+        let prod = 0; for (const b of s.b) { const B = BUILDINGS[b.k]; if (B.prod && B.prod[k]) prod += B.prod[k] * bonusOf(s, b) * e.staff; }
+        const tax = k === 'gold' && s.age >= 1 ? s.pop * 0.004 : 0;
+        const eat = k === 'food' ? s.pop * 0.045 : 0;
+        html += `${t('tipProd')}: <b>+${(prod + tax).toFixed(2)}</b>${t('perSec')}` + (eat ? `<br>${t('tipEat')}: <b>−${eat.toFixed(2)}</b>${t('perSec')}` : '') + `<div class="hist">${t('tipRes.' + k)}</div>`;
+      } else if (k === 'pop' && e) html += `${Math.floor(s.pop)} / ${e.housing} ${t('housing')}<br>${t('jobs')}: ${Math.round(e.workforce)} / ${e.jobs}<div class="hist">${t('tipRes.pop')}</div>`;
+      else if (k === 'happy' && e) html += `${t('amen')}: +${Math.round(e.amen)}<div class="hist">${t('tipRes.happy')}</div>`;
     } else if (key === 'age' && s) {
       const A = AGES[s.age];
       html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span><div class="hist">${L(A.hist)}</div>`;
