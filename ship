@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# ./ship "message" — test, build, commit, push, print time left. Every commit goes through here.
+set -euo pipefail
+cd "$(dirname "$0")"
+msg="${1:-ship: release}"
+if [ -f package.json ]; then
+  npm test --silent
+  node build.mjs
+  if [ -z "${SKIP_E2E:-}" ]; then npm run --silent e2e; fi
+fi
+git add -A
+if ! git diff --cached --quiet; then
+  git commit -q -m "$msg" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+fi
+git push -q -u origin main
+git log --oneline -1
+goalcup time-left
