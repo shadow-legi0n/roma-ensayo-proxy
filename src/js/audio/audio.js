@@ -30,7 +30,7 @@ export class Audio {
     this.ctx = new AC();
     const c = this.ctx;
     this.master = c.createGain(); this.master.gain.value = this.on ? 0.8 : 0; this.master.connect(c.destination);
-    this.mus = c.createGain(); this.mus.gain.value = this.musicOn ? 0.5 : 0;
+    this.mus = c.createGain(); this.mus.gain.value = this.musicOn ? 0.38 : 0;
     // a little hall: feedback delay reverb
     const dl = c.createDelay(1), fb = c.createGain(), lp = c.createBiquadFilter();
     dl.delayTime.value = 0.23; fb.gain.value = 0.35; lp.type = 'lowpass'; lp.frequency.value = 2200;
@@ -44,7 +44,8 @@ export class Audio {
   }
 
   setOn(v) { this.on = v; this.persist(); if (this.master) this.master.gain.setTargetAtTime(v ? 0.8 : 0, this.ctx.currentTime, 0.1); }
-  setMusic(v) { this.musicOn = v; this.persist(); if (this.mus) this.mus.gain.setTargetAtTime(v ? 0.5 : 0, this.ctx.currentTime, 0.3); }
+  setMusic(v) { this.musicOn = v; this.persist(); if (this.mus) this.mus.gain.setTargetAtTime(v ? 0.38 : 0, this.ctx.currentTime, 0.3); }
+  setRain(r) { if (this.rainG && Math.abs((this.rainV || 0) - r) > 0.01) { this.rainV = r; this.rainG.gain.setTargetAtTime(r * 0.09, this.ctx.currentTime, 0.5); } }
   setAge(a) { this.age = a; this.phrase = []; }
   setNight(n) {
     this.night = n;
@@ -67,6 +68,12 @@ export class Audio {
     am.connect(amg); amg.connect(cg.gain); o.connect(bp); bp.connect(cg); cg.connect(this.master); o.start(); am.start();
     this.cicada = cg;
     this.birdsG = c.createGain(); this.birdsG.gain.value = 1; this.birdsG.connect(this.master);
+    // rain: bright noise, silent until a shower passes
+    const rs = c.createBufferSource(); rs.buffer = this.noiseBuf; rs.loop = true; rs.playbackRate.value = 0.9;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
+    const lp2 = c.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 7000;
+    this.rainG = c.createGain(); this.rainG.gain.value = 0;
+    rs.connect(hp); hp.connect(lp2); lp2.connect(this.rainG); this.rainG.connect(this.master); rs.start();
   }
 
   chirp(t) {

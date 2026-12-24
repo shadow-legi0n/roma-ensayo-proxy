@@ -68,7 +68,7 @@ const RECIPES = [
   },
   s => { // Republic
     place(s, 'curia', 21, 23);
-    line(s, 'aqueduct', [[47, 20], [38, 21], [33, 25]]);
+    line(s, 'aqueduct', [[47, 21], [37, 21], [37, 25], [33, 25]]);
     houses(s, 'insula', 7, 27, 25);
     place(s, 'baths', 30, 27);
     houses(s, 'domus', 4, 26, 18);

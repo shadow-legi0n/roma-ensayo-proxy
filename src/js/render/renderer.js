@@ -23,7 +23,7 @@ export class Renderer {
     this.cloud = this.makeCloud();
     this.clouds = Array.from({ length: 6 }, (_, i) => ({ x: hash2(i, 1, 5) * WORLD_W, y: hash2(1, i, 5) * WORLD_H, s: 0.7 + hash2(i, i, 5) * 0.8 }));
     this.birds = { x: -200, y: 300, t: 0 };
-    this.lastFrame = 0; this.fps = 60;
+    this.lastFrame = 0; this.fps = 60; this.rain = 0; this.rainT = 120 + Math.random() * 120; this.raining = false;
     this.resize();
   }
 
@@ -312,8 +312,22 @@ export class Renderer {
         g.beginPath(); g.moveTo(bx - 4, by - f); g.lineTo(bx, by); g.lineTo(bx + 4, by - f); g.stroke();
       }
     }
+    // weather: a passing shower now and then
+    this.rainT -= dt;
+    if (this.rainT <= 0) { this.raining = !this.raining; this.rainT = this.raining ? 30 + Math.random() * 30 : 150 + Math.random() * 200; }
+    if (this.weather === false) this.raining = false;
+    this.rain += ((this.raining ? 1 : 0) - this.rain) * Math.min(1, dt * 0.4);
+    if (this.rain > 0.02) {
+      g.strokeStyle = `rgba(230,240,245,${0.35 * this.rain})`; g.lineWidth = 0.8;
+      for (let i = 0; i < 40 * this.rain && this.water.length; i++) {
+        const [x, y] = this.water[Math.floor(Math.random() * this.water.length)];
+        const p = iso(x + Math.random(), y + Math.random(), -0.1);
+        g.beginPath(); g.ellipse(p.x, p.y, 3, 1.4, 0, 0, 7); g.stroke();
+      }
+    }
     // light: tint and night glows
     g.setTransform(1, 0, 0, 1, 0, 0);
+    if (this.rain > 0.02) { g.fillStyle = `rgba(70,80,95,${0.28 * this.rain})`; g.fillRect(0, 0, W, Hh); }
     g.globalCompositeOperation = 'multiply';
     g.fillStyle = `rgba(${L.col[0]},${L.col[1]},${L.col[2]},${L.amt})`;
     g.fillRect(0, 0, W, Hh);
@@ -333,6 +347,17 @@ export class Renderer {
       }
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
+    }
+    if (this.rain > 0.02) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.strokeStyle = `rgba(210,220,235,${0.35 * this.rain})`; g.lineWidth = 1 * this.dpr;
+      g.beginPath();
+      const n = Math.floor(260 * this.rain);
+      for (let i = 0; i < n; i++) {
+        const x = (hash2(i, 3, 1) * W + tt * 90 * this.dpr) % W, y = (hash2(3, i, 1) * Hh + tt * (700 + hash2(i, i, 2) * 200) * this.dpr) % Hh;
+        g.moveTo(x, y); g.lineTo(x - 4 * this.dpr, y + 14 * this.dpr);
+      }
+      g.stroke();
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
   }

@@ -556,7 +556,7 @@ class Game {
     } else if (this.mode === 'tour') this.stepTour(dt);
     else if (this.mode === 'title') { this.r.cam.x += dt * 6; if (this.r.cam.x > 2600) this.r.cam.x = 600; }
     this.r.frame(now, dt);
-    if (this.audio.ctx) this.audio.setNight(this.r.light().night);
+    if (this.audio.ctx) { this.audio.setNight(this.r.light().night); this.audio.setRain(this.r.rain); }
   }
 }
 
