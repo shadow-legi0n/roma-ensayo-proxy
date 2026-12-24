@@ -4,7 +4,7 @@ import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain
 import { sprite, treeSprite, S, person } from './sprites.js';
 import { mapOf, mapVersion, buildingAt } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
-import { T, N, idx, inBounds, HILLS } from '../sim/map.js';
+import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
@@ -282,6 +282,8 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
+    this.drawBoats(g, dt, tt);
+    this.drawSheep(g, dt, tt);
     this.drawBirths(g, now);
     this.drawFloaters(g, dt, view);
     // smoke
@@ -378,6 +380,41 @@ export class Renderer {
       g.globalAlpha = a; resIcon(g, f.r, f.x, f.y - f.t * 18); g.globalAlpha = 1;
     }
     this.floaters = this.floaters.filter(f => f.t < 1.7);
+  }
+
+  drawBoats(g, dt, tt) {
+    const s = this.s;
+    const want = 2 + Math.min(6, s.age) + s.b.filter(b => b.k === 'port').length * 3;
+    this.boats = this.boats || [];
+    while (this.boats.length < want) this.boats.push({ y: Math.random() * N, dir: Math.random() < 0.5 ? 1 : -1, off: (Math.random() - 0.5) * 1.2, sp: 0.4 + Math.random() * 0.5, big: s.age >= 3 && Math.random() < 0.5, c: Math.floor(Math.random() * 4) });
+    this.boats.length = want;
+    for (const b of this.boats) {
+      b.y += b.dir * b.sp * dt;
+      if (b.y > N + 1) b.y = -1; if (b.y < -1) b.y = N + 1;
+      const x = riverX(b.y) - 0.5 + b.off * (Math.abs(b.y - 28.5) < 2.5 ? 0.2 : 1);
+      const p = iso(x, b.y, -0.1 + Math.sin(tt * 2 + b.y) * 0.02);
+      boat(g, p.x, p.y, b.dir, b.big, b.c, tt);
+    }
+  }
+  drawSheep(g, dt, tt) {
+    const farms = this.works ? this.works.filter(b => b.k === 'farm') : [];
+    const want = Math.min(40, farms.length * 3);
+    this.sheep = this.sheep || [];
+    while (this.sheep.length < want && farms.length) { const f = farms[this.sheep.length % farms.length]; this.sheep.push({ fx: f.x, fy: f.y, x: f.x + 1.2 + Math.random() * 0.6, y: f.y + Math.random(), tx: 0, ty: 0, t: 0 }); }
+    this.sheep.length = Math.min(this.sheep.length, want);
+    const m = mapOf(this.s);
+    for (const q of this.sheep) {
+      q.t -= dt;
+      if (q.t <= 0) { q.tx = q.fx - 0.6 + Math.random() * 2.2; q.ty = q.fy - 0.6 + Math.random() * 2.2; q.t = 3 + Math.random() * 5; }
+      const dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy);
+      const ix = Math.floor(q.tx), iy = Math.floor(q.ty);
+      const blocked = !inBounds(ix, iy) || m.terr[idx(ix, iy)] === T.WATER || buildingAt(this.s, ix, iy);
+      if (d > 0.05 && !blocked) { q.x += dx / d * 0.15 * dt; q.y += dy / d * 0.15 * dt; }
+      const p = this.gp(q.x, q.y);
+      g.fillStyle = 'rgba(40,30,10,0.25)'; g.beginPath(); g.ellipse(p[0] + 1, p[1] + 0.5, 3, 1.2, 0, 0, 7); g.fill();
+      g.fillStyle = '#efe9da'; g.beginPath(); g.ellipse(p[0], p[1] - 2.2, 2.8, 1.9, 0, 0, 7); g.fill();
+      g.fillStyle = '#3a3028'; g.beginPath(); g.arc(p[0] + (dx > 0 ? 2.6 : -2.6), p[1] - 2.8, 1.1, 0, 7); g.fill();
+    }
   }
 
   drawWater(g, tt) {
@@ -490,5 +527,25 @@ function resIcon(g, r, x, y) {
   else if (r === 'wood') { g.fillStyle = '#8a5a33'; g.fillRect(-5, -2.5, 9, 5); g.fillStyle = '#e0bc88'; g.beginPath(); g.ellipse(4, 0, 2, 2.5, 0, 0, 7); g.fill(); }
   else if (r === 'stone') { g.fillStyle = '#d0b483'; g.beginPath(); g.moveTo(-5, 3); g.lineTo(-3, -3); g.lineTo(3, -4); g.lineTo(5, 3); g.fill(); }
   else { g.fillStyle = '#f0c850'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill(); g.strokeStyle = '#9a7426'; g.stroke(); }
+  g.restore();
+}
+
+function boat(g, x, y, dir, big, c, tt) {
+  g.save(); g.translate(x, y); g.scale(dir > 0 ? -1 : 1, 1);
+  const L = big ? 16 : 9;
+  g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(L * 0.7, 2 - L * 0.3, L * 0.9, 1.6, -0.46, 0, 7); g.fill();
+  // hull along the river (screen diagonal)
+  g.rotate(-0.46);
+  g.fillStyle = '#6b4526'; g.beginPath(); g.moveTo(-L, -2); g.lineTo(L, -2); g.lineTo(L * 0.7, 2); g.lineTo(-L * 0.8, 2); g.closePath(); g.fill();
+  g.fillStyle = '#8a5a33'; g.fillRect(-L, -3, L * 2, 1.2);
+  g.rotate(0.46);
+  if (big) {
+    g.strokeStyle = '#4a3020'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -2); g.lineTo(0, -20); g.stroke();
+    g.fillStyle = ['#f0e6cc', '#e8d4a8', '#c8503c', '#f4ecd8'][c]; g.beginPath(); g.moveTo(-7, -18); g.quadraticCurveTo(0, -14 + Math.sin(tt * 2) * 1.2, 7, -18); g.lineTo(6, -6); g.quadraticCurveTo(0, -3, -6, -6); g.closePath(); g.fill();
+  } else {
+    g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(-2, -4.5, 1.2, 0, 7); g.fill();
+    g.fillStyle = ['#e8e0d0', '#b8433a', '#3f6f8f', '#c9a24a'][c]; g.fillRect(-3, -3.5, 2.2, 2.5);
+    g.strokeStyle = '#4a3020'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-1, -3); g.lineTo(5, -8 + Math.sin(tt * 3 + c) * 1); g.stroke();
+  }
   g.restore();
 }
