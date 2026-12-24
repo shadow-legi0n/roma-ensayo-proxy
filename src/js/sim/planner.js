@@ -44,8 +44,8 @@ const RECIPES = [
   s => { // Founding
     const p = H('palatine');
     houses(s, 'hut', 9, p.x, p.y);
-    for (let i = 0; i < 5; i++) place(s, 'farm', 27 + i, 39, flatMeadow(s));
-    for (let i = 0; i < 2; i++) place(s, 'farm', 12, 9, flatMeadow(s));
+    for (let i = 0; i < 4; i++) place(s, 'farm', 24 + (i % 2), 32 + (i >> 1), flatMeadow(s));
+    for (let i = 0; i < 3; i++) place(s, 'farm', 26 + i, 30, flatMeadow(s));
     place(s, 'woodcutter', 31, 41, nearForest(s));
     place(s, 'woodcutter', 6, 26, nearForest(s));
     place(s, 'quarry', H('capitoline').x, H('capitoline').y);

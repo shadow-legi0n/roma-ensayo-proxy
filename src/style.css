@@ -120,7 +120,6 @@ button { font-family: var(--serif); cursor: pointer; }
 
 @media (max-width: 760px) {
   #goals { top: 112px; width: 200px; font-size: 12.5px; padding: 7px 9px; left: 6px; }
-  #goals.mini .goal, #goals.mini .hint { display: none; }
   #goals h3 b { font-size: 15px; }
   #toasts { left: 6px; right: 6px; bottom: 168px; align-items: center; }
   .toast { font-size: 13px; }
@@ -143,3 +142,4 @@ button { font-family: var(--serif); cursor: pointer; }
 #goals h3 { cursor: pointer; }
 #goals.mini h3::after { content: ' ▸'; color: #e8c878; }
 #tip .good { color: #4a7a1a; font-weight: bold; }
+#goals.mini .goal, #goals.mini .hint { display: none; }

@@ -30,7 +30,7 @@ function tileBase(map, x, y) {
   return c;
 }
 
-function buildTexture(map, H) {
+function buildTexture(map, H, prev, rect) {
   const n = map.n, S = n * R;
   const base = new Float32Array(n * n * 3), water = new Float32Array(n * n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
@@ -38,8 +38,10 @@ function buildTexture(map, H) {
     base[i * 3] = c[0]; base[i * 3 + 1] = c[1]; base[i * 3 + 2] = c[2];
     water[i] = map.terr[i] === T.WATER ? 1 : 0;
   }
-  const cv = makeCanvas(S, S), g = cv.getContext('2d');
-  const img = g.createImageData(S, S), d = img.data;
+  const cv = prev ? prev.cv : makeCanvas(S, S), g = cv.getContext('2d');
+  const img = prev ? prev.img : g.createImageData(S, S), d = img.data;
+  const px0 = rect ? Math.max(0, rect[0] * R) : 0, py0 = rect ? Math.max(0, rect[1] * R) : 0;
+  const px1 = rect ? Math.min(S, rect[2] * R) : S, py1 = rect ? Math.min(S, rect[3] * R) : S;
   const at = (arr, x, y, k, stride) => arr[(clamp(y, 0, n - 1) * n + clamp(x, 0, n - 1)) * stride + k];
   const hAt = (gx, gy) => { // bilinear over vertex heights
     const x0 = clamp(Math.floor(gx), 0, n - 1), y0 = clamp(Math.floor(gy), 0, n - 1), fx = gx - x0, fy = gy - y0, m = n + 1;
@@ -47,7 +49,7 @@ function buildTexture(map, H) {
     return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + e * fx) * fy;
   };
   const L = [-0.62, -0.28, 0.73]; // light from the west (screen upper-left), high summer sun
-  for (let py = 0; py < S; py++) for (let px = 0; px < S; px++) {
+  for (let py = py0; py < py1; py++) for (let px = px0; px < px1; px++) {
     const gx = (px + 0.5) / R, gy = (py + 0.5) / R;
     const tx = gx - 0.5, ty = gy - 0.5, x0 = Math.floor(tx), y0 = Math.floor(ty), fx = tx - x0, fy = ty - y0;
     const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
@@ -60,7 +62,7 @@ function buildTexture(map, H) {
     const nl = Math.hypot(dzx, dzy, 1);
     const lam = (-dzx * L[0] - dzy * L[1] + L[2]) / nl;
     const h = hAt(gx, gy);
-    let shade = clamp(0.5 + lam * 0.62 + h * 0.04, 0.76, 1.28);
+    let shade = clamp(0.42 + lam * 0.74 + h * 0.04, 0.7, 1.34);
     // painterly mottling
     const m1 = valueNoise(gx * 1.3, gy * 1.3, 5) - 0.5, m2 = valueNoise(gx * 4.1, gy * 4.1, 6) - 0.5;
     shade *= 1 + m1 * 0.12 + m2 * 0.07;
@@ -76,8 +78,8 @@ function buildTexture(map, H) {
     const o = (py * S + px) * 4;
     d[o] = clamp(r, 0, 255); d[o + 1] = clamp(gg, 0, 255); d[o + 2] = clamp(b, 0, 255); d[o + 3] = 255;
   }
-  g.putImageData(img, 0, 0);
-  return { cv, data: d, S };
+  if (rect) g.putImageData(img, 0, 0, px0, py0, px1 - px0, py1 - py0); else g.putImageData(img, 0, 0);
+  return { cv, data: d, S, img };
 }
 
 function vtx(x, y, H, n) { const h = H[y * (n + 1) + x]; return [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2 - h * EH]; }
@@ -129,6 +131,27 @@ function strokes(g, map, x, y, H, tex) {
     g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(ang) * len, sy + Math.sin(ang) * len); g.stroke();
   }
   const cx = OX + (x + 0.5 - y - 0.5) * TW / 2, cy = OY + (x + y + 1) * TH / 2 - hc * EH;
+  // hachures: short strokes running downhill, dark on the shaded side, warm on the lit side
+  {
+    const m = n + 1;
+    const dzx = (H[y * m + x + 1] + H[(y + 1) * m + x + 1] - H[y * m + x] - H[(y + 1) * m + x]) / 2;
+    const dzy = (H[(y + 1) * m + x] + H[(y + 1) * m + x + 1] - H[y * m + x] - H[y * m + x + 1]) / 2;
+    const gm = Math.hypot(dzx, dzy);
+    if (gm > 0.22 && t !== T.WATER) {
+      const lit = dzx * 0.62 + dzy * 0.28 > 0; // faces the western sun
+      const ux = -dzx / gm, uy = -dzy / gm;  // downhill in grid space
+      const sx = (ux - uy) * TW / 2, sy = (ux + uy) * TH / 2, sl = Math.hypot(sx, sy) || 1;
+      const k = Math.min(6, Math.floor(gm * 7));
+      for (let i = 0; i < k; i++) {
+        const r1 = hash2(x * 17 + i, y * 3, 61), r2 = hash2(x * 5, y * 19 + i, 62);
+        const px = cx + (r1 - 0.5) * TW * 0.7, py = cy + (r2 - 0.5) * TH * 0.7;
+        const len = 5 + gm * 8;
+        g.strokeStyle = lit ? `rgba(250,225,160,${0.18 + gm * 0.12})` : `rgba(60,50,30,${0.16 + gm * 0.14})`;
+        g.lineWidth = 1.3;
+        g.beginPath(); g.moveTo(px, py); g.lineTo(px + sx / sl * len, py + sy / sl * len); g.stroke();
+      }
+    }
+  }
   if (t === T.MARSH) {
     for (let i = 0; i < 3; i++) {
       const r1 = hash2(x * 3 + i, y, 7), r2 = hash2(x, y * 3 + i, 8);
@@ -202,7 +225,7 @@ export function renderTerrain(map, canvas) {
 export function rerenderRegion(map, canvas, tx, ty, r = 2) {
   const g = canvas.getContext('2d');
   const H = cornerHeights(map);
-  const tex = buildTexture(map, H);
+  const tex = buildTexture(map, H, canvas._tex, [tx - r - 4, ty - r - 4, tx + r + 5, ty + r + 5]);
   canvas._tex = tex;
   const n = map.n;
   const a = { x: OX + (tx - ty) * TW / 2, y: OY + (tx + ty) * TH / 2 };

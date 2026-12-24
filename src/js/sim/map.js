@@ -30,7 +30,7 @@ export function generateMap(seed = 753) {
     let e = 0.25 + (fbm(x / 9, y / 9, seed, 4) - 0.5) * 0.7;
     for (const h of HILLS) {
       const d2 = ((x - h.x) ** 2 + (y - h.y) ** 2) / (h.r * h.r);
-      e += h.h * Math.exp(-d2 * 0.9) * (0.85 + fbm(x / 3, y / 3, seed + 5, 2) * 0.3);
+      e += h.h * 1.25 * Math.exp(-d2 * 0.75) * (0.85 + fbm(x / 3, y / 3, seed + 5, 2) * 0.3);
     }
     // Janiculum ridge west of the river
     const jd = Math.abs(x - 2.5 + (y - 26) * 0.08);
@@ -58,11 +58,11 @@ export function generateMap(seed = 753) {
       if (e > 2.0 && fbm(x / 2, y / 2, seed + 3, 2) > 0.55) t = T.ROCK;
       else if (f + outskirts * 0.35 + westBank > 0.78) t = T.FOREST;
     }
-    elev[i] = clamp(elev[i], 0, 3.6);
+    elev[i] = clamp(elev[i], 0, 4.2);
     terr[i] = t;
   }
   // Forum valley marsh (Velabrum) between Capitoline and Palatine, and a patch near the Campus Martius.
-  const marsh = [[19.5, 24.5, 1.9], [17.5, 27, 1.2], [14.5, 15.5, 1.4]];
+  const marsh = [[19, 24.5, 1.5], [17.5, 26.5, 0.9], [14.5, 15.5, 1.3]];
   for (const [mx, my, mr] of marsh) {
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = y * N + x;
