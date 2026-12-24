@@ -224,6 +224,13 @@ class Game {
       const key = JSON.stringify(p.list.map(q => [q.have, q.done])) + p.ready + getLang();
       if (force || key !== this.goalKey) {
         this.goalKey = key;
+        const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
+        if (this.goalDone !== undefined && this.goalAge === s.age && doneNow.length > this.goalDone.length) {
+          const q = p.list.find(q => q.done && !this.goalDone.split(',').includes(q.k + (q.b || '')));
+          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + q.k)}`)); }
+          if (p.ready) { this.audio.play('event'); }
+        }
+        this.goalDone = doneNow; this.goalAge = s.age;
         const next = AGES[s.age + 1];
         g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
           const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : t('req.' + q.k);
@@ -426,6 +433,8 @@ class Game {
       const b = buildingAt(this.s, tile.x, tile.y);
       if (b) { const B = BUILDINGS[b.k]; tip.innerHTML = `<h4>${L(B.name)}</h4>${L(B.desc)}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const h = hillAt(tile.x, tile.y);
+      const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
+      if (Math.abs(d - 3.3) < 0.45) { tip.innerHTML = `<h4>Pomerium</h4>${t('pomerium')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       if (h && !buildingAt(this.s, tile.x, tile.y)) { tip.innerHTML = `<h4>${L(h.name)}</h4>`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
     }
     tip.hidden = true;

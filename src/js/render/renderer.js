@@ -4,7 +4,7 @@ import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain
 import { sprite, treeSprite, S, person } from './sprites.js';
 import { mapOf, mapVersion, buildingAt } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
-import { T, N, idx, inBounds } from '../sim/map.js';
+import { T, N, idx, inBounds, HILLS } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
@@ -121,6 +121,21 @@ export class Renderer {
     g.drawImage(this.terrain, 0, 0);
     const s = this.s;
     const quad = (pts, fill, stroke) => { g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath(); g.fillStyle = fill; g.fill(); if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); } };
+    // Romulus's sacred furrow (pomerium) around the Palatine
+    {
+      const P0 = HILLS.find(h => h.id === 'palatine');
+      g.lineCap = 'round';
+      for (const [w, col] of [[5, 'rgba(90,60,30,0.55)'], [1.6, 'rgba(230,200,140,0.5)']]) {
+        g.beginPath();
+        for (let i = 0; i <= 72; i++) {
+          const a = i / 72 * Math.PI * 2, r = 3.3 + Math.sin(a * 3) * 0.25;
+          const p = this.gp(P0.x + Math.cos(a) * r, P0.y + Math.sin(a) * r * 0.9);
+          if (i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
+        }
+        g.strokeStyle = col; g.lineWidth = w; g.setLineDash(w > 2 ? [] : [6, 5]); g.stroke();
+      }
+      g.setLineDash([]);
+    }
     for (const b of s.b) {
       const B = BUILDINGS[b.k], sz = B.size;
       if (b.k === 'road') {

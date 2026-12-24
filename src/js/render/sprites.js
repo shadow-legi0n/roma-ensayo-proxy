@@ -512,6 +512,33 @@ const DRAW = {
     gable(g, 0.1, 0.1, 0.9, 0.9, 28, 8, C.terra, 'v');
   },
 
+  lupercal(g) {
+    shadow(g, 1, 0.7);
+    // tuff outcrop with a cave mouth
+    poly(g, [P(0.05, 0.6), P(0.2, 0.15, 18), P(0.6, 0.05, 24), P(0.95, 0.3, 14), P(0.95, 0.75), P(0.6, 0.95)], sh(C.tuff, 0.85), sh(C.tuff, 0.5));
+    poly(g, [P(0.2, 0.15, 18), P(0.6, 0.05, 24), P(0.95, 0.3, 14), P(0.55, 0.45, 18)], sh(C.tuff, 1.1));
+    const m = P(0.45, 0.85, 0); g.fillStyle = '#1e1610'; g.beginPath(); g.ellipse(m[0] - 2, m[1] - 6, 7, 8, -0.3, Math.PI, 0); g.lineTo(m[0] + 5, m[1]); g.lineTo(m[0] - 9, m[1] - 3); g.fill();
+    // ivy
+    for (let i = 0; i < 6; i++) { const q = P(0.15 + hash2(i, 1, 3) * 0.7, 0.2 + hash2(1, i, 3) * 0.5, 10 + hash2(i, i, 3) * 10); blob(g, q[0], q[1], 2.6, '#55702e'); }
+    // the bronze she-wolf on a plinth
+    box(g, 0.68, 0.7, 0.86, 0.86, 0, 5, C.trav);
+    const w = P(0.77, 0.78, 5); g.fillStyle = '#7a5a2a';
+    g.beginPath(); g.ellipse(w[0], w[1] - 4, 6, 2.6, 0, 0, 7); g.fill();
+    g.fillRect(w[0] - 5, w[1] - 3, 1.4, 4); g.fillRect(w[0] + 3.6, w[1] - 3, 1.4, 4);
+    g.beginPath(); g.moveTo(w[0] + 5, w[1] - 6); g.lineTo(w[0] + 9, w[1] - 9); g.lineTo(w[0] + 8.5, w[1] - 5); g.fill();
+    g.fillStyle = '#c9a26a'; g.beginPath(); g.arc(w[0] - 1.5, w[1] - 1, 1.1, 0, 7); g.arc(w[0] + 1.2, w[1] - 1, 1.1, 0, 7); g.fill();
+  },
+
+  ficus(g) {
+    shadow(g, 1, 0.9);
+    box(g, 0.55, 0.62, 0.78, 0.82, 0, 5, C.trav);
+    const p = P(0.45, 0.45);
+    g.strokeStyle = '#6e5238'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[0] - 5, p[1] - 14, p[0] + 1, p[1] - 24); g.stroke();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(p[0] - 2, p[1] - 14); g.lineTo(p[0] - 11, p[1] - 22); g.moveTo(p[0], p[1] - 18); g.lineTo(p[0] + 10, p[1] - 26); g.stroke();
+    for (let i = 0; i < 9; i++) blob(g, p[0] - 16 + hash2(i, 7, 1) * 32, p[1] - 26 - hash2(7, i, 1) * 14, 6 + hash2(i, 2, 2) * 3, '#4f6b2a');
+    g.fillStyle = '#6a3a5a'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(p[0] - 12 + hash2(i, 9, 4) * 24, p[1] - 24 - hash2(9, i, 4) * 10, 1.2, 0, 7); g.fill(); }
+  },
+
   arch(g) {
     shadow(g, 1, 0.7);
     box(g, 0.15, 0.35, 0.85, 0.65, 0, 34, C.marble);

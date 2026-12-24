@@ -11,8 +11,11 @@ import { runNewcomer } from './bot.mjs';
 
 test('a new city starts with the Casa Romuli on the Palatine', () => {
   const s = newGame();
-  assert.equal(s.b.length, 1);
   assert.equal(s.b[0].k, 'hut');
+  assert.ok(s.b.some(b => b.k === 'lupercal'), 'the Lupercal is there');
+  assert.ok(s.b.some(b => b.k === 'ficus'), 'the Ficus Ruminalis is there');
+  const lup = s.b.find(b => b.k === 'lupercal');
+  assert.equal(demolish(s, lup.x, lup.y).why, 'sacred');
   assert.equal(s.age, 0);
   assert.equal(s.year, -753);
   assert.ok(s.pop >= 5);

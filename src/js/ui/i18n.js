@@ -19,7 +19,7 @@ const STR = {
     advanceTitle: 'A new age', advanceBtn: 'Onward', choose: 'Choose', legacyTitle: 'The Eternal City',
     welcomeTitle: 'Ab Urbe Condita', welcomeText: '21 April 753 BC. Romulus has traced the sacred furrow around the Palatine. Your people need homes, food, timber and stone.',
     welcomeSteps: ['Build Huts so citizens can settle.', 'Build Farms on flat meadow to feed them.', 'A Woodcutter by the forest, a Quarry on a hill.', 'Meet the goals on the left to reach the Kingdom.'],
-    begin: 'Begin', free: 'free', resume: 'Resume', newCityConfirm: 'Start over? Your current city will be replaced.',
+    begin: 'Begin', free: 'free', pomerium: 'The sacred boundary Romulus ploughed with a bronze share, 21 April 753 BC. Remus leapt over it in scorn, and died for it.', resume: 'Resume', newCityConfirm: 'Start over? Your current city will be replaced.',
   },
   es: {
     title: 'ROMA', subtitle: 'Roma no se construyó en un día.', tag: 'Convierte una aldea de las Siete Colinas en un imperio, en siete edades.',
@@ -40,7 +40,7 @@ const STR = {
     advanceTitle: 'Una nueva edad', advanceBtn: 'Adelante', choose: 'Elige', legacyTitle: 'La Ciudad Eterna',
     welcomeTitle: 'Ab Urbe Condita', welcomeText: '21 de abril del 753 a. C. Rómulo ha trazado el surco sagrado alrededor del Palatino. Tu pueblo necesita casas, comida, madera y piedra.',
     welcomeSteps: ['Construye Chozas para que se asienten los ciudadanos.', 'Construye Granjas en prado llano para alimentarlos.', 'Un Leñador junto al bosque, una Cantera en una colina.', 'Cumple los objetivos de la izquierda para llegar al Reino.'],
-    begin: 'Comenzar', free: 'gratis', resume: 'Reanudar', newCityConfirm: '¿Empezar de nuevo? Tu ciudad actual será reemplazada.',
+    begin: 'Comenzar', free: 'gratis', pomerium: 'El límite sagrado que Rómulo trazó con un arado de bronce el 21 de abril del 753 a. C. Remo lo saltó con desprecio, y murió por ello.', resume: 'Reanudar', newCityConfirm: '¿Empezar de nuevo? Tu ciudad actual será reemplazada.',
   },
 };
 

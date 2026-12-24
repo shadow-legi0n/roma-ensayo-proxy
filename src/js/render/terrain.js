@@ -62,7 +62,14 @@ function buildTexture(map, H, prev, rect) {
     const nl = Math.hypot(dzx, dzy, 1);
     const lam = (-dzx * L[0] - dzy * L[1] + L[2]) / nl;
     const h = hAt(gx, gy);
-    let shade = clamp(0.42 + lam * 0.74 + h * 0.04, 0.7, 1.34);
+    let shade = clamp(0.4 + lam * 0.74 + h * 0.06, 0.7, 1.38);
+    // cast shadow: march toward the low western sun
+    let sh = 0;
+    for (let k = 1; k <= 18; k++) {
+      const dd = k * 0.33, hh = hAt(gx - dd * 0.91, gy - dd * 0.41);
+      if (hh > h + dd * 0.42 + 0.05) { sh = Math.min(1, (hh - h - dd * 0.42) * 2.2); break; }
+    }
+    shade *= 1 - sh * 0.2;
     // painterly mottling
     const m1 = valueNoise(gx * 1.3, gy * 1.3, 5) - 0.5, m2 = valueNoise(gx * 4.1, gy * 4.1, 6) - 0.5;
     shade *= 1 + m1 * 0.12 + m2 * 0.07;

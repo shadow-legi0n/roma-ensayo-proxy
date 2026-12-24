@@ -160,6 +160,18 @@ export const BUILDINGS = {
     hist: { en: 'The Arch of Constantine (AD 315) reused reliefs from Trajan, Hadrian and Marcus Aurelius.', es: 'El Arco de Constantino (315 d. C.) reutilizó relieves de Trajano, Adriano y Marco Aurelio.' } },
 };
 
+// Landmarks of the legend: placed at the founding, never built or demolished by the player.
+Object.assign(BUILDINGS, {
+  lupercal: { age: 99, size: 1, cost: {}, amen: 3, cat: 'landmark',
+    name: { en: 'Lupercal', es: 'Lupercal' },
+    desc: { en: 'The cave where the she-wolf nursed Romulus and Remus.', es: 'La cueva donde la loba amamantó a Rómulo y Remo.' },
+    hist: { en: 'Augustus restored the Lupercal at the foot of the Palatine; the Lupercalia were held here each 15 February until AD 494.', es: 'Augusto restauró el Lupercal al pie del Palatino; las Lupercales se celebraron aquí cada 15 de febrero hasta el 494 d. C.' } },
+  ficus: { age: 99, size: 1, cost: {}, amen: 2, cat: 'landmark',
+    name: { en: 'Ficus Ruminalis', es: 'Ficus Ruminalis' },
+    desc: { en: 'The wild fig where the twins\' basket came ashore.', es: 'La higuera silvestre donde encalló la cesta de los gemelos.' },
+    hist: { en: 'Livy and Pliny tell of the fig by the Tiber where the flood left the twins; it was revered for centuries.', es: 'Livio y Plinio hablan de la higuera junto al Tíber donde la crecida dejó a los gemelos; fue venerada durante siglos.' } },
+});
+
 export const BUILD_ORDER = Object.keys(BUILDINGS);
 
 // Requirements to advance from age i to age i+1.

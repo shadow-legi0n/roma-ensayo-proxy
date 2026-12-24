@@ -20,6 +20,10 @@ export function newGame(seed = 753) {
   const spot = nearestFree(s, 'hut', Math.floor(p.x), Math.floor(p.y));
   if (spot) build(s, 'hut', spot.x, spot.y, { free: true });
   s.flags.casaRomuli = spot ? spot : null;
+  const lup = nearestFree(s, 'lupercal', Math.floor(p.x - 2.5), Math.floor(p.y + 1.5), 6, (x, y) => mapOf(s).terr[idx(x, y)] !== T.FOREST);
+  if (lup) build(s, 'lupercal', lup.x, lup.y, { free: true });
+  const fic = nearestFree(s, 'ficus', Math.floor(p.x - 6), Math.floor(p.y), 6, (x, y) => mapOf(s).terr[idx(x, y)] === T.SAND || mapOf(s).terr[idx(x, y)] === T.MEADOW);
+  if (fic) build(s, 'ficus', fic.x, fic.y, { free: true });
   void m;
   push(s, 'welcome');
   return s;
@@ -157,6 +161,7 @@ export function demolish(s, x, y) {
   const b = buildingAt(s, x, y);
   if (!b) return { ok: false };
   if (s.flags.casaRomuli && b.x === s.flags.casaRomuli.x && b.y === s.flags.casaRomuli.y && b.k === 'hut') return { ok: false, why: 'sacred' };
+  if (BUILDINGS[b.k].cat === 'landmark') return { ok: false, why: 'sacred' };
   const d = D(s);
   occupy(d, b, 0);
   s.b.splice(s.b.indexOf(b), 1);
@@ -173,7 +178,7 @@ export function nearestFree(s, k, cx, cy, maxR = 20, pred) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
       const x = cx + dx, y = cy + dy;
       const c = canPlace(s, k, x, y);
-      if ((c.ok || (c.why === 'cost')) && (!pred || pred(x, y))) return { x, y };
+      if ((c.ok || c.why === 'cost' || (c.why === 'locked' && BUILDINGS[k].age === 99)) && (!pred || pred(x, y))) return { x, y };
     }
   }
   return null;
