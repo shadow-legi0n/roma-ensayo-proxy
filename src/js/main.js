@@ -9,6 +9,7 @@ import { Renderer } from './render/renderer.js';
 import { buildIcon } from './render/sprites.js';
 import { Audio } from './audio/audio.js';
 import { t, L, getLang, setLang, fmtYear } from './ui/i18n.js';
+import { playPrologue } from './ui/prologue.js';
 
 const $ = s => document.querySelector(s);
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
@@ -99,7 +100,10 @@ class Game {
     this.renderPalette(); this.updateHUD(true);
     $('#goals').classList.toggle('mini', innerWidth < 760 && !fresh);
     this.save();
-    if (fresh) this.showWelcome();
+    if (fresh) {
+      if (this.params.has('noprologue')) this.showWelcome();
+      else { this.modalOpen = true; playPrologue(() => { this.modalOpen = false; this.showWelcome(); }, this.audio); }
+    }
   }
 
   showWelcome() {

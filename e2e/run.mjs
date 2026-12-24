@@ -19,6 +19,10 @@ try {
   await page.waitForSelector('#title button', { timeout: 10000 });
   step('title shown');
   await page.click('text=Found a new city');
+  await page.waitForSelector('#prologue .skip');
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'e2e/shots/prologue.png' });
+  await page.click('#prologue .skip');
   await page.waitForSelector('#modal .go');
   await page.click('#modal .go');
   // build huts and farms by clicking on the map through the real UI
