@@ -62,7 +62,30 @@ export class Renderer {
   toWorld(sx, sy) {
     return { x: (sx * this.dpr - this.cv.width / 2) / (this.cam.z * this.dpr) + this.cam.x, y: (sy * this.dpr - this.cv.height / 2) / (this.cam.z * this.dpr) + this.cam.y };
   }
-  tileAt(sx, sy) { const w = this.toWorld(sx, sy); return screenToTile(mapOf(this.s), w.x, w.y); }
+  // the tile under a screen point, on the same smooth surface the ground is drawn with: march the
+  // view ray down from the highest ground and take the first (frontmost) place it meets the terrain
+  tileAt(sx, sy) {
+    const w = this.toWorld(sx, sy);
+    if (!this.H) return screenToTile(mapOf(this.s), w.x, w.y);
+    const u = (w.x - OX) / (TW / 2), at = h => { const v = (w.y + h * EH - OY) / (TH / 2); return [(u + v) / 2, (v - u) / 2]; };
+    const top = this.Hmax || (this.Hmax = Math.max(...this.H) + 0.1);
+    let hi = top, prev = null;
+    for (let h = top; h >= -0.05; h -= 0.05) {
+      const [gx, gy] = at(h);
+      const inside = gx >= 0 && gy >= 0 && gx < N && gy < N;
+      if (inside && this.hAt(gx, gy) >= h) { // crossed the surface between h and the previous step: refine
+        let a = h, b = prev ?? h;
+        for (let i = 0; i < 8; i++) { const mid = (a + b) / 2, [mx, my] = at(mid); if (this.hAt(mx, my) >= mid) a = mid; else b = mid; }
+        const [fx, fy] = at(a); return { x: Math.floor(fx), y: Math.floor(fy), fx, fy };
+      }
+      prev = h; hi = h;
+    }
+    return screenToTile(mapOf(this.s), w.x, w.y);
+  }
+  hAt(gx, gy) {
+    const H = this.H, n = N + 1, x0 = clamp(Math.floor(gx), 0, N - 1), y0 = clamp(Math.floor(gy), 0, N - 1), fx = gx - x0, fy = gy - y0;
+    return lerp(lerp(H[y0 * n + x0], H[y0 * n + x0 + 1], fx), lerp(H[(y0 + 1) * n + x0], H[(y0 + 1) * n + x0 + 1], fx), fy);
+  }
   pan(dx, dy) { this.cam.x -= dx / this.cam.z; this.cam.y -= dy / this.cam.z; this.clampCam(); }
   zoomAt(f, sx, sy) {
     const a = this.toWorld(sx, sy);
@@ -87,7 +110,7 @@ export class Renderer {
       if (!this.terrKey || changed.length > 12 || s.seed !== this.seed) { renderTerrain(m, this.terrain); this.terrFull = true; }
       else for (const k of changed) rerenderRegion(m, this.terrain, (+k) % N, Math.floor(+k / N), 1);
       this.prevMods = { ...s.mods }; this.terrKey = key; this.seed = s.seed;
-      this.H = cornerHeights(m);
+      this.H = cornerHeights(m); this.Hmax = 0;
       this.water = waterTiles(m);
     }
     // which buildings changed since the last refresh? only their neighbourhood needs repainting
@@ -495,9 +518,12 @@ export class Renderer {
     if (!this.suggest || this.hideLabels) return;
     const m = mapOf(this.s);
     for (const [k, c] of this.suggest.entries()) {
-      const p = iso(c.x, c.y, tileElev(m, Math.floor(c.x), Math.floor(c.y)));
-      const b = Math.abs(Math.sin(tt * 3 + k)) * 7, y = p.y - 34 - b;
-      g.fillStyle = 'rgba(255,220,120,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 16, 8, 0, 0, 7); g.fill();
+      const e = tileElev(m, Math.floor(c.x), Math.floor(c.y)), p = iso(c.x, c.y, e), h = (c.sz || 1) / 2;
+      // the footprint itself, outlined in gold, so there is no doubt which tile is meant
+      const q = [iso(c.x - h, c.y - h, e), iso(c.x + h, c.y - h, e), iso(c.x + h, c.y + h, e), iso(c.x - h, c.y + h, e)];
+      g.beginPath(); q.forEach((v, i) => (i ? g.lineTo(v.x, v.y) : g.moveTo(v.x, v.y))); g.closePath();
+      g.fillStyle = `rgba(255,220,120,${0.22 + 0.1 * Math.sin(tt * 3 + k)})`; g.fill(); g.strokeStyle = '#f2c24a'; g.lineWidth = 2; g.stroke();
+      const b = Math.abs(Math.sin(tt * 3 + k)) * 7, y = p.y - 20 - b; // the arrow's tip comes down to the tile's centre
       g.beginPath(); g.moveTo(p.x, y + 16); g.lineTo(p.x - 8, y + 4); g.lineTo(p.x - 3.5, y + 4); g.lineTo(p.x - 3.5, y - 6); g.lineTo(p.x + 3.5, y - 6); g.lineTo(p.x + 3.5, y + 4); g.lineTo(p.x + 8, y + 4); g.closePath();
       g.fillStyle = '#f2c24a'; g.strokeStyle = '#6a4410'; g.lineWidth = 1.5; g.fill(); g.stroke();
     }

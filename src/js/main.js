@@ -95,7 +95,7 @@ class Game {
           <button data-a="tour">${t('tour')}</button>
           <button data-a="ages">${t('demos')}</button>
         </div>
-        <div class="foot"><button data-a="lang">${t('lang')}</button><button data-a="snd">${t('sound')}: ${this.audio.on ? 'ON' : 'OFF'}</button><span>MIT · ${t('madeIn')}</span></div>`;
+        <div class="foot"><button data-a="lang">${t('lang')}</button><button data-a="snd">${t('sound')}: ${t(this.audio.on ? 'on' : 'off')}</button><span>MIT · ${t('madeIn')}</span></div>`;
       el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
         this.audio.start(); this.audio.play('click');
         const a = b.dataset.a;
@@ -132,7 +132,7 @@ class Game {
     this.cat = 'house'; this.tool = null;
     this.speed = 1;
     this.renderPalette(); this.updateHUD(true);
-    $('#goals').classList.toggle('mini', innerWidth < 760 && !fresh);
+    $('#goals').classList.toggle('mini', innerWidth < 760); // phones: the next goal only, tap the title for all
     this.save();
     if (fresh) {
       if (this.params.has('noprologue')) this.showWelcome();
@@ -313,7 +313,7 @@ class Game {
       const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
       btn.appendChild(ic);
       btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(B.cost)}</span>${B.age > this.s.age ? `<span class="lock">${LOCK}</span>` : ''}`);
-      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } this.audio.play('click'); this.selectTool(this.tool === k ? null : k); };
+      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
       tools.appendChild(btn);
     }
   }
@@ -326,6 +326,8 @@ class Game {
     this.r.suggest = k ? this.suggestSpots(k) : null;
     this.renderPalette();
   }
+
+  flashPalette() { const p = $('#palette'); p.classList.remove('flash'); void p.offsetWidth; p.classList.add('flash'); }
 
   // the auspices goal waits on gold that is not coming fast: point to the market
   needGold(s) {
@@ -340,7 +342,7 @@ class Game {
     const P = { x: 21, y: 28 }, out = [];
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
-    const seen = (x, y) => { const p = this.tileToScreen(x, y); return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
+    const seen = (x, y) => { const p = this.tileToScreen(x, y); const t = this.r.tileAt(p.x, p.y); if (t.x !== x || t.y !== y) return false; /* hidden behind higher ground */ return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
     for (let y = 6; y < 44; y++) for (let x = 6; x < 44; x++) {
       const d = Math.hypot(x - P.x, y - P.y); if (d > 11) continue;
       const cp = canPlace(s, k, x, y); // a spot that only lacks the means is still a good spot to show
@@ -351,7 +353,7 @@ class Game {
     out.sort((a, b) => b.score - a.score);
     const pick = [];
     for (const c of out) { if (pick.every(p => Math.hypot(p.x - c.x, p.y - c.y) > 2.5)) pick.push(c); if (pick.length === 3) break; }
-    return pick.length ? pick.map(c => ({ x: c.x + B.size / 2, y: c.y + B.size / 2 })) : null;
+    return pick.length ? pick.map(c => ({ x: c.x + B.size / 2, y: c.y + B.size / 2, sz: B.size })) : null;
   }
 
   updateHUD(force) {
@@ -407,7 +409,7 @@ class Game {
         const next = AGES[s.age + 1];
         g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
           const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k);
-          return `<div class="goal ${q.done ? 'done' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
         g.dataset.legacy = '';
@@ -578,7 +580,7 @@ class Game {
     this.audio.play('age'); this.audio.setAge(s.age);
     const A = AGES[s.age];
     this.modal(`${vaseAge(s.age)}<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
-      <p><b>${t('unlock').replace(/ (la edad|the)$/, '')}:</b> ${Object.values(BUILDINGS).filter(B => B.age === s.age).map(B => L(B.name)).join(', ')}</p><div style="text-align:center"><button class="go">${t('advanceBtn')}</button></div>`,
+      <p><b>${t('newBuildings')}:</b> ${Object.values(BUILDINGS).filter(B => B.age === s.age).map(B => L(B.name)).join(', ')}</p><div style="text-align:center"><button class="go">${t('advanceBtn')}</button></div>`,
       card => card.querySelector('.go').onclick = () => this.closeModal());
     this.renderPalette(); this.updateHUD(true); this.save();
   }
@@ -697,7 +699,7 @@ class Game {
     const k = this.tool, sz = BUILDINGS[k].size;
     const x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
     const r = build(this.s, k, x, y);
-    if (r.ok) { this.audio.play('build'); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
+    if (r.ok) { this.audio.play('build'); this.lastBuild = performance.now(); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
     else if (this.drag.painted.size === 1) { this.audio.play('error'); this.toast(t('why.' + r.why)); }
   }
 
@@ -815,7 +817,7 @@ class Game {
     const b = buildingAt(this.s, tile.x, tile.y);
     this.r.selected = b;
     const el = $('#info');
-    if (!b) { el.hidden = true; return; }
+    if (!b) { el.hidden = true; if (this.s.age === 0 && !(this.pickHint && performance.now() - this.pickHint < 6000)) { this.pickHint = performance.now(); this.toast(t('pickTool')); this.flashPalette(); } return; }
     this.audio.play('click');
     const B = BUILDINGS[b.k];
     const rows = [];
@@ -882,7 +884,7 @@ class Game {
   }
 
   // test & debug helpers
-  tileToScreen(x, y) { const m = mapOf(this.s); const e = m.elev[y * m.n + x]; const w = this.r.gp(x + 0.5, y + 0.5); return { x: (w[0] - this.r.cam.x) * this.r.cam.z + this.canvas.clientWidth / 2, y: (w[1] - this.r.cam.y) * this.r.cam.z + this.canvas.clientHeight / 2, e }; }
+  tileToScreen(x, y) { const m = mapOf(this.s); const e = m.elev[y * m.n + x]; const w = this.r.gp(x + 0.5, y + 0.5); const r = this.r; return { x: (w[0] - r.cam.x) * r.cam.z + r.cv.width / 2 / r.dpr, y: (w[1] - r.cam.y) * r.cam.z + r.cv.height / 2 / r.dpr, e }; } // the exact inverse of renderer.toWorld
   cheatGoals() { topUp(this.s); this.updateHUD(true); }
   debugBuild(k, x, y) { return build(this.s, k, x, y); }
 
@@ -904,7 +906,8 @@ class Game {
         let n = 0;
         while (this.acc >= 0.25 && n++ < 20) { this.econ = step(this.s, 0.25); this.acc -= 0.25; }
       } else this.econ = economy(this.s);
-      if (!this.modalOpen && this.s.ev.pending) this.showEvent();
+      const busy = this.tool && performance.now() - (this.lastBuild || 0) < 6000; // never snatch the click of someone building
+      if (!this.modalOpen && this.s.ev.pending && !busy) this.showEvent();
       if (!this.modalOpen && this.s.senate && this.s.senate.motion) this.showSenate();
       this.drainFeed();
       this.hudT = (this.hudT || 0) + dt;

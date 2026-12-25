@@ -271,3 +271,17 @@ button { font-family: var(--serif); cursor: pointer; }
 #info .bp.dn { background: #a8322a22; color: #8a2420; }
 #info .row b { text-align: right; }
 .vase { display: block; width: 100%; height: auto; max-height: 112px; margin: -6px 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px #0003, 0 2px 6px #0004; }
+
+/* gate 0: phones keep the map in view */
+@media (max-width: 760px) {
+  #res { flex-wrap: nowrap; gap: 3px; }
+  .chip { font-size: 12px; padding: 2px 6px 2px 3px; gap: 2px; }
+  .chip svg { width: 14px; height: 14px; }
+  #cats { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  #cats button { flex: none; padding: 3px 7px; font-size: 12.5px; }
+  #goals { background: #1e130bf2; }
+  #palette { width: calc(100vw - 20px); box-sizing: border-box; }
+}
+#goals.mini .goal.next { display: grid; }
+#palette.flash { animation: palflash 1.2s ease-out; }
+@keyframes palflash { 0%, 40% { box-shadow: 0 0 0 3px #f2c24a, 0 0 24px #f2c24aaa; } 100% { box-shadow: none; } }

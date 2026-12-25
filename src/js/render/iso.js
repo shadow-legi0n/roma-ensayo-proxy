@@ -33,13 +33,21 @@ export function tileElev(map, x, y, sz = 1) {
 }
 
 export function screenToTile(map, wx, wy) {
-  let e = 0, gx = 0, gy = 0;
-  for (let k = 0; k < 4; k++) {
-    const u = (wx - OX) / (TW / 2), v = (wy + e * EH - OY) / (TH / 2);
-    gx = (u + v) / 2; gy = (v - u) / 2;
-    const ix = Math.floor(gx), iy = Math.floor(gy);
-    if (ix < 0 || iy < 0 || ix >= map.n || iy >= map.n) break;
-    e = map.elev[iy * map.n + ix];
+  // Raised tiles are drawn higher on screen, so the tile under a point is the frontmost one whose
+  // raised diamond contains it. A fixed-point guess can lock onto the wrong tile on steep hills,
+  // so search the tiles the point could belong to, from the flat estimate upward.
+  const u = (wx - OX) / (TW / 2);
+  let best = null, bestDepth = -Infinity;
+  for (let k = 0; k <= 24; k++) {
+    const e = k * 0.25, v = (wy + e * EH - OY) / (TH / 2);
+    const gx = (u + v) / 2, gy = (v - u) / 2, ix = Math.floor(gx), iy = Math.floor(gy);
+    if (ix < 0 || iy < 0 || ix >= map.n || iy >= map.n) continue;
+    const te = map.elev[iy * map.n + ix];
+    // this tile, at its own height, really covers the point
+    const v2 = (wy + te * EH - OY) / (TH / 2), gx2 = (u + v2) / 2, gy2 = (v2 - u) / 2;
+    if (Math.floor(gx2) === ix && Math.floor(gy2) === iy && ix + iy > bestDepth) { bestDepth = ix + iy; best = { x: ix, y: iy, fx: gx2, fy: gy2 }; }
   }
+  if (best) return best;
+  const v = (wy - OY) / (TH / 2), gx = (u + v) / 2, gy = (v - u) / 2;
   return { x: Math.floor(gx), y: Math.floor(gy), fx: gx, fy: gy };
 }
