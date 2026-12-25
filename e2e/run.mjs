@@ -137,6 +137,15 @@ try {
   await page.waitForTimeout(3000); // the lustrum walks round the city
   if (!(await page.evaluate(() => window.roma.r.lustrum && window.roma.r.lustrum.path))) await fail('no lustrum procession');
   step('spectacles: triumph, games, sieges, portent, bridge, lustrum');
+  await page.evaluate(() => { window.roma.s.comitia.next = 0; }); // an election: vote, watch the centuries, close
+  await page.waitForSelector('#modal:not([hidden]) [data-v="0"]', { timeout: 8000 }).catch(() => fail('no Comitia'));
+  await page.click('#modal [data-v="0"]');
+  await page.waitForSelector('#modal .verdict', { timeout: 5000 }).catch(() => fail('no election verdict'));
+  await page.click('#modal .go');
+  await page.waitForTimeout(400);
+  const hudConsul = await page.evaluate(() => document.querySelector('#hud').innerText);
+  if (!/Consul /.test(hudConsul)) await fail('the HUD does not name the consul: ' + hudConsul);
+  step('comitia: ' + hudConsul.replace(/\s+/g, ' ').slice(0, 60));
   if (errors.length) await fail('console errors');
   console.log('E2E OK');
 } catch (e) { await fail(e.message); }
