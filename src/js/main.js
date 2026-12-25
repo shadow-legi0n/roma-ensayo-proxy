@@ -1037,8 +1037,8 @@ class Game {
       } else this.econ = economy(this.s);
       const busy = this.tool && performance.now() - (this.lastBuild || 0) < 6000; // never snatch the click of someone building
       if (!this.modalOpen && this.s.ev.pending && !busy) this.showEvent();
-      if (!this.modalOpen && this.s.senate && this.s.senate.motion) this.showSenate();
-      else if (!this.modalOpen && this.s.comitia && this.s.comitia.cand) this.showComitia();
+      if (!this.modalOpen && !busy && !this.drag && this.s.senate && this.s.senate.motion) this.showSenate(); // the Senate waits for the end of a stroke of building
+      else if (!this.modalOpen && !busy && !this.drag && this.s.comitia && this.s.comitia.cand) this.showComitia();
       this.drainFeed();
       this.hudT = (this.hudT || 0) + dt;
       if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }
