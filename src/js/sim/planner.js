@@ -159,17 +159,17 @@ export function topUp(s) {
   feed(s);
 }
 
-export function planCity(target, seed = 753) {
+export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour's city, with each age's crowning work standing
   const s = newGame(seed);
   s.flags.noEvents = true;
   for (let a = 0; a <= target; a++) {
     RECIPES[a](s);
     if (a < target) { topUp(s); s.res.food += 200; for (let i = 0; i < 20; i++) step(s, 0.5); topUp(s); advanceAge(s); }
   }
-  if (target === 1) { // the ready-made Kingdom still has its last work to do: Jupiter's temple on the Capitol, dedicated in 509 BC
+  if (target === 1 && !opts.show) { // the ready-made Kingdom still has its last work to do: Jupiter's temple on the Capitol, dedicated in 509 BC
     const tp = s.b.find(b => b.k === 'temple'); if (tp) demolish(s, tp.x, tp.y);
   }
-  if (target === 2) { // the ready-made Republic waits for Appius Claudius: its first aqueduct (312 BC) is the player's to draw
+  if (target === 2 && !opts.show) { // the ready-made Republic waits for Appius Claudius: its first aqueduct (312 BC) is the player's to draw
     for (const a of s.b.filter(b => b.k === 'aqueduct')) demolish(s, a.x, a.y);
   }
   // enough fields that the city, grown to its full housing, still eats through a winter (harvests −20%)

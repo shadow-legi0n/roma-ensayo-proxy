@@ -167,7 +167,7 @@ class Game {
   nextTour() {
     this.tourIdx = (this.tourIdx + 1) % 7;
     const i = this.tourIdx;
-    if (!this.tourCities[i]) this.tourCities[i] = planCity(i);
+    if (!this.tourCities[i]) this.tourCities[i] = planCity(i, 753, { show: true }); // the Tour shows each age crowned: Jupiter's temple, the Aqua Appia
     this.s = this.tourCities[i];
     this.r.setState(this.s);
     this.audio.setAge(i);
@@ -178,7 +178,7 @@ class Game {
       <div class="btns"><button data-a="next">${t('next')} ›</button><button data-a="play">${t('playThis')}</button><button data-a="exit">${t('exitTour')}</button></div>
       <div class="dots">${AGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
     el.querySelector('[data-a=next]').onclick = () => { this.audio.start(); this.nextTour(); };
-    el.querySelector('[data-a=play]').onclick = () => { const saved = loadFrom(STORE); if (!saved || confirm(t('newCityConfirm'))) this.startGame(deserialize(serialize(this.s))); };
+    el.querySelector('[data-a=play]').onclick = () => { const saved = loadFrom(STORE); if (!saved || confirm(t('newCityConfirm'))) this.startGame(planCity(i)); }; // the playable city, its last work left to do
     el.querySelector('[data-a=exit]').onclick = () => { history.replaceState(null, '', location.pathname); this.showTitle(); };
     // camera path: sweep from the Palatine across the city
     const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[32, 23, 2.0], [24.5, 24, 1.8]], [[20, 24, 2.0], [26, 24, 1.2]], [[12, 32, 1.1], [18, 15, 0.8]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[24, 24, 0.7], [24, 24, 0.5]]];
