@@ -464,3 +464,10 @@ test('kings\' lasting choices: the twelve months and the census raise rates for 
   assert.ok(e1.rate.gold > e0.rate.gold * 1.04, 'gold +5%');
   assert.ok(deserialize(serialize(s)).flags.keep.census);
 });
+
+test('proclaiming the Republic marks the expulsion of the Tarquins for the eye', () => {
+  const s = planCity(1); s.flags.noEvents = true;
+  s.stats.auspices = 1;
+  assert.ok(advanceAge(s));
+  assert.equal(s.age, 2); assert.equal(s.flags.exile, s.t);
+});

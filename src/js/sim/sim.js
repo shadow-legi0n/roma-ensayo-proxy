@@ -440,6 +440,7 @@ export function advanceAge(s) {
   s.year = AGES[s.age].start;
   s.log.push([Math.round(s.t), 'a', s.age, 0, 0, Math.round(s.year)]);
   if (s.age === 6) s.flags.legacyAt = s.t;
+  if (s.age === 2) s.flags.exile = s.t; // 509 BC: the Tarquins are driven out of the city (for the eye)
   push(s, 'newAge', { age: s.age });
   annal(s, 'age', { age: s.age });
   return true;

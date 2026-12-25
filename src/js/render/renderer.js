@@ -595,7 +595,7 @@ export class Renderer {
   // Etruscans). Under the kings the rods carry the axe and the king wears purple; the Republic's consuls lay the
   // axe aside inside the city (Valerius Publicola, 509 BC) and wear the purple-bordered toga; emperors take purple again.
   drawLictors(g, dt, tt) {
-    const s = this.s; if (s.age < 1 || (this.triumph && this.triumph.path)) return;
+    const s = this.s; if (s.age < 1 || (this.triumph && this.triumph.path) || (this.exile && this.exile.path)) return;
     const key = mapVersion(s);
     if (this.lictKey !== key) {
       this.lictKey = key; const P = this.triumphPath(), seg = P ? P.slice(-Math.min(P.length, 14), -1) : null;
@@ -626,6 +626,44 @@ export class Renderer {
         if (!emp && !rep) { g.strokeStyle = '#e8d8a0'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(1.6, -3); g.lineTo(2.6, -10); g.stroke(); g.fillStyle = '#e0b840'; g.beginPath(); g.arc(2.6, -10.4, 0.8, 0, 7); g.fill(); } // the sceptre with its eagle
       }
       g.restore();
+    }
+  }
+  // 509 BC: the last king leaves. Tarquin and Tullia ride out in a covered cart with their guards, down the
+  // triumph route from the Capitol to the city's edge, while Brutus's citizens line the way and shake their fists.
+  drawExile(g, dt, tt) {
+    const s = this.s, F = s.flags.exile;
+    if (F === undefined) { this.exile = null; return; }
+    if (!this.exile || this.exile.from !== F) {
+      const P = s.t - F < 10 ? this.triumphPath() : null;
+      this.exile = { from: F, path: P ? P.slice().reverse() : null, head: 1.5 };
+      if (this.exile.path) (this.events = this.events || []).push({ type: 'exile' });
+    }
+    const E = this.exile, P = E.path; if (!P) return;
+    const len = P.length - 1; E.head += dt * 0.7;
+    if (E.head - 3 > len + 1) { E.path = null; return; }
+    const at = d => { d = clamp(d, 0, len); const i = Math.min(len - 1, Math.floor(d)), f = d - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f, (P[i + 1][0] - P[i][0]) - (P[i + 1][1] - P[i][1])]; };
+    const hid = this.occluder();
+    // citizens along the first stretch, jeering
+    for (let k = 0; k < 14; k++) {
+      const d = 1 + k * 0.8; if (d > len) break;
+      const [x, y] = at(d), side = k % 2 ? 0.45 : -0.45; if (hid(x + side, y - side)) continue;
+      const p = this.gp(x + side, y - side); person(g, p[0], p[1], k + 2);
+      g.strokeStyle = '#d9a37a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(p[0] + 1, p[1] - 4); g.lineTo(p[0] + 2, p[1] - 7 - Math.abs(Math.sin(tt * 7 + k)) * 1.5); g.stroke(); // a raised fist
+    }
+    for (let k = 4; k >= 0; k--) { // two guards ahead, the cart, two guards behind
+      const d = E.head - k * 0.55; if (d < 0 || d > len + 0.3) continue;
+      const [x, y, sd] = at(d); if (hid(x, y)) continue;
+      const p = this.gp(x, y), dir = sd >= 0 ? 1 : -1;
+      if (k === 2) { // the covered cart and its mule, the king in purple and the queen
+        g.save(); g.translate(p[0], p[1]); g.scale(1.4 * dir, 1.4);
+        g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(0, 1, 8, 2, 0, 0, 7); g.fill();
+        g.fillStyle = '#6a5a4a'; g.beginPath(); g.ellipse(7, -3.5, 3, 1.6, 0, 0, 7); g.fill(); g.fillRect(9, -6, 1.2, 3); // the mule
+        g.fillStyle = '#5a3a20'; g.fillRect(-5, -4, 9, 3); g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(-3, -0.8, 1.6, 0, 7); g.arc(2, -0.8, 1.6, 0, 7); g.fill();
+        g.fillStyle = '#5a2058'; g.fillRect(-3.5, -8, 2.4, 4); g.fillStyle = '#c8a070'; g.fillRect(-0.6, -7.6, 2.2, 3.6); // Tarquin, Tullia
+        g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(-2.3, -9, 1.1, 0, 7); g.arc(0.5, -8.6, 1, 0, 7); g.fill();
+        g.fillStyle = '#d8b040'; g.fillRect(-3.3, -10.4, 2, 0.6);
+        g.restore();
+      } else this.warrior(g, x, y, ['#8a3a2a', '#7a5a3a', '#6a4a8a'][k % 3], false, tt, k, dir);
     }
   }
   drawTriumph(g, dt, tt) {
@@ -754,6 +792,7 @@ export class Renderer {
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);
     if (n < 0.5) this.drawLictors(g, dt, tt);
+    this.drawExile(g, dt, tt);
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
