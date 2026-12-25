@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { newGame, build, canPlace, step, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt } from '../src/js/sim/sim.js';
+import { newGame, build, canPlace, step, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt, takeAuspices, canAuspice, omenFactor } from '../src/js/sim/sim.js';
 import { serialize, deserialize } from '../src/js/sim/save.js';
 import { planCity } from '../src/js/sim/planner.js';
 import { chooseEvent, EVENTS } from '../src/js/sim/events.js';
@@ -136,4 +136,21 @@ test('no softlock: a woodcutter can always be built even with no wood', () => {
   assert.ok(ok);
   for (let i = 0; i < 40; i++) step(s, 0.25);
   assert.ok(s.res.wood > 0);
+});
+
+test('augury: needs a shrine, costs, first sign is favourable, then a cooldown', () => {
+  const s = newGame();
+  assert.equal(canAuspice(s).why, 'needShrine');
+  s.res.stone = 50;
+  let ok = false;
+  for (let y = 30; y < 40 && !ok; y++) for (let x = 22; x < 32 && !ok; x++) ok = build(s, 'shrine', x, y).ok;
+  assert.ok(ok);
+  const food = s.res.food;
+  const r = takeAuspices(s);
+  assert.ok(r.ok && r.good);
+  assert.equal(s.res.food, food - 15);
+  assert.equal(omenFactor(s), 1.25);
+  assert.equal(canAuspice(s).why, 'wait');
+  for (let i = 0; i < 400; i++) step(s, 0.25);
+  assert.equal(omenFactor(s), 1);
 });

@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford } from './sim/sim.js';
+import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
 import { eventById, chooseEvent } from './sim/events.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
@@ -239,13 +239,13 @@ class Game {
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
         if (this.goalDone !== undefined && this.goalAge === s.age && doneNow.length > this.goalDone.length) {
           const q = p.list.find(q => q.done && !this.goalDone.split(',').includes(q.k + (q.b || '')));
-          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + q.k)}`)); }
+          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + (q.s || q.k))}`)); }
           if (p.ready) { this.audio.play('event'); }
         }
         this.goalDone = doneNow; this.goalAge = s.age;
         const next = AGES[s.age + 1];
         g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
-          const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : t('req.' + q.k);
+          const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k);
           return `<div class="goal ${q.done ? 'done' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('advance')} ${L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
@@ -257,6 +257,7 @@ class Game {
     } else {
       g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3>`;
     }
+    this.updateOmen();
     // palette affordability, and a glow on what the next goal needs
     let hintK = null;
     if (s.age < AGE_REQS.length) {
@@ -278,6 +279,7 @@ class Game {
     if (a.key === 'age') return t('an.age', { age: L(AGES[a.args.age].name) });
     if (a.key === 'first') return t('an.first', { b: L(BUILDINGS[a.args.k].name) });
     if (a.key === 'pop') return t('an.pop', { n: a.args.n });
+    if (a.key === 'omen') return t(a.args.good ? 'an.omenG' : 'an.omenB');
     if (a.key === 'event') { const e = eventById(a.args.id); return e ? `${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}` : ''; }
     return '';
   }
@@ -285,6 +287,29 @@ class Game {
     const list = (this.s.annals || []).slice().reverse();
     this.modal(`<h2>${t('annals')}</h2><div class="date">${t('annalsSub')}</div><div class="annals">${list.map(a => `<div><b>${fmtYear(a.y)}</b><span>${this.annalText(a)}</span></div>`).join('')}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`,
       card => card.querySelector('.go').onclick = () => this.closeModal());
+  }
+
+  updateOmen() {
+    const s = this.s, el = $('#omen');
+    const has = s.b.some(b => b.k === 'shrine' || b.k === 'temple');
+    el.hidden = !has;
+    if (!has) return;
+    el.style.top = Math.round($('#goals').getBoundingClientRect().bottom + 8) + 'px';
+    const c = canAuspice(s), o = s.flags.omen, active = o && o.until > s.t;
+    const cost = Object.entries(auspiceCost(s)).map(([k, v]) => `${v} ${t(k)}`).join(', ');
+    const status = active ? `<div class="st ${o.kind}">${t(o.kind === 'good' ? 'omenGood' : 'omenBad')} · ${Math.ceil(o.until - s.t)}s</div>` : '';
+    const key = [c.ok, c.left, active && Math.ceil(o.until - s.t), getLang()].join('|');
+    if (key === this.omenKey) return;
+    this.omenKey = key;
+    el.innerHTML = `<button id="auspice" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t('auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`;
+    $('#auspice').onclick = () => {
+      const r = takeAuspices(s);
+      if (!r.ok) return;
+      this.r.omenFlight(r.good);
+      this.audio.play(r.good ? 'omenGood' : 'omenBad');
+      setTimeout(() => this.toast(t(r.good ? 'omenGoodLong' : 'omenBadLong')), 2600);
+      this.omenKey = null; this.updateHUD(true);
+    };
   }
 
   showHelp() {
@@ -493,6 +518,8 @@ class Game {
         html += `${t('tipProd')}: <b>+${(prod + tax).toFixed(2)}</b>${t('perSec')}` + (eat ? `<br>${t('tipEat')}: <b>−${eat.toFixed(2)}</b>${t('perSec')}` : '') + `<div class="hist">${t('tipRes.' + k)}</div>`;
       } else if (k === 'pop' && e) html += `${Math.floor(s.pop)} / ${e.housing} ${t('housing')}<br>${t('jobs')}: ${Math.round(e.workforce)} / ${e.jobs}<div class="hist">${t('tipRes.pop')}</div>`;
       else if (k === 'happy' && e) html += `${t('amen')}: +${Math.round(e.amen)}<div class="hist">${t('tipRes.happy')}</div>`;
+    } else if (key === 'omen') {
+      html = `<h4>${t('auspices')}</h4>${t('omenTip')}<div class="hist">${t('omenHist')}</div>`;
     } else if (key === 'age' && s) {
       const A = AGES[s.age];
       const ru = rulerAt(s.year);
@@ -588,6 +615,7 @@ function costStr(c) {
 }
 const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="1.6" fill="none"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8"/>'}</svg>`;
 const PICK = '<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px"><path d="M3 8q9-7 18 0q-9-3-18 0z" fill="#c9c2b0"/><path d="M12 6l-1 16h2z" fill="#a07a4a"/></svg>';
+const BIRD = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path d="M2 12q5-6 10 0q5-6 10 0q-5-3-10 2q-5-5-10-2z" fill="currentColor"/></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12"><rect x="5" y="10" width="14" height="11" rx="2" fill="#e8d6b0"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#e8d6b0" stroke-width="2" fill="none"/></svg>';
 
 window.addEventListener('error', e => { (window.__romaErrors = window.__romaErrors || []).push(String(e.message)); });

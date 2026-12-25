@@ -163,7 +163,16 @@ export class Audio {
     else if (name === 'demolish') { this.noise(t, 600, 0.3, 0.2); this.thunk(t, 90); }
     else if (name === 'event') { this.cornu(t, [55, 62], 0.35); }
     else if (name === 'age') { this.cornu(t, [48, 55, 60, 64, 67, 72], 0.28); this.drum(t, 0.5); this.drum(t + 0.56, 0.5); }
+    else if (name === 'omenGood') { for (let i = 0; i < 6; i++) this.cry(t + 0.3 + i * 0.28); this.cornu(t + 2.2, [55, 59, 62, 67], 0.22); }
+    else if (name === 'omenBad') { for (let i = 0; i < 3; i++) this.cry(t + 0.3 + i * 0.5); this.drone(t + 1.5, 38, 2.5); }
     else if (name === 'coin') { this.bell(t, 2093, 0.04); this.bell(t + 0.07, 2637, 0.04); }
+  }
+  cry(t) { // a vulture's harsh call
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(900 + Math.random() * 300, t); o.frequency.exponentialRampToValueAtTime(500, t + 0.25);
+    bp.type = 'bandpass'; bp.frequency.value = 1400; bp.Q.value = 3;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(bp); bp.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + 0.32);
   }
   thunk(t, f) {
     const c = this.ctx, o = c.createOscillator(), g = c.createGain();

@@ -256,6 +256,8 @@ export function economy(s) {
     const f = bonusOf(s, b) * staff;
     for (const [r, v] of Object.entries(B.prod)) rate[r] += v * f;
   }
+  const om = omenFactor(s);
+  if (om !== 1) for (const r of ['food', 'wood', 'stone', 'gold']) if (rate[r] > 0) rate[r] *= om;
   if (s.age >= 1) rate.gold += s.pop * 0.004;
   if (s.flags.decrees) for (const d of s.flags.decrees) applyDecreeRate(d, rate, s);
   const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) - (s.res.food <= 0 ? 25 : 0), 0, 100);
@@ -263,6 +265,34 @@ export function economy(s) {
 }
 
 function applyDecreeRate() {}
+
+// --- Augury: watch the birds; a sign from the left is favourable to Romans.
+export const AUSPICE_COOLDOWN = 90, AUSPICE_LEN = 90;
+export function auspiceCost(s) { return s.age >= 1 ? { gold: 15 } : { food: 15 }; }
+export function canAuspice(s) {
+  if (!s.b.some(b => b.k === 'shrine' || b.k === 'temple')) return { ok: false, why: 'needShrine' };
+  if ((s.flags.omenReady || 0) > s.t) return { ok: false, why: 'wait', left: Math.ceil(s.flags.omenReady - s.t) };
+  const c = auspiceCost(s);
+  for (const r in c) if ((s.res[r] || 0) < c[r]) return { ok: false, why: 'cost' };
+  return { ok: true };
+}
+export function takeAuspices(s) {
+  const c = canAuspice(s); if (!c.ok) return c;
+  const cost = auspiceCost(s); for (const r in cost) s.res[r] -= cost[r];
+  let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0);
+  const good = !s.stats.auspices || rand(s) < p; // Romulus's twelve vultures: the first sign is always good
+  s.flags.omen = { kind: good ? 'good' : 'bad', until: s.t + AUSPICE_LEN, birds: good ? 12 : 6 };
+  s.flags.omenReady = s.t + AUSPICE_COOLDOWN;
+  if (!good) s.flags.happyMod = (s.flags.happyMod || 0) - 5;
+  s.stats.auspices = (s.stats.auspices || 0) + 1;
+  annal(s, 'omen', { good });
+  return { ok: true, good };
+}
+export function omenFactor(s) {
+  const o = s.flags.omen;
+  if (!o || o.until <= s.t) return 1;
+  return o.kind === 'good' ? 1.25 : 0.85;
+}
 
 export function step(s, dt) {
   const e = economy(s);

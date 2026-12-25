@@ -348,6 +348,7 @@ export class Renderer {
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
     }
+    this.drawFlight(g, dt, W, Hh);
     if (this.rain > 0.02) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.strokeStyle = `rgba(210,220,235,${0.35 * this.rain})`; g.lineWidth = 1 * this.dpr;
@@ -360,6 +361,30 @@ export class Renderer {
       g.stroke();
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  omenFlight(good) {
+    const n = good ? 12 : 6;
+    this.flight = { t: 0, good, birds: Array.from({ length: n }, (_, i) => ({ dx: (i % 4) * 60 + Math.random() * 40, dy: Math.floor(i / 4) * 50 + Math.random() * 30, ph: Math.random() * 6 })) };
+  }
+  drawFlight(g, dt, W, Hh) {
+    const f = this.flight; if (!f) return;
+    f.t += dt;
+    if (f.t > 7) { this.flight = null; return; }
+    const d = this.dpr, dir = f.good ? 1 : -1;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = 'rgba(25,18,14,0.85)';
+    for (const b of f.birds) {
+      const x = f.good ? -200 * d + f.t * W / 5.5 - b.dx * d : W + 200 * d - f.t * W / 5.5 + b.dx * d;
+      const y = Hh * 0.18 + b.dy * d + Math.sin(f.t * 1.5 + b.ph) * 18 * d;
+      const flap = Math.sin(f.t * 7 + b.ph);
+      const s = 1.6 * d;
+      g.save(); g.translate(x, y); g.scale(s * dir, s);
+      g.beginPath(); g.moveTo(-22, -flap * 9); g.quadraticCurveTo(-10, -6 - flap * 4, 0, 0); g.quadraticCurveTo(10, -6 - flap * 4, 22, -flap * 9);
+      g.quadraticCurveTo(10, -2, 0, 4); g.quadraticCurveTo(-10, -2, -22, -flap * 9); g.fill();
+      g.beginPath(); g.ellipse(4, 1, 5, 2.2, 0, 0, 7); g.fill();
+      g.restore();
+    }
   }
 
   dust(b) {
