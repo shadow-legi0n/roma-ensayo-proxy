@@ -133,7 +133,10 @@ try {
     await page.click(`#modal [data-i="${i}"]`);
     await page.waitForTimeout(1500);
   }
-  step('spectacles: triumph, games, sieges, portent, bridge');
+  await page.evaluate(() => { window.roma.playDemo(2); window.roma.closeModal(); window.roma.s.senate.next = 1e9; window.roma.s.comitia = { next: 1e9, cand: null, consul: null, at: -1e9, held: 0, lustrum: window.roma.s.t + 0.5 }; });
+  await page.waitForTimeout(3000); // the lustrum walks round the city
+  if (!(await page.evaluate(() => window.roma.r.lustrum && window.roma.r.lustrum.path))) await fail('no lustrum procession');
+  step('spectacles: triumph, games, sieges, portent, bridge, lustrum');
   if (errors.length) await fail('console errors');
   console.log('E2E OK');
 } catch (e) { await fail(e.message); }

@@ -622,3 +622,13 @@ test('the consul sways the Senate: Cicero carries it, Caesar sets it against him
   s.comitia.consul = C.CONSULS.findIndex(c => c.trait === 'c_caesar');
   assert.equal(S.supportOf(s), Math.max(5, base - 10));
 });
+
+test('the lustrum is held in the Republic every five minutes', async () => {
+  const C = await import('../src/js/sim/comitia.js');
+  const s = planCity(2); s.flags.noEvents = false; delete s.flags.noEvents;
+  for (let i = 0; i < 4 * 130; i++) step(s, 0.25);
+  assert.ok(s.flags.lustrum, 'a lustrum by 130 s');
+  const first = s.flags.lustrum.from;
+  for (let i = 0; i < 4 * (C.LUSTRUM_EVERY + 5); i++) step(s, 0.25);
+  assert.ok(s.flags.lustrum.from > first, 'and again five minutes later');
+});

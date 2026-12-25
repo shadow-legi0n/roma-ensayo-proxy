@@ -62,9 +62,12 @@ export function candidatesFor(s) {
 
 export function republican(s) { return (s.age === 2 || s.age === 3) && s.b.some(b => b.k === 'forum'); }
 
+export const LUSTRUM_EVERY = 300; // the censors close the census every five years: in play, every five minutes
 export function stepComitia(s) {
   if (!republican(s) || (s.flags && s.flags.noEvents)) return;
   const C = comitiaState(s);
+  if (C.lustrum === undefined) C.lustrum = s.t + 120;
+  if (s.t >= C.lustrum) { C.lustrum = s.t + LUSTRUM_EVERY; s.flags.lustrum = { from: s.t }; } // the suovetaurilia: a boar, a ram and a bull led round the city
   if (C.cand || s.t < C.next || (s.senate && s.senate.motion) || (s.ev && s.ev.pending)) return;
   C.cand = candidatesFor(s);
 }

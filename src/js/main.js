@@ -1085,6 +1085,11 @@ class Game {
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { this.r.glideTo(ev.x + 0.5, ev.y + 1, 3); el.remove(); };
       }
+      else if (ev.type === 'lustrum' && this.mode === 'play') {
+        this.audio.play('march'); this.toast(`${t('lustrum')} <u>${t('watch')}</u>`, true, 14000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { const M = this.r.lustrum; if (M && M.path) { const P = M.path[Math.max(0, Math.min(M.path.length - 1, Math.floor(M.head - 2)))]; this.r.glideTo(P[0], P[1], 2.8); } el.remove(); };
+      }
       else if (ev.type === 'plebs' && this.mode === 'play') {
         this.audio.play('march'); this.toast(`${t('plebsBack')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click');

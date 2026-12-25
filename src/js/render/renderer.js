@@ -6,6 +6,7 @@ import { isFloodplain, enclosure, isGate, seasonOf, mapOf, mapVersion, buildingA
 import { BUILDINGS } from '../sim/data.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
+import { sh } from './draw.js';
 const LOADS = { quarry: 'stone', woodcutter: 'wood', farm: 'food' };
 const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
 
@@ -39,7 +40,7 @@ export class Renderer {
   setState(s) {
     this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
     // caches keyed on the map's version counter, which another city may share: forget them with the city
-    this.occKey = null; this.senKey = null; this.aqKey = null; this.tombKey = null; this.plebs = null; this.senRoutesKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.occKey = null; this.senKey = null; this.aqKey = null; this.tombKey = null; this.plebs = null; this.senRoutesKey = null; this.lustrum = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
     this.invalidate();
   }
 
@@ -907,6 +908,50 @@ export class Renderer {
       if (!small && k % 2 === 0) { g.fillStyle = '#c8b088'; g.beginPath(); g.ellipse(p[0] + 2.4, p[1] - h - 1 - bob, 2.6, 2, 0, 0, 7); g.fill(); g.strokeStyle = '#6a5030'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(p[0] + 0.5, p[1] - h + 2 - bob); g.lineTo(p[0] + 3.4, p[1] - h - 2.4 - bob); g.stroke(); } // a bundle on a stick
     }
   }
+  // The lustrum (every five years, after the census): the censors lead the suovetaurilia round the city, a boar, a ram
+  // and a garlanded bull, with a flute-player and the victimarii, along the triumph's road.
+  drawLustrum(g, dt, tt) {
+    const F = this.s.flags && this.s.flags.lustrum;
+    if (!F) { this.lustrum = null; return; }
+    if (!this.lustrum || this.lustrum.from !== F.from) {
+      const path = this.s.t - F.from < 10 ? this.triumphPath() : null;
+      this.lustrum = { from: F.from, path, head: 0 };
+      if (path) (this.events = this.events || []).push({ type: 'lustrum' });
+    }
+    const P = this.lustrum.path; if (!P) return;
+    const order = ['flute', 'censor', 'censor', 'pig', 'ram', 'bull', 'axe', 'axe', 'toga', 'toga', 'toga'], ROW = 0.55, len = P.length - 1;
+    this.lustrum.head += dt * 0.55;
+    const head = this.lustrum.head;
+    if (head - order.length * ROW > len + 1) { this.lustrum.path = null; return; }
+    const at = d => { d = clamp(d, 0, len); const i = Math.min(len - 1, Math.floor(d)), f = d - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f, (P[i + 1][0] - P[i][0]) - (P[i + 1][1] - P[i][1])]; };
+    const hid = this.occluder();
+    for (let k = order.length - 1; k >= 0; k--) {
+      const d = head - k * ROW; if (d < 0 || d > len + 0.3) continue;
+      const [x, y, sd] = at(d); if (hid(x, y)) continue;
+      const p = this.gp(x, y), dir = sd >= 0 ? 1 : -1, step = Math.abs(Math.sin(tt * 6 + k)) * 0.8, w = order[k];
+      const sc = (w === 'pig' || w === 'ram' || w === 'bull') ? 1.65 : 1.3;
+      g.save(); g.translate(p[0], p[1]); g.scale(sc * dir, sc);
+      g.fillStyle = 'rgba(40,30,15,0.22)'; g.beginPath(); g.ellipse(0, 0, w === 'bull' ? 5 : 2.4, 1, 0, 0, 7); g.fill();
+      if (w === 'pig' || w === 'ram' || w === 'bull') {
+        const L = w === 'bull' ? 4.5 : 3, H = w === 'bull' ? 3.6 : 2.4, col = w === 'pig' ? '#d8a8a0' : w === 'ram' ? '#efe8d8' : '#f2ede2';
+        g.fillStyle = sh(col, 0.75); for (const lx of [-L + 0.8, L - 1.4]) g.fillRect(lx, -H * 0.55, 0.9, H * 0.55 + (step > 0.4 ? 0 : -0.3)); // legs
+        g.fillStyle = col; g.beginPath(); g.ellipse(0, -H * 0.9, L, H * 0.5, 0, 0, 7); g.fill(); // body
+        g.beginPath(); g.ellipse(L + 0.6, -H * (w === 'pig' ? 0.8 : 1.15), w === 'bull' ? 1.6 : 1.1, w === 'bull' ? 1.2 : 0.9, 0, 0, 7); g.fill(); // head
+        if (w === 'ram') { g.strokeStyle = '#a89878'; g.lineWidth = 0.7; g.beginPath(); g.arc(L + 0.4, -H * 1.25, 0.8, 0, 5); g.stroke(); }
+        if (w === 'bull') { g.strokeStyle = '#d8c8a0'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(L + 0.2, -H * 1.5); g.lineTo(L + 1.4, -H * 1.9); g.stroke(); g.strokeStyle = '#4a8a3a'; g.lineWidth = 1; g.beginPath(); g.moveTo(L - 0.5, -H * 1.1); g.lineTo(L - 0.5, -H * 0.5); g.stroke(); g.fillStyle = '#c83a3a'; g.fillRect(-1, -H * 1.42, 2, 0.8); } // horns, a garland, a red fillet on its back
+        if (w === 'pig') { g.fillStyle = '#c88880'; g.fillRect(L + 1.4, -H * 0.85, 0.6, 0.6); }
+      } else {
+        const robe = w === 'censor' ? '#f4f0e4' : w === 'axe' ? '#c0703a' : w === 'flute' ? '#e8dcc0' : '#ece6d6';
+        g.fillStyle = robe; g.fillRect(-1.4, -5.2 - step * 0.3, 2.8, 5.2);
+        if (w === 'censor') { g.fillStyle = '#7a2a6a'; g.fillRect(-1.4, -5.2 - step * 0.3, 0.6, 5.2); } // the purple border of the toga praetexta
+        g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0, -6.3 - step * 0.3, 1.1, 0, 7); g.fill();
+        if (w === 'censor') { g.fillStyle = '#f4f0e4'; g.beginPath(); g.arc(0, -6.7 - step * 0.3, 1.2, Math.PI, 0); g.fill(); } // head veiled for the rite
+        if (w === 'axe') { g.strokeStyle = '#6a4a2a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(1.2, -3); g.lineTo(1.2, -8); g.stroke(); g.fillStyle = '#b8b8b0'; g.fillRect(1.2, -8, 1.4, 1.2); }
+        if (w === 'flute') { g.strokeStyle = '#a07a3a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(0.6, -6); g.lineTo(2.6, -4.4); g.moveTo(0.6, -6); g.lineTo(2.8, -5.4); g.stroke(); }
+      }
+      g.restore();
+    }
+  }
   drawTriumph(g, dt, tt) {
     const T0 = this.s.flags && this.s.flags.triumph;
     if (!T0) { this.triumph = null; return; }
@@ -1048,6 +1093,7 @@ export class Renderer {
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
     this.drawPlebs(g, dt, tt);
+    this.drawLustrum(g, dt, tt);
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
