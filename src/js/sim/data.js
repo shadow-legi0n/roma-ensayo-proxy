@@ -185,4 +185,20 @@ export const AGE_REQS = [
 ];
 
 export const RES = ['food', 'wood', 'stone', 'gold'];
+
+// The seven kings of Rome (traditional dates).
+export const KINGS = [
+  { n: 'Romulus', from: -753, to: -716 },
+  { n: 'Numa Pompilius', from: -715, to: -673 },
+  { n: 'Tullus Hostilius', from: -673, to: -642 },
+  { n: 'Ancus Marcius', from: -642, to: -617 },
+  { n: 'Tarquinius Priscus', from: -616, to: -579 },
+  { n: 'Servius Tullius', from: -578, to: -535 },
+  { n: 'Tarquinius Superbus', from: -535, to: -509 },
+];
+export function rulerAt(year) {
+  if (year < -509) { const k = KINGS.find(k => year <= k.to) || KINGS[KINGS.length - 1]; return { title: { en: 'King', es: 'Rey' }, n: k.n, from: k.from, to: k.to }; }
+  if (year < -27) return { title: { en: 'Consuls', es: 'Cónsules' }, n: 'SPQR' };
+  return null;
+}
 export const FOOD_PER_POP = 0.045; // per second

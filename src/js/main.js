@@ -1,6 +1,6 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford } from './sim/sim.js';
-import { AGES, BUILDINGS, AGE_REQS, RES } from './sim/data.js';
+import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
 import { eventById, chooseEvent } from './sim/events.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
@@ -210,7 +210,8 @@ class Game {
     const A = AGES[s.age];
     $('#age-num').textContent = ROMAN[s.age];
     $('#age-name').textContent = L(A.name);
-    $('#age-year').textContent = fmtYear(s.year);
+    const ru = rulerAt(s.year);
+    $('#age-year').textContent = fmtYear(s.year) + (ru && !s.flags.emperor ? ` · ${L(ru.title)} ${ru.n}` : '');
     for (const k of RES) {
       const el = $('#r-' + k);
       el.querySelector('.v').textContent = Math.floor(s.res[k]);
@@ -494,7 +495,8 @@ class Game {
       else if (k === 'happy' && e) html += `${t('amen')}: +${Math.round(e.amen)}<div class="hist">${t('tipRes.happy')}</div>`;
     } else if (key === 'age' && s) {
       const A = AGES[s.age];
-      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span><div class="hist">${L(A.hist)}</div>`;
+      const ru = rulerAt(s.year);
+      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${ru.n}</b> (${fmtYear(ru.from)} – ${fmtYear(ru.to)})` : ''}<div class="hist">${L(A.hist)}</div>`;
     }
     if (!html) return;
     tip.innerHTML = html; tip.hidden = false;

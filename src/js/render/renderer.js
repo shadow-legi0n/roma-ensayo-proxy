@@ -416,7 +416,7 @@ export class Renderer {
     for (const b of this.boats) {
       b.y += b.dir * b.sp * dt;
       if (b.y > N + 1) b.y = -1; if (b.y < -1) b.y = N + 1;
-      const x = riverX(b.y) - 0.5 + b.off * (Math.abs(b.y - 28.5) < 2.5 ? 0.2 : 1);
+      const x = riverX(b.y) + b.off * (Math.abs(b.y - 28.5) < 2.5 ? 0.15 : 0.8);
       const p = iso(x, b.y, -0.1 + Math.sin(tt * 2 + b.y) * 0.02);
       boat(g, p.x, p.y, b.dir, b.big, b.c, tt);
     }
