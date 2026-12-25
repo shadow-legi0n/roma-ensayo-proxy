@@ -537,6 +537,12 @@ export class Renderer {
         g.fillStyle = i % 2 ? 'rgba(255,200,70,0.9)' : 'rgba(240,90,30,0.85)';
         g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x - 5 + Math.sin(ph) * 3, y - h * 0.6, x + Math.sin(ph * 1.3) * 4, y - h); g.quadraticCurveTo(x + 5, y - h * 0.5, x + 6, y); g.closePath(); g.fill();
       }
+      // embers ride the heat upward, drifting on the wind and dimming as they cool
+      for (let i = 0; i < 10 * sz; i++) {
+        const life = (tt * 0.6 + i * 0.137 + b.id * 0.31) % 1, ox = ((i * 53) % 29 - 14) * sz;
+        const x = p.x + ox + life * 22 + Math.sin(tt * 3 + i) * 3, y = p.y - 20 - life * (70 + (i % 4) * 12) * k;
+        g.fillStyle = `rgba(255,${180 - life * 120 | 0},60,${(1 - life) * 0.95 * k})`; g.fillRect(x, y, 2.8, 2.8);
+      }
     }
   }
   drawGames(g, tt) {
