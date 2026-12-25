@@ -49,7 +49,7 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, arrows, gate faults fixed (41d8964)
 
 ## Backlog
-- I Founding: hut interiors at night, a cart on the road to the quarry
+- I Founding: hut interiors at night (porters carrying stone, logs and grain home: done early)
 - II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), Cloaca draining the Forum visibly, the Regia and Vestals' house, kings' choices with lasting cost (BRICK)
 - III Republic: Punic wars on the map (done early: consuls of famous years named, the Tarquins expelled)
 - IV Expansion: legion banners in the city, siege engines

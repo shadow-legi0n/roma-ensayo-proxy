@@ -190,6 +190,11 @@ export class Audio {
       for (let i = 0; i < 8; i++) this.drum(t + i * 0.44, i % 2 ? 0.3 : 0.5);
       this.crowd(t + 1.2, 4);
     }
+    else if (name === 'exile') { // a slow drum as the king's cart goes out, and the crowd's jeering swelling behind it
+      for (let i = 0; i < 6; i++) this.thunk(t + i * 0.9, 60);
+      for (let i = 0; i < 4; i++) this.noise(t + 0.4 + i * 1.1, 800 + i * 150, 0.05, 1.2);
+      this.drone(t, 41, 5);
+    }
     else if (name === 'timber') { // axes on the piles, the crack of the span, the splash, and a cheer from the bank
       for (let i = 0; i < 5; i++) this.thunk(t + i * 0.32, 120 + Math.random() * 40);
       this.noise(t + 1.7, 900, 0.25, 0.25); this.thunk(t + 1.7, 70);
