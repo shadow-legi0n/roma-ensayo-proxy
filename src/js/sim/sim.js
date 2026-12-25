@@ -428,3 +428,33 @@ export function advanceAge(s) {
   annal(s, 'age', { age: s.age });
   return true;
 }
+
+// Trade at the market: lots of a surplus sold for gold, or gold spent on what is short. Prices fall with each
+// trade of the same kind in a short while (the market fills), and recover with time.
+export const TRADES = [
+  { id: 'sellFood', give: { food: 100 }, get: { gold: 20 } },
+  { id: 'sellWood', give: { wood: 50 }, get: { gold: 18 } },
+  { id: 'buyStone', give: { gold: 30 }, get: { stone: 25 } },
+  { id: 'buyWood', give: { gold: 20 }, get: { wood: 25 } },
+];
+export function tradeFactor(s, id) {
+  const m = (s.flags.market || {})[id]; if (!m) return 1;
+  const glut = Math.max(0, m.n - (s.t - m.t) / 20); // each trade fades over 20 s
+  return Math.max(0.4, 1 - 0.12 * glut);
+}
+export function canTrade(s, id) {
+  const T0 = TRADES.find(x => x.id === id);
+  if (!T0 || !s.b.some(b => b.k === 'market')) return false;
+  return Object.entries(T0.give).every(([r, v]) => (s.res[r] || 0) >= v);
+}
+export function trade(s, id) {
+  if (!canTrade(s, id)) return false;
+  const T0 = TRADES.find(x => x.id === id), f = tradeFactor(s, id);
+  for (const [r, v] of Object.entries(T0.give)) s.res[r] -= v;
+  for (const [r, v] of Object.entries(T0.get)) s.res[r] = (s.res[r] || 0) + Math.round(v * f);
+  const mk = s.flags.market = s.flags.market || {};
+  const glut = mk[id] ? Math.max(0, mk[id].n - (s.t - mk[id].t) / 20) : 0;
+  mk[id] = { n: glut + 1, t: s.t };
+  s.stats.trades = (s.stats.trades || 0) + 1;
+  return true;
+}

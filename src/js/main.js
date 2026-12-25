@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { newGame, step, seasonOf, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { newGame, step, seasonOf, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -761,10 +761,17 @@ class Game {
       laws = `<h4 class="laws">${t('laws')}</h4>` + (S.passed.length ? S.passed.map(id => { const d = decreeById(id); return d ? `<div class="law"><b>${L(d.title)}</b> <span class="date">${L(d.date)}</span><br><small>${this.fxText(d)}</small></div>` : ''; }).join('') : `<div class="law"><small>${t('noLaws')}</small></div>`)
         + (S.motion ? '' : `<div class="law"><small>${t('nextSitting', { n: Math.max(0, Math.ceil(S.next - this.s.t)) })}</small></div>`);
     }
+    if (b.k === 'market') { // trade a surplus for gold, or gold for what is short
+      laws = `<h4 class="laws">${t('trade')}</h4><div class="trades">` + TRADES.map(x => {
+        const f = tradeFactor(this.s, x.id), fmt = o => Object.entries(o).map(([r, v]) => `${Math.round(v * (o === x.get ? f : 1))} ${t(r)}`).join(' ');
+        return `<button data-tr="${x.id}" ${canTrade(this.s, x.id) ? '' : 'disabled'}>${fmt(x.give)} → <b>${fmt(x.get)}</b></button>`;
+      }).join('') + `</div>`;
+    }
     el.innerHTML = `<h2>${casa ? 'Casa Romuli' : L(B.name)}</h2><div>${L(B.desc)}</div>${rows.map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}${laws}<div class="hist">${L(B.hist)}</div>${casa ? '' : `<button data-a="demo">${PICK} ${t('demolish')}</button>`}<button data-a="close">${t('close')}</button>`;
     el.hidden = false;
     const d = el.querySelector('[data-a=demo]'); if (d) d.onclick = () => { demolish(this.s, b.x, b.y); this.audio.play('demolish'); el.hidden = true; this.r.selected = null; };
     el.querySelector('[data-a=close]').onclick = () => { el.hidden = true; this.r.selected = null; };
+    el.querySelectorAll('[data-tr]').forEach(btn => btn.onclick = () => { if (trade(this.s, btn.dataset.tr)) { this.audio.play('coin'); this.updateHUD(true); this.selectAt(tile); } });
   }
 
   toast(msg, html) {

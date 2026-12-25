@@ -363,3 +363,18 @@ test('seasons: summer farms outyield winter farms; the year averages out', async
   assert.ok(summer > spring && spring > winter, `${summer} ${spring} ${winter}`);
   assert.ok(Math.abs(S.SEASON_FARM.reduce((a, b) => a + b) / 4 - 1) < 1e-9);
 });
+
+test('market trade: needs a market, pays less as the market fills, recovers with time', async () => {
+  const S = await import('../src/js/sim/sim.js');
+  const s = planCity(1);
+  s.res.food = 1000; s.res.gold = 0;
+  assert.ok(S.trade(s, 'sellFood'));
+  const g1 = s.res.gold;
+  assert.equal(g1, 20);
+  S.trade(s, 'sellFood'); S.trade(s, 'sellFood');
+  assert.ok(s.res.gold - g1 < 40, 'glut lowers the price');
+  s.t += 200;
+  const g = s.res.gold; S.trade(s, 'sellFood'); assert.equal(s.res.gold - g, 20, 'prices recover');
+  const s0 = newGame(); s0.res.food = 500;
+  assert.equal(S.trade(s0, 'sellFood'), false, 'no market, no trade');
+});

@@ -257,3 +257,6 @@ button { font-family: var(--serif); cursor: pointer; }
 #info .law .date { opacity: 0.7; font-size: 11px; }
 #info .row span { display: inline-block; }
 #info .row span::first-letter { text-transform: uppercase; }
+#info .trades { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 6px; }
+#info .trades button { font-size: 12px; padding: 6px 4px; margin: 0; }
+#info .trades button:disabled { opacity: 0.45; }
