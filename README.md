@@ -15,7 +15,7 @@ No external assets, accounts or services. Works offline (service worker), Spanis
 - Meet the goals on the left panel, then **Proclaim** the next age. A newcomer reaches the Kingdom in a few minutes.
 - Drag to pan, wheel/pinch to zoom, click a building for its history; right-click or Esc cancels a tool. Walls, roads and aqueducts are drawn by dragging; the line shows its length and price.
 - Events from Roman history (the Sabine War, Lupercalia, Tiber floods, Numa and the Vestals) offer choices with tradeoffs.
-- The title offers **Ready-made cities** of every age (point at one and that city rises behind the menu) and a **Tour** (`?demo`). Autosaves every 10 s; *Continue* resumes.
+- The title offers **Ready-made cities** of every age (point at one and that city rises behind the menu; the Kingdom leaves Jupiter's temple for you to raise) and a **Tour** (`?demo`). Autosaves every 10 s; *Continue* resumes.
 
 ## Run locally
 ```
