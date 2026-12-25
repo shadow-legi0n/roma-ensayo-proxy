@@ -26,7 +26,7 @@ Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri
 - [x] Elections in the Comitia: choose the year's consul from two candidates with traits (a real tradeoff); crowd in the Forum
 - [x] Senators in togas walk to the Curia when the Senate convenes; decrees come in their own time
 - [x] Republic events from history: Secession of the Plebs (494), Cincinnatus (458), Caudine Forks (321), Pyrrhus (280)
-- [ ] Aqueduct water: glints flowing along the channel, a fountain where it ends, water-carriers
+- [x] Aqueduct water: glints flowing along the channel, a fountain where it ends, water-carriers
 - [ ] Via Appia lined with tombs outside the walls; Rostra in the Forum
 - [ ] Gate (hour 18): fresh subagent plays live URL, 3 worst faults fixed
 

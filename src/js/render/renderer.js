@@ -39,7 +39,7 @@ export class Renderer {
   setState(s) {
     this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
     // caches keyed on the map's version counter, which another city may share: forget them with the city
-    this.occKey = null; this.senKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.occKey = null; this.senKey = null; this.aqKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
     this.invalidate();
   }
 
@@ -636,6 +636,62 @@ export class Renderer {
       g.restore();
     }
   }
+  // Water in the aqueducts: glints running along the channel toward the city, and where the arcade ends nearest the
+  // centre it pours down into a basin (a lacus) where the women fill their jars.
+  drawAqueductWater(g, tt) {
+    const s = this.s; if (s.age < 2) return;
+    if (this.aqKey !== mapVersion(s)) {
+      this.aqKey = mapVersion(s);
+      const set = new Set(); for (const b of s.b) if (b.k === 'aqueduct') set.add(b.y * N + b.x);
+      const has = (x, y) => set.has(y * N + x), C = [21, 28];
+      const tiles = [], ends = [];
+      for (const i of set) {
+        const x = i % N, y = (i / N) | 0, m = (has(x, y - 1) ? 1 : 0) | (has(x + 1, y) ? 2 : 0) | (has(x, y + 1) ? 4 : 0) | (has(x - 1, y) ? 8 : 0);
+        const axisU = (m & 5) || !(m & 10); // the same rule as the sprite: along u (x) unless only x-neighbours… mirrored as drawn
+        const sgn = axisU ? (y > C[1] ? -1 : 1) : (x > C[0] ? -1 : 1);
+        tiles.push({ x, y, axisU: !!axisU, sgn });
+        const deg = [1, 2, 4, 8].filter(b => m & b).length;
+        if (deg <= 1) ends.push({ x, y, m, d: Math.hypot(x - C[0], y - C[1]) });
+      }
+      ends.sort((a, b) => a.d - b.d);
+      this.aq = { tiles, end: set.size >= 3 && ends.length ? ends[0] : null };
+    }
+    const A = this.aq; if (!A || !A.tiles.length) return;
+    const hid = this.occluder(), H = 34;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const t of A.tiles) {
+      if (hid(t.x + 0.5, t.y + 0.5)) continue;
+      for (let k = 0; k < 2; k++) {
+        let f = (tt * 0.45 + k * 0.5 + ((t.x * 7 + t.y * 13) % 10) / 10) % 1; if (t.sgn < 0) f = 1 - f;
+        const u = t.axisU ? [t.y + f, t.x + 0.5] : [t.y + 0.5, t.x + f]; // [y, x] along the run
+        const p = this.gp(u[1], u[0]), q = this.gp(t.axisU ? u[1] : u[1] + 0.12 * t.sgn, t.axisU ? u[0] + 0.12 * t.sgn : u[0]);
+        g.strokeStyle = 'rgba(170,220,255,0.55)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(p[0], p[1] - H); g.lineTo(q[0], q[1] - H); g.stroke();
+      }
+    }
+    g.restore();
+    const E = A.end; if (!E) return;
+    // the outlet: water falls from the channel into a round basin before the last arch
+    const alongX = !!(E.m & 10) || !(E.m & 5); // the outlet opens on the arch's side facing the viewer
+    const dx = alongX ? 0 : 1, dy = alongX ? 1 : 0;
+    const ox = E.x + 0.5 + dx * 0.15, oy = E.y + 0.5 + dy * 0.15, top = this.gp(ox, oy), bx = E.x + 0.5 + dx * 0.62, by = E.y + 0.5 + dy * 0.62, bp = this.gp(bx, by);
+    if (hid(bx, by)) return;
+    g.fillStyle = '#b8a888'; g.beginPath(); g.ellipse(bp[0], bp[1], 9, 4.5, 0, 0, 7); g.fill();
+    g.fillStyle = '#6a9ab8'; g.beginPath(); g.ellipse(bp[0], bp[1] - 1, 7, 3.3, 0, 0, 7); g.fill();
+    const w = 1.4 + Math.sin(tt * 9) * 0.3;
+    g.strokeStyle = 'rgba(200,235,255,0.85)'; g.lineWidth = w; g.beginPath(); g.moveTo(top[0], top[1] - H + 2); g.quadraticCurveTo(top[0] + (bp[0] - top[0]) * 0.8, top[1] - H * 0.5, bp[0], bp[1] - 2); g.stroke();
+    for (let k = 0; k < 4; k++) { const a = tt * 3 + k * 1.6, r = 2 + ((tt * 4 + k) % 3); g.fillStyle = 'rgba(230,245,255,0.7)'; g.beginPath(); g.arc(bp[0] + Math.cos(a) * r, bp[1] - 2 + Math.sin(a) * r * 0.4, 0.8, 0, 7); g.fill(); }
+    // a woman with a jar on her head, coming and going
+    const ph = (tt * 0.12) % 1, side = ph < 0.5 ? ph * 2 : 2 - ph * 2, wx = bx + 0.25 + side * 1.4, wy = by + 0.35 + side * 0.4;
+    if (!hid(wx, wy)) {
+      const p = this.gp(wx, wy), dir = ph < 0.5 ? 1 : -1;
+      g.save(); g.translate(p[0], p[1]); g.scale(1.3 * dir, 1.3);
+      g.fillStyle = 'rgba(40,30,15,0.22)'; g.beginPath(); g.ellipse(0.4, 0, 2, 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = '#b8603a'; g.beginPath(); g.moveTo(-1.6, 0); g.lineTo(-1.1, -5.2); g.lineTo(1.1, -5.2); g.lineTo(1.6, 0); g.fill();
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0, -6.3, 1.1, 0, 7); g.fill();
+      g.fillStyle = '#c8804a'; g.beginPath(); g.ellipse(0, -8.6, 1.4, 1.5, 0, 0, 7); g.fill(); g.fillRect(-0.5, -10.4, 1, 1); // the jar
+      g.restore();
+    }
+  }
   // Before the Senate sits, the senators walk to the Curia from every quarter: white togas with the broad purple stripe.
   drawSenators(g, tt) {
     const s = this.s, S = s.senate;
@@ -901,6 +957,7 @@ export class Renderer {
     this.drawVestals(g, tt, n);
     this.drawComitia(g, tt);
     this.drawSenators(g, tt);
+    this.drawAqueductWater(g, tt);
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
     this.drawLudi(g, dt, tt);
