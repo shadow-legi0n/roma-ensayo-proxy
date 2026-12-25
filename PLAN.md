@@ -36,13 +36,14 @@ Visit 0 (WOOD, I Founding) · doing: polish from self-play · next: gate at hour
 - [x] Balance probe: full-game bot (tests/fullbot.mjs) + envelope test; offline test in e2e
 - [x] Servian circuit + gates, aqueduct water, emperor coins, Latin hill names, bilingual test
 - [x] Seasons + dial, festivals in season, first-step arrows, market trade, laws panel, monuments rise, timelapse captions
+- [x] Moorings, history in resource tips, kings hailed, vase scenes, market shoppers, province borders, Latin dispatches, Parilia, embers
 - [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Backlog
-- I Founding: first-minute guidance arrows, seasons (harvest festival)
-- II Kingdom: king medallions, Forum market days, Sabine women event art
-- III Republic: decree list panel, Punic wars on the map, consuls
+- I Founding: hut interiors at night, fishermen on the Tiber
+- II Kingdom: Circus Maximus with chariot races, Etruscan temple roofs, triumph of a king
+- III Republic: Punic wars on the map, consuls named each year
 - IV Expansion: legion banners in the city, siege engines
-- V Empire: fire spreading drawn per tile, emperor busts
-- VI Golden: camera glide to a finished wonder, more laurels, trade laurel
+- V Empire: emperor busts in the Forum, scorched ruins after fire
+- VI Golden: camera glide to a finished wonder, more laurels
 - VII Legacy: a final triumph procession through the city

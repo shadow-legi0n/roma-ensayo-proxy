@@ -300,7 +300,7 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
-    if (n < 0.5) this.drawForumLife(g, tt, view);
+    if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); }
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);
     this.drawBirths(g, now);
@@ -441,6 +441,30 @@ export class Renderer {
         if (Math.sin(tt * 0.9 + i * 2.1) > 0.93) { g.strokeStyle = '#d9a37a'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(p[0] + sway + 1, p[1] - 4.5); g.lineTo(p[0] + sway + 2, p[1] - 8); g.stroke(); }
       }
     }
+  }
+
+  // white herons wade in the Tiber marsh by day; they stalk, dip for fish, and are gone once the Cloaca drains it
+  drawHerons(g, tt, view) {
+    if (this.cam.z < 0.7) return;
+    const m = mapOf(this.s);
+    const ver = mapVersion(this.s) + ':' + this.s.b.length;
+    if (!this.herons || this.heronVer !== ver) {
+      this.heronVer = ver; const marsh = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (m.terr[idx(x, y)] === T.MARSH && !m.occ?.[idx(x, y)]) marsh.push([x, y]);
+      this.herons = [0, 1, 2, 3].map(i => marsh[Math.floor((i * 0.618 + 0.1) % 1 * marsh.length)]).filter(Boolean);
+    }
+    this.herons.forEach(([x, y], i) => {
+      const walk = Math.sin(tt * 0.15 + i * 2) * 0.3, p = this.gp(x + 0.5 + walk, y + 0.5 + Math.cos(tt * 0.11 + i) * 0.2);
+      if (p[0] < view.x0 - 20 || p[0] > view.x1 + 20 || p[1] < view.y0 - 20 || p[1] > view.y1 + 20) return;
+      const dip = Math.max(0, Math.sin(tt * 0.9 + i * 1.9)) > 0.92, dir = Math.cos(tt * 0.15 + i * 2) > 0 ? 1 : -1;
+      g.save(); g.translate(p[0], p[1]); g.scale(dir, 1);
+      g.strokeStyle = '#6a5a40'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-0.6, 0); g.lineTo(-0.6, -5); g.moveTo(0.8, 0); g.lineTo(0.8, -5); g.stroke();
+      g.fillStyle = '#f4f1e8'; g.beginPath(); g.ellipse(0, -6.5, 3.4, 2, -0.25, 0, 7); g.fill();
+      g.strokeStyle = '#f4f1e8'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(2.4, -7.5);
+      if (dip) g.quadraticCurveTo(5, -6, 5.5, -2); else g.quadraticCurveTo(2, -11, 3.6, -12.5); g.stroke();
+      g.strokeStyle = '#d9a43a'; g.lineWidth = 0.9; g.beginPath(); if (dip) { g.moveTo(5.5, -2); g.lineTo(6, 0.5); } else { g.moveTo(3.6, -12.5); g.lineTo(6.6, -12); } g.stroke();
+      g.restore();
+    });
   }
 
   drawSuggest(g, tt) { // bouncing gold markers over the best spots for a newcomer's first buildings
