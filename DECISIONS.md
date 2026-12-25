@@ -23,3 +23,15 @@
 - The world map is a separate full-screen canvas (not a second isometric map): one parchment map of the Mediterranean, coasts as simplified lon/lat polygons cut out as seas. Provinces are nodes with adjacency; a campaign is a timed march with visible odds (2 per legion vs. defenders). Two provinces are an Expansion goal. Sim time keeps running while the map is open so campaigns resolve.
 - Balance is measured by `tests/fullbot.mjs`, a competent bot playing with the real economy (no free buildings). Before: 11 min to Legacy, Empire in 6 s (gold piled up to 2000). After raising late population goals, monument costs (gold/stone), legion upkeep and pricier games: ~19 min bot time, every age after the Kingdom ≥ 1.5 min; a human should need ~45–60 min. Ages I–II were left untouched (newcomer pace). A test keeps this envelope.
 - Wall circuits: enclosure is a flood fill from the map border blocked by walls and water; a road tile with wall on both opposite sides counts as a gate (porta) and blocks too. Homes inside get +1 room, and 6+ sheltered homes give +4 happiness. The planner's Kingdom uses an explicit Servian polygon from bank to bank so ready-made cities show a closed circuit.
+
+## Seasons (visit 0)
+A six-minute year (90 s a season) starting in spring. Farms ×1.0/1.15/1.05/0.8, which averages to exactly 1, so balance is untouched while the year gains rhythm. Winter brings more rain, summer the cicadas. Festivals (Robigalia, Consualia, Lupercalia) only fire in their season. The colour shift is a multiply tint at 50%, enough to read and too little to wash the palette out.
+
+## First-step markers (visit 0)
+Only in the Founding, only for a building with fewer than 3 copies: three bouncing gold arrows over the best free spots that are visible and not under a panel. They are scored by real production bonus (floodplain farms, forest woodcutters, rock quarries) and closeness to the Palatine. This teaches the bonus system without words, then gets out of the way.
+
+## Market trade (visit 0, ahead for BRICK)
+Late cities pile up food (14k in the fullbot) while stone runs dry. Four fixed lots at any market: sell food or wood, buy stone or wood. Each trade of a kind lowers its price by 12% (floor 40%), recovering over 20 s, so trading is a valve, not an exploit.
+
+## The laws of Rome in the Curia
+Passed decrees were invisible after their vote. Clicking the Curia now lists them with their dates and effects, plus the countdown to the next sitting.
