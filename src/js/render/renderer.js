@@ -691,6 +691,7 @@ export class Renderer {
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);
+    this.drawPloughs(g, tt);
     this.drawBirths(g, now);
     this.drawFloaters(g, dt, view);
     // smoke
@@ -1199,6 +1200,31 @@ export class Renderer {
         Object.defineProperty(pb, '_berths', { value: out, enumerable: false, writable: true });
       }
       pb._berths.forEach(([x, y], i) => { const p = iso(x + 0.5, y + 0.5, -0.1 + Math.sin(tt * 1.6 + i * 2) * 0.03); boat(g, p.x, p.y, i ? -1 : 1, true, (pb.id + i) % 4, tt); });
+    }
+  }
+  // Spring ploughing (Founding to Republic): on a few farms a ploughman follows a yoke of oxen up and down
+  // the front of the field, turning at each headland.
+  drawPloughs(g, tt) {
+    const s = this.s; if (s.age > 2 || seasonOf(s).i !== 0) return;
+    const farms = s.b.filter(b => b.k === 'farm'); if (!farms.length) return;
+    for (let n = 0; n < Math.min(5, farms.length); n++) {
+      const b = farms[(n * 3) % farms.length], ph = tt * 0.12 + n * 0.31, lap = Math.floor(ph) % 2, f = ph % 1;
+      const u = lap ? 0.85 - f * 0.7 : 0.15 + f * 0.7, v = 0.62 + (Math.floor(ph) % 3) * 0.1, dir = lap ? -1 : 1;
+      const p = this.gp(b.x + u, b.y + v), q = this.gp(b.x + u + dir * 0.22, b.y + v);
+      const sd = q[0] >= p[0] ? 1 : -1, bob = Math.abs(Math.sin(tt * 5 + n)) * 0.4;
+      g.save(); g.translate(q[0], q[1]); g.scale(sd * 1.6, 1.6);
+      g.fillStyle = 'rgba(60,40,20,0.25)'; g.beginPath(); g.ellipse(1, 0.8, 6, 1.6, 0, 0, 7); g.fill();
+      for (const [ox, oy, c] of [[0, -0.6, '#7a6248'], [1, 0.6, '#8e765a']]) { // two oxen side by side
+        g.fillStyle = c; g.beginPath(); g.ellipse(ox, oy - 3 - bob, 3, 1.7, 0, 0, 7); g.fill();
+        g.fillRect(ox - 2, oy - 2, 0.7, 2.2); g.fillRect(ox + 1.6, oy - 2, 0.7, 2.2);
+        g.beginPath(); g.ellipse(ox + 3.4, oy - 3.6 - bob, 1.2, 1, 0, 0, 7); g.fill();
+      }
+      g.strokeStyle = '#4a3220'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-2.5, -3); g.lineTo(-7, -1.5); g.lineTo(-8, 0.5); g.stroke(); // the beam and share
+      g.restore();
+      const m = this.gp(b.x + u - dir * 0.06, b.y + v + 0.04); person(g, m[0] - sd * 4, m[1], 2 + n);
+      // a dark furrow behind the plough
+      const a0 = this.gp(b.x + (lap ? 0.85 : 0.15), b.y + v + 0.02);
+      g.strokeStyle = 'rgba(70,45,25,0.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(a0[0], a0[1]); g.lineTo(p[0], p[1] + 0.5); g.stroke();
     }
   }
   drawSheep(g, dt, tt) {
