@@ -446,7 +446,7 @@ class Game {
   fxText(d) {
     const out = [];
     if (d.fx.happy) out.push(`${d.fx.happy > 0 ? '+' : ''}${d.fx.happy} ${t('happy')}`);
-    for (const [r, m] of Object.entries(d.fx.rate || {})) out.push(`${m > 1 ? '+' : ''}${Math.round((m - 1) * 100)}% ${t(r)}`);
+    for (const [r, m] of Object.entries(d.fx.rate || {})) out.push(`${m > 1 ? '+' : '−'}${Math.abs(Math.round((m - 1) * 100))}% ${t(r)}`);
     for (const k of Object.keys(d.fx.cheaper || {})) out.push(`${L(BUILDINGS[k].name)} −${Math.round((1 - d.fx.cheaper[k]) * 100)}%`);
     return out.join(' · ');
   }
@@ -755,7 +755,13 @@ class Game {
     if (B.jobs) rows.push([t('jobs'), B.jobs]);
     if (B.amen) rows.push([t('amen'), '+' + B.amen]);
     const casa = this.s.flags.casaRomuli && b.x === this.s.flags.casaRomuli.x && b.y === this.s.flags.casaRomuli.y && b.k === 'hut';
-    el.innerHTML = `<h2>${casa ? 'Casa Romuli' : L(B.name)}</h2><div>${L(B.desc)}</div>${rows.map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}<div class="hist">${L(B.hist)}</div>${casa ? '' : `<button data-a="demo">${PICK} ${t('demolish')}</button>`}<button data-a="close">${t('close')}</button>`;
+    let laws = '';
+    if (b.k === 'curia') { // the laws of Rome, and when the Senate sits next
+      const S = senateState(this.s);
+      laws = `<h4 class="laws">${t('laws')}</h4>` + (S.passed.length ? S.passed.map(id => { const d = decreeById(id); return d ? `<div class="law"><b>${L(d.title)}</b> <span class="date">${L(d.date)}</span><br><small>${this.fxText(d)}</small></div>` : ''; }).join('') : `<div class="law"><small>${t('noLaws')}</small></div>`)
+        + (S.motion ? '' : `<div class="law"><small>${t('nextSitting', { n: Math.max(0, Math.ceil(S.next - this.s.t)) })}</small></div>`);
+    }
+    el.innerHTML = `<h2>${casa ? 'Casa Romuli' : L(B.name)}</h2><div>${L(B.desc)}</div>${rows.map(r => `<div class="row"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}${laws}<div class="hist">${L(B.hist)}</div>${casa ? '' : `<button data-a="demo">${PICK} ${t('demolish')}</button>`}<button data-a="close">${t('close')}</button>`;
     el.hidden = false;
     const d = el.querySelector('[data-a=demo]'); if (d) d.onclick = () => { demolish(this.s, b.x, b.y); this.audio.play('demolish'); el.hidden = true; this.r.selected = null; };
     el.querySelector('[data-a=close]').onclick = () => { el.hidden = true; this.r.selected = null; };
