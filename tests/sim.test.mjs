@@ -568,8 +568,8 @@ test('the Senate takes up laws in their own time', async () => {
     const s = planCity(2); s.year = year; const S = senateState(s); S.motion = null; S.next = 0; S.passed = []; S.failed = [];
     stepSenate(s); assert.ok(ok.includes(S.motion), year + ': ' + S.motion);
   }
-  const s = planCity(2); s.year = -150; const S = senateState(s); S.passed = ['provocatio', 'canuleia', 'poetelia', 'ogulnia', 'tables', 'licinian', 'appia', 'roads', 'hortensia', 'claudia']; S.motion = null; S.next = 0;
-  stepSenate(s); assert.equal(S.motion, 'frumentaria');
+  const s = planCity(2); s.year = -150; const S = senateState(s); S.passed = ['provocatio', 'canuleia', 'poetelia', 'ogulnia', 'tables', 'licinian', 'appia', 'roads', 'hortensia', 'claudia', 'oppia']; S.motion = null; S.next = 0;
+  stepSenate(s); assert.ok(['calpurnia', 'sempronia'].includes(S.motion), S.motion); // the two laws nearest to 150 BC
 });
 
 test('Republic events: the Secession keeps tribunes (+4 happiness for good); Cincinnatus earns a triumph', async () => {

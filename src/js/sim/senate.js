@@ -54,6 +54,26 @@ export const DECREES = [
     text: { en: 'The state will sell grain to every citizen below the market price. The people love it; the granaries feel it.',
             es: 'El Estado venderá grano a cada ciudadano por debajo del precio de mercado. El pueblo lo adora; los graneros lo notan.' },
     fx: { happy: 14, rate: { food: 0.9 } }, cost: { gold: 30 } },
+  { id: 'oppia', y: -215, date: { en: '215 BC', es: '215 a. C.' }, support: 56,
+    title: { en: 'Lex Oppia', es: 'Ley Opia' },
+    text: { en: 'After Cannae, no woman may own more than half an ounce of gold or wear dyed robes; the gold goes to the war. The treasury fills; the matrons of Rome do not forgive it.',
+            es: 'Tras Cannas, ninguna mujer podrá poseer más de media onza de oro ni vestir ropas teñidas; el oro va a la guerra. El erario se llena; las matronas de Roma no lo perdonan.' },
+    fx: { rate: { gold: 1.15 }, happy: -5 }, cost: {} },
+  { id: 'calpurnia', y: -149, date: { en: '149 BC', es: '149 a. C.' }, support: 48,
+    title: { en: 'Lex Calpurnia', es: 'Ley Calpurnia' },
+    text: { en: 'A standing court will try governors who plunder their provinces. Justice pleases the people; the governors send home less.',
+            es: 'Un tribunal permanente juzgará a los gobernadores que saqueen sus provincias. La justicia agrada al pueblo; los gobernadores envían menos.' },
+    fx: { happy: 6, rate: { gold: 0.92 } }, cost: {} },
+  { id: 'sempronia', y: -133, date: { en: '133 BC', es: '133 a. C.' }, support: 38,
+    title: { en: 'Land Law of Tiberius Gracchus', es: 'Ley agraria de Tiberio Graco' },
+    text: { en: 'Public land held by the rich beyond 500 iugera is shared among poor citizens. The farms bloom and the people rejoice; the senators who held that land will hate it.',
+            es: 'La tierra pública que los ricos tienen por encima de 500 yugadas se reparte entre ciudadanos pobres. Los campos florecen y el pueblo se alegra; los senadores que la tenían lo odiarán.' },
+    fx: { happy: 10, rate: { food: 1.12 } }, cost: { gold: 40 } },
+  { id: 'iulia', y: -90, date: { en: '90 BC', es: '90 a. C.' }, support: 44,
+    title: { en: 'Lex Julia: citizens of Italy', es: 'Ley Julia: ciudadanos de Italia' },
+    text: { en: 'Roman citizenship for every Italian ally that laid down its arms in the Social War. The legions fill more cheaply; old citizens grumble at sharing their vote.',
+            es: 'Ciudadanía romana para cada aliado itálico que depuso las armas en la guerra social. Las legiones se llenan con menos coste; los viejos ciudadanos refunfuñan por compartir su voto.' },
+    fx: { legion: 0.85, happy: -3 }, cost: {} },
   { id: 'roads', y: -312, date: { en: '312 BC onward', es: 'desde el 312 a. C.' }, support: 58,
     title: { en: 'Public Roads Act', es: 'Ley de calzadas públicas' },
     text: { en: 'Censors contract paved roads at public expense, like the Via Appia. Roads and walls cost half.',
@@ -132,6 +152,7 @@ export function decreeEffects(s) {
     for (const r in d.fx.rate || {}) out.rate[r] *= d.fx.rate[r];
     for (const k in d.fx.cheaper || {}) out.cheaper[k] = Math.min(out.cheaper[k] || 1, d.fx.cheaper[k]);
     out.omen = (out.omen || 0) + (d.fx.omen || 0);
+    if (d.fx.legion) out.legion = (out.legion || 1) * d.fx.legion;
   }
   return out;
 }

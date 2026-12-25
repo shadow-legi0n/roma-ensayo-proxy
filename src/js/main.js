@@ -616,6 +616,7 @@ class Game {
     for (const [r, m] of Object.entries(d.fx.rate || {})) out.push(`${m > 1 ? '+' : '−'}${Math.abs(Math.round((m - 1) * 100))}% ${t(r)}`);
     for (const k of Object.keys(d.fx.cheaper || {})) out.push(`${L(BUILDINGS[k].name)} −${Math.round((1 - d.fx.cheaper[k]) * 100)}%`);
     if (d.fx.omen) out.push(t('omenUp', { n: Math.round(d.fx.omen * 100) }));
+    if (d.fx.legion) out.push(t('legionCheaper', { n: Math.round((1 - d.fx.legion) * 100) }));
     return out.join(' · ');
   }
   showSenate() {

@@ -59,7 +59,7 @@ export const conquests = W => W.owned.filter(id => id !== 'latium' && !ITALY.inc
 export function conquestYear(s) { const W = s.world; if (!W) return null; let y = null; for (const id of W.owned) { if (id === 'latium' || ITALY.includes(id)) continue; const R = regionById(id); if (R && (y === null || R.date > y)) y = R.date; } return y; }
 
 export const LEGION_COST = { gold: 40, food: 40 };
-export function legionCost(s) { const m = s.flags && s.flags.keep && s.flags.keep.marius ? 0.75 : 1; return { gold: Math.round(LEGION_COST.gold * m), food: Math.round(LEGION_COST.food * m) }; } // Marius's head-count legions
+export function legionCost(s) { const m = (s.flags && s.flags.keep && s.flags.keep.marius ? 0.75 : 1) * (s.senate && s.senate.passed.includes('iulia') ? 0.85 : 1); return { gold: Math.round(LEGION_COST.gold * m), food: Math.round(LEGION_COST.food * m) }; } // Marius's head-count legions
 export const LEGION_MEN = 8; // citizens enlisted per legion
 export const CAMPAIGN_TIME = 30; // seconds of game time
 
