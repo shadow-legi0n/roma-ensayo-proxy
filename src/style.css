@@ -187,3 +187,8 @@ button { font-family: var(--serif); cursor: pointer; }
 #tools .tool kbd { position: absolute; left: 4px; top: 3px; font: 10px/1 sans-serif; opacity: 0.55; }
 #tools .tool { position: relative; }
 @media (hover: none) { #tools .tool kbd { display: none; } }
+@media (max-width: 760px) {
+  #controls { gap: 3px; flex-wrap: wrap; }
+  .ib { min-width: 31px; height: 31px; padding: 0 4px; font-size: 13px; }
+  #controls [data-sp="4"] { display: none; }
+}

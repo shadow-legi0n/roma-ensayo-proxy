@@ -259,6 +259,7 @@ class Game {
     } else {
       g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3>`;
     }
+    this.layoutPanels();
     this.updateOmen();
     // palette affordability, and a glow on what the next goal needs
     let hintK = null;
@@ -292,6 +293,12 @@ class Game {
       card => card.querySelector('.go').onclick = () => this.closeModal());
   }
 
+  layoutPanels() {
+    const hb = $('#hud').getBoundingClientRect().bottom;
+    const g = $('#goals');
+    const top = Math.max(innerWidth < 760 ? 0 : 70, Math.round(hb + 4));
+    if (g.style.top !== top + 'px') g.style.top = top + 'px';
+  }
   updateOmen() {
     const s = this.s, el = $('#omen');
     const has = s.b.some(b => b.k === 'shrine' || b.k === 'temple');
