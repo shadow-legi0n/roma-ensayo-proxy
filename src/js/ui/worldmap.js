@@ -395,7 +395,7 @@ export class WorldMap {
     }
     // Hannibal's march, 218–216 BC: from New Carthage over the Pyrenees, the Rhône and the Alps, to his three great victories
     const H = s.flags && s.flags.hannibal;
-    if (H && s.year >= -225 && !(s.ev && s.ev.seen && s.ev.seen.zama) && !W.owned.includes('africa')) { // only in his own years (an old save may carry the flag from before 218 BC)
+    if (H && s.age === 3 && s.year >= -225 && s.year <= -201 && !(s.ev && s.ev.seen && s.ev.seen.zama) && !W.owned.includes('africa')) { // only in his own years (an old save may carry the flag from before 218 BC)
       const route = HANNIBAL.map(p => proj(p[0], p[1])), f = clamp01((s.t - H.from) / 50);
       const lens = []; let tot = 0; for (let i = 1; i < route.length; i++) { const l = Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); lens.push(l); tot += l; }
       let d = f * tot, i = 0; g.strokeStyle = 'rgba(106,58,122,0.85)'; g.lineWidth = 2.2; g.setLineDash([6, 4]); g.lineDashOffset = -this.time * 8;
