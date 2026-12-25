@@ -383,9 +383,12 @@ export class Renderer {
         const B = BUILDINGS[o.b.k];
         if (B.line ? (o.b.k !== 'wall' || (o.b.x * 3 + o.b.y) % 5) : (!B.house && B.cat !== 'civic' && B.cat !== 'wonder' && o.b.k !== 'market' && o.b.k !== 'port' && o.b.k !== 'barracks')) continue;
         if (o.x < view.x0 - 100 || o.x > view.x1 + 100 || o.y < view.y0 - 100 || o.y > view.y1 + 100) continue;
-        const r = (B.line ? 12 : 18 + B.size * 14) + (hash2(o.b.id, 1, 1) * 6) + Math.sin(tt * 3 + o.b.id) * 1.5;
-        const c = iso(o.b.x + B.size / 2, o.b.y + B.size / 2, o.e);
-        g.drawImage(this.glow, c.x - r, c.y - r * 0.7 - 6, r * 2, r * 1.4);
+        const hut = o.b.k === 'hut'; // a hut shows only firelight at its door, not a lantern of thatch
+        const r = (B.line ? 12 : hut ? 17 : 18 + B.size * 14) + (hash2(o.b.id, 1, 1) * (hut ? 3 : 6)) + Math.sin(tt * 3 + o.b.id) * 1.5;
+        const c = hut ? iso(o.b.x + 0.5, o.b.y + 0.95, o.e) : iso(o.b.x + B.size / 2, o.b.y + B.size / 2, o.e);
+        if (hut) g.globalAlpha = Math.min(1, n * 1.1) * 0.85;
+        g.drawImage(this.glow, c.x - r, c.y - r * 0.7 - (hut ? 2 : 6), r * 2, r * 1.4);
+        if (hut) g.globalAlpha = Math.min(1, n * 1.1);
       }
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
