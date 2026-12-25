@@ -57,6 +57,7 @@ const CITIES = [
 ];
 // Hannibal's road (lon, lat), and his victories with their place along it (0–1)
 const HANNIBAL = [[-1.0, 37.6], [-0.9, 38.6], [-0.6, 39.6], [0.4, 40.6], [2.4, 42.3], [4.0, 43.5], [4.8, 44.2], [6.2, 44.9], [7.0, 45.3], [7.7, 45.1], [9.4, 45.0], [11.0, 44.3], [12.1, 43.2], [13.6, 42.2], [15.4, 41.5], [16.1, 41.3]];
+const SCIPIO = [[15.1, 37.1], [13.6, 37.4], [12.4, 37.6], [11.6, 37.4], [10.8, 37.1], [10.2, 36.6], [9.9, 36.3], [9.6, 36.0]]; // from Syracuse and Lilybaeum to Utica, then inland to Zama
 const HBATTLES = [{ n: 'Trebia 218', lon: 9.5, lat: 45.0, at: 0.6 }, { n: 'Trasimenus 217', lon: 12.1, lat: 43.15, at: 0.8 }, { n: 'Cannae 216', lon: 16.1, lat: 41.3, at: 0.99 }];
 // Sea lanes for overseas routes: a waypoint between Rome and each province.
 const LANE = { sicilia: [[12.0, 39.5]], sardinia: [[11.0, 41.0]], hispania: [[8.0, 39.5], [2.0, 38.5]], africa: [[12.0, 39.5], [11.0, 37.6]],
@@ -409,6 +410,23 @@ export class WorldMap {
       }
       g.textAlign = 'center';
       elephant(g, hx, hy - 3, this.time, f < 1);
+    }
+    // Scipio's crossing, 204–202 BC: from Sicily to Africa, the road ends at Zama where Hannibal was beaten
+    const Sc = s.flags && s.flags.scipio;
+    if (Sc && s.t - Sc.from < 120) {
+      const route = SCIPIO.map(p => proj(p[0], p[1])), f = Math.min(1, (s.t - Sc.from) / 25);
+      const lens = []; let tot = 0; for (let i = 1; i < route.length; i++) { const l = Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); lens.push(l); tot += l; }
+      let d = f * tot, i; g.strokeStyle = 'rgba(168,50,42,0.9)'; g.lineWidth = 2.2; g.setLineDash([6, 4]); g.lineDashOffset = -this.time * 8;
+      g.beginPath(); g.moveTo(...route[0]);
+      for (i = 0; i < lens.length && d > lens[i]; i++) { g.lineTo(...route[i + 1]); d -= lens[i]; }
+      let hx = route[route.length - 1][0], hy = route[route.length - 1][1];
+      if (i < lens.length) { const k = d / lens[i]; hx = route[i][0] + (route[i + 1][0] - route[i][0]) * k; hy = route[i][1] + (route[i + 1][1] - route[i][1]) * k; g.lineTo(hx, hy); }
+      g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+      g.fillStyle = '#a8322a'; g.beginPath(); g.moveTo(hx, hy - 12); g.lineTo(hx, hy); g.stroke(); g.fillRect(hx, hy - 12, 6, 4); // the legion's red vexillum
+      g.strokeStyle = '#5a3a1a'; g.lineWidth = 1; g.beginPath(); g.moveTo(hx, hy - 13); g.lineTo(hx, hy + 1); g.stroke();
+      if (f >= 1) { g.font = 'italic 10px Georgia, serif'; g.textAlign = 'left'; const [bx, by] = route[route.length - 1];
+        g.strokeStyle = '#a8322a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(bx - 4, by - 4); g.lineTo(bx + 4, by + 4); g.moveTo(bx + 4, by - 4); g.lineTo(bx - 4, by + 4); g.stroke();
+        g.lineWidth = 3; g.strokeStyle = 'rgba(240,225,190,0.85)'; g.textAlign = 'right'; g.strokeText('Zama 202', bx - 7, by + 3); g.fillStyle = '#7a1f19'; g.fillText('Zama 202', bx - 7, by + 3); g.textAlign = 'center'; }
     }
     // a campaign on the march
     if (W.campaign) {

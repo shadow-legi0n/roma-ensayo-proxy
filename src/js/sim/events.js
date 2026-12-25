@@ -357,6 +357,7 @@ export function chooseEvent(s, i) {
   if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
   if (c.legion && s.world) s.world.legions += c.legion; // a legion levied at once
   if (e.id === 'hannibal') s.flags.hannibal = { from: s.t }; // his march is drawn on the map of Mare Nostrum
+  if (e.id === 'zama') s.flags.scipio = { from: s.t }; // and Scipio's crossing to Africa, 204–202 BC
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;
   s.ev.last = e.id;
   s.ev.lastAt = s.t;
