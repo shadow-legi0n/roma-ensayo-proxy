@@ -315,3 +315,4 @@ button { font-family: var(--serif); cursor: pointer; }
 
 #world .wyr { font-size: 0.6em; font-style: italic; color: #7a5a2a; margin-left: 0.4em; }
 #world .wb.hasten { background: #7a1f19; color: #f5e8c8; } #world .wb.hasten.on { background: #4a3220; } #world .wb.hasten small { color: #e8d4a8; }
+.card .leap { font-style: italic; color: #6a4a2a; }

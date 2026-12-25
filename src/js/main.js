@@ -706,12 +706,12 @@ class Game {
   }
 
   doAdvance() {
-    const s = this.s;
+    const s = this.s, y0 = Math.round(s.year);
     if (!advanceAge(s)) return;
     this.r.suggest = null; // the first-step arrows belong to the Founding
     this.audio.play('age'); this.audio.setAge(s.age);
     const A = AGES[s.age];
-    this.modal(`${vaseAge(s.age)}<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
+    this.modal(`${vaseAge(s.age)}<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>${A.start - y0 > 40 ? `<p class="leap">${t('yearsPass', { a: fmtYear(y0), b: fmtYear(A.start), n: A.start - y0 })}${s.age === 4 && y0 < -218 ? ' ' + t('yearsPass4') : ''}</p>` : ''}
       <p><b>${t('newBuildings')}:</b> ${Object.values(BUILDINGS).filter(B => B.age === s.age).map(B => L(B.name)).join(', ')}</p><div style="text-align:center"><button class="go">${t('advanceBtn')}</button></div>`,
       card => card.querySelector('.go').onclick = () => this.closeModal());
     this.renderPalette(); this.updateHUD(true); this.save();

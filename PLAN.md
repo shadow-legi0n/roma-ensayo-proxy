@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 3 (WOOD, IV Expansion) · doing: play the Expansion, fix faults, backlog · next: gate at hour 25 = Sat 26 00:05 UTC
+Visit 3 (WOOD, IV Expansion) · doing: last play-through before the gate · next: gate at hour 25 = Sat 26 00:05 UTC (brief in .work/gate3), then rest to 03:05
 
 ## Visit 3 works (biggest first)
 - [x] The map painted: relief (Alps, Apennines, Pyrenees, Atlas, Taurus), rivers, the rival powers' lands and names (Carthage, Greeks, Gauls, Seleucids, Ptolemies)
