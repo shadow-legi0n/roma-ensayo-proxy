@@ -505,6 +505,9 @@ test('launching a campaign sends the legions marching out of the city (a flag fo
 test('the Regia shortens the wait between auspices to 60 s', async () => {
   const { takeAuspices } = await import('../src/js/sim/sim.js');
   const s = planCity(1); s.res.gold = 500; s.flags.omenReady = 0;
+  assert.ok(s.b.some(b => b.k === 'regia'), 'the ready-made Kingdom has its Regia beside Vesta');
+  assert.ok(takeAuspices(s).ok); assert.equal(Math.round(s.flags.omenReady - s.t), 60);
+  s.b = s.b.filter(b => b.k !== 'regia'); s.flags.omenReady = 0;
   assert.ok(takeAuspices(s).ok); assert.equal(Math.round(s.flags.omenReady - s.t), 90);
   s.b.push({ k: 'regia', x: 0, y: 0, id: 9999 }); s.flags.omenReady = 0;
   assert.ok(takeAuspices(s).ok); assert.equal(Math.round(s.flags.omenReady - s.t), 60);

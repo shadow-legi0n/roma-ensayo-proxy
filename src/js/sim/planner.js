@@ -78,6 +78,7 @@ const RECIPES = [
     place(s, 'well', 22, 19); place(s, 'well', 29, 26); place(s, 'shrine', 31, 19);
     for (let i = 0; i < 4; i++) place(s, 'farm', 29 + (i % 2), 33 + (i >> 1), flatMeadow(s));
     place(s, 'woodcutter', 33, 12, nearForest(s));
+    place(s, 'regia', 21, 25, null, 4); // Numa's house, beside the shrine of Vesta, as in the Forum
   },
   s => { // Republic
     place(s, 'curia', 21, 23);
