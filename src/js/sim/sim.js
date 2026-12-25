@@ -271,21 +271,27 @@ export function isFloodplain(s, x, y) {
 }
 export function flooding(s) { return !!(s.flags.flood && s.flags.flood.until > s.t); }
 
-export function bonusOf(s, b) {
-  const B = BUILDINGS[b.k];
-  let f = 1;
-  if (b.k === 'woodcutter') f *= 1 + 0.6 * Math.min(1, near(s, b, 2, t => t === T.FOREST) / 3);
-  if (b.k === 'quarry') f *= near(s, b, 1, t => t === T.ROCK) ? 1.4 : 1;
+// Production factors of a building, each a [key, multiplier]; bonusOf is their product. The keys name the reason
+// (shown in the info panel), so the player can see why a farm by the river outyields one on the sand.
+export function bonusParts(s, b) {
+  const B = BUILDINGS[b.k], out = [];
+  if (b.k === 'woodcutter') { const n = Math.min(1, near(s, b, 2, t => t === T.FOREST) / 3); if (n > 0) out.push(['forest', 1 + 0.6 * n]); }
+  if (b.k === 'quarry' && near(s, b, 1, t => t === T.ROCK)) out.push(['rock', 1.4]);
   if (b.k === 'farm') {
     const t = mapOf(s).terr[idx(b.x, b.y)];
-    if (t === T.SAND) f *= 0.7;
-    if (isFloodplain(s, b.x, b.y)) f *= flooding(s) && !s.b.some(c => c.k === 'cloaca') ? 0 : 1.25;
-    if (nearB(s, b, 3, 'warehouse')) f *= 1.25;
-    if (nearB(s, b, 1, 'aqueduct')) f *= 1.15;
-    f *= 1 + 0.3 * s.age; // better ploughs, villae rusticae, crop rotation
-    f *= SEASON_FARM[seasonOf(s).i];
+    if (t === T.SAND) out.push(['sand', 0.7]);
+    if (isFloodplain(s, b.x, b.y)) out.push(flooding(s) && !s.b.some(c => c.k === 'cloaca') ? ['flooded', 0] : ['alluvial', 1.25]);
+    if (nearB(s, b, 3, 'warehouse')) out.push(['horrea', 1.25]);
+    if (nearB(s, b, 1, 'aqueduct')) out.push(['irrigated', 1.15]);
+    if (s.age > 0) out.push(['ploughs', 1 + 0.3 * s.age]); // better ploughs, villae rusticae, crop rotation
+    const se = seasonOf(s).i; if (SEASON_FARM[se] !== 1) out.push(['season' + se, SEASON_FARM[se]]);
   }
-  if (B.prod && B.prod.gold && b.k !== 'forum' && nearB(s, b, 2, 'road')) f *= 1.2;
+  if (B.prod && B.prod.gold && b.k !== 'forum' && nearB(s, b, 2, 'road')) out.push(['road', 1.2]);
+  return out;
+}
+export function bonusOf(s, b) {
+  let f = 1;
+  for (const [, m] of bonusParts(s, b)) f *= m;
   return f;
 }
 

@@ -266,3 +266,7 @@ button { font-family: var(--serif); cursor: pointer; }
 @keyframes capIn { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0.25; } }
 @keyframes capEnd { 0% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: none; } }
 .card-btn { width: 100%; margin-top: 6px; padding: 7px; font-size: 14px; border-radius: 8px; border: 1px solid #c9a24a88; background: #3a2414; color: #f3e3bd; cursor: pointer; }
+#info .bp { display: inline-block; font-size: 12px; padding: 0 5px; border-radius: 6px; margin: 1px 0; white-space: nowrap; }
+#info .bp.up { background: #6a8a3a33; color: #3e5a1a; }
+#info .bp.dn { background: #a8322a22; color: #8a2420; }
+#info .row b { text-align: right; }

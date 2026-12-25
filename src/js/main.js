@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { newGame, step, seasonOf, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -808,6 +808,8 @@ class Game {
     const rows = [];
     if (B.house) rows.push([t('houses'), houseCap(this.s, b)]);
     if (B.prod) for (const [r, v] of Object.entries(B.prod)) rows.push([t(r), '+' + (v * bonusOf(this.s, b) * (this.econ?.staff ?? 1)).toFixed(2) + t('perSec')]);
+    const parts = bonusParts(this.s, b);
+    if (parts.length) rows.push([t('bonuses'), parts.map(([k, m]) => `<span class="bp ${m >= 1 ? 'up' : 'dn'}">${t('bp.' + k)} ${m >= 1 ? '+' : '−'}${Math.abs(Math.round((m - 1) * 100))}%</span>`).join(' ')]);
     if (B.jobs) rows.push([t('jobs'), B.jobs]);
     if (B.amen) rows.push([t('amen'), '+' + B.amen]);
     const casa = this.s.flags.casaRomuli && b.x === this.s.flags.casaRomuli.x && b.y === this.s.flags.casaRomuli.y && b.k === 'hut';

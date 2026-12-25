@@ -156,8 +156,8 @@ export function planCity(target, seed = 753) {
   const e = economy(s);
   s.res = { food: 400 + target * 200, wood: 300 + target * 150, stone: 250 + target * 200, gold: target * 250 };
   s.happy = e.happy;
-  checkAchievements(s); // a ready-made city keeps its laurels quietly
-  if (homesInWalls(s) >= 3) s.flags.circuit = true; // and its walls, without a toast
+  if (homesInWalls(s) >= 3) s.flags.circuit = true; // its walls stand without a toast
+  checkAchievements(s); // and it keeps its laurels quietly
   s.feed = [];
   delete s.flags.noEvents;
   s.ev.next = 90; s.ev.pending = null;
