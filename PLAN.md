@@ -33,6 +33,7 @@ Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri
 - [x] Republic city without thatch, Esquiline filled; Tour shows each age crowned; vote sounds; aqueduct coverage preview
 - [x] Aqueducts cross the walls; no Veii after 396; failed laws return in 45 s; Torquatus (340); fed at the leanest moment
 - [x] Consuls sway the Senate; Temple of Saturn (treasury, laurel); wall regression fixed + guarded; v2 save fixture
+- [x] Senators and election crowd only on open ground; gold route suggests the first aqueduct; timelapse pools fixed
 - [ ] Gate (hour 18): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 1 (done)
