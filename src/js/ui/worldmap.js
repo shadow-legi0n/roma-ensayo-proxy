@@ -333,7 +333,7 @@ export class WorldMap {
     on('close', () => this.close());
     this.panelKey = this.key();
   }
-  key() { const s = this.g.s, W = worldState(s); return [W.legions, W.owned.length, !!W.campaign, W.campaign && Math.ceil(W.campaign.t1 - s.t), canRecruit(s).ok, Math.floor(s.res.gold / 10), hasPort(s), this.g.speed].join('|'); }
+  key() { const s = this.g.s, W = worldState(s); return [W.legions, W.owned.length, !!W.campaign, W.campaign && Math.ceil(W.campaign.t1 - s.t), canRecruit(s).ok, Math.floor(s.res.gold / 10), hasPort(s), this.g.speed, this.wide && Math.round(s.year)].join('|'); } // on a phone the panel carries the year
 
   frame(dt) {
     if (!this.isOpen) return;
