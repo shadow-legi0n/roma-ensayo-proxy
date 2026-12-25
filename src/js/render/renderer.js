@@ -416,6 +416,64 @@ export class Renderer {
       for (let x = u0; x <= u1 + 0.01; x += 0.5) { const q = pt(x, yy); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] - 3); g.stroke(); } }
   }
 
+  // A siege: the enemy column comes down from the north to the nearest stretch of wall, fights there under
+  // a rain of arrows, then falls back if the walls held; if they did not, it pours in to the Forum and leaves with loot.
+  drawSiege(g, dt, tt) {
+    const s = this.s, F = s.flags && s.flags.siege;
+    if (!F || s.t - F.from > 30) { this.siege = null; return; }
+    if (!this.siege || this.siege.from !== F.from) {
+      const src = { x: 30, y: 1 }; let tgt = null, d = 1e9;
+      for (const b of s.b) if (b.k === 'wall') { const e = Math.hypot(b.x - src.x, b.y - src.y); if (e < d) { d = e; tgt = { x: b.x + 0.5, y: b.y + 0.5 }; } }
+      const core = s.b.find(b => b.k === 'forum') || s.b.find(b => BUILDINGS[b.k].house) || { x: 21, y: 28 };
+      if (!tgt) tgt = { x: core.x + 0.5, y: core.y + 0.5 };
+      this.siege = { from: F.from, src, tgt, core: { x: core.x + 1, y: core.y + 1 }, gaul: F.by === 'gauls', held: F.held, t: 0 };
+      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', held: F.held, gaul: F.by === 'gauls', open: !s.b.some(b => b.k === 'wall') });
+    }
+    const S0 = this.siege; S0.t += dt;
+    const T = S0.t, n = 16, dx = S0.tgt.x - S0.src.x, dy = S0.tgt.y - S0.src.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    // where the head of the column stands: marching in (0–9 s), at the wall (9–17 s), then away or through
+    let head, phase;
+    if (T < 9) { head = len * T / 9 - 1.2; phase = 'march'; }
+    else if (T < 17) { head = len - 1.2 + Math.sin(T * 3) * 0.15; phase = 'fight'; }
+    else if (S0.held) { head = len - 1.2 - (T - 17) * 2.2; phase = 'flee'; }
+    else { head = len - 1.2 + (T - 17) * 1.3; phase = 'sack'; }
+    const fade = clamp((30 - T) / 3, 0, 1); g.globalAlpha = fade;
+    const sh = S0.gaul ? ['#3d6a8a', '#5a7a3a', '#8a6a3a'] : ['#2a1a12', '#b8602a', '#c8902a'];
+    for (let k = 0; k < n; k++) {
+      const row = Math.floor(k / 3), col = (k % 3) - 1, back = row * 0.55 + (phase === 'flee' ? -row * 0.2 : 0);
+      let along = head - back, side = col * 0.35 + Math.sin(k * 7.1) * 0.08;
+      if (phase === 'sack') { // past the wall, spreading toward the Forum
+        const f = clamp((T - 17) / 8, 0, 1), cx = S0.tgt.x + (S0.core.x - S0.tgt.x) * f, cy = S0.tgt.y + (S0.core.y - S0.tgt.y) * f;
+        const a = k / n * Math.PI * 2; const x = cx + Math.cos(a) * (0.6 + row * 0.25), y = cy + Math.sin(a) * (0.6 + row * 0.25);
+        this.warrior(g, x, y, sh[k % 3], S0.gaul, tt, k, 1); continue;
+      }
+      if (along < 0) continue;
+      const x = S0.src.x + ux * along - uy * side, y = S0.src.y + uy * along + ux * side;
+      this.warrior(g, x, y, sh[k % 3], S0.gaul, tt, k, phase === 'flee' ? -1 : 1, ux - uy);
+    }
+    if (phase === 'fight') { // arrows from the walls, sparks where bronze meets bronze
+      const w = this.gp(S0.tgt.x, S0.tgt.y);
+      for (let i = 0; i < 8; i++) {
+        const f = (tt * 0.9 + i * 0.13) % 1, tx = S0.tgt.x - ux * (1.5 + (i % 4) * 0.5), ty = S0.tgt.y - uy * (1.5 + (i % 4) * 0.5) + (i % 3 - 1) * 0.4, e = this.gp(tx, ty);
+        const x = w[0] + (e[0] - w[0]) * f, y = w[1] - 22 + (e[1] - w[1] + 22) * f - Math.sin(f * Math.PI) * 26;
+        g.strokeStyle = '#3a2a1a'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x, y); g.lineTo(x - (e[0] - w[0]) * 0.03, y - 3); g.stroke();
+      }
+      const c = this.gp(S0.tgt.x - ux * 1.1, S0.tgt.y - uy * 1.1);
+      for (let i = 0; i < 5; i++) if (Math.random() < 0.4) { g.fillStyle = '#ffe9a0'; g.fillRect(c[0] + (Math.random() - 0.5) * 22, c[1] - 6 - Math.random() * 10, 1.6, 1.6); }
+    }
+    if (phase === 'sack' && Math.random() < 0.3) { const c = this.gp(S0.core.x + (Math.random() - 0.5) * 3, S0.core.y + (Math.random() - 0.5) * 3); this.smoke.push({ x: c[0], y: c[1] - 10, a: 0.5, r: 4, vx: 6, col: '70,60,55' }); }
+    g.globalAlpha = 1;
+  }
+  warrior(g, x, y, col, gaul, tt, k, facing, sd = 1) {
+    if (this.occluder()(x, y)) return;
+    const p = this.gp(x, y), dir = (sd >= 0 ? 1 : -1) * facing, step = Math.sin(tt * 9 + k) * 0.7;
+    person(g, p[0], p[1] + step * 0.2, gaul ? 3 : 0);
+    g.fillStyle = col; // the shield: long and oval for a Gaul, round for an Etruscan hoplite
+    if (gaul) { g.beginPath(); g.ellipse(p[0] + dir * 2, p[1] - 4, 1.6, 3.4, 0, 0, 7); g.fill(); }
+    else { g.beginPath(); g.arc(p[0] + dir * 2, p[1] - 4, 2.4, 0, 7); g.fill(); g.fillStyle = '#c8a040'; g.beginPath(); g.arc(p[0], p[1] - 9.4, 1.5, Math.PI, 0); g.fill(); }
+    g.strokeStyle = '#5a4630'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(p[0] - dir, p[1] - 1); g.lineTo(p[0] + dir * 4, p[1] - 13); g.stroke();
+  }
+
   // The Ludi Romani: a racecourse marked out in the valley of the Murcia, four chariots, a cheering crowd.
   // The track takes the free ground nearest the valley, so a city that has built there still gets its races.
   drawLudi(g, dt, tt) {
@@ -629,6 +687,7 @@ export class Renderer {
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);
     this.drawLudi(g, dt, tt);
+    this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);

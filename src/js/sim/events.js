@@ -82,7 +82,7 @@ export const EVENTS = [
     choices: [
       { label: { en: 'March out', es: 'Salir a luchar' }, triumph: true, fx: { pop: -5, wood: 30, stone: 20 } },
       { label: { en: 'Buy a truce', es: 'Comprar una tregua' }, fx: { food: -30 } },
-      { label: { en: 'Hold the walls (better with 10+ wall sections)', es: 'Defender las murallas (mejor con 10+ tramos)' }, fx: { food: -10, happy: -6 },
+      { label: { en: 'Hold the walls (better with 10+ wall sections)', es: 'Defender las murallas (mejor con 10+ tramos)' }, siege: true, fx: { food: -10, happy: -6 },
         fxFn: s => wallCount(s) >= 10 ? { happy: 4 } : { food: -10 - 2 * (10 - wallCount(s)), happy: -6 } },
     ] },
   { id: 'tarquin', age: [1, 1], once: true, minPop: 60, date: { en: '509 BC', es: '509 a. C.' },
@@ -99,7 +99,7 @@ export const EVENTS = [
             es: 'Los senones derrotan a las legiones en el Alia y marchan sobre Roma. Los gansos sagrados de Juno despiertan a los defensores del Capitolio.' },
     choices: [
       { label: { en: 'Pay the ransom (−gold). "Vae victis!"', es: 'Pagar el rescate (−oro). «¡Ay de los vencidos!»' }, fx: { gold: -80, happy: -5 } },
-      { label: { en: 'Hold the walls (stronger with 20+ sections)', es: 'Defender las murallas (más fuerte con 20+ tramos)' }, fx: { pop: -20, food: -40 },
+      { label: { en: 'Hold the walls (stronger with 20+ sections)', es: 'Defender las murallas (más fuerte con 20+ tramos)' }, siege: true, fx: { pop: -20, food: -40 },
         fxFn: s => wallCount(s) >= 20 ? { pop: -3, happy: 8 } : { pop: -20, food: -40, wood: -40, happy: -6 } },
     ] },
 
@@ -199,7 +199,9 @@ export function chooseEvent(s, i) {
   const e = eventById(s.ev.pending);
   if (!e) { s.ev.pending = null; return false; }
   const c = e.choices[i] || e.choices[0];
-  applyFx(s, choiceFx(s, c));
+  const fx = choiceFx(s, c);
+  applyFx(s, fx);
+  if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
   if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol

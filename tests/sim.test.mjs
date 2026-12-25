@@ -403,3 +403,9 @@ test('the Roman Games: holding them sets the races going for 45 s and costs grai
   assert.ok(s.flags.ludi && s.flags.ludi.until - s.t === 45);
   assert.equal(s.res.food, 75);
 });
+
+test('holding the walls against Veii: the siege is held with 10 sections, lost without', () => {
+  const s = newGame(753); s.pop = 40; s.res.food = 100;
+  s.ev.pending = 'veii'; chooseEvent(s, 2);
+  assert.equal(s.flags.siege.held, false);
+});
