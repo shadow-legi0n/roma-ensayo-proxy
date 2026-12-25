@@ -2,8 +2,8 @@
 // of his own time with a trait that helps one thing and costs another; the city's choice rules until the next
 // election. Pure and DOM-free: the trait joins the kings' and emperors' traits in empire.js (traitOf).
 
-export const ELECTION_EVERY = 150; // seconds between elections
-export const FIRST_ELECTION = 35;  // after the Republic is proclaimed, or a Republic city is opened
+export const ELECTION_EVERY = 200; // seconds between elections
+export const FIRST_ELECTION = 50;  // after the Republic is proclaimed, or a Republic city is opened
 
 export const CONSULS = [
   { n: 'P. Valerius Publicola', y: -509, trait: 'c_people', epi: { en: 'the friend of the people, who lowered the fasces before the assembly', es: 'el amigo del pueblo, que inclinó las fasces ante la asamblea' } },

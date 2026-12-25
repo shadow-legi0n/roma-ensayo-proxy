@@ -76,7 +76,7 @@ export function stepSenate(s) {
   const open = DECREES.filter(d => !S.passed.includes(d.id) && S.failed.filter(f => f === d.id).length < 2);
   if (!open.length) return;
   // laws come in their own time (no grain law of the Gracchi in 450 BC); if none is due yet, the earliest waiting one
-  const due = open.filter(d => s.year >= d.y - 40).sort((a, b) => a.y - b.y);
+  const due = open.filter(d => s.year >= d.y - 40).sort((a, b) => b.y - a.y); // the newest law that is due comes first
   const pool = due.length ? due.slice(0, 2) : open.slice().sort((a, b) => a.y - b.y).slice(0, 1);
   S.motion = pool[Math.floor(((s.t * 7919) % 1000) / 1000 * pool.length)].id;
   S.persuade = 0;
