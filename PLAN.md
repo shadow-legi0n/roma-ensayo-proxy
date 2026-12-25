@@ -35,6 +35,7 @@ Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 
 - [x] Ahead: Tiber floods, walls vs raids, Mare Nostrum (IV), emperors/fire/plague/games (V), laurels (VI), timelapse (VII)
 - [x] Balance probe: full-game bot (tests/fullbot.mjs) + envelope test; offline test in e2e
 - [x] Servian circuit + gates, aqueduct water, emperor coins, Latin hill names, bilingual test
+- [x] Seasons + dial, festivals in season, first-step arrows, market trade, laws panel, monuments rise, timelapse captions
 - [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Backlog
@@ -43,5 +44,5 @@ Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 
 - III Republic: decree list panel, Punic wars on the map, consuls
 - IV Expansion: map polish (cartouche, province borders), naval battles, port quays
 - V Empire: fire spreading drawn per tile, plague visual, games crowd sound loop
-- VI Golden: wonders spectacle (construction cinematics), late-game sinks (food/wood pile up), more laurels
-- VII Legacy: timelapse with music crescendo, captions of the annals, shareable end card
+- VI Golden: camera glide to a finished wonder, more laurels, trade laurel
+- VII Legacy: shareable end card (image export), a final triumph procession

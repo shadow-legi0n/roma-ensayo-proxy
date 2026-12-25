@@ -76,7 +76,16 @@ export class Audio {
     const lp2 = c.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 7000;
     this.rainG = c.createGain(); this.rainG.gain.value = 0;
     rs.connect(hp); hp.connect(lp2); lp2.connect(this.rainG); this.rainG.connect(this.master); rs.start();
+    // the murmur of the stands while games are held, swelling now and then into a roar
+    const cs = c.createBufferSource(); cs.buffer = this.noiseBuf; cs.loop = true; cs.playbackRate.value = 0.6;
+    const cb = c.createBiquadFilter(); cb.type = 'bandpass'; cb.frequency.value = 700; cb.Q.value = 0.7;
+    const sw = c.createOscillator(); sw.frequency.value = 0.13; const swg = c.createGain(); swg.gain.value = 0.35;
+    this.crowdG = c.createGain(); this.crowdG.gain.value = 0;
+    const crowdMod = c.createGain(); crowdMod.gain.value = 0.65;
+    sw.connect(swg); swg.connect(crowdMod.gain); cs.connect(cb); cb.connect(crowdMod); crowdMod.connect(this.crowdG); this.crowdG.connect(this.master);
+    cs.start(); sw.start();
   }
+  setCrowd(v) { if (this.crowdG && Math.abs((this.crowdV || 0) - v) > 0.01) { this.crowdV = v; this.crowdG.gain.setTargetAtTime(v * 0.07, this.ctx.currentTime, 0.8); } }
 
   chirp(t) {
     const c = this.ctx, o = c.createOscillator(), g = c.createGain();

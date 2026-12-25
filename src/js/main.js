@@ -859,7 +859,7 @@ class Game {
       for (const ev of this.r.events.splice(0)) if (ev.type === 'monument' && this.mode === 'play') { this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })}`, true); }
     }
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
-    if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); }
+    if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); this.audio.setCrowd(this.s && this.mode === 'play' && gamesOn(this.s) ? 1 : 0); }
   }
 }
 
