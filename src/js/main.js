@@ -341,7 +341,9 @@ class Game {
     if (!e) { s.ev.pending = null; return; }
     this.audio.play('event');
     const fxStr = fx => Object.entries(fx).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
-    this.modal(`<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}">${L(c.label)}<span class="fx">${fxStr(c.fx)}</span></button>`).join('')}</div>`,
+    const can = c => RES.every(r => !(c.fx[r] < 0) || s.res[r] >= -c.fx[r]);
+    const any = e.choices.some(can);
+    this.modal(`<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${fxStr(c.fx)}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
       card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); }));
   }
 

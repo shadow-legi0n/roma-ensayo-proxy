@@ -171,3 +171,5 @@ button { font-family: var(--serif); cursor: pointer; }
 #omen .st.good { color: #c8f090; border: 1px solid #8ac06088; }
 #omen .st.bad { color: #ffb59a; border: 1px solid #c0604088; }
 @media (max-width: 760px) { #omen { left: 6px; width: 200px; } }
+#modal .choices button[disabled] { opacity: 0.45; cursor: not-allowed; }
+#modal .choices button[disabled]:hover { background: #fbf3df; color: #5a160f; }

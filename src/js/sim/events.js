@@ -68,6 +68,39 @@ export const EVENTS = [
       { label: { en: 'Buy a truce (−30 food)', es: 'Comprar una tregua (−30 comida)' }, fx: { food: -30 } },
       { label: { en: 'Hold the walls', es: 'Defender las murallas' }, fx: { food: -10, happy: -6 } },
     ] },
+  { id: 'calendar', age: [1, 1], once: true, minPop: 20, date: { en: 'c. 713 BC', es: 'c. 713 a. C.' },
+    title: { en: 'Numa\'s Calendar', es: 'El calendario de Numa' },
+    text: { en: 'King Numa adds January and February to Romulus\'s ten-month year, so feasts and sowing fall in their right seasons.',
+            es: 'El rey Numa añade enero y febrero al año de diez meses de Rómulo, para que fiestas y siembras caigan en su estación.' },
+    choices: [
+      { label: { en: 'Adopt the twelve months (−20 gold)', es: 'Adoptar los doce meses (−20 oro)' }, fx: { gold: -20, food: 40, happy: 4 } },
+      { label: { en: 'Keep the old ways', es: 'Mantener las costumbres' }, fx: { happy: -2 } },
+    ] },
+  { id: 'horatii', age: [1, 1], once: true, minPop: 30, date: { en: 'c. 670 BC', es: 'c. 670 a. C.' },
+    title: { en: 'The Horatii and the Curiatii', es: 'Los Horacios y los Curiacios' },
+    text: { en: 'Rome and Alba Longa will settle their war by a duel of triplets: three Horatii against three Curiatii.',
+            es: 'Roma y Alba Longa resolverán su guerra con un duelo de trillizos: tres Horacios contra tres Curiacios.' },
+    choices: [
+      { label: { en: 'Trust the Horatii (Alba is absorbed)', es: 'Confiar en los Horacios (Alba es absorbida)' }, fx: { pop: 12, happy: 6, food: -20 } },
+      { label: { en: 'Pay Alba to keep the peace', es: 'Pagar a Alba por la paz' }, fx: { gold: -30 } },
+    ] },
+  { id: 'sibyl', age: [1, 2], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
+    title: { en: 'The Sibylline Books', es: 'Los Libros Sibilinos' },
+    text: { en: 'An old woman offers Tarquin nine books of prophecy for a vast price. Refused, she burns three and asks the same for six.',
+            es: 'Una anciana ofrece a Tarquinio nueve libros de profecías por un precio enorme. Rechazada, quema tres y pide lo mismo por seis.' },
+    choices: [
+      { label: { en: 'Buy the last three at the full price (−60 gold)', es: 'Comprar los tres últimos al precio entero (−60 oro)' }, fx: { gold: -60, happy: 12 } },
+      { label: { en: 'Buy all nine at once (−90 gold)', es: 'Comprar los nueve de una vez (−90 oro)' }, fx: { gold: -90, happy: 18 } },
+      { label: { en: 'Send her away', es: 'Despedirla' }, fx: { happy: -6 } },
+    ] },
+  { id: 'census', age: [1, 2], once: true, minPop: 50, date: { en: 'c. 566 BC', es: 'c. 566 a. C.' },
+    title: { en: 'The Census of Servius Tullius', es: 'El censo de Servio Tulio' },
+    text: { en: 'King Servius counts the citizens and ranks them by wealth into classes and centuries, for war and for voting.',
+            es: 'El rey Servio cuenta a los ciudadanos y los ordena por riqueza en clases y centurias, para la guerra y el voto.' },
+    choices: [
+      { label: { en: 'Hold the census (taxes rise)', es: 'Hacer el censo (suben los impuestos)' }, fx: { gold: 50, happy: -4 } },
+      { label: { en: 'Postpone it', es: 'Aplazarlo' }, fx: {} },
+    ] },
 ];
 
 export function stepEvents(s, dt) {

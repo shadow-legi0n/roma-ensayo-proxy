@@ -15,7 +15,7 @@ await page.click('#modal .go');
 const t0 = Date.now(), limit = +(process.argv[2] || 300) * 1000;
 let actions = 0;
 while (Date.now() - t0 < limit) {
-  if (await page.$('#modal:not([hidden]) .choices button')) { await page.click('#modal .choices button'); continue; }
+  if (await page.$('#modal:not([hidden]) .choices button:not([disabled])')) { await page.click('#modal .choices button:not([disabled])'); continue; }
   if (await page.$('#advance')) { await page.click('#advance'); break; }
   const hint = await page.$('#tools .tool.hint');
   const cat = await page.$('#cats button.hint');
