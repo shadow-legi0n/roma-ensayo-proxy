@@ -801,7 +801,7 @@ class Game {
     if (this.world && this.world.isOpen) { if (this.mode !== 'play') this.world.close(); else this.world.frame(dt); }
     this.r.hideLabels = this.mode !== 'play';
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
-    if (this.audio.ctx) { this.audio.setNight(this.r.light().night); this.audio.setRain(this.r.rain); }
+    if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); }
   }
 }
 

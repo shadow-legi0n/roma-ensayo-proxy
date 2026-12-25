@@ -47,9 +47,11 @@ export class Audio {
   setMusic(v) { this.musicOn = v; this.persist(); if (this.mus) this.mus.gain.setTargetAtTime(v ? 0.38 : 0, this.ctx.currentTime, 0.3); }
   setRain(r) { if (this.rainG && Math.abs((this.rainV || 0) - r) > 0.01) { this.rainV = r; this.rainG.gain.setTargetAtTime(r * 0.09, this.ctx.currentTime, 0.5); } }
   setAge(a) { this.age = a; this.phrase = []; }
-  setNight(n) {
+  setNight(n, season = 0) {
+    // crickets by night all year; in summer the cicadas sing through the heat of the day too, and winter is hushed
+    const v = 0.012 * (season === 3 ? 0.3 * n : season === 1 ? Math.max(n, 0.7) : n);
     this.night = n;
-    if (this.cicada) this.cicada.gain.setTargetAtTime(0.012 * n, this.ctx.currentTime, 1);
+    if (this.cicada && Math.abs((this.cicV ?? -1) - v) > 0.0002) { this.cicV = v; this.cicada.gain.setTargetAtTime(v, this.ctx.currentTime, 1); }
     if (this.birdsG) this.birdsG.gain.setTargetAtTime(1 - n, this.ctx.currentTime, 1);
   }
 
