@@ -14,7 +14,7 @@ import { t, L, getLang, setLang, fmtYear, PN } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
 import { WorldMap } from './ui/worldmap.js';
 import { coinSVG } from './ui/coin.js';
-import { vaseSVG } from './ui/vase.js';
+import { vaseSVG, vaseAge } from './ui/vase.js';
 import { regionById } from './sim/world.js';
 import { ACHIEVEMENTS, achById } from './sim/achievements.js';
 import { emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
@@ -573,7 +573,7 @@ class Game {
     if (!advanceAge(s)) return;
     this.audio.play('age'); this.audio.setAge(s.age);
     const A = AGES[s.age];
-    this.modal(`<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
+    this.modal(`${vaseAge(s.age)}<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
       <p><b>${t('unlock').replace(/ (la edad|the)$/, '')}:</b> ${Object.values(BUILDINGS).filter(B => B.age === s.age).map(B => L(B.name)).join(', ')}</p><div style="text-align:center"><button class="go">${t('advanceBtn')}</button></div>`,
       card => card.querySelector('.go').onclick = () => this.closeModal());
     this.renderPalette(); this.updateHUD(true); this.save();
