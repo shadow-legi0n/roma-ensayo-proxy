@@ -100,9 +100,12 @@ export class Renderer {
   // --- layers
   refresh() {
     const s = this.s, m = mapOf(s);
-    const v = mapVersion(s) + ':' + (s.age >= 4 ? 'm' : 'e'); // the Capitol's temple is rebuilt in marble under the late Republic
+    // the Capitol's temple is rebuilt in marble under the late Republic; the fields change with the seasons
+    const v = mapVersion(s) + ':' + (s.age >= 4 ? 'm' : 'e') + ':' + seasonOf(s).i;
     if (v === this.mapVer) return;
-    if (String(this.mapVer).split(':')[1] !== v.split(':')[1]) this.terrFull = true;
+    const was = String(this.mapVer).split(':'), now = v.split(':');
+    if (was[1] !== now[1]) this.terrFull = true;
+    const newSeason = was[2] !== undefined && was[2] !== now[2];
     const key = Object.keys(s.mods).length + ':' + s.seed;
     if (key !== this.terrKey) {
       const prevMods = this.prevMods || {};
@@ -123,6 +126,7 @@ export class Renderer {
       for (const [id, b] of cur) if (!this.prevB.has(id)) { add(b); this.born.set(id, performance.now()); this.dust(b); }
       for (const [id, b] of this.prevB) if (!cur.has(id)) add(b);
       for (const k of this.changedTiles || []) add({ k: 'hut', x: k % N, y: Math.floor(k / N) });
+      if (newSeason) for (const b of s.b) if (b.k === 'farm') add(b);
     }
     this.prevB = cur; this.changedTiles = []; this.terrFull = false;
     this.buildGround();
@@ -221,7 +225,7 @@ export class Renderer {
       const e = tileElev(m, b.x, b.y, sz);
       const p = iso(b.x, b.y, e);
       const mask = LINE[b.k] ? this.mask(b) : 0;
-      const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : b.k === 'temple' ? (s.age >= 4 ? 0 : 1) : (b.id * 7) % 6;
+      const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : b.k === 'temple' ? (s.age >= 4 ? 0 : 1) : b.k === 'farm' ? (b.id * 7) % 6 + 10 * seasonOf(s).i : (b.id * 7) % 6;
       objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant, mask), x: p.x, y: p.y, b, e, anim: this.born.has(b.id) });
     }
     objs.sort((a, b) => a.d - b.d);
@@ -1202,10 +1206,10 @@ export class Renderer {
       pb._berths.forEach(([x, y], i) => { const p = iso(x + 0.5, y + 0.5, -0.1 + Math.sin(tt * 1.6 + i * 2) * 0.03); boat(g, p.x, p.y, i ? -1 : 1, true, (pb.id + i) % 4, tt); });
     }
   }
-  // Spring ploughing (Founding to Republic): on a few farms a ploughman follows a yoke of oxen up and down
-  // the front of the field, turning at each headland.
+  // Winter ploughing (Founding to Republic), when the bare furrows are turned for the autumn-sown emmer: on a few
+  // farms a ploughman follows a yoke of oxen up and down the front of the field, turning at each headland.
   drawPloughs(g, tt) {
-    const s = this.s; if (s.age > 2 || seasonOf(s).i !== 0) return;
+    const s = this.s; if (s.age > 2 || seasonOf(s).i !== 3) return;
     const farms = s.b.filter(b => b.k === 'farm'); if (!farms.length) return;
     for (let n = 0; n < Math.min(5, farms.length); n++) {
       const b = farms[(n * 3) % farms.length], ph = tt * 0.12 + n * 0.31, lap = Math.floor(ph) % 2, f = ph % 1;
@@ -1360,7 +1364,7 @@ export class Renderer {
         if (!inBounds(t.x, t.y)) continue;
         diamond(t.x, t.y, sz, t.ok ? 'rgba(120,220,120,0.25)' : 'rgba(230,80,60,0.3)', t.ok ? 'rgba(220,255,200,0.9)' : 'rgba(255,120,100,0.9)');
         if (gh.k !== 'demolish' && t.ok) {
-          const sp = sprite(gh.k, 0, gh.k === 'wall' || gh.k === 'aqueduct' ? (t.mask ?? 5) : 0);
+          const sp = sprite(gh.k, gh.k === 'farm' ? 10 * seasonOf(s).i : 0, gh.k === 'wall' || gh.k === 'aqueduct' ? (t.mask ?? 5) : 0);
           const e = tileElev(m, Math.min(N - sz, t.x), Math.min(N - sz, t.y), sz);
           const p = iso(t.x, t.y, e);
           g.globalAlpha = 0.65;

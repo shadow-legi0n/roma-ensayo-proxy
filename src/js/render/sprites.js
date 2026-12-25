@@ -141,9 +141,14 @@ const DRAW = {
     g.strokeStyle = '#6e5238'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(d[0] - 3, d[1]); g.lineTo(d[0] - 3, d[1] - 6); g.moveTo(d[0] + 3, d[1]); g.lineTo(d[0] + 3, d[1] - 6); g.stroke();
   },
 
-  farm(g, sz, v) {
-    // a field of emmer or barley ploughed in strips, a thatched shed, a haystack and a wattle fence
-    const crop = [['#d4b25c', '#b8933f'], ['#c3b45a', '#97a046'], ['#d9b862', '#c2903c']][v % 3];
+  farm(g, sz, vv0) {
+    // a field of emmer or barley ploughed in strips, a thatched shed, a haystack and a wattle fence.
+    // The variant carries the season in its tens: green shoots in spring, ripe ears in summer, stubble in autumn, bare furrows in winter
+    const season = Math.floor(vv0 / 10) % 4, v = vv0 % 10;
+    const crop = season === 0 ? [['#94b04c', '#74963a'], ['#8aa848', '#6c8e36'], ['#9cb452', '#7a9a3e']][v % 3]
+      : season === 2 ? [['#cbb27a', '#a98c55'], ['#c4ac74', '#a08550'], ['#d0b680', '#ae9058']][v % 3]
+      : season === 3 ? [['#8a6840', '#73532f'], ['#866440', '#6e4f2e'], ['#8e6c44', '#765632']][v % 3]
+      : [['#d4b25c', '#b8933f'], ['#c3b45a', '#97a046'], ['#d9b862', '#c2903c']][v % 3];
     poly(g, [P(0.04, 0.04), P(0.96, 0.04), P(0.96, 0.96), P(0.04, 0.96)], sh('#8a6a3a', 0.9), sh('#6a4f2a', 0.8, 0.6));
     const rows = 9;
     for (let i = 0; i < rows; i++) {
@@ -155,9 +160,11 @@ const DRAW = {
       const u = 0.1 + j * 0.095 + hash2(i, j, v) * 0.03, vv = 0.09 + i * 0.88 / rows;
       if (u < 0.44 && vv < 0.4) continue; // the shed's corner
       const p = P(u, vv);
+      if (season === 3) continue; // winter: the furrows lie bare
+      const ht = season === 0 ? 0.5 : season === 2 ? 0.35 : 1;
       g.strokeStyle = sh(crop[1], 0.8); g.lineWidth = 0.9;
-      g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] - 0.8, p[1] - 4); g.moveTo(p[0], p[1]); g.lineTo(p[0] + 1, p[1] - 3.5); g.stroke();
-      g.fillStyle = sh(crop[0], 1.25); g.fillRect(p[0] - 1.3, p[1] - 5.5, 1.6, 2); g.fillRect(p[0] + 0.6, p[1] - 5, 1.4, 1.8);
+      g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] - 0.8, p[1] - 4 * ht); g.moveTo(p[0], p[1]); g.lineTo(p[0] + 1, p[1] - 3.5 * ht); g.stroke();
+      if (season === 1) { g.fillStyle = sh(crop[0], 1.25); g.fillRect(p[0] - 1.3, p[1] - 5.5, 1.6, 2); g.fillRect(p[0] + 0.6, p[1] - 5, 1.4, 1.8); }
     }
     // wattle fence on the two far edges
     g.strokeStyle = '#6a4a2a'; g.lineWidth = 1;
@@ -671,7 +678,7 @@ export function person(g, x, y, i) {
 }
 
 export function buildIcon(k, size = 44) {
-  const sp = sprite(k, 0, k === 'wall' || k === 'aqueduct' ? 5 : 0);
+  const sp = sprite(k, k === 'farm' ? 10 : 0, k === 'wall' || k === 'aqueduct' ? 5 : 0); // the farm's icon shows the summer field
   const cv = document.createElement('canvas');
   cv.width = size * 2; cv.height = size * 2;
   const g = cv.getContext('2d');

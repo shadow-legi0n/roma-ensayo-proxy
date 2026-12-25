@@ -32,7 +32,7 @@ node serve.mjs dist 8080
 - 30 building types across seven ages, each with Spanish/English history notes and real dates.
 - Economy: food, wood, stone, gold, housing, workers, happiness; famine and growth.
 - **First steps**: gold arrows point to the best spots for a newcomer's first buildings.
-- **Seasons**: a six-minute year; summer harvests (+15%), winter rests and rains (−20%), and the land changes colour.
+- **Seasons**: a six-minute year; summer harvests (+15%), winter rests and rains (−20%), and the land changes colour; fields sprout green in spring, ripen gold in summer, stand in stubble in autumn and lie in bare furrows in winter, when ploughmen drive their oxen.
 - Day and night with lit windows, smoke, walking citizens, birds, drifting cloud shadows; 60 fps via chunked scene cache.
 - Generated music per age (lyre, aulos, frame drum, drone in a modal scale), ambient river and cicadas, sound effects.
 - Versioned saves with frozen fixtures: old saves keep loading.
