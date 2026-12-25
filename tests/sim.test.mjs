@@ -419,3 +419,13 @@ test('the rain of stones: gathering them gives stone and costs happiness; either
   assert.equal(s.res.stone, 25);
   assert.equal(s.flags.stonerain, s.t);
 });
+
+test('the Cloaca drains the Velabrum into meadow, and the save keeps the new land', () => {
+  const s = newGame(7); s.age = 1; s.res.stone = 500;
+  const before = mapOf(s).terr.filter(t => t === T.MARSH).length;
+  assert.ok(build(s, 'cloaca', 19, 25).ok);
+  assert.ok(s.flags.drain && s.flags.drain.tiles.length > 5, 'the renderer is told which pools ebb away');
+  for (const i of s.flags.drain.tiles) assert.equal(mapOf(s).terr[i], T.MEADOW);
+  const back = deserialize(serialize(s));
+  assert.equal(mapOf(back).terr.filter(t => t === T.MARSH).length, before - s.flags.drain.tiles.length);
+});

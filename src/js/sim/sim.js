@@ -166,12 +166,13 @@ function setTerr(s, i, t) { D(s).map.terr[i] = t; s.mods[i] = t; D(s).ver++; }
 
 function drainMarsh(s, x, y) {
   const m = mapOf(s);
-  let n = 0;
+  let n = 0; const tiles = [];
   for (let yy = 0; yy < N; yy++) for (let xx = 0; xx < N; xx++) {
     const i = idx(xx, yy);
-    if (m.terr[i] === T.MARSH && Math.hypot(xx - x, yy - y) < 7) { setTerr(s, i, T.MEADOW); n++; }
+    if (m.terr[i] === T.MARSH && Math.hypot(xx - x, yy - y) < 7) { setTerr(s, i, T.MEADOW); n++; tiles.push(i); }
   }
   push(s, 'drained', { n });
+  if (n) s.flags.drain = { t: s.t, x, y, tiles }; // for the eye: the water ebbing into the drain
 }
 
 // Removal without refund (fire); the replay sees it as a demolition.

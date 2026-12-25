@@ -700,6 +700,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
+    this.drawDrain(g, tt);
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);
     this.drawPloughs(g, tt);
@@ -845,6 +846,36 @@ export class Renderer {
   }
 
   // white herons wade in the Tiber marsh by day; they stalk, dip for fish, and are gone once the Cloaca drains it
+  // The Cloaca Maxima at work: for a few seconds after it is built, the marsh's pools shrink and run off
+  // along the ground into the drain's mouth, leaving dark wet earth that dries to meadow.
+  drawDrain(g, tt) {
+    const D0 = this.s.flags.drain; if (!D0) return;
+    const age = this.s.t - D0.t; if (age < 0 || age > 12) return;
+    const f = age / 12, mouth = this.gp(D0.x + 0.5, D0.y + 0.5), hid = this.occluder(), m = mapOf(this.s);
+    for (let k = 0; k < D0.tiles.length; k++) {
+      const i = D0.tiles[k], x = i % N, y = Math.floor(i / N);
+      const tree = (a, b) => inBounds(a, b) && ((m.terr[idx(a, b)] === T.MEADOW && hash2(a, b, 6) < 0.05) || m.terr[idx(a, b)] === T.FOREST);
+      if (hid(x + 0.6, y + 0.6) || tree(x, y) || tree(x + 1, y) || tree(x, y + 1) || tree(x + 1, y + 1)) continue;
+      const far = Math.min(1, Math.hypot(x - D0.x, y - D0.y) / 7), w = clamp(1 - f * 1.6 + far * 0.5, 0, 1); // far pools last longest
+      const c = this.gp(x + 0.5, y + 0.5), a = this.gp(x + 0.1, y + 0.1), b = this.gp(x + 0.9, y + 0.1), d = this.gp(x + 0.9, y + 0.9), e = this.gp(x + 0.1, y + 0.9);
+      g.globalAlpha = 0.3 * clamp(1 - f, 0, 1); g.fillStyle = '#4e3c28'; // wet earth, drying
+      g.beginPath(); g.ellipse(c[0], c[1], Math.abs(d[0] - a[0]) * 0.5, Math.abs(e[1] - b[1]) * 0.5, 0, 0, 7); g.fill();
+      if (w > 0) {
+        g.globalAlpha = 0.85 * w; g.fillStyle = '#6f97a6';
+        g.beginPath(); g.ellipse(c[0], c[1], 17 * w + 2, 8 * w + 1, 0, 0, 7); g.fill();
+        g.globalAlpha = 0.5 * w; g.strokeStyle = '#d8eef2'; g.lineWidth = 0.8;
+        g.beginPath(); g.ellipse(c[0] + Math.sin(tt * 2 + k) * 2, c[1], 7 * w, 3 * w, 0, 0.3, 2.6); g.stroke();
+      }
+      // a rivulet running to the drain, its sparkle moving downstream
+      if (w > 0.05 && k % 2 === 0 && ![0.25, 0.5, 0.75].some(u => tree(Math.floor(x + 0.5 + (D0.x - x) * u), Math.floor(y + 0.5 + (D0.y - y) * u)) || hid(x + 0.5 + (D0.x - x) * u, y + 0.5 + (D0.y - y) * u))) {
+        g.globalAlpha = 0.7 * w; g.strokeStyle = '#7fa8b6'; g.lineWidth = 1.6;
+        g.beginPath(); g.moveTo(c[0], c[1]); g.quadraticCurveTo((c[0] + mouth[0]) / 2 + 6, (c[1] + mouth[1]) / 2 - 3, mouth[0], mouth[1]); g.stroke();
+        const u = (tt * 0.8 + k * 0.13) % 1, px = (1 - u) * (1 - u) * c[0] + 2 * u * (1 - u) * ((c[0] + mouth[0]) / 2 + 6) + u * u * mouth[0], py = (1 - u) * (1 - u) * c[1] + 2 * u * (1 - u) * ((c[1] + mouth[1]) / 2 - 3) + u * u * mouth[1];
+        g.globalAlpha = w; g.fillStyle = '#eaf6f8'; g.fillRect(px - 1, py - 0.6, 2, 1.2);
+      }
+    }
+    g.globalAlpha = 1;
+  }
   drawHerons(g, tt, view) {
     if (this.cam.z < 0.7) return;
     const m = mapOf(this.s);
