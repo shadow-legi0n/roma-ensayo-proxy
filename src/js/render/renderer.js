@@ -806,7 +806,10 @@ export class Renderer {
       const dx = q.tx - q.x, dy = q.ty - q.y, d = Math.hypot(dx, dy);
       const ix = Math.floor(q.tx), iy = Math.floor(q.ty);
       const blocked = !inBounds(ix, iy) || m.terr[idx(ix, iy)] === T.WATER || buildingAt(this.s, ix, iy);
-      if (d > 0.05 && !blocked) { q.x += dx / d * 0.15 * dt; q.y += dy / d * 0.15 * dt; }
+      if (d > 0.05 && !blocked) {
+        const nx = q.x + dx / d * 0.15 * dt, ny = q.y + dy / d * 0.15 * dt;
+        if (buildingAt(this.s, nx | 0, ny | 0)) q.t = 0; else { q.x = nx; q.y = ny; } // never wander over a field or a roof
+      }
       const p = this.gp(q.x, q.y);
       g.fillStyle = 'rgba(40,30,10,0.25)'; g.beginPath(); g.ellipse(p[0] + 1, p[1] + 0.5, 3, 1.2, 0, 0, 7); g.fill();
       g.fillStyle = '#efe9da'; g.beginPath(); g.ellipse(p[0], p[1] - 2.2, 2.8, 1.9, 0, 0, 7); g.fill();
