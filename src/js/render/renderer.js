@@ -6,6 +6,7 @@ import { isFloodplain, enclosure, isGate, seasonOf, mapOf, mapVersion, buildingA
 import { BUILDINGS } from '../sim/data.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
+const LOADS = { quarry: 'stone', woodcutter: 'wood', farm: 'food' };
 const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
@@ -254,16 +255,20 @@ export class Renderer {
     while (this.walkers.length < want && this.homes.length && this.works.length) {
       const h = this.homes[Math.floor(Math.random() * this.homes.length)];
       const w = this.works[Math.floor(Math.random() * this.works.length)];
-      this.walkers.push({ x: h.x + 0.5, y: h.y + 0.9, tx: w.x + 0.5, ty: w.y + BUILDINGS[w.k].size + 0.1, sp: 0.35 + Math.random() * 0.3, c: Math.floor(Math.random() * 6) });
+      const sp = 0.35 + Math.random() * 0.3, c = Math.floor(Math.random() * 6);
+      if (LOADS[w.k] && Math.random() < 0.5) this.walkers.push({ x: w.x + 0.5, y: w.y + BUILDINGS[w.k].size + 0.1, tx: h.x + 0.5, ty: h.y + 0.9, sp, c, to: h, load: LOADS[w.k] }); // already on the way home with the day's yield
+      else this.walkers.push({ x: h.x + 0.5, y: h.y + 0.9, tx: w.x + 0.5, ty: w.y + BUILDINGS[w.k].size + 0.1, sp, c, to: w });
     }
     if (this.walkers.length > want) this.walkers.length = want;
     for (const w of this.walkers) {
       const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy);
       if (d < 0.1) {
-        const pool = Math.random() < 0.5 ? this.homes : this.works;
+        // from a quarry, woodcutter or farm a worker goes home with its yield on the shoulder
+        const from = w.to, carry = from && LOADS[from.k];
+        const pool = carry || Math.random() < 0.5 ? this.homes : this.works;
         if (!pool.length) continue;
         const o = pool[Math.floor(Math.random() * pool.length)];
-        w.tx = o.x + 0.5; w.ty = o.y + BUILDINGS[o.k].size + 0.1;
+        w.tx = o.x + 0.5; w.ty = o.y + BUILDINGS[o.k].size + 0.1; w.to = o; w.load = pool === this.homes ? carry || null : null;
         continue;
       }
       // walk in an L: first along x then y, like streets
@@ -787,7 +792,14 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     const hid = this.occluder();
-    for (const w of this.walkers) { if (hid(w.x, w.y)) continue; const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
+    for (const w of this.walkers) {
+      if (hid(w.x, w.y)) continue; const p = this.gp(w.x, w.y);
+      if (!(p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20)) continue;
+      person(g, p[0], p[1], w.c);
+      if (w.load === 'stone') { g.fillStyle = '#d8c49a'; g.fillRect(p[0] - 1.8, p[1] - 9, 3.6, 2.6); g.fillStyle = '#a8946a'; g.fillRect(p[0] + 0.8, p[1] - 9, 1, 2.6); } // a block of tuff
+      else if (w.load === 'wood') { g.strokeStyle = '#7a5230'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(p[0] - 3, p[1] - 7.5); g.lineTo(p[0] + 3, p[1] - 8.5); g.stroke(); } // a log
+      else if (w.load === 'food') { g.fillStyle = '#d8b860'; g.beginPath(); g.ellipse(p[0] + 0.5, p[1] - 8, 1.8, 1.4, 0, 0, 7); g.fill(); } // a sack of grain
+    }
     this.drawBridge(g, tt, n);
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);

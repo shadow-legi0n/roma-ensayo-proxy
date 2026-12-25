@@ -51,7 +51,7 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 ## Backlog
 - I Founding: hut interiors at night, a cart on the road to the quarry
 - II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), Cloaca draining the Forum visibly, the Regia and Vestals' house, kings' choices with lasting cost (BRICK)
-- III Republic: Punic wars on the map, consuls named each year
+- III Republic: Punic wars on the map (done early: consuls of famous years named, the Tarquins expelled)
 - IV Expansion: legion banners in the city, siege engines
 - V Empire: (done early: statues and a gilded rider in the imperial Forum; scorched ruins after fire)
 - VI Golden: more laurels (camera glide to a finished wonder: done early)
