@@ -403,7 +403,12 @@ export function step(s, dt) {
     }
     for (const id of stepFire(s, dt, () => rand(s))) {
       const b = s.b.find(b => b.id === id);
-      if (b) { destroy(s, b); s.stats.burnt = (s.stats.burnt || 0) + 1; }
+      if (b) {
+        destroy(s, b); s.stats.burnt = (s.stats.burnt || 0) + 1;
+        // the blackened plot stays marked until it is built over or the ashes weather away (for the eye only)
+        const sz = BUILDINGS[b.k].size; (s.flags.ash = s.flags.ash || []).push([b.x, b.y, sz, Math.round(s.t)]);
+        if (s.flags.ash.length > 24) s.flags.ash.shift();
+      }
     }
   }
   return e;

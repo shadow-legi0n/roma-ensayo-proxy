@@ -437,3 +437,15 @@ test('Tanaquil\'s eagle: the omen is shown whichever answer, and comes once', ()
   assert.equal(s.ev.seen.eagle, 1);
   assert.equal(EVENTS.find(e => e.id === 'eagle').once, true);
 });
+
+test('a house that burns leaves an ash plot for the eye, kept short and saved', () => {
+  const s = planCity(4); s.flags.noEvents = true;
+  const b = s.b.find(o => o.k === 'insula' || o.k === 'domus');
+  s.b = s.b.filter(o => o.k !== 'vigiles'); // no one to put it out
+  s.fire = { [b.id]: 999 };
+  step(s, 0.1);
+  assert.ok(!s.b.includes(b), 'the house is gone');
+  assert.deepEqual(s.flags.ash.at(-1).slice(0, 2), [b.x, b.y]);
+  assert.ok(s.flags.ash.length <= 24);
+  assert.deepEqual(deserialize(serialize(s)).flags.ash, s.flags.ash);
+});
