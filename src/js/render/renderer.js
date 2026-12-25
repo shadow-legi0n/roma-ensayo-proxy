@@ -430,26 +430,33 @@ export class Renderer {
       for (const b of s.b) if (b.k === 'wall') { const e = Math.hypot(b.x - src.x, b.y - src.y); if (e < d) { d = e; tgt = { x: b.x + 0.5, y: b.y + 0.5 }; } }
       const core = s.b.find(b => b.k === 'forum') || s.b.find(b => BUILDINGS[b.k].house) || { x: 21, y: 28 };
       if (!tgt) tgt = { x: core.x + 0.5, y: core.y + 0.5 };
-      this.siege = { from: F.from, src, tgt, core: { x: core.x + 1, y: core.y + 1 }, gaul: F.by === 'gauls', held: F.held, t: 0 };
+      // where raiders can be seen once inside: open ground and streets near the heart of the city
+      const hid = this.occluder(), spots = [];
+      for (let r = 0; r < 7 && spots.length < 16; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r || spots.length >= 16) continue;
+        const x = core.x + 1 + dx + 0.5, y = core.y + 1 + dy + 0.5;
+        if (inBounds(x | 0, y | 0) && !hid(x, y) && mapOf(s).terr[idx(x | 0, y | 0)] !== T.WATER) spots.push({ x, y });
+      }
+      this.siege = { from: F.from, src, tgt, core: { x: core.x + 1, y: core.y + 1 }, spots, gaul: F.by === 'gauls', held: F.held, t: 0 };
       if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', held: F.held, gaul: F.by === 'gauls', open: !s.b.some(b => b.k === 'wall') });
     }
     const S0 = this.siege; S0.t += dt;
-    const T = S0.t, n = 16, dx = S0.tgt.x - S0.src.x, dy = S0.tgt.y - S0.src.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
+    const el = S0.t, n = 16, dx = S0.tgt.x - S0.src.x, dy = S0.tgt.y - S0.src.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
     // where the head of the column stands: marching in (0–9 s), at the wall (9–17 s), then away or through
     let head, phase;
-    if (T < 9) { head = len * T / 9 - 1.2; phase = 'march'; }
-    else if (T < 17) { head = len - 1.2 + Math.sin(T * 3) * 0.15; phase = 'fight'; }
-    else if (S0.held) { head = len - 1.2 - (T - 17) * 2.2; phase = 'flee'; }
-    else { head = len - 1.2 + (T - 17) * 1.3; phase = 'sack'; }
-    const fade = clamp((30 - T) / 3, 0, 1); g.globalAlpha = fade;
+    if (el < 9) { head = len * el / 9 - 1.2; phase = 'march'; }
+    else if (el < 17) { head = len - 1.2 + Math.sin(el * 3) * 0.15; phase = 'fight'; }
+    else if (S0.held) { head = len - 1.2 - (el - 17) * 2.2; phase = 'flee'; }
+    else { head = len - 1.2 + (el - 17) * 1.3; phase = 'sack'; }
+    const fade = clamp((30 - el) / 3, 0, 1); g.globalAlpha = fade;
     const sh = S0.gaul ? ['#3d6a8a', '#5a7a3a', '#8a6a3a'] : ['#2a1a12', '#b8602a', '#c8902a'];
     for (let k = 0; k < n; k++) {
       const row = Math.floor(k / 3), col = (k % 3) - 1, back = row * 0.55 + (phase === 'flee' ? -row * 0.2 : 0);
       let along = head - back, side = col * 0.35 + Math.sin(k * 7.1) * 0.08;
       if (phase === 'sack') { // past the wall, spreading toward the Forum
-        const f = clamp((T - 17) / 8, 0, 1), cx = S0.tgt.x + (S0.core.x - S0.tgt.x) * f, cy = S0.tgt.y + (S0.core.y - S0.tgt.y) * f;
-        const a = k / n * Math.PI * 2; const x = cx + Math.cos(a) * (0.6 + row * 0.25), y = cy + Math.sin(a) * (0.6 + row * 0.25);
-        this.warrior(g, x, y, sh[k % 3], S0.gaul, tt, k, 1); continue;
+        const f = clamp((el - 17) / 6, 0, 1), sp = S0.spots[k % Math.max(1, S0.spots.length)] || S0.core;
+        const x = S0.tgt.x + (sp.x - S0.tgt.x) * f + Math.sin(tt * 2 + k) * 0.08, y = S0.tgt.y + (sp.y - S0.tgt.y) * f;
+        this.warrior(g, x, y, sh[k % 3], S0.gaul, tt, k, (sp.x - S0.tgt.x) - (sp.y - S0.tgt.y) >= 0 ? 1 : -1); continue;
       }
       if (along < 0) continue;
       const x = S0.src.x + ux * along - uy * side, y = S0.src.y + uy * along + ux * side;
