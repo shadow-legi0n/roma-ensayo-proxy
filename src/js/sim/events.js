@@ -180,7 +180,7 @@ export const EVENTS = [
       { label: { en: 'Agree with Cato: a third war', es: 'Dar la razón a Catón: una tercera guerra' }, triumph: true, fx: { gold: 70, pop: -12, happy: 4 } },
       { label: { en: 'Side with Scipio Nasica: a rival keeps Rome sharp', es: 'Ponerse de parte de Escipión Nasica: un rival mantiene alerta a Roma' }, fx: { gold: 30, happy: -3 } },
     ] },
-  { id: 'gracchi', early: 6, y: -133, age: [3, 3], once: true, minPop: 200, date: { en: '133 BC', es: '133 a. C.' },
+  { id: 'gracchi', story: true, early: 6, y: -133, age: [3, 3], once: true, minPop: 200, date: { en: '133 BC', es: '133 a. C.' },
     title: { en: 'The Law of Tiberius Gracchus', es: 'La ley de Tiberio Graco' },
     text: { en: 'The tribune Tiberius Gracchus would give the public land, grabbed by the rich, back to landless farmers who once filled the legions. Senators with clubs are already gathering on the Capitol.',
             es: 'El tribuno Tiberio Graco quiere devolver la tierra pública, acaparada por los ricos, a los campesinos sin tierra que antes llenaban las legiones. Senadores armados con garrotes se reúnen ya en el Capitolio.' },
@@ -188,7 +188,7 @@ export const EVENTS = [
       { label: { en: 'Pass the land law', es: 'Aprobar la ley agraria' }, fx: { happy: 9, gold: -40, food: 30 } },
       { label: { en: 'Stand with the Senate', es: 'Ponerse del lado del Senado' }, fx: { happy: -8, gold: 30 } },
     ] },
-  { id: 'marius', early: 6, y: -107, age: [3, 3], once: true, minPop: 200, date: { en: '107 BC', es: '107 a. C.' },
+  { id: 'marius', story: true, early: 6, y: -107, age: [3, 3], once: true, minPop: 200, date: { en: '107 BC', es: '107 a. C.' },
     title: { en: 'Marius Opens the Legions', es: 'Mario abre las legiones' },
     text: { en: 'Gaius Marius, consul and a new man, enlists the head-count: citizens with no property, armed and paid by the state, each carrying his own kit on a forked pole. "Marius\'s mules", the soldiers call themselves.',
             es: 'Cayo Mario, cónsul y hombre nuevo, recluta a los proletarios: ciudadanos sin propiedad, armados y pagados por el Estado, cada uno con su equipo a cuestas en una pértiga. «Mulas de Mario», se llaman a sí mismos.' },
@@ -197,7 +197,7 @@ export const EVENTS = [
         lasting: { en: 'for good: legions cost a quarter less', es: 'para siempre: las legiones cuestan un cuarto menos' } },
       { label: { en: 'Keep the old property rule', es: 'Mantener el requisito de propiedad' }, fx: { gold: 20, happy: -3 } },
     ] },
-  { id: 'pirates', early: 6, y: -67, age: [3, 3], once: true, minPop: 220, date: { en: '67 BC', es: '67 a. C.' },
+  { id: 'pirates', story: true, early: 6, y: -67, age: [3, 3], once: true, minPop: 220, date: { en: '67 BC', es: '67 a. C.' },
     title: { en: 'Pompey and the Pirates', es: 'Pompeyo y los piratas' },
     text: { en: 'Cilician pirates seize grain ships and kidnap senators; young Caesar himself was once held for ransom. The Lex Gabinia would give Pompey command of every sea and coast for three years. He needs three months.',
             es: 'Los piratas cilicios capturan barcos de grano y secuestran a senadores; el propio joven César fue retenido por rescate. La ley Gabinia daría a Pompeyo el mando de todos los mares y costas durante tres años. Le bastan tres meses.' },
@@ -206,7 +206,7 @@ export const EVENTS = [
         lasting: { en: 'for good: +15% tribute from the provinces', es: 'para siempre: +15% de tributo de las provincias' } },
       { label: { en: 'One man must not hold so much power', es: 'Un solo hombre no debe tener tanto poder' }, fx: { food: -50, happy: -4 } },
     ] },
-  { id: 'spartacus', early: 6, y: -73, age: [3, 3], once: true, minPop: 220, date: { en: '73–71 BC', es: '73–71 a. C.' },
+  { id: 'spartacus', story: true, early: 6, y: -73, age: [3, 3], once: true, minPop: 220, date: { en: '73–71 BC', es: '73–71 a. C.' },
     title: { en: 'Spartacus', es: 'Espartaco' },
     text: { en: 'Seventy gladiators break out of a school at Capua, led by the Thracian Spartacus. Two years later 70,000 runaway slaves have beaten consular armies the length of Italy.',
             es: 'Setenta gladiadores escapan de una escuela de Capua, guiados por el tracio Espartaco. Dos años después, 70 000 esclavos fugitivos han vencido a ejércitos consulares a lo largo de Italia.' },
@@ -311,7 +311,7 @@ export function stepEvents(s, dt) {
   if (s.ev.pending || s.flags.noEvents) return;
   // the chapters of a story come as soon as their year does, a little after the last card, not when fortune's wheel happens to stop
   if (s.t - (s.ev.lastAt ?? -1e9) > 25) {
-    const st = EVENTS.find(e => e.story && s.age >= e.age[0] && s.age <= e.age[1] && !s.ev.seen[e.id] && s.pop >= (e.minPop || 0) && inItsTime(s, e));
+    const st = EVENTS.filter(e => e.story && s.age >= e.age[0] && s.age <= e.age[1] && !s.ev.seen[e.id] && s.pop >= (e.minPop || 0) && inItsTime(s, e)).sort((a, b) => (a.y ?? 0) - (b.y ?? 0))[0]; // the earliest chapter first
     if (st) { s.ev.pending = st.id; return; }
   }
   s.ev.next -= dt;

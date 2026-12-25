@@ -662,3 +662,12 @@ test('the Punic Wars come in order (Hannibal, then Cannae, then Zama) and their 
   const c0 = W.legionCost(s).gold; s.flags.keep.marius = true; assert.ok(W.legionCost(s).gold < c0, 'Marius makes legions cheaper');
   s.world.owned.push('sicilia'); const t0 = W.worldIncome(s).food; s.flags.keep.gabinia = true; assert.ok(W.worldIncome(s).food > t0, 'the Lex Gabinia raises tribute');
 });
+
+test('the story chapters of the late Republic come in the order of their years', async () => {
+  const { planCity } = await import('../src/js/sim/planner.js');
+  const { stepEvents } = await import('../src/js/sim/events.js');
+  const s = planCity(3, 753); s.year = -60; s.ev.lastAt = -1e9; s.ev.pending = null;
+  for (const id of ['hannibal', 'cannae', 'zama', 'delenda', 'gracchi', 'marius']) s.ev.seen[id] = 1;
+  stepEvents(s, 0.1);
+  assert.equal(s.ev.pending, 'spartacus');
+});
