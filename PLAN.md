@@ -45,6 +45,6 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 - II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), the House of the Vestals beside the shrine (BRICK; done early: the Regia, the Cloaca drains visibly, kings' choices with lasting cost, Kingdom laurels)
 - III Republic: Comitia on the Campus Martius (crowd, saepta); Punic wars on the map (done early: consuls of famous years named, the Tarquins expelled)
 - IV Expansion: Marius/pirates/Spartacus seen more often; Rostra spoils; Second Punic War map of Scipio (done: siege engines, Hannibal's road)
-- V Empire: (done early: statues and a gilded rider in the imperial Forum; scorched ruins after fire)
+- V Empire: the ready-made Empire (AD 69) holds only 3 provinces: grant the lands Rome held by 27 BC (all but the Ptolemies' Egypt, Roman 30 BC → grant too); (done early: statues and a gilded rider in the imperial Forum; scorched ruins after fire)
 - VI Golden: more laurels for late deeds (Kingdom laurels and wonder glide: done early)
 - VII Legacy: (done early: a last triumph marches when a finished timelapse is closed)

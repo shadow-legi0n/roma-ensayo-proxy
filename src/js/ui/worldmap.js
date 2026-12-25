@@ -361,7 +361,7 @@ export class WorldMap {
     // the great cities: towers while free, a smoking ruin where Carthage was razed
     for (const C of CITIES) {
       const [x, y] = proj(C.lon, C.lat), rom = W.owned.includes(C.land);
-      if (C.n === 'Carthago' && rom) { // 146 BC: Carthago deleta
+      if (C.n === 'Carthago' && rom && s.age < 4) { // 146 BC: Carthago deleta (Augustus refounds it as a Roman colony, 29 BC)
         g.fillStyle = '#5b4224'; for (const [dx, h] of [[-4, 3], [-1, 5], [2, 2], [5, 4]]) g.fillRect(x + dx, y - h, 2, h);
         for (let i = 0; i < 3; i++) { const ph = (this.time * 0.4 + i / 3) % 1; g.fillStyle = `rgba(80,70,60,${0.35 * (1 - ph)})`; g.beginPath(); g.arc(x + Math.sin(ph * 6 + i) * 3, y - 6 - ph * 16, 2.5 + ph * 4, 0, 7); g.fill(); }
         g.font = 'italic 10px Georgia, serif'; g.fillStyle = '#5b4224'; g.textAlign = 'left'; g.fillText('Carthago deleta', x + 9, y - 2); g.textAlign = 'center';
