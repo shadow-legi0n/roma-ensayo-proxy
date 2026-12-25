@@ -238,3 +238,12 @@ button { font-family: var(--serif); cursor: pointer; }
 .laurels div.got { opacity: 1; filter: none; background: #f0d08033; }
 .laurels div.once { opacity: 0.75; filter: grayscale(0.5); }
 #modal p.small { font-size: 12.5px; opacity: 0.75; }
+@media (max-width: 1440px) and (min-width: 761px) {
+  #hud { gap: 8px; padding: 8px 8px; }
+  #res { gap: 4px; }
+  .chip { min-width: 0; padding: 3px 8px 3px 4px; font-size: 14px; gap: 4px; }
+  .chip svg { width: 19px; height: 19px; }
+  .ib { min-width: 31px; padding: 0 6px; }
+  #controls { gap: 3px; }
+  #age-badge small { font-size: 11px; }
+}
