@@ -117,7 +117,9 @@ export function attack(s, id, k) {
 
 // Resolves a finished campaign; returns the result once, for the UI.
 export function stepWorld(s) {
-  const W = s.world; if (!W || !W.campaign || s.t < W.campaign.t1) return null;
+  const W = s.world; if (!W) return null;
+  if (s.age >= 3 && s.stats) { const n = conquests(W); if (n > (s.stats.provinces || 0)) s.stats.provinces = n; } // lands held count, however they were won
+  if (!W.campaign || s.t < W.campaign.t1) return null;
   const c = W.campaign; W.campaign = null;
   s.rng = (s.rng * 1664525 + 1013904223) >>> 0;
   const won = s.rng / 4294967296 < c.p;
