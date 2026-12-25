@@ -222,6 +222,31 @@ class Game {
     this.updateHUD(true);
   }
 
+  // A keepsake: the city as it stands, framed in a parchment border with its deeds, saved as a PNG
+  endCard() {
+    const s = this.s, W = 1600, H = 900, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), src = this.canvas;
+    const k = Math.max(W / src.width, H / src.height);
+    g.drawImage(src, (W - src.width * k) / 2, (H - src.height * k) / 2, src.width * k, src.height * k);
+    const v = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.95); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,15,5,0.65)');
+    g.fillStyle = v; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#e8c878'; g.lineWidth = 6; g.strokeRect(18, 18, W - 36, H - 36); g.lineWidth = 1.5; g.strokeRect(30, 30, W - 60, H - 60);
+    // cartouche
+    const cw = 760, ch = 170, cx = W / 2, cy = H - 150;
+    g.fillStyle = 'rgba(243,230,196,0.94)'; g.strokeStyle = '#7a5a2a'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(cx - cw / 2, cy - ch / 2); g.lineTo(cx + cw / 2, cy - ch / 2); g.quadraticCurveTo(cx + cw / 2 + 30, cy, cx + cw / 2, cy + ch / 2); g.lineTo(cx - cw / 2, cy + ch / 2); g.quadraticCurveTo(cx - cw / 2 - 30, cy, cx - cw / 2, cy - ch / 2); g.closePath(); g.fill(); g.stroke();
+    g.textAlign = 'center'; g.fillStyle = '#6a1a12'; g.font = '600 54px Georgia, serif'; g.fillText('ROMA', cx, cy - 22);
+    g.fillStyle = '#4a3418'; g.font = 'italic 24px Georgia, serif';
+    g.fillText(`${ROMAN[s.age]} · ${L(AGES[s.age].name)} · ${fmtYear(Math.round(s.year))}`, cx, cy + 16);
+    const laur = Object.keys(s.ach || {}).length;
+    g.font = '20px Georgia, serif';
+    g.fillText(t('cardStats', { b: s.b.length, p: Math.round(s.pop), l: laur, n: ACHIEVEMENTS.length, m: Math.round(s.t / 60) }), cx, cy + 50);
+    g.font = 'italic 16px Georgia, serif'; g.fillStyle = 'rgba(243,230,196,0.85)'; g.fillText(`Ab Urbe Condita · ${fmtYear(-753)}`, cx, 66);
+    const a = document.createElement('a'); a.download = 'roma.png'; a.href = c.toDataURL('image/png');
+    document.body.appendChild(a); a.click(); a.remove();
+    this.audio.play('laurel'); this.toast(t('cardSaved'));
+  }
+
   openWorld() {
     if (!this.world) this.world = new WorldMap(this);
     this.audio.play('click');
@@ -373,8 +398,9 @@ class Game {
     } else {
       if (g.dataset.legacy !== getLang()) {
         g.dataset.legacy = getLang();
-        g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3><p class="lg">${t('legacyText')}</p><button class="tl-btn">${t('timelapse')}</button>`;
+        g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3><p class="lg">${t('legacyText')}</p><button class="tl-btn">${t('timelapse')}</button><button class="card-btn">${t('endCard')}</button>`;
         g.querySelector('.tl-btn').onclick = () => this.startTimelapse();
+        g.querySelector('.card-btn').onclick = () => this.endCard();
       }
     }
     this.layoutPanels();

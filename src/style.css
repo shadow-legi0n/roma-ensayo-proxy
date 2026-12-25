@@ -265,3 +265,4 @@ button { font-family: var(--serif); cursor: pointer; }
 #tour.tl .cap.on.end { animation: capEnd 1.2s ease forwards; color: #f2c24a; font-size: 22px; }
 @keyframes capIn { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0.25; } }
 @keyframes capEnd { 0% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: none; } }
+.card-btn { width: 100%; margin-top: 6px; padding: 7px; font-size: 14px; border-radius: 8px; border: 1px solid #c9a24a88; background: #3a2414; color: #f3e3bd; cursor: pointer; }
