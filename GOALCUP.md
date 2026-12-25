@@ -53,6 +53,8 @@ node serve.mjs dist 8080
 ## Not yet
 - Small figures (walkers, carts, sheep) are drawn over the scene rather than depth-sorted; those that would stand inside or just behind a building are hidden instead, so one may vanish for a moment as it passes behind a house.
 - The Punic Wars on the map, Circus Maximus races and emperor busts are still in the backlog (see PLAN.md).
+- Aqueducts need no spring: any twelve arches count, and water shows wherever they run (the gold route only suggests a sensible line).
+- The election crowd gathers in the Forum, not on the Campus Martius where the centuries really voted.
 
 ## Records
 - [PLAN.md](PLAN.md): calendar, this visit's works, backlog per age.
