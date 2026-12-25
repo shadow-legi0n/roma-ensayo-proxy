@@ -51,7 +51,7 @@ node serve.mjs dist 8080
 - Keyboard: 1–9 tools, Tab tabs, X demolish, L annals, H help, Space pause, +/− speed. Works offline (tested).
 
 ## Not yet
-- Sheep and other small figures are drawn over the sprites rather than depth-sorted; one can stand in front of a building it should be behind.
+- Small figures (walkers, carts, sheep) are drawn over the scene rather than depth-sorted; those that would stand inside or just behind a building are hidden instead, so one may vanish for a moment as it passes behind a house.
 - The Punic Wars on the map, Circus Maximus races and emperor busts are still in the backlog (see PLAN.md).
 
 ## Records

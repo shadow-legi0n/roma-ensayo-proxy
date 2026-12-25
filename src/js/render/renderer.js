@@ -258,6 +258,20 @@ export class Renderer {
     }
   }
 
+  // Small figures are drawn over the baked scene, so one inside a building, or just behind one, would show
+  // through its walls. Such figures are not drawn: (x, y) is hidden if its tile or a tile in front holds a building.
+  occluder() {
+    const s = this.s, key = mapVersion(s) + ':' + s.b.length;
+    if (this.occKey !== key) {
+      this.occKey = key; const o = this.occ = new Uint8Array(N * N);
+      for (const b of s.b) { if (b.k === 'road' || b.k === 'forum') continue; const sz = BUILDINGS[b.k].size; for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) if (inBounds(b.x + x, b.y + y)) o[(b.y + y) * N + b.x + x] = 1; }
+    }
+    const o = this.occ;
+    return (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+      const at = (a, b) => inBounds(a, b) && o[b * N + a];
+      return at(ix, iy) || (fx > 0.55 && at(ix + 1, iy)) || (fy > 0.55 && at(ix, iy + 1)) || (fx > 0.55 && fy > 0.55 && at(ix + 1, iy + 1)); };
+  }
+
   // Ox carts haul the city's goods along its roads: they wander the road network, never doubling back
   // unless the road ends, and carry what the city makes: tuff blocks, timber, amphorae, sacks of grain
   drawCarts(g, dt, tt, view, night) {
@@ -268,7 +282,7 @@ export class Renderer {
       this.roadSet = set; this.roadList = [...set];
       if (this.carts) this.carts = this.carts.filter(c => set.has(c.ty * N + c.tx) && set.has(c.fy * N + c.fx));
     }
-    const R = this.roadSet, list = this.roadList;
+    const R = this.roadSet, list = this.roadList, hid = this.occluder();
     const want = Math.min(14, Math.floor(list.length / 7)) * (night > 0.5 ? 0.3 : 1) | 0;
     this.carts = this.carts || [];
     const nbrs = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => R.has(b * N + a));
@@ -289,6 +303,7 @@ export class Renderer {
         c.fx = c.tx; c.fy = c.ty; c.tx = nx; c.ty = ny;
       }
       const x = c.fx + (c.tx - c.fx) * c.f + 0.5, y = c.fy + (c.ty - c.fy) * c.f + 0.5;
+      if (hid(x + 0.3, y + 0.3)) continue; // behind a building that stands in front of the road
       const p = this.gp(x, y); if (p[0] < view.x0 - 30 || p[0] > view.x1 + 30 || p[1] < view.y0 - 30 || p[1] > view.y1 + 30) continue;
       // screen direction of travel: +1 right, -1 left; going "up" the screen we see the cart from behind
       const sdx = (c.tx - c.fx) - (c.ty - c.fy), dir = sdx >= 0 ? 1 : -1, bob = Math.abs(Math.sin(tt * 6 + c.fx)) * 0.5;
@@ -582,7 +597,8 @@ export class Renderer {
     this.drawChunks(g, view);
     const tt = now / 1000;
     this.drawWater(g, tt);
-    for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
+    const hid = this.occluder();
+    for (const w of this.walkers) { if (hid(w.x, w.y)) continue; const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
     this.drawBridge(g, tt, n);
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);
@@ -1106,7 +1122,7 @@ export class Renderer {
         const nx = q.x + dx / d * 0.15 * dt, ny = q.y + dy / d * 0.15 * dt;
         if (buildingAt(this.s, nx | 0, ny | 0)) q.t = 0; else { q.x = nx; q.y = ny; } // never wander over a field or a roof
       }
-      if (buildingAt(this.s, q.x | 0, q.y | 0)) continue; // something was built where it stood
+      if (buildingAt(this.s, q.x | 0, q.y | 0) || this.occluder()(q.x, q.y)) continue; // something was built where it stood, or it grazes behind a wall
       const p = this.gp(q.x, q.y);
       g.fillStyle = 'rgba(40,30,10,0.25)'; g.beginPath(); g.ellipse(p[0] + 1, p[1] + 0.5, 3, 1.2, 0, 0, 7); g.fill();
       g.fillStyle = '#efe9da'; g.beginPath(); g.ellipse(p[0], p[1] - 2.2, 2.8, 1.9, 0, 0, 7); g.fill();
