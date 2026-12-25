@@ -35,7 +35,7 @@ export class Renderer {
   }
 
   setState(s) {
-    this.s = s; this.mapVer = -1; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
+    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
   }
 
   makeGlow() {
@@ -300,7 +300,7 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
-    if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); }
+    if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);
     this.drawBirths(g, now);
@@ -463,6 +463,30 @@ export class Renderer {
       g.strokeStyle = '#f4f1e8'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(2.4, -7.5);
       if (dip) g.quadraticCurveTo(5, -6, 5.5, -2); else g.quadraticCurveTo(2, -11, 3.6, -12.5); g.stroke();
       g.strokeStyle = '#d9a43a'; g.lineWidth = 0.9; g.beginPath(); if (dip) { g.moveTo(5.5, -2); g.lineTo(6, 0.5); } else { g.moveTo(3.6, -12.5); g.lineTo(6.6, -12); } g.stroke();
+      g.restore();
+    });
+  }
+
+  // two fishermen in skiffs by the bank, rods out, rocking on the current (the early city only)
+  drawFishers(g, tt, view) {
+    if (this.cam.z < 0.7 || this.s.age > 2) return;
+    const m = mapOf(this.s);
+    if (!this.fishers) {
+      const bank = [];
+      for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++) if (m.terr[idx(x, y)] === T.WATER && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => m.terr[idx(x + a, y + b)] !== T.WATER)) bank.push([x, y]);
+      this.fishers = [0.27, 0.71].map(f => bank[Math.floor(f * bank.length)]).filter(Boolean);
+    }
+    this.fishers.forEach(([x, y], i) => {
+      const p = this.gp(x + 0.5, y + 0.5); if (p[0] < view.x0 - 30 || p[0] > view.x1 + 30 || p[1] < view.y0 - 30 || p[1] > view.y1 + 30) return;
+      const rock = Math.sin(tt * 1.4 + i * 2) * 0.08, bob = Math.sin(tt * 1.4 + i * 2) * 0.8;
+      g.save(); g.translate(p[0], p[1] + bob); g.rotate(rock); g.scale(i ? -1 : 1, 1);
+      g.fillStyle = 'rgba(20,40,50,0.25)'; g.beginPath(); g.ellipse(0, 2, 10, 2.5, 0, 0, 7); g.fill();
+      g.fillStyle = '#6a4424'; g.beginPath(); g.moveTo(-9, -1); g.lineTo(9, -1); g.lineTo(6, 2); g.lineTo(-6, 2); g.closePath(); g.fill();
+      g.fillStyle = '#8a5a30'; g.fillRect(-9, -1.6, 18, 1);
+      g.fillStyle = '#c9b48a'; g.fillRect(-2.5, -6, 3.5, 5); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(-0.8, -7.5, 1.7, 0, 7); g.fill();
+      const tip = [9 + Math.sin(tt * 0.7 + i) * 0.6, -14];
+      g.strokeStyle = '#5a3a1a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, -5); g.lineTo(...tip); g.stroke();
+      g.strokeStyle = 'rgba(240,240,230,0.6)'; g.lineWidth = 0.4; g.beginPath(); g.moveTo(...tip); g.lineTo(tip[0] + 3, 2 + Math.sin(tt * 2 + i) * 0.5); g.stroke();
       g.restore();
     });
   }
