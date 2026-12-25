@@ -181,10 +181,11 @@ class Game {
     el.querySelector('[data-a=play]').onclick = () => { const saved = loadFrom(STORE); if (!saved || confirm(t('newCityConfirm'))) this.startGame(planCity(i)); }; // the playable city, its last work left to do
     el.querySelector('[data-a=exit]').onclick = () => { history.replaceState(null, '', location.pathname); this.showTitle(); };
     // camera path: sweep from the Palatine across the city
-    const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[32, 23, 2.0], [24.5, 24, 1.8]], [[20, 24, 2.0], [26, 24, 1.2]], [[12, 32, 1.1], [18, 15, 0.8]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[24, 24, 0.7], [24, 24, 0.5]]];
+    const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[32, 23, 2.0], [24.5, 24, 1.8]], [[20, 24, 2.0], [26, 24, 1.2]], [[17, 16, 1.3], [26, 26, 0.95]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[24, 24, 0.7], [24, 24, 0.5]]];
     this.tourPath = paths[i];
     if (i === 1) { this.s.flags.triumph = { from: this.s.t, head: 11 }; this.audio.play('triumph'); } // the Kingdom's stop: a triumph marches in from the Esquiline gate
     if (i === 2) { this.s.flags.exile = this.s.t; this.audio.play('exile'); } // the Republic's stop: the Tarquins ride out
+    if (i === 3) { this.s.flags.triumph = { from: this.s.t, by: 'sicilia' }; this.audio.play('triumph'); } // the Expansion's stop: a triumph over Carthage, with its elephants
     this.r.tod = [0.05, 0.15, 0.25, 0.32, 0.42, 0.2, 0.47][i];
   }
   stepTour(dt) {
