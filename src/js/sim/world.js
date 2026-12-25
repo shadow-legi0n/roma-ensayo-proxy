@@ -35,12 +35,12 @@ export const REGIONS = [
 
 // Who held each land when Rome came: the realms of 264 BC (the map tints and names them)
 export const REALMS = {
-  carthage: { lands: ['sicilia', 'sardinia', 'hispania', 'africa'], rgb: [106, 58, 122], at: [6.0, 34.4], name: { en: 'CARTHAGO', es: 'CARTAGO' } },
-  gauls: { lands: ['cisalpina', 'gallia'], rgb: [74, 110, 52], at: [1.4, 45.2], name: { en: 'GALLI', es: 'GALOS' } },
-  macedon: { lands: ['graecia'], rgb: [52, 88, 140], at: [22.6, 40.9], name: { en: 'MACEDONIA', es: 'MACEDONIA' } },
-  pergamon: { lands: ['asia'], rgb: [40, 112, 106], at: [29.6, 39.7], name: { en: 'PERGAMVM', es: 'PÉRGAMO' } },
-  seleucids: { lands: ['syria'], rgb: [150, 104, 36], at: [36.5, 33.3], name: { en: 'SELEVCIDAE', es: 'SELÉUCIDAS' } },
-  ptolemies: { lands: ['aegyptus'], rgb: [176, 132, 44], at: [28.6, 28.2], name: { en: 'AEGYPTVS', es: 'EGIPTO' } },
+  carthage: { lands: ['sicilia', 'sardinia', 'hispania', 'africa'], rgb: [106, 58, 122], at: [6.0, 34.4], name: { en: 'CARTHAGO', es: 'CARTAGO' }, hist: { en: 'Founded by settlers from Tyre c. 814 BC; razed by Rome in 146 BC.', es: 'Fundada por colonos de Tiro hacia el 814 a. C.; arrasada por Roma en el 146 a. C.' } },
+  gauls: { lands: ['cisalpina', 'gallia'], rgb: [74, 110, 52], at: [1.4, 45.2], name: { en: 'GALLI', es: 'GALOS' }, hist: { en: 'Celtic tribes; they sacked Rome after the Allia, 390 BC.', es: 'Tribus celtas; saquearon Roma tras el Alia, 390 a. C.' } },
+  macedon: { lands: ['graecia'], rgb: [52, 88, 140], at: [22.6, 40.9], name: { en: 'MACEDONIA', es: 'MACEDONIA' }, hist: { en: 'The kingdom of Philip and Alexander; a Roman province from 146 BC.', es: 'El reino de Filipo y Alejandro; provincia romana desde el 146 a. C.' } },
+  pergamon: { lands: ['asia'], rgb: [40, 112, 106], at: [29.6, 39.7], name: { en: 'PERGAMVM', es: 'PÉRGAMO' }, hist: { en: 'The Attalid kingdom, left to Rome by Attalus III in 133 BC.', es: 'El reino atálida, legado a Roma por Átalo III en el 133 a. C.' } },
+  seleucids: { lands: ['syria'], rgb: [150, 104, 36], at: [36.5, 33.3], name: { en: 'SELEVCIDAE', es: 'SELÉUCIDAS' }, hist: { en: 'Heirs of Alexander in Asia; Pompey made Syria a province in 64 BC.', es: 'Herederos de Alejandro en Asia; Pompeyo hizo de Siria una provincia en el 64 a. C.' } },
+  ptolemies: { lands: ['aegyptus'], rgb: [176, 132, 44], at: [28.6, 28.2], name: { en: 'AEGYPTVS', es: 'EGIPTO' }, hist: { en: 'The kings of Alexandria; Egypt became Roman when Cleopatra died, 30 BC.', es: 'Los reyes de Alejandría; Egipto fue romano al morir Cleopatra, 30 a. C.' } },
 };
 export function realmOf(id) { for (const k in REALMS) if (REALMS[k].lands.includes(id)) return k; return null; }
 

@@ -280,9 +280,12 @@ export class WorldMap {
     if (W.owned.includes(R.id)) txt = t('isRoman');
     else if (W.campaign && W.campaign.id === R.id) txt = t('marching');
     else { const ca = canAttack(s, R.id); txt = ca.ok ? `${t('odds')}: ${Math.round(odds(s, R.id, W.legions) * 100)}% · ${W.legions} ${t('legionsShort')}` : t('w.' + ca.why); }
-    g.font = 'italic 12px Georgia, serif'; const w = g.measureText(txt).width + 14, tx = Math.min(MW - w - 6, x + 12), ty = y + 6;
-    g.fillStyle = 'rgba(245,232,200,0.95)'; g.strokeStyle = '#7a5a2a'; g.lineWidth = 1; g.beginPath(); g.rect(tx, ty, w, 20); g.fill(); g.stroke();
-    g.fillStyle = '#3b2414'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, tx + 7, ty + 10.5); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    const rk = !W.owned.includes(R.id) && realmOf(R.id), hist = rk && REALMS[rk].hist ? L(REALMS[rk].hist) : ''; // a line of the realm's history, with its dates
+    g.font = 'italic 12px Georgia, serif'; let w = g.measureText(txt).width + 14; g.font = '11px Georgia, serif'; if (hist) w = Math.max(w, g.measureText(hist).width + 14);
+    const hh = hist ? 36 : 20, tx = Math.max(6, Math.min(MW - w - 6, x + 12)), ty = Math.min(MH - hh - 6, y + 6);
+    g.fillStyle = 'rgba(245,232,200,0.95)'; g.strokeStyle = '#7a5a2a'; g.lineWidth = 1; g.beginPath(); g.rect(tx, ty, w, hh); g.fill(); g.stroke();
+    g.fillStyle = '#3b2414'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = 'italic 12px Georgia, serif'; g.fillText(txt, tx + 7, ty + 10.5);
+    if (hist) { g.font = '11px Georgia, serif'; g.fillStyle = '#6a4a2a'; g.fillText(hist, tx + 7, ty + 26); } g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   }
   click(e) { const R = this.pick(e); if (R) { this.sel = R.id; this.k = 1; this.g.audio.play('click'); this.panel(); } }
 
