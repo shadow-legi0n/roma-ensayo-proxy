@@ -636,6 +636,26 @@ export class Renderer {
       g.restore();
     }
   }
+  // Two Vestals in white, veiled, walk slowly round each shrine of Vesta; at night one keeps watch by the door, for the fire must not go out.
+  drawVestals(g, tt, n) {
+    const s = this.s, hid = this.occluder(); let c = 0;
+    for (const b of s.b) {
+      if (b.k !== 'shrine' || ++c > 4) continue;
+      for (let k = 0; k < 2; k++) {
+        if (n >= 0.5 && k) continue;
+        const a = n >= 0.5 ? 1.2 : tt * 0.18 + k * Math.PI + b.id;
+        const x = b.x + 0.5 + Math.cos(a) * 0.62, y = b.y + 0.5 + Math.sin(a) * 0.62;
+        if (hid(x, y)) continue;
+        const p = this.gp(x, y), dir = Math.cos(a + Math.PI / 2) - Math.sin(a + Math.PI / 2) >= 0 ? 1 : -1;
+        g.save(); g.translate(p[0], p[1]); g.scale(1.3 * dir, 1.3);
+        g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(0.5, 0, 2.2, 0.8, 0, 0, 7); g.fill();
+        g.fillStyle = '#f6f2e6'; g.beginPath(); g.moveTo(-1.8, 0); g.lineTo(-1.2, -5.4); g.lineTo(1.2, -5.4); g.lineTo(1.8, 0); g.fill(); // the white stola
+        g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0.2, -6.6, 1.2, 0, 7); g.fill();
+        g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-1.5, -6.2); g.quadraticCurveTo(0, -9.2, 1.4, -6.8); g.lineTo(-1.3, -3.6); g.closePath(); g.fill(); // the suffibulum veil
+        g.restore();
+      }
+    }
+  }
   // 509 BC: the last king leaves. Tarquin and Tullia ride out in a covered cart with their guards, down the
   // triumph route from the Capitol to the city's edge, while Brutus's citizens line the way and shake their fists.
   drawExile(g, dt, tt) {
@@ -832,6 +852,7 @@ export class Renderer {
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);
     if (n < 0.5) this.drawLictors(g, dt, tt);
+    this.drawVestals(g, tt, n);
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
     this.drawLudi(g, dt, tt);
