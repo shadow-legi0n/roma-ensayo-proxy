@@ -300,6 +300,7 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
+    if (n < 0.5) this.drawForumLife(g, tt, view);
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);
     this.drawBirths(g, now);
@@ -406,6 +407,29 @@ export class Renderer {
 
   get puff() { return this._puff || (this._puff = softPuff('225,220,210')); }
   get puffDark() { return this._puffD || (this._puffD = softPuff('60,52,48')); }
+
+  // Life in the Forum by day: an orator on the rostra, arm raised, and a knot of citizens listening
+  drawForumLife(g, tt, view) {
+    if (this.cam.z < 0.8 || this.plagueOn() > 0.5) return;
+    for (const b of this.works || []) {
+      if (b.k !== 'forum') continue;
+      const o = this.gp(b.x + 1.0, b.y + 2.35);
+      if (o[0] < view.x0 - 40 || o[0] > view.x1 + 40 || o[1] < view.y0 - 40 || o[1] > view.y1 + 40) continue;
+      // rostra: a low platform with the orator
+      g.fillStyle = '#d8ccb4'; g.fillRect(o[0] - 4, o[1] - 3, 8, 3); g.fillStyle = '#a89a80'; g.fillRect(o[0] - 4, o[1], 8, 1.2);
+      person(g, o[0], o[1] - 3, 0);
+      const arm = Math.sin(tt * 2.2) * 0.6 - 0.6;
+      g.strokeStyle = '#e8e0d0'; g.lineWidth = 1; g.beginPath(); g.moveTo(o[0] + 1, o[1] - 6.5); g.lineTo(o[0] + 1 + Math.cos(arm) * 3.2, o[1] - 6.5 + Math.sin(arm) * 3.2); g.stroke();
+      // listeners in an arc, swaying a little; now and then one raises a hand
+      for (let i = 0; i < 9; i++) {
+        const a = -0.9 + i / 8 * 1.8, r = 0.5 + (i % 2) * 0.22;
+        const p = this.gp(b.x + 1.0 + Math.sin(a) * r * 1.6, b.y + 2.35 + 0.35 + Math.cos(a) * r * 0.5);
+        const sway = Math.sin(tt * 1.3 + i) * 0.3;
+        person(g, p[0] + sway, p[1], (b.id + i * 3) % 6);
+        if (Math.sin(tt * 0.9 + i * 2.1) > 0.93) { g.strokeStyle = '#d9a37a'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(p[0] + sway + 1, p[1] - 4.5); g.lineTo(p[0] + sway + 2, p[1] - 8); g.stroke(); }
+      }
+    }
+  }
 
   drawSuggest(g, tt) { // bouncing gold markers over the best spots for a newcomer's first buildings
     if (!this.suggest || this.hideLabels) return;
