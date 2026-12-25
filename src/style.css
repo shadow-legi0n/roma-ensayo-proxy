@@ -288,3 +288,8 @@ button { font-family: var(--serif); cursor: pointer; }
 @keyframes palflash { 0%, 40% { box-shadow: 0 0 0 3px #f2c24a, 0 0 24px #f2c24aaa; } 100% { box-shadow: none; } }
 .toast.click { cursor: pointer; pointer-events: auto; }
 .toast.click u { color: #f0d080; text-decoration: none; margin-left: 4px; white-space: nowrap; }
+#tip .kings { margin-top: 6px; border-top: 1px solid #c9a86a66; padding-top: 4px; font-size: 12px; }
+#tip .kings div { display: flex; justify-content: space-between; gap: 10px; opacity: 0.6; }
+#tip .kings div.past { opacity: 0.45; text-decoration: line-through; text-decoration-color: #8a6a3a88; }
+#tip .kings div.now { opacity: 1; color: #7a1a12; }
+#tip .kings div.now b::before { content: '♛ '; }

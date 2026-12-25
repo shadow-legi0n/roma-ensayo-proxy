@@ -1,6 +1,6 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
-import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
+import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
@@ -847,6 +847,7 @@ class Game {
       const emp = s.age >= 4 ? emperorAt(s.year) : null, tr = emp && TRAITS[emp.trait];
       html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b>, ${L(ru.epi)} (${fmtYear(ru.from)} – ${fmtYear(ru.to)})${TRAITS[ru.trait] ? `<br><b>${L(TRAITS[ru.trait].name)}</b>: ${L(TRAITS[ru.trait].desc)}<div class="hist">${L(TRAITS[ru.trait].quote)}</div>` : ''}` : ''}`
         + `<br>${t('seasons')[seasonOf(s).i]}: ${t('seasonFx')[seasonOf(s).i]}`
+        + (s.age <= 1 ? `<div class="kings">${KINGS.map(k => `<div class="${ru && ru.n === k.n ? 'now' : s.year > k.to ? 'past' : ''}"><b>${PN(k.n)}</b><span>${fmtYear(k.from)} – ${fmtYear(k.to)}</span></div>`).join('')}</div>` : '')
         + (emp ? `<div class="coinrow">${coinSVG(emp.n, 56)}</div>${t('emperor')}: <b>${PN(emp.n)}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
     }
     if (!html) return;
