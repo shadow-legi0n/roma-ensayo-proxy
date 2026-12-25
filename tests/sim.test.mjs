@@ -471,3 +471,12 @@ test('proclaiming the Republic marks the expulsion of the Tarquins for the eye',
   assert.ok(advanceAge(s));
   assert.equal(s.age, 2); assert.equal(s.flags.exile, s.t);
 });
+
+test('the Fasti name real consuls in their years, kings before 509 BC, and no king after', async () => {
+  const { rulerAt, FASTI } = await import('../src/js/sim/data.js');
+  assert.equal(rulerAt(-509).n, 'Brutus & Collatinus');
+  assert.equal(rulerAt(-216).n, 'Paullus & Varro');
+  assert.equal(rulerAt(-300).n, 'SPQR');
+  assert.equal(rulerAt(-510).title.en, 'King');
+  for (let i = 1; i < FASTI.length; i++) assert.ok(FASTI[i].y > FASTI[i - 1].y, 'in order');
+});

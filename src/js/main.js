@@ -1,6 +1,6 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
-import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS } from './sim/data.js';
+import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx, EVENTS } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
@@ -395,7 +395,12 @@ class Game {
     if (this.trackS !== s) { this.trackS = s; this.trackT = performance.now(); }
     if (performance.now() - this.trackT < 3000) this.lastKing = this.lastEmp = this.lastSeason = undefined; // the calendar settles in the first moments
     // a new king takes the throne: a toast with his epithet
-    const king = ru && ru.from ? ru.n : null;
+    const king = ru && ru.from && s.year < -509 ? ru.n : null;
+    // the calendar passes a famous year of the Fasti: its consuls are named (the latest, if it leapt several)
+    const fi = FASTI.filter(f => f.y <= s.year).length - 1;
+    if (performance.now() - this.trackT < 3000) this.lastF = fi;
+    else if (fi > (this.lastF ?? fi) && this.mode === 'play' && s.year < -27) { const f = FASTI[fi]; setTimeout(() => { if (this.mode === 'play') this.toast(t('consuls', { y: fmtYear(f.y), n: PN(f.n), e: L(f.epi) }), false, 7000); }, 2500); } // after the burst of a new age
+    this.lastF = fi;
     if (king && this.lastKing && this.lastKing !== king && this.mode === 'play') { const kt = TRAITS[ru.trait]; this.toast(`<span class="wr">${WREATH}</span> ${t('newKing', { n: PN(king), e: L(ru.epi), a: fmtYear(ru.from), b: fmtYear(ru.to) })}${kt ? `<br><small><b>${L(kt.name)}</b>: ${L(kt.desc)}</small>` : ''}`, true, 9000); this.audio.play('laurel'); }
     this.lastKing = king;
     const so = seasonOf(s), se = so.i;
@@ -851,7 +856,7 @@ class Game {
       const A = AGES[s.age];
       const ru = rulerAt(s.year);
       const emp = s.age >= 4 ? emperorAt(s.year) : null, tr = emp && TRAITS[emp.trait];
-      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b>, ${L(ru.epi)} (${fmtYear(ru.from)} – ${fmtYear(ru.to)})${TRAITS[ru.trait] ? `<br><b>${L(TRAITS[ru.trait].name)}</b>: ${L(TRAITS[ru.trait].desc)}<div class="hist">${L(TRAITS[ru.trait].quote)}</div>` : ''}` : ''}`
+      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b>, ${L(ru.epi)} (${ru.from === ru.to ? fmtYear(ru.from) : `${fmtYear(ru.from)} – ${fmtYear(ru.to)}`})${TRAITS[ru.trait] ? `<br><b>${L(TRAITS[ru.trait].name)}</b>: ${L(TRAITS[ru.trait].desc)}<div class="hist">${L(TRAITS[ru.trait].quote)}</div>` : ''}` : ''}`
         + `<br>${t('seasons')[seasonOf(s).i]}: ${t('seasonFx')[seasonOf(s).i]}`
         + this.keptHTML(s)
         + (s.age <= 1 ? `<div class="kings">${KINGS.map(k => `<div class="${ru && ru.n === k.n ? 'now' : s.year > k.to ? 'past' : ''}"><b>${PN(k.n)}</b><span>${fmtYear(k.from)} – ${fmtYear(k.to)}</span></div>`).join('')}</div>` : '')

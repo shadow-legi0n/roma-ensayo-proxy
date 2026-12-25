@@ -196,9 +196,29 @@ export const KINGS = [
   { n: 'Servius Tullius', trait: 'census', from: -578, to: -535, epi: { en: 'of the census and the walls', es: 'el del censo y las murallas' } },
   { n: 'Tarquinius Superbus', trait: 'proud', from: -535, to: -509, epi: { en: 'the Proud, the last of the kings', es: 'el Soberbio, último de los reyes' } },
 ];
+// Famous years of the Fasti: the consuls named in the HUD when the calendar passes their year
+export const FASTI = [
+  { y: -509, n: 'Brutus & Collatinus', epi: { en: 'the first consuls, after the kings were driven out', es: 'los primeros cónsules, tras expulsar a los reyes' } },
+  { y: -366, n: 'Sextius & Aemilius', epi: { en: 'Sextius the first consul from the plebs', es: 'Sextio, primer cónsul de la plebe' } },
+  { y: -340, n: 'Torquatus & Decius', epi: { en: 'the Latin War; Decius gave his life for the legions', es: 'la guerra latina; Decio dio su vida por las legiones' } },
+  { y: -295, n: 'Rullianus & Decius', epi: { en: 'victors of Sentinum', es: 'vencedores de Sentino' } },
+  { y: -264, n: 'Caudex & Flaccus', epi: { en: 'the First Punic War begins', es: 'empieza la primera guerra púnica' } },
+  { y: -218, n: 'Scipio & Sempronius', epi: { en: 'Hannibal crosses the Alps', es: 'Aníbal cruza los Alpes' } },
+  { y: -216, n: 'Paullus & Varro', epi: { en: 'the disaster of Cannae', es: 'el desastre de Cannas' } },
+  { y: -146, n: 'Lentulus & Mummius', epi: { en: 'Carthage and Corinth fall', es: 'caen Cartago y Corinto' } },
+  { y: -107, n: 'Marius & Cassius', epi: { en: 'Marius\'s first consulship', es: 'primer consulado de Mario' } },
+  { y: -63, n: 'Cicero & Antonius', epi: { en: 'the conspiracy of Catiline', es: 'la conjura de Catilina' } },
+  { y: -59, n: 'Caesar & Bibulus', epi: { en: 'Caesar\'s first consulship', es: 'primer consulado de César' } },
+  { y: -55, n: 'Pompey & Crassus', epi: { en: 'Pompey\'s theatre is dedicated', es: 'se dedica el teatro de Pompeyo' } },
+  { y: -44, n: 'Caesar & Antony', epi: { en: 'the Ides of March', es: 'los idus de marzo' } },
+  { y: -31, n: 'Octavian & Messalla', epi: { en: 'the battle of Actium', es: 'la batalla de Accio' } },
+];
 export function rulerAt(year) {
   if (year < -509) { const k = KINGS.find(k => year <= k.to) || KINGS[KINGS.length - 1]; return { title: { en: 'King', es: 'Rey' }, n: k.n, from: k.from, to: k.to, epi: k.epi, trait: k.trait }; }
-  if (year < -27) return { title: { en: 'Consuls', es: 'Cónsules' }, n: 'SPQR' };
+  if (year < -27) {
+    const f = FASTI.find(f => f.y === Math.round(year));
+    return f ? { title: { en: 'Consuls', es: 'Cónsules' }, n: f.n, from: f.y, to: f.y, epi: f.epi } : { title: { en: 'Consuls', es: 'Cónsules' }, n: 'SPQR' };
+  }
   return null; // emperors: see empire.js
 }
 export const FOOD_PER_POP = 0.045; // per second
