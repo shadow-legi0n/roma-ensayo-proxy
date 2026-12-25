@@ -480,3 +480,15 @@ test('the Fasti name real consuls in their years, kings before 509 BC, and no ki
   assert.equal(rulerAt(-510).title.en, 'King');
   for (let i = 1; i < FASTI.length; i++) assert.ok(FASTI[i].y > FASTI[i - 1].y, 'in order');
 });
+
+test('Kingdom laurels: a triumph, the cut bridge, the drained Velabrum, two lasting choices', async () => {
+  const { checkAchievements } = await import('../src/js/sim/achievements.js');
+  const s = planCity(1); checkAchievements(s);
+  s.ev.pending = 'veii'; chooseEvent(s, 0);
+  s.ev.pending = 'cocles'; chooseEvent(s, 0);
+  s.ev.pending = 'calendar'; chooseEvent(s, 0);
+  s.ev.pending = 'census'; chooseEvent(s, 0);
+  const got = checkAchievements(s);
+  for (const id of ['triumphe', 'cocles', 'mos']) assert.ok(got.includes(id) || s.ach[id] !== undefined, id);
+  assert.ok(s.ach.velabrum !== undefined, 'the ready-made Kingdom has its Cloaca');
+});
