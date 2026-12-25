@@ -320,7 +320,9 @@ export function economy(s) {
   const dfx = decreeEffects(s), om = omenFactor(s);
   const rate = {};
   const tr = traitOf(s) || {};
-  for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1);
+  const keep = s.flags.keep || {}; // lasting choices from the kings' events
+  const kept = { food: keep.calendar ? 1.05 : 1, gold: keep.census ? 1.05 : 1 };
+  for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1);
   rate.food -= s.pop * FOOD_PER_POP;
   const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;
   const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe;
@@ -341,7 +343,7 @@ export function canAuspice(s) {
 export function takeAuspices(s) {
   const c = canAuspice(s); if (!c.ok) return c;
   const cost = auspiceCost(s); for (const r in cost) s.res[r] -= cost[r];
-  let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0);
+  let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0) + (s.flags.keep && s.flags.keep.sibyl ? 0.1 : 0); // the Sibylline books, consulted in doubt
   const good = !s.stats.auspices || rand(s) < p; // Romulus's twelve vultures: the first sign is always good
   s.flags.omen = { kind: good ? 'good' : 'bad', until: s.t + AUSPICE_LEN, birds: good ? 12 : 6 };
   if (good) s.stats.goodOmens = (s.stats.goodOmens || 0) + 1;

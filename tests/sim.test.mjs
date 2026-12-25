@@ -453,3 +453,14 @@ test('a house that burns leaves an ash plot for the eye, kept short and saved', 
   assert.ok(s.flags.ash.length <= 24);
   assert.deepEqual(deserialize(serialize(s)).flags.ash, s.flags.ash);
 });
+
+test('kings\' lasting choices: the twelve months and the census raise rates for good', () => {
+  const s = planCity(1); s.flags.noEvents = true;
+  const e0 = economy(s);
+  s.ev.pending = 'calendar'; chooseEvent(s, 0);
+  s.ev.pending = 'census'; chooseEvent(s, 0);
+  const e1 = economy(s);
+  assert.ok(s.flags.keep.calendar && s.flags.keep.census);
+  assert.ok(e1.rate.gold > e0.rate.gold * 1.04, 'gold +5%');
+  assert.ok(deserialize(serialize(s)).flags.keep.census);
+});

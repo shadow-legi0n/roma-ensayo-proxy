@@ -118,7 +118,8 @@ export const EVENTS = [
     text: { en: 'King Numa adds January and February to Romulus\'s ten-month year, so feasts and sowing fall in their right seasons.',
             es: 'El rey Numa añade enero y febrero al año de diez meses de Rómulo, para que fiestas y siembras caigan en su estación.' },
     choices: [
-      { label: { en: 'Adopt the twelve months', es: 'Adoptar los doce meses' }, fx: { gold: -20, food: 40, happy: 4 } },
+      { label: { en: 'Adopt the twelve months', es: 'Adoptar los doce meses' }, keep: 'calendar', fx: { gold: -20, happy: 2 },
+        lasting: { en: 'for good: harvests +5%', es: 'para siempre: cosechas +5%' } },
       { label: { en: 'Keep the old ways', es: 'Mantener las costumbres' }, fx: { happy: -2 } },
     ] },
   { id: 'horatii', age: [1, 1], once: true, minPop: 30, date: { en: 'c. 670 BC', es: 'c. 670 a. C.' },
@@ -134,8 +135,10 @@ export const EVENTS = [
     text: { en: 'An old woman offers Tarquin nine books of prophecy for a vast price. Refused, she burns three and asks the same for six.',
             es: 'Una anciana ofrece a Tarquinio nueve libros de profecías por un precio enorme. Rechazada, quema tres y pide lo mismo por seis.' },
     choices: [
-      { label: { en: 'Buy the last three at the full price (−60 gold)', es: 'Comprar los tres últimos al precio entero (−60 oro)' }, fx: { gold: -60, happy: 12 } },
-      { label: { en: 'Buy all nine at once (−90 gold)', es: 'Comprar los nueve de una vez (−90 oro)' }, fx: { gold: -90, happy: 18 } },
+      { label: { en: 'Buy the last three at the full price (−60 gold)', es: 'Comprar los tres últimos al precio entero (−60 oro)' }, keep: 'sibyl', fx: { gold: -60, happy: 6 },
+        lasting: { en: 'for good: kinder auspices', es: 'para siempre: auspicios más propicios' } },
+      { label: { en: 'Buy all nine at once (−90 gold)', es: 'Comprar los nueve de una vez (−90 oro)' }, keep: 'sibyl', fx: { gold: -90, happy: 14 },
+        lasting: { en: 'for good: kinder auspices', es: 'para siempre: auspicios más propicios' } },
       { label: { en: 'Send her away', es: 'Despedirla' }, fx: { happy: -6 } },
     ] },
   { id: 'census', age: [1, 2], once: true, minPop: 50, date: { en: 'c. 566 BC', es: 'c. 566 a. C.' },
@@ -143,7 +146,8 @@ export const EVENTS = [
     text: { en: 'King Servius counts the citizens and ranks them by wealth into classes and centuries, for war and for voting.',
             es: 'El rey Servio cuenta a los ciudadanos y los ordena por riqueza en clases y centurias, para la guerra y el voto.' },
     choices: [
-      { label: { en: 'Hold the census (taxes rise)', es: 'Hacer el censo (suben los impuestos)' }, fx: { gold: 50, happy: -4 } },
+      { label: { en: 'Hold the census (taxes rise)', es: 'Hacer el censo (suben los impuestos)' }, keep: 'census', fx: { gold: 30, happy: -4 },
+        lasting: { en: 'for good: gold +5%', es: 'para siempre: oro +5%' } },
       { label: { en: 'Postpone it', es: 'Aplazarlo' }, fx: {} },
     ] },
   { id: 'stones', age: [1, 1], once: true, minPop: 30, date: { en: 'c. 660 BC (Tullus Hostilius)', es: 'c. 660 a. C. (Tulo Hostilio)' },
@@ -220,6 +224,7 @@ export function chooseEvent(s, i) {
   applyFx(s, fx);
   if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
   if (c.portent || e.id === 'stones') s.flags.stonerain = s.t; // the portent seen, whichever answer
+  if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true; // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer
   if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
