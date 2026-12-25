@@ -32,7 +32,8 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Ludi Romani: autumn event, chariot races on a course near the Murcia valley
 - [x] Figures no longer show through buildings in front of them
 - [x] Townsfolk stroll the roads (not only straight lines across fields)
-- [ ] Play Age II from the Founding as a newcomer; fix what hurts
+- [x] Play Age II as a newcomer: hint-following bot reaches II at 55 s, all III goals at 257 s, no errors (e2e/newcomer2.mjs)
+- [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
 - [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 0 (done)
