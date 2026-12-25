@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 2 (WOOD, III Republic) · doing: play-checks until the gate at 17:05 UTC (hour 18) · next: fix its 3 faults, CHRONICLE, rest to 20:05
+Visit 2 done (gate fixed, e4c8ba7) · resting to 20:05 UTC · next: visit 3 (WOOD, IV Expansion)
 
 ## Visit 2 works (biggest first)
 - [x] Ready-made Republic leaves the Aqua Appia to build (not 5/6 goals met); the Senate sits within seconds; fed
@@ -35,7 +35,10 @@ Visit 2 (WOOD, III Republic) · doing: play-checks until the gate at 17:05 UTC (
 - [x] Consuls sway the Senate; Temple of Saturn (treasury, laurel); wall regression fixed + guarded; v2 save fixture
 - [x] Senators and election crowd only on open ground; gold route suggests the first aqueduct; timelapse pools fixed
 - [x] The lustrum procession (suovetaurilia) every five minutes, in the e2e spectacles
-- [ ] Gate (hour 18): fresh subagent plays live URL, 3 worst faults fixed
+- [x] Gate (hour 18): hidden tool after a tab change; racing calendar and dates; cards heralded and held off the hand
+
+## Visit 2 (done)
+Republic whole: Comitia, 11 laws in time, aqueduct route and water, tombs, Rostra, Saturn, lustrum, gate fixed
 
 ## Visit 1 (done)
 Kingdom whole: triumphs, carts, bridge, ludi, sieges, kings' traits, lictors, lasting choices, Regia, Fasti, gate fixed (17142de)

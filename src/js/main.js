@@ -592,7 +592,7 @@ class Game {
       if (!r.ok) return;
       this.r.omenFlight(r.good);
       this.audio.play(r.good ? 'omenGood' : 'omenBad');
-      setTimeout(() => this.toast(t(r.good ? 'omenGoodLong' : 'omenBadLong')), 2600);
+      setTimeout(() => this.toast(t(r.good ? 'omenGoodLong' : 'omenBadLong')), 1800); // while the birds still wheel, so the sign is not missed
       this.omenKey = null; this.updateHUD(true);
     };
   }
