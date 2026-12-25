@@ -50,4 +50,10 @@ node serve.mjs dist 8080
 - Keyboard: 1–9 tools, Tab tabs, X demolish, L annals, H help, Space pause, +/− speed. Works offline (tested).
 
 ## Not yet
-Wonders' spectacle and a full balance pass are scheduled for the coming visits (see PLAN.md).
+- Sheep and other small figures are drawn over the sprites rather than depth-sorted; one can stand in front of a building it should be behind.
+- The Punic Wars on the map, Circus Maximus races, emperor busts and a final triumph procession are still in the backlog (see PLAN.md).
+
+## Records
+- [PLAN.md](PLAN.md): calendar, this visit's works, backlog per age.
+- [DECISIONS.md](DECISIONS.md): every design choice and why.
+- [CHRONICLE.md](CHRONICLE.md): a Roman historian's account of how the city, and its code, rose, visit by visit.
