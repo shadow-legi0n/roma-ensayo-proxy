@@ -34,6 +34,7 @@ Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri
 - [x] Aqueducts cross the walls; no Veii after 396; failed laws return in 45 s; Torquatus (340); fed at the leanest moment
 - [x] Consuls sway the Senate; Temple of Saturn (treasury, laurel); wall regression fixed + guarded; v2 save fixture
 - [x] Senators and election crowd only on open ground; gold route suggests the first aqueduct; timelapse pools fixed
+- [x] The lustrum procession (suovetaurilia) every five minutes, in the e2e spectacles
 - [ ] Gate (hour 18): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 1 (done)
@@ -45,7 +46,7 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 ## Backlog
 - I Founding: hut interiors at night (porters carrying stone, logs and grain home: done early)
 - II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), the House of the Vestals beside the shrine (BRICK; done early: the Regia, the Cloaca drains visibly, kings' choices with lasting cost, Kingdom laurels)
-- III Republic: Comitia on the Campus Martius (crowd, saepta); a lustrum procession; Punic wars on the map (done early: consuls of famous years named, the Tarquins expelled)
+- III Republic: Comitia on the Campus Martius (crowd, saepta); Punic wars on the map (done early: consuls of famous years named, the Tarquins expelled)
 - IV Expansion: siege engines (done early: the legions march out behind their eagle when a campaign begins)
 - V Empire: (done early: statues and a gilded rider in the imperial Forum; scorched ruins after fire)
 - VI Golden: more laurels for late deeds (Kingdom laurels and wonder glide: done early)
