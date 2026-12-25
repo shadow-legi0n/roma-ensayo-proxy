@@ -141,7 +141,7 @@ class Game {
   }
 
   showWelcome() {
-    this.modal(`<h2>${t('welcomeTitle')}</h2><div class="date">753 BC · ${L(AGES[0].name)}</div><p>${t('welcomeText')}</p><ol>${t('welcomeSteps').map(x => `<li>${x}</li>`).join('')}</ol><div style="text-align:center"><button class="go">${t('begin')}</button></div>`,
+    this.modal(`${vaseAge(0)}<h2>${t('welcomeTitle')}</h2><div class="date">${fmtYear(-753)} · ${L(AGES[0].name)}</div><p>${t('welcomeText')}</p><ol>${t('welcomeSteps').map(x => `<li>${x}</li>`).join('')}</ol><div style="text-align:center"><button class="go">${t('begin')}</button></div>`,
       card => { card.querySelector('.go').onclick = () => { this.closeModal(); this.selectTool('hut'); }; });
   }
 

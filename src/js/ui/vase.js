@@ -26,7 +26,10 @@ const reed = (x, y) => `<path d="M${x},${y} q2,-20 -2,-38 M${x + 5},${y} q-1,-16
 const king = (x, y) => `<g transform="translate(${x},${y})"><path d="M-14,0 v-30 h4 v-14 h4 v14 h18 v30 h-4 v-14 h-18 v14 z"/><circle cx="2" cy="-50" r="5"/><path d="M-4,-44 h12 l2,16 h-16 z"/><path d="M-2,-62 l2,-5 l2,4 l2,-4 l2,5 z"/><path d="M12,-40 L22,-66" stroke="${K}" stroke-width="2.4"/><circle cx="22" cy="-67" r="3"/></g>`;
 const toga = (x, y, dir) => `<g transform="translate(${x},${y}) scale(${dir},1)"><circle cx="0" cy="-46" r="5"/><path d="M-6,-40 q8,-2 12,0 l4,40 h-20 z"/><path d="M-6,-36 q10,8 12,22" fill="none" stroke="${CLAY}" stroke-width="1.2"/></g>`;
 const wreath = (x, y) => `<g transform="translate(${x},${y}) scale(1,-1)">${Array.from({ length: 9 }, (_, i) => { const a = Math.PI * (0.15 + i * 0.09); return `<ellipse cx="${(-Math.cos(a) * 34).toFixed(1)}" cy="${(-Math.sin(a) * 30).toFixed(1)}" rx="7" ry="3" transform="rotate(${(a * 57 + 60).toFixed(0)} ${(-Math.cos(a) * 34).toFixed(1)} ${(-Math.sin(a) * 30).toFixed(1)})"/><ellipse cx="${(Math.cos(a) * 34).toFixed(1)}" cy="${(-Math.sin(a) * 30).toFixed(1)}" rx="7" ry="3" transform="rotate(${(-a * 57 - 60).toFixed(0)} ${(Math.cos(a) * 34).toFixed(1)} ${(-Math.sin(a) * 30).toFixed(1)})"/>`; }).join('')}</g>`;
-const AGE_SCENE = ['feast', 'king', 'senate', 'march', 'rite', 'feast', 'laurel'];
+// an ox in profile, facing right
+const ox = (x, y) => `<g transform="translate(${x},${y})"><ellipse cx="0" cy="-24" rx="22" ry="11"/><path d="M-16,-16 v16 h4 v-14 M-8,-16 v16 h4 v-14 M10,-16 v16 h4 v-14 M16,-18 v18 h4 v-16"/><path d="M18,-30 q10,-4 16,2 l2,10 q-6,4 -12,0 z"/><path d="M28,-30 q2,-8 8,-8 M24,-31 q-2,-7 -8,-8" fill="none" stroke="${K}" stroke-width="2"/><path d="M-22,-26 q-8,6 -6,16" fill="none" stroke="${K}" stroke-width="1.6"/></g>`;
+const plough = (x, y) => `<path d="M${x},${y - 30} L${x + 34},${y - 4} L${x + 44},${y - 2} L${x + 30},${y} Z"/><path d="M${x + 30},${y - 8} L${x + 120},${y - 30}" stroke="${K}" stroke-width="2.4"/><path d="M${x - 4},${y - 34} l8,-6" stroke="${K}" stroke-width="2.4"/>`;
+const AGE_SCENE = ['plough', 'king', 'senate', 'march', 'rite', 'feast', 'laurel'];
 export function vaseAge(age) { return vaseSVG(null, AGE_SCENE[age] || 'feast'); }
 
 export function vaseSVG(id, forced) {
@@ -37,6 +40,7 @@ export function vaseSVG(id, forced) {
   else if (kind === 'river') scene = wave(B - 30) + wave(B - 14) + reed(60, B - 34) + reed(400, B - 34) + `<path d="M190,${B - 40} h80 l-10,10 h-60 z"/>`;
   else if (kind === 'rite') scene = temple(230, B) + flame(230, B - 6) + man(120, B, 1, 1) + man(340, B, -1, 1);
   else if (kind === 'omen') scene = man(150, B, 1, 1) + bird(250, 40) + bird(290, 30, 0.8) + bird(320, 46, 0.7) + bird(270, 56, 0.6) + `<rect x="340" y="${B - 36}" width="34" height="26" rx="3"/><path d="M340,${B - 30} h34" stroke="${CLAY}"/>`;
+  else if (kind === 'plough') scene = man(110, B, 1, 1) + plough(120, B) + ox(270, B) + ox(330, B) + `<path d="M60,${B + 2} H400" stroke="${K}" stroke-width="1.4" stroke-dasharray="6 5"/>`;
   else if (kind === 'king') scene = king(230, B) + man(130, B, 1, 1) + man(330, B, -1, 1);
   else if (kind === 'senate') scene = [120, 170, 220, 270, 320].map((x, i) => toga(x, B, i < 2 ? 1 : -1)).join('') + `<rect x="200" y="${B - 70}" width="40" height="8" rx="2"/>`;
   else if (kind === 'march') scene = warrior(110, B, 1) + warrior(200, B, 1) + warrior(290, B, 1) + `<path d="M380,${B} V${B - 66}" stroke="${K}" stroke-width="2"/><path d="M370,${B - 70} q10,-12 20,0 q-10,-4 -20,0 z"/><rect x="372" y="${B - 62}" width="16" height="12"/>`;
