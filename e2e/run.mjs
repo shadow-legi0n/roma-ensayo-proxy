@@ -121,6 +121,19 @@ try {
   await page.click('#tour [data-a=next]');
   await page.waitForTimeout(800);
   step('tour runs: ' + await page.textContent('#tour h2'));
+  // the Kingdom's spectacles all play without a fault: a triumph, the games, sieges held and lost, the rain of stones, the cut bridge
+  page.on('dialog', d => d.accept()); // "replace your saved city?"
+  await page.goto(`http://localhost:${PORT}/?lang=en`);
+  await page.waitForSelector('#title button');
+  for (const [age, id, i] of [[1, 'veii', 0], [1, 'ludi', 0], [1, 'veii', 2], [0, 'veii', 2], [1, 'stones', 1], [1, 'cocles', 0]]) {
+    await page.evaluate(a => { window.roma.playDemo(a); window.roma.closeModal(); }, age);
+    await page.waitForTimeout(3300); // past the moment of peace on arrival
+    await page.evaluate(([id]) => { window.roma.s.ev.pending = id; }, [id]);
+    await page.waitForSelector('#modal:not([hidden]) .choices button', { timeout: 8000 }).catch(async () => { await fail('no event modal for ' + id + ' age ' + age + ' ' + JSON.stringify(await page.evaluate(() => ({ p: window.roma.s.ev.pending, mode: window.roma.mode, modal: !document.querySelector('#modal').hidden, html: document.querySelector('#modal').innerText.slice(0, 80) })))); });
+    await page.click(`#modal [data-i="${i}"]`);
+    await page.waitForTimeout(1500);
+  }
+  step('spectacles: triumph, games, sieges, portent, bridge');
   if (errors.length) await fail('console errors');
   console.log('E2E OK');
 } catch (e) { await fail(e.message); }
