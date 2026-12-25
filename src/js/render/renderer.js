@@ -464,8 +464,8 @@ export class Renderer {
         const x = core.x + 1 + dx + 0.5, y = core.y + 1 + dy + 0.5;
         if (inBounds(x | 0, y | 0) && !hid(x, y) && mapOf(s).terr[idx(x | 0, y | 0)] !== T.WATER) spots.push({ x, y });
       }
-      this.siege = { from: F.from, src, tgt, core: { x: core.x + 1, y: core.y + 1 }, spots, gaul: F.by === 'gauls', held: F.held, t: 0 };
-      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', held: F.held, gaul: F.by === 'gauls', open: !s.b.some(b => b.k === 'wall') });
+      this.siege = { from: F.from, src, tgt, core: { x: core.x + 1, y: core.y + 1 }, spots, gaul: F.by === 'gauls', punic: F.by === 'adportas', held: F.held, t: 0 };
+      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', held: F.held, gaul: F.by === 'gauls', punic: F.by === 'adportas', open: !s.b.some(b => b.k === 'wall') });
     }
     const S0 = this.siege; S0.t += dt;
     const el = S0.t, n = 16, dx = S0.tgt.x - S0.src.x, dy = S0.tgt.y - S0.src.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
@@ -476,7 +476,7 @@ export class Renderer {
     else if (S0.held) { head = len - 1.2 - (el - 17) * 2.2; phase = 'flee'; }
     else { head = len - 1.2 + (el - 17) * 1.3; phase = 'sack'; }
     const fade = clamp((30 - el) / 3, 0, 1); g.globalAlpha = fade;
-    const sh = S0.gaul ? ['#3d6a8a', '#5a7a3a', '#8a6a3a'] : ['#2a1a12', '#b8602a', '#c8902a'];
+    const sh = S0.gaul ? ['#3d6a8a', '#5a7a3a', '#8a6a3a'] : S0.punic ? ['#6a3a7a', '#e8dcc0', '#2a1a12'] : ['#2a1a12', '#b8602a', '#c8902a'];
     for (let k = 0; k < n; k++) {
       const row = Math.floor(k / 3), col = (k % 3) - 1, back = row * 0.55 + (phase === 'flee' ? -row * 0.2 : 0);
       let along = head - back, side = col * 0.35 + Math.sin(k * 7.1) * 0.08;
@@ -487,6 +487,7 @@ export class Renderer {
       }
       if (along < 0) continue;
       const x = S0.src.x + ux * along - uy * side, y = S0.src.y + uy * along + ux * side;
+      if (S0.punic && k === 1) { if (!this.occluder()(x, y)) { const p = this.gp(x, y); elephantGlyph(g, p[0], p[1], ((ux - uy) >= 0 ? 1 : -1) * (phase === 'flee' ? -1 : 1), tt); } continue; } // Hannibal's elephant at the head of the column
       this.warrior(g, x, y, sh[k % 3], S0.gaul, tt, k, phase === 'flee' ? -1 : 1, ux - uy);
     }
     if (phase === 'fight') { // arrows from the walls, sparks where bronze meets bronze
@@ -2079,5 +2080,19 @@ function boat(g, x, y, dir, big, c, tt) {
     g.fillStyle = ['#e8e0d0', '#b8433a', '#3f6f8f', '#c9a24a'][c]; g.fillRect(-3, -3.5, 2.2, 2.5);
     g.strokeStyle = '#4a3020'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-1, -3); g.lineTo(5, -8 + Math.sin(tt * 3 + c) * 1); g.stroke();
   }
+  g.restore();
+}
+
+// A war elephant of Carthage, drawn small for the city: grey, a purple saddle-cloth, a tower-less mahout.
+function elephantGlyph(g, x, y, dir, tt) {
+  g.save(); g.translate(x, y); g.scale(dir * 1.5, 1.5);
+  g.fillStyle = 'rgba(40,30,10,0.3)'; g.beginPath(); g.ellipse(0, 1, 8, 2, 0, 0, 7); g.fill();
+  g.fillStyle = '#8a8580'; const sw = Math.sin(tt * 4) * 0.8;
+  for (const [lx, ph] of [[-4.5, 1], [-2, -1], [2, 1], [4.5, -1]]) g.fillRect(lx - 0.9 + sw * ph * 0.3, -3, 1.9, 3.6);
+  g.beginPath(); g.ellipse(0, -5.5, 6.5, 4, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(6, -7, 2.8, 3.2, 0, 0, 7); g.fill();
+  g.fillStyle = '#76716c'; g.beginPath(); g.ellipse(4.6, -7.2, 1.6, 2.4, 0, 0, 7); g.fill();
+  g.strokeStyle = '#8a8580'; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, -6); g.quadraticCurveTo(9.6, -3, 8.6, 0); g.stroke();
+  g.strokeStyle = '#f4ecd8'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(7.6, -5.4); g.lineTo(9.6, -4.6); g.stroke();
+  g.fillStyle = '#6a3a7a'; g.fillRect(-3, -9.4, 5, 2.4); g.fillStyle = '#c8a070'; g.beginPath(); g.arc(2, -11.5, 1.3, 0, 7); g.fill(); g.fillRect(1.2, -10.4, 1.6, 1.4); // the mahout
   g.restore();
 }

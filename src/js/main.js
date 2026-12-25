@@ -1118,7 +1118,7 @@ class Game {
         el.onclick = () => { const T = this.r.triumph; if (!T || !T.path) return; const P = T.path, d = Math.max(0, Math.min(P.length - 1, Math.floor(T.head - 7 * 0.55))); this.r.glideTo(P[d][0], P[d][1], 2.6); el.remove(); };
       }
       else if (ev.type === 'siege' && this.mode === 'play') {
-        this.audio.play(ev.held ? 'event' : 'omenBad'); this.toast(`${t(ev.held ? 'siegeHeld' : ev.open ? 'siegeOpen' : 'siegeLost', { e: t(ev.gaul ? 'theGauls' : 'theVeii') })} <u>${t('watch')}</u>`, true, 12000);
+        this.audio.play(ev.held ? 'event' : 'omenBad'); this.toast(`${t(ev.held ? 'siegeHeld' : ev.open ? 'siegeOpen' : 'siegeLost', { e: t(ev.gaul ? 'theGauls' : ev.punic ? 'theHannibal' : 'theVeii') })} <u>${t('watch')}</u>`, true, 12000);
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const S = this.r.siege; if (S) this.r.glideTo(S.tgt.x - 2, S.tgt.y - 2, 2.2); el.remove(); };
       }
