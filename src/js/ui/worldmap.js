@@ -275,7 +275,7 @@ export class WorldMap {
       const owned = W.owned.includes(R.id), ca = canAttack(s, R.id);
       const y = Object.entries(R.yield).map(([k, v]) => `+${v} ${t(k)}${t('perSec')}`).join(' · ');
       html += `<div class="wreg"><h3>${L(R.name)}</h3><div class="date">${t('histDate')}: ${fmtYear(R.date)}</div><p>${L(R.hist)}</p>
-        ${y ? `<div>${t('yields')}: <b>${y}</b>${R.sea ? ` <small>(${t('bySea')})</small>` : ''}</div>` : ''}`;
+        ${y ? `<div>${t('yields')}: <b>${y}</b>${R.sea ? ` <small>(${hasPort(s) ? t('bySeaOk') : t('bySea')})</small>` : ''}</div>` : ''}`;
       if (owned) html += `<div class="ok">✔ ${t('isRoman')}</div>`;
       else if (W.campaign && W.campaign.id === R.id) html += `<div class="ok">${t('marching')} · ${Math.max(0, Math.ceil(W.campaign.t1 - s.t))}s</div>`;
       else {
