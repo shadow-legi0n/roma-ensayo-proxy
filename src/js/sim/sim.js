@@ -199,6 +199,7 @@ export function demolish(s, x, y) {
   for (const r of RES) if (c[r]) s.res[r] += Math.floor(c[r] / 2);
   s.log.push([Math.round(s.t), 'd', b.k, b.x, b.y, Math.round(s.year)]);
   d.ver++;
+  if (b.k === 'aqueduct' && b.w) build(s, 'wall', b.x, b.y, { free: true }); // the arch comes down and the wall is mended: the circuit stays closed
   return { ok: true, b };
 }
 

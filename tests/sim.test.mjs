@@ -599,6 +599,17 @@ test('an aqueduct may ride over the wall and the circuit stays closed', () => {
   assert.equal(homesInWalls(s), before);
   const t = deserialize(serialize(s));
   assert.equal(homesInWalls(t), before);
+  assert.ok(before > 20, 'the ready-made Republic shelters its homes: ' + before);
+  demolish(s, w.x, w.y); // the arch comes down: the wall is mended
+  assert.equal(buildingAt(s, w.x, w.y).k, 'wall');
+  assert.equal(homesInWalls(s), before);
+});
+
+test('every walled ready-made city shelters most of its homes', () => {
+  for (let a = 1; a <= 6; a++) {
+    const s = planCity(a), houses = s.b.filter(b => BUILDINGS[b.k].house).length;
+    assert.ok(homesInWalls(s) >= houses * 0.8, `age ${a}: ${homesInWalls(s)} of ${houses}`);
+  }
 });
 
 test('the consul sways the Senate: Cicero carries it, Caesar sets it against him', async () => {
