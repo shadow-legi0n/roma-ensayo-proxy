@@ -316,6 +316,7 @@ export class Renderer {
     this.drawAqueductFlow(g, tt, view);
     // ghost / selection
     this.drawFlood(g, tt);
+    this.drawHillNames(g, n);
     this.drawOverlay(g);
     // cloud shadows, clipped to the land
     g.save();
@@ -392,6 +393,26 @@ export class Renderer {
 
   get puff() { return this._puff || (this._puff = softPuff('225,220,210')); }
   get puffDark() { return this._puffD || (this._puffD = softPuff('60,52,48')); }
+
+  drawHillNames(g, night) {
+    if (this.hideLabels) return;
+    const z = this.cam.z, a = clamp((1.7 - z) / 0.6, 0, 1) * 0.75;
+    if (a <= 0.02) return;
+    const LAT = { capitoline: 'CAPITOLIVM', palatine: 'PALATIVM', aventine: 'AVENTINVS', caelian: 'CAELIVS', esquiline: 'ESQVILIAE', viminal: 'VIMINALIS', quirinal: 'QVIRINALIS' };
+    const m = mapOf(this.s);
+    g.save();
+    g.textAlign = 'center';
+    g.font = `italic ${Math.round(15 / Math.max(0.6, z))}px Georgia, 'Times New Roman', serif`;
+    g.lineJoin = 'round';
+    for (const h of HILLS) {
+      const p = iso(h.x + 0.5, h.y + h.r * 0.55, tileElev(m, Math.round(h.x), Math.round(h.y)));
+      const txt = LAT[h.id].split('').join('\u2009');
+      g.globalAlpha = a;
+      g.lineWidth = 4 / Math.max(0.6, z); g.strokeStyle = night > 0.5 ? 'rgba(20,20,40,0.6)' : 'rgba(250,236,200,0.55)'; g.strokeText(txt, p.x, p.y);
+      g.fillStyle = night > 0.5 ? 'rgba(240,225,190,0.9)' : 'rgba(70,40,20,0.85)'; g.fillText(txt, p.x, p.y);
+    }
+    g.restore();
+  }
 
   drawAqueductFlow(g, tt, view) {
     if (this.cam.z < 0.9) return;
