@@ -247,7 +247,7 @@ export function stepEvents(s, dt) {
     && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id
     && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4)) // festivals keep their season (see seasonOf)
     && inItsTime(s, e));
-  s.ev.next = 75 + r * 60;
+  s.ev.next = (75 + r * 60) * (s.age === 2 || s.age === 3 ? 1.4 : 1); // where the Senate and the Comitia also call, fortune calls less often
   if (!pool.length) return;
   const e = pool[Math.floor(mulberryLike(s) * pool.length)];
   s.ev.pending = e.id;
