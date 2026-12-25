@@ -1071,7 +1071,10 @@ export class Renderer {
     for (const h of HILLS) {
       const p = iso(h.x + 0.5, h.y + h.r * 0.55, tileElev(m, Math.round(h.x), Math.round(h.y)));
       const txt = LAT[h.id].split('').join('\u2009');
-      g.globalAlpha = a;
+      // a hill covered in houses keeps only a faint name, so the city reads first
+      let built = 0; const ly = h.y + h.r * 0.55;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -3; dx <= 3; dx++) { const o = buildingAt(this.s, Math.round(h.x + dx), Math.round(ly + dy)); if (o && !['road', 'wall', 'farm', 'quarry', 'woodcutter', 'aqueduct'].includes(o.k)) built++; }
+      g.globalAlpha = a * (built >= 4 ? 0.4 : 1);
       g.lineWidth = 4 / Math.max(0.6, z); g.strokeStyle = night > 0.5 ? 'rgba(20,20,40,0.6)' : 'rgba(250,236,200,0.55)'; g.strokeText(txt, p.x, p.y);
       g.fillStyle = night > 0.5 ? 'rgba(240,225,190,0.9)' : 'rgba(70,40,20,0.85)'; g.fillText(txt, p.x, p.y);
     }
