@@ -183,6 +183,7 @@ class Game {
       this.cat = b.dataset.c; this.renderPalette();
     });
     const tools = $('#tools'); tools.innerHTML = '';
+    let nKey = 0;
     for (const [k, B] of Object.entries(BUILDINGS)) {
       if (B.cat !== this.cat || B.age > this.s.age + 1) continue;
       const btn = document.createElement('button');
@@ -191,7 +192,7 @@ class Game {
       if (!this.iconCache[k]) this.iconCache[k] = buildIcon(k);
       const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
       btn.appendChild(ic);
-      btn.insertAdjacentHTML('beforeend', `${L(B.name)}<span class="c">${costStr(B.cost)}</span>${B.age > this.s.age ? `<span class="lock">${LOCK}</span>` : ''}`);
+      btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(B.cost)}</span>${B.age > this.s.age ? `<span class="lock">${LOCK}</span>` : ''}`);
       btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } this.audio.play('click'); this.selectTool(this.tool === k ? null : k); };
       tools.appendChild(btn);
     }
@@ -467,7 +468,15 @@ class Game {
       if (e.key === 'Escape') { if (this.modalOpen) return; this.selectTool(null); this.r.selected = null; $('#info').hidden = true; }
       if (this.mode === 'play' && !this.modalOpen) {
         if (e.key === ' ') { this.speed = this.speed ? 0 : 1; this.updateHUD(true); e.preventDefault(); }
-        if (e.key === '1') this.speed = 1; if (e.key === '2') this.speed = 2; if (e.key === '3') this.speed = 4;
+        // 1–9 pick a tool of the open tab; Tab cycles tabs; X demolish; L annals; H help; + / − speed
+        if (/^[1-9]$/.test(e.key)) { const b = document.querySelectorAll('#tools .tool')[+e.key - 1]; if (b) b.click(); }
+        if (e.key === 'Tab') { e.preventDefault(); const cs = [...document.querySelectorAll('#cats button[data-c]')].filter(b => b.dataset.c !== 'demolish'); const i = cs.findIndex(b => b.dataset.c === this.cat); cs[(i + (e.shiftKey ? cs.length - 1 : 1)) % cs.length].click(); }
+        const k = e.key.toLowerCase();
+        if (k === 'x') this.selectTool(this.tool === 'demolish' ? null : 'demolish');
+        if (k === 'l') this.showAnnals();
+        if (k === 'h' || e.key === '?') this.showHelp();
+        if (e.key === '+' || e.key === '=') { this.speed = Math.min(4, (this.speed || 0.5) * 2); this.updateHUD(true); }
+        if (e.key === '-') { this.speed = this.speed > 1 ? this.speed / 2 : 1; this.updateHUD(true); }
       }
     });
     window.addEventListener('keyup', e => this.keys.delete(e.key.toLowerCase()));

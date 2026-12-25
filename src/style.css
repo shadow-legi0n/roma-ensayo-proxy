@@ -184,3 +184,6 @@ button { font-family: var(--serif); cursor: pointer; }
 .verdict { text-align: center; font-size: 22px; padding: 8px; border-radius: 8px; }
 .verdict.yes { color: #3a6a1a; background: #8ac06033; }
 .verdict.no { color: #7a1f19; background: #a8322a22; }
+#tools .tool kbd { position: absolute; left: 4px; top: 3px; font: 10px/1 sans-serif; opacity: 0.55; }
+#tools .tool { position: relative; }
+@media (hover: none) { #tools .tool kbd { display: none; } }

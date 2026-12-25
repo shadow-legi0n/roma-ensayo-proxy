@@ -13,3 +13,6 @@
 - The founding legend plays as a 17-second black-figure prologue before a new city; skippable by click/Space/Esc, and `?noprologue` disables it for tests.
 - Landmarks (Lupercal, Ficus Ruminalis) are buildings with `age: 99` so the player cannot build or demolish them; they ride along in saves like any building.
 - Map generation is now frozen in spirit: later changes to terrain would shift land under old saves. Tweak only rendering, not `generateMap`, from here on.
+- Augury is a repeatable action, not a random event: the player chooses when to read the sky (cost, 90 s cooldown) and the result is a timed production modifier. The first sign is always favourable, echoing Romulus's twelve vultures, so a newcomer's first try teaches the reward. One auspice is a Kingdom goal.
+- The Senate uses real laws (Twelve Tables, Licinian-Sextian, Aqua Appia, Lex Hortensia, Lex Claudia, Gracchan grain law, roads). Each decree is a lasting tradeoff (happiness vs. gold, food vs. mood, cheaper building types). The vote is 60 visible senators rolled at the shown support; gold buys persuasion. Two passed decrees are a Republic goal; planner/topUp pass them directly.
+- The e2e answers modals (votes, events) the way a player does, instead of suppressing them.

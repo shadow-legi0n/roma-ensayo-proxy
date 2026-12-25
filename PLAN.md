@@ -29,13 +29,15 @@ Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 
 - [x] Music & sound in code; ES/EN; history tooltips with dates
 - [x] Pages workflow, service worker; unit tests + e2e through all ages
 - [x] 60 fps (chunk cache); construction animation; floaters; goal hints; mobile layout
-- [ ] Keyboard shortcuts; placement bonus preview (forest/rock %)
+- [x] Placement bonus preview; Annals; splash; reigning king in HUD
+- [x] Ahead of time: augury (II), Kingdom events, Senate votes with real laws (III)
+- [x] Keyboard shortcuts (1–9 tools, Tab tabs, X, L, H, +/−)
 - [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Backlog
 - I Founding: Romulus & Remus intro, she-wolf, flood events of Tiber
-- II Kingdom: roads, walls (Servian), Forum, omens (augury), events
-- III Republic: Senate votes with tradeoffs, aqueducts (Aqua Appia 312 BC)
+- II Kingdom: Servian wall ring bonus, Cloaca drains marsh visibly, Tarquin's fall event
+- III Republic: aqueduct water flow drawn, Gauls sack 390 BC, decree list panel
 - IV Expansion: world map, trade routes, legions, provinces
 - V Empire: Colosseum (80 AD), games, emperors w/ traits, fire (64 AD), plague (165 AD)
 - VI Golden: wonders (Pantheon, Trajan's column), achievements, balance pass
