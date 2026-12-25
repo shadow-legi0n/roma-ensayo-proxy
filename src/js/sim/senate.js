@@ -3,6 +3,26 @@
 import { mulberry32 } from './util.js';
 
 export const DECREES = [
+  { id: 'provocatio', y: -509, date: { en: '509 BC', es: '509 a. C.' }, support: 60,
+    title: { en: 'Valerius\'s Law of Appeal', es: 'Ley Valeria de apelación' },
+    text: { en: 'Publicola proposes that no magistrate may scourge or execute a citizen who appeals to the people. The fasces are lowered before the assembly.',
+            es: 'Publícola propone que ningún magistrado pueda azotar ni ejecutar a un ciudadano que apele al pueblo. Las fasces se inclinan ante la asamblea.' },
+    fx: { happy: 5, rate: { stone: 0.92 } }, cost: {} },
+  { id: 'canuleia', y: -445, date: { en: '445 BC', es: '445 a. C.' }, support: 44,
+    title: { en: 'Lex Canuleia', es: 'Ley Canuleya' },
+    text: { en: 'The tribune Canuleius would let patricians and plebeians marry. The old families cry that the bloodlines will be mixed and the auspices defiled.',
+            es: 'El tribuno Canuleyo quiere permitir el matrimonio entre patricios y plebeyos. Las viejas familias claman que se mezclará la sangre y se mancharán los auspicios.' },
+    fx: { happy: 7, rate: { gold: 0.95 } }, cost: { gold: 20 } },
+  { id: 'poetelia', y: -326, date: { en: '326 BC', es: '326 a. C.' }, support: 47,
+    title: { en: 'Lex Poetelia Papiria', es: 'Ley Petelia Papiria' },
+    text: { en: 'Abolish nexum: no citizen may be bound in chains for debt. Debtors go free; lenders lose their surest pledge.',
+            es: 'Abolir el nexum: ningún ciudadano podrá ser encadenado por deudas. Los deudores quedan libres; los prestamistas pierden su prenda más segura.' },
+    fx: { happy: 8, rate: { gold: 0.9 } }, cost: {} },
+  { id: 'ogulnia', y: -300, date: { en: '300 BC', es: '300 a. C.' }, support: 52,
+    title: { en: 'Lex Ogulnia', es: 'Ley Ogulnia' },
+    text: { en: 'Open the colleges of pontiffs and augurs to plebeians. More voices read the will of the gods.',
+            es: 'Abrir los colegios de pontífices y augures a los plebeyos. Más voces leen la voluntad de los dioses.' },
+    fx: { happy: 4, omen: 0.1 }, cost: { gold: 30 } },
   { id: 'tables', y: -451, date: { en: '451–450 BC', es: '451–450 a. C.' }, support: 62,
     title: { en: 'The Twelve Tables', es: 'Las Doce Tablas' },
     text: { en: 'Write the law down on bronze tablets in the Forum, so patrician judges cannot twist it against the plebs.',
@@ -107,6 +127,7 @@ export function decreeEffects(s) {
     out.happy += d.fx.happy || 0;
     for (const r in d.fx.rate || {}) out.rate[r] *= d.fx.rate[r];
     for (const k in d.fx.cheaper || {}) out.cheaper[k] = Math.min(out.cheaper[k] || 1, d.fx.cheaper[k]);
+    out.omen = (out.omen || 0) + (d.fx.omen || 0);
   }
   return out;
 }

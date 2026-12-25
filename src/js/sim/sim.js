@@ -344,7 +344,7 @@ export function canAuspice(s) {
 export function takeAuspices(s) {
   const c = canAuspice(s); if (!c.ok) return c;
   const cost = auspiceCost(s); for (const r in cost) s.res[r] -= cost[r];
-  let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0) + (s.flags.keep && s.flags.keep.sibyl ? 0.1 : 0); // the Sibylline books, consulted in doubt
+  let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0) + (s.flags.keep && s.flags.keep.sibyl ? 0.1 : 0) + (decreeEffects(s).omen || 0); // the Sibylline books; plebeian augurs (Lex Ogulnia)
   const good = !s.stats.auspices || rand(s) < p; // Romulus's twelve vultures: the first sign is always good
   s.flags.omen = { kind: good ? 'good' : 'bad', until: s.t + AUSPICE_LEN, birds: good ? 12 : 6 };
   if (good) s.stats.goodOmens = (s.stats.goodOmens || 0) + 1;
