@@ -43,7 +43,7 @@ node serve.mjs dist 8080
 - **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs, listed in the Curia.
 - **Mare Nostrum** (Expansion): a hand-drawn map of the Mediterranean; raise legions at barracks, conquer 13 provinces in their historical order of adjacency (Etruria to Egypt), and watch tribute arrive along trade routes (overseas ones need a port); fleets of galleys sail to overseas wars.
 - **Empire**: emperors reign over their real years (Augustus the Builder, Nero the Artist, Trajan the Conqueror…) and their traits shape the economy; fires spread through crowded insulae unless vigiles are near, leaving blackened ruins; the Great Fire of AD 64; the Antonine Plague hangs over the homes; hold games in the Colosseum to the roar of the crowd.
-- **Laurels**: 24 achievements from *Ab Urbe Condita* to *Roma Aeterna*, remembered across your cities.
+- **Laurels**: 28 achievements (Io Triumphe, Horatius at the Bridge…) from *Ab Urbe Condita* to *Roma Aeterna*, remembered across your cities.
 - **Annals**: a dated chronicle of your city's deeds. **Legacy timelapse**: watch your own city rise again from its build log, captioned with its annals; close it at the end and a last triumph marches through your city.
 - **Market trade**: sell a surplus or buy what is short; prices sag as the market fills. **Monuments** rise in timber scaffolding with a treadwheel crane.
 - **Black-figure scenes**: every event, every new age and the founding open with a vase painting drawn in SVG (warriors, harvest, the Senate, Romulus behind his oxen). New kings are hailed with their epithets; ships moor at the port; shoppers fill the market.
