@@ -329,7 +329,7 @@ class Game {
       if (!this.iconCache[k]) this.iconCache[k] = buildIcon(k);
       const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
       btn.appendChild(ic);
-      btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(B.cost)}</span>${B.age > this.s.age ? `<span class="lock">${LOCK}</span>` : ''}`);
+      btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(costOf(this.s, k))}</span>${B.age > this.s.age ? `<span class="lock">${LOCK}</span>` : ''}`);
       btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
       tools.appendChild(btn);
     }
@@ -356,7 +356,7 @@ class Game {
     const q = reqProgress(s).list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age); if (!q) return null;
     const B = BUILDINGS[q.b], n = B.line ? Math.max(1, q.n - q.have) : 1;
     for (const [r, k] of [['stone', 'quarry'], ['wood', 'woodcutter']]) {
-      const need = (B.cost[r] || 0) * n - s.res[r];
+      const need = (costOf(s, q.b)[r] || 0) * n - s.res[r];
       if (need > 0 && need / Math.max(0.05, e.rate[r]) > 60) return { r, k };
     }
     return null;
@@ -653,7 +653,7 @@ class Game {
             clearInterval(tick);
             this.audio.play(r.passed ? 'age' : 'omenBad');
             card.querySelector('.choices').innerHTML = `<div class="verdict ${r.passed ? 'yes' : 'no'}">${r.passed ? t('passed') : t('rejected')} · ${r.ayes}–${60 - r.ayes}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`;
-            card.querySelector('.go').onclick = () => { this.closeModal(); this.updateHUD(true); };
+            card.querySelector('.go').onclick = () => { this.closeModal(); this.renderPalette(); this.updateHUD(true); }; // prices may have changed (a decree, a consul)
           }
         }, 70);
       };
@@ -685,7 +685,7 @@ class Game {
         setTimeout(() => {
           this.audio.play('cheer');
           card.querySelector('.choices').insertAdjacentHTML('beforeend', `<div class="verdict yes">${t('elected', { n: PN(c.n), a: ayes })}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`);
-          card.querySelector('.go').onclick = () => { this.closeModal(); this.updateHUD(true); };
+          card.querySelector('.go').onclick = () => { this.closeModal(); this.renderPalette(); this.updateHUD(true); }; // prices may have changed (a decree, a consul)
         }, 1300);
       });
     });
@@ -859,7 +859,7 @@ class Game {
         for (const o of [a, b]) if (o) m |= o.x > c.x ? 1 : o.y > c.y ? 2 : o.x < c.x ? 4 : 8;
         c.mask = m || 5;
       }
-      const n = tiles.filter(t => t.ok).length, cost = Object.entries(B.cost).map(([r, v]) => [r, v * n]);
+      const n = tiles.filter(t => t.ok).length, cost = Object.entries(costOf(this.s, this.tool)).map(([r, v]) => [r, v * n]);
       const label = `${n} × ${L(B.name)} · ` + cost.map(([r, v]) => `${v} ${t(r).toLowerCase()}`).join(' · ');
       this.r.ghost = { k: this.tool, tiles, label, poor: cost.some(([r, v]) => v > this.s.res[r]) };
     } else {
@@ -919,7 +919,7 @@ class Game {
       if (B.jobs) parts.push(`${B.jobs} ${t('jobs')}`);
       if (B.prod) for (const [r, v] of Object.entries(B.prod)) parts.push(`+${v} ${t(r)}${t('perSec')}`);
       if (B.amen) parts.push(`+${B.amen} ${t('amen')}`);
-      html = `<h4>${L(B.name)}</h4>${L(B.desc)}<br><b>${t('cost')}:</b> ${costStr(B.cost)}${parts.length ? '<br>' + parts.join(' · ') : ''}${s && B.age > s.age ? `<br><span class="bad">${t('unlock')} ${L(AGES[B.age].name)}</span>` : ''}<div class="hist">${L(B.hist)}</div>`;
+      html = `<h4>${L(B.name)}</h4>${L(B.desc)}<br><b>${t('cost')}:</b> ${costStr(s ? costOf(s, k) : B.cost)}${parts.length ? '<br>' + parts.join(' · ') : ''}${s && B.age > s.age ? `<br><span class="bad">${t('unlock')} ${L(AGES[B.age].name)}</span>` : ''}<div class="hist">${L(B.hist)}</div>`;
     } else if (key.startsWith('res:')) {
       const k = key.slice(4);
       const label = k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k);
