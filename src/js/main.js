@@ -472,7 +472,7 @@ class Game {
         if (q.k === 'stat' && q.s === 'decrees') { // the Senate sits on its own: say when, and what else to do meanwhile
           if (!s.b.some(b => b.k === 'curia')) return t('nextGoal', { n: L(BUILDINGS.curia.name) });
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
-          return (left > 300 ? t('nextDecreeLater') : t('nextDecree', { n: left })) + (other ? ' ' + t('meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
+          return (left > 300 ? t('nextDecreeLater') : t('nextDecree', { n: left })) + (other ? ' ' + t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
         }
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
