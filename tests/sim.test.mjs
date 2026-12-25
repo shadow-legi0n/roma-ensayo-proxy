@@ -429,3 +429,11 @@ test('the Cloaca drains the Velabrum into meadow, and the save keeps the new lan
   const back = deserialize(serialize(s));
   assert.equal(mapOf(back).terr.filter(t => t === T.MARSH).length, before - s.flags.drain.tiles.length);
 });
+
+test('Tanaquil\'s eagle: the omen is shown whichever answer, and comes once', () => {
+  const s = planCity(1); s.ev.pending = 'eagle';
+  const g0 = s.res.gold; chooseEvent(s, 0);
+  assert.equal(s.flags.eagle, s.t); assert.ok(s.res.gold > g0);
+  assert.equal(s.ev.seen.eagle, 1);
+  assert.equal(EVENTS.find(e => e.id === 'eagle').once, true);
+});

@@ -162,6 +162,14 @@ export const EVENTS = [
       { label: { en: 'Hold the chariot races', es: 'Celebrar las carreras de carros' }, ludi: true, fx: { food: -25, gold: -15, happy: 10 } },
       { label: { en: 'Keep the grain for winter', es: 'Guardar el grano para el invierno' }, fx: { happy: -3 } },
     ] },
+  { id: 'eagle', age: [1, 1], once: true, minPop: 35, date: { en: 'c. 616 BC', es: 'c. 616 a. C.' },
+    title: { en: 'The Eagle and the Cap', es: 'El águila y el gorro' },
+    text: { en: 'A rich Etruscan, Lucumo, comes up the road from Tarquinii with his wife Tanaquil. On the Janiculum an eagle swoops, lifts the cap from his head, and sets it back again. Tanaquil, skilled in omens, embraces him: he will rise high.',
+            es: 'Un etrusco rico, Lucumón, sube por el camino desde Tarquinia con su esposa Tanaquil. En el Janículo un águila desciende, le quita el gorro de la cabeza y se lo vuelve a poner. Tanaquil, experta en presagios, lo abraza: llegará alto.' },
+    choices: [
+      { label: { en: 'Welcome him and his Etruscan craftsmen', es: 'Acogerlo a él y a sus artesanos etruscos' }, fx: { gold: 25, stone: 20, happy: -3 } },
+      { label: { en: 'Let him settle quietly as a citizen', es: 'Dejarlo asentarse tranquilo como ciudadano' }, fx: { pop: 3, happy: 3 } },
+    ] },
   { id: 'cocles', age: [1, 2], once: true, minPop: 55, minYear: -642, date: { en: '508 BC', es: '508 a. C.' },
     title: { en: 'Horatius at the Bridge', es: 'Horacio en el puente' },
     text: { en: 'Lars Porsenna\'s Etruscans storm the Janiculum and rush for the Pons Sublicius. One man, Horatius Cocles, stands at its far end.',
@@ -211,6 +219,7 @@ export function chooseEvent(s, i) {
   applyFx(s, fx);
   if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
   if (c.portent || e.id === 'stones') s.flags.stonerain = s.t; // the portent seen, whichever answer
+  if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer
   if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol

@@ -190,6 +190,14 @@ export class Audio {
       for (let i = 0; i < 8; i++) this.drum(t + i * 0.44, i % 2 ? 0.3 : 0.5);
       this.crowd(t + 1.2, 4);
     }
+    else if (name === 'eagle') { // the eagle's cry, twice, high and falling, over a held drone
+      for (const d of [0.2, 1.1, 4.3]) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sawtooth';
+        o.frequency.setValueAtTime(2600, t + d); o.frequency.exponentialRampToValueAtTime(1500, t + d + 0.5);
+        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2200; bp.Q.value = 3;
+        g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.05, t + d + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.6);
+        o.connect(bp); bp.connect(g); g.connect(this.master); o.start(t + d); o.stop(t + d + 0.7); }
+      this.drone(t, 45, 5);
+    }
     else if (name === 'stones') { for (let i = 0; i < 40; i++) this.noise(t + Math.random() * 5, 1800 + Math.random() * 2000, 0.05 + Math.random() * 0.05, 0.05); this.drone(t, 36, 4); }
     else if (name === 'laurel') { this.cornu(t, [67, 72, 76, 79], 0.14); }
     else if (name === 'coin') { this.bell(t, 2093, 0.04); this.bell(t + 0.07, 2637, 0.04); }

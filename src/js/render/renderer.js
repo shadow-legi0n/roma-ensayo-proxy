@@ -701,6 +701,7 @@ export class Renderer {
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     this.drawDrain(g, tt);
+    this.drawEagle(g, tt);
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);
     this.drawPloughs(g, tt);
@@ -846,6 +847,47 @@ export class Renderer {
   }
 
   // white herons wade in the Tiber marsh by day; they stalk, dip for fish, and are gone once the Cloaca drains it
+  // Tanaquil's omen (Livy 1.34): an eagle circles down on the Etruscan stranger in the Forum, lifts his cap,
+  // wheels away with it and sets it back on his head, then climbs out of sight.
+  drawEagle(g, tt) {
+    const t0 = this.s.flags.eagle; if (t0 === undefined) return;
+    const k = this.s.t - t0; if (k < 0 || k > 13) return;
+    if (this.eagleT !== t0) { this.eagleT = t0; if (k < 1) (this.events = this.events || []).push({ type: 'eagle', at: this.eagleAt() }); }
+    const at = this.eagleAt(), p = this.gp(at.x, at.y), fade = Math.min(1, k / 0.8, (13 - k) / 1.2);
+    // the stranger, his wife and their cart
+    g.globalAlpha = fade;
+    const cart = this.gp(at.x + 0.45, at.y - 0.1);
+    g.fillStyle = '#6a4a2a'; g.fillRect(cart[0] - 6, cart[1] - 6, 12, 4); g.fillStyle = '#3a2a1a';
+    g.beginPath(); g.arc(cart[0] - 4, cart[1] - 1.5, 2, 0, 7); g.arc(cart[0] + 4, cart[1] - 1.5, 2, 0, 7); g.fill();
+    g.fillStyle = '#b8a070'; g.fillRect(cart[0] - 5, cart[1] - 9, 10, 3);
+    person(g, p[0] + 5, p[1] + 1, 7); // Tanaquil
+    g.fillStyle = '#7a2a5a'; g.fillRect(p[0] - 2, p[1] - 9, 4, 8); g.fillStyle = '#e0b890'; g.beginPath(); g.arc(p[0], p[1] - 10.5, 1.8, 0, 7); g.fill();
+    // the cap: on his head, then in the talons, then back
+    const capOn = k < 4.2 || k > 8.6;
+    // the eagle's path: a descending spiral, the snatch at 4.2 s, a wide wheel with the cap, the return at 8.6 s, then away
+    let ex, ey, sc;
+    if (k < 4.2) { const a = k * 1.9, r = 60 * (1 - k / 4.2) + 4; ex = p[0] + Math.cos(a) * r * 1.6; ey = p[1] - 14 - 120 * (1 - k / 4.2) + Math.sin(a) * r * 0.5; sc = 1 + (1 - k / 4.2) * 0.4; }
+    else if (k < 8.6) { const u = (k - 4.2) / 4.4, a = u * Math.PI * 2; ex = p[0] + Math.sin(a) * 70; ey = p[1] - 14 - Math.sin(u * Math.PI) * 60 - (1 - Math.cos(a)) * 10; sc = 1.2; }
+    else { const u = (k - 8.6) / 4.4; ex = p[0] + u * 260; ey = p[1] - 14 - u * u * 320; sc = 1.2 + u * 0.6; }
+    const cap = (x, y) => { g.fillStyle = '#d8c8a0'; g.beginPath(); g.moveTo(x - 2.4, y); g.quadraticCurveTo(x, y - 5, x + 2.4, y); g.closePath(); g.fill(); };
+    if (capOn) cap(p[0], p[1] - 12); else cap(ex, ey + 4);
+    // shadow on the ground, then the bird: broad wings, a fanned tail, slow beats while it soars
+    g.fillStyle = 'rgba(30,20,10,0.18)'; g.beginPath(); g.ellipse(ex, p[1] + (ey - p[1]) * 0.08 + 2, 8 * sc, 2.4 * sc, 0, 0, 7); g.fill();
+    const flap = Math.sin(tt * (k > 4 && k < 4.6 ? 14 : 5)) * (k < 3.6 ? 0.35 : 1);
+    g.save(); g.translate(ex, ey); g.scale(sc, sc);
+    g.fillStyle = '#3a2814';
+    g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-7, -4 - flap * 5, -16, -2 - flap * 9); g.quadraticCurveTo(-9, 1, 0, 2.5);
+    g.quadraticCurveTo(9, 1, 16, -2 - flap * 9); g.quadraticCurveTo(7, -4 - flap * 5, 0, 0); g.fill();
+    g.beginPath(); g.moveTo(-2, 2); g.lineTo(0, 7); g.lineTo(2, 2); g.fill(); // tail
+    g.fillStyle = '#d9c6a0'; g.beginPath(); g.arc(0, -1.6, 1.5, 0, 7); g.fill(); // pale head
+    g.fillStyle = '#e0a020'; g.fillRect(-0.4, -1, 0.8, 1.2);
+    g.restore();
+    g.globalAlpha = 1;
+  }
+  eagleAt() {
+    const s = this.s, f = s.b.find(b => b.k === 'forum') || s.b.find(b => b.k === 'temple') || s.b[0] || { x: 22, y: 22 };
+    return { x: f.x + 0.5, y: f.y + 2.4 };
+  }
   // The Cloaca Maxima at work: for a few seconds after it is built, the marsh's pools shrink and run off
   // along the ground into the drain's mouth, leaving dark wet earth that dries to meadow.
   drawDrain(g, tt) {

@@ -1,6 +1,6 @@
 // Black-figure scenes on a terracotta band, drawn in SVG, to head the events: war, feast, river, rite, omen, sickness.
 const K = '#1e1610', CLAY = '#c8703a';
-const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'march', stones: 'omen', tarquin: 'war', spolia: 'war',
+const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'march', stones: 'omen', eagle: 'omen', tarquin: 'war', spolia: 'war',
   lupercalia: 'feast', harvest: 'feast', robigalia: 'feast', calendar: 'feast',
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick' };
 
