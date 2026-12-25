@@ -50,7 +50,7 @@ class Game {
     if (this.params.has('demo')) this.startTour();
     else this.showTitle();
     this.last = performance.now();
-    requestAnimationFrame(n => { this.loop(n); const sp = $('#splash'); if (sp) { sp.classList.add('gone'); setTimeout(() => sp.remove(), 600); } });
+    requestAnimationFrame(n => { const sp = $('#splash'); if (sp) { sp.classList.add('gone'); setTimeout(() => sp.remove(), 600); } this.loop(n); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.save(); });
     window.addEventListener('pagehide', () => this.save());
   }
@@ -794,7 +794,7 @@ class Game {
     else if (this.mode === 'timelapse') this.stepTimelapse(dt);
     else if (this.mode === 'title') { this.r.cam.x += dt * 6; if (this.r.cam.x > 2600) this.r.cam.x = 600; }
     if (this.world && this.world.isOpen) { if (this.mode !== 'play') this.world.close(); else this.world.frame(dt); }
-    this.r.frame(now, dt);
+    try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
     if (this.audio.ctx) { this.audio.setNight(this.r.light().night); this.audio.setRain(this.r.rain); }
   }
 }
