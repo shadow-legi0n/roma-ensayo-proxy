@@ -1054,6 +1054,11 @@ class Game {
       else if (ev.type === 'stones' && this.mode === 'play') this.audio.play('stones');
       else if (ev.type === 'bridgeCut' && this.mode === 'play') this.audio.play('timber');
       else if (ev.type === 'clash' && this.mode === 'play') this.audio.play('clash');
+      else if (ev.type === 'senate' && this.mode === 'play') {
+        this.toast(`${t('senateGathers')} <u>${t('watch')}</u>`, true, 9000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { this.r.glideTo(ev.x + 0.5, ev.y + 1, 3); el.remove(); };
+      }
       else if (ev.type === 'march' && this.mode === 'play') {
         this.audio.play('march'); this.toast(`${t('marchOut', { r: L(regionById(ev.to).name) })}${ev.seen ? ` <u>${t('watch')}</u>` : ''}`, true, 12000);
         const el = $('#toasts').lastChild; if (ev.seen) el.classList.add('click');

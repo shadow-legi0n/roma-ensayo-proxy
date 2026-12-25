@@ -39,7 +39,7 @@ export class Renderer {
   setState(s) {
     this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
     // caches keyed on the map's version counter, which another city may share: forget them with the city
-    this.occKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.occKey = null; this.senKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
     this.invalidate();
   }
 
@@ -636,6 +636,29 @@ export class Renderer {
       g.restore();
     }
   }
+  // Before the Senate sits, the senators walk to the Curia from every quarter: white togas with the broad purple stripe.
+  drawSenators(g, tt) {
+    const s = this.s, S = s.senate;
+    if (!S || S.motion) return;
+    const left = S.next - s.t; if (!(left > 0 && left < 14)) return;
+    const cu = s.b.find(b => b.k === 'curia'); if (!cu) return;
+    if (this.senKey !== S.next) { this.senKey = S.next; (this.events = this.events || []).push({ type: 'senate', x: cu.x, y: cu.y }); }
+    const hid = this.occluder(), p01 = clamp(1 - left / 13, 0, 1), cx = cu.x + 0.5, cy = cu.y + 1.15; // the door faces the viewer
+    for (let k = 0; k < 12; k++) {
+      const a = -0.5 + k * 0.23, r0 = 3.2 + (k % 3) * 0.9, e = Math.min(1, p01 * (1.15 + (k % 4) * 0.12));
+      const r = r0 * (1 - e) + 0.35 + (k % 3) * 0.15, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.85;
+      if (hid(x, y)) continue;
+      const p = this.gp(x, y), dir = Math.cos(a) > 0 ? -1 : 1, bob = e < 1 ? Math.abs(Math.sin(tt * 6 + k)) * 0.5 : 0;
+      g.save(); g.translate(p[0], p[1] - bob); g.scale(1.3 * dir, 1.3);
+      g.fillStyle = 'rgba(40,30,15,0.22)'; g.beginPath(); g.ellipse(0.4, bob, 2, 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = '#f4f0e4'; g.beginPath(); g.moveTo(-1.6, 0); g.lineTo(-1.3, -5.4); g.lineTo(1.3, -5.4); g.lineTo(1.7, 0); g.fill();
+      g.fillStyle = '#7a2a6a'; g.fillRect(-0.3, -5.4, 0.8, 5.4); // the latus clavus
+      g.fillStyle = '#a8322a'; g.fillRect(-1.2, -0.5, 1, 0.5); g.fillRect(0.4, -0.5, 1, 0.5); // red senatorial shoes
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0, -6.5, 1.15, 0, 7); g.fill();
+      g.fillStyle = k % 3 ? '#c8c0b0' : '#5a4a3a'; g.beginPath(); g.arc(-0.1, -6.9, 1.1, Math.PI, 0); g.fill(); // grey heads and dark
+      g.restore();
+    }
+  }
   // Election day: the citizens crowd the Forum, togas and tunics, arms raised for their man, until the result is known.
   drawComitia(g, tt) {
     const s = this.s, C = s.comitia;
@@ -877,6 +900,7 @@ export class Renderer {
     if (n < 0.5) this.drawLictors(g, dt, tt);
     this.drawVestals(g, tt, n);
     this.drawComitia(g, tt);
+    this.drawSenators(g, tt);
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
     this.drawLudi(g, dt, tt);

@@ -3,37 +3,37 @@
 import { mulberry32 } from './util.js';
 
 export const DECREES = [
-  { id: 'tables', date: { en: '451–450 BC', es: '451–450 a. C.' }, support: 62,
+  { id: 'tables', y: -451, date: { en: '451–450 BC', es: '451–450 a. C.' }, support: 62,
     title: { en: 'The Twelve Tables', es: 'Las Doce Tablas' },
     text: { en: 'Write the law down on bronze tablets in the Forum, so patrician judges cannot twist it against the plebs.',
             es: 'Escribir la ley en tablas de bronce en el Foro, para que los jueces patricios no la retuerzan contra la plebe.' },
     fx: { happy: 6, rate: { gold: 1.1 } }, cost: { stone: 40 } },
-  { id: 'licinian', date: { en: '367 BC', es: '367 a. C.' }, support: 48,
+  { id: 'licinian', y: -367, date: { en: '367 BC', es: '367 a. C.' }, support: 48,
     title: { en: 'Licinian-Sextian Laws', es: 'Leyes Licinias-Sextias' },
     text: { en: 'One consul may be a plebeian, and no man may hold more than 500 iugera of public land.',
             es: 'Uno de los cónsules podrá ser plebeyo, y nadie poseerá más de 500 yugadas de tierra pública.' },
     fx: { happy: 10, rate: { gold: 0.9 } }, cost: {} },
-  { id: 'appia', date: { en: '312 BC', es: '312 a. C.' }, support: 55,
+  { id: 'appia', y: -312, date: { en: '312 BC', es: '312 a. C.' }, support: 55,
     title: { en: 'Fund the Aqua Appia', es: 'Financiar el Aqua Appia' },
     text: { en: 'The censor Appius Claudius asks for the treasury to bring water 16 km to the city. Aqueducts will cost half.',
             es: 'El censor Apio Claudio pide al tesoro traer agua 16 km hasta la ciudad. Los acueductos costarán la mitad.' },
     fx: { cheaper: { aqueduct: 0.5 }, happy: 3 }, cost: { gold: 40 } },
-  { id: 'hortensia', date: { en: '287 BC', es: '287 a. C.' }, support: 42,
+  { id: 'hortensia', y: -287, date: { en: '287 BC', es: '287 a. C.' }, support: 42,
     title: { en: 'Lex Hortensia', es: 'Ley Hortensia' },
     text: { en: 'Resolutions of the plebeian assembly bind all citizens, patricians included. The plebs rejoice; the old families grumble.',
             es: 'Las resoluciones de la asamblea de la plebe obligan a todos, patricios incluidos. La plebe se alegra; las viejas familias protestan.' },
     fx: { happy: 12, rate: { gold: 0.85 } }, cost: {} },
-  { id: 'claudia', date: { en: '218 BC', es: '218 a. C.' }, support: 50,
+  { id: 'claudia', y: -218, date: { en: '218 BC', es: '218 a. C.' }, support: 50,
     title: { en: 'Lex Claudia', es: 'Ley Claudia' },
     text: { en: 'Senators may not own large sea-going ships. Trade passes to the equites, and the markets flourish.',
             es: 'Los senadores no podrán poseer grandes naves. El comercio pasa a los caballeros y los mercados prosperan.' },
     fx: { rate: { gold: 1.2 }, happy: -3 }, cost: {} },
-  { id: 'frumentaria', date: { en: '123 BC', es: '123 a. C.' }, support: 45,
+  { id: 'frumentaria', y: -123, date: { en: '123 BC', es: '123 a. C.' }, support: 45,
     title: { en: 'Grain Law of Gaius Gracchus', es: 'Ley frumentaria de Cayo Graco' },
     text: { en: 'The state will sell grain to every citizen below the market price. The people love it; the granaries feel it.',
             es: 'El Estado venderá grano a cada ciudadano por debajo del precio de mercado. El pueblo lo adora; los graneros lo notan.' },
     fx: { happy: 14, rate: { food: 0.9 } }, cost: { gold: 30 } },
-  { id: 'roads', date: { en: '312 BC onward', es: 'desde el 312 a. C.' }, support: 58,
+  { id: 'roads', y: -312, date: { en: '312 BC onward', es: 'desde el 312 a. C.' }, support: 58,
     title: { en: 'Public Roads Act', es: 'Ley de calzadas públicas' },
     text: { en: 'Censors contract paved roads at public expense, like the Via Appia. Roads and walls cost half.',
             es: 'Los censores contratan calzadas pavimentadas a costa pública, como la Vía Apia. Calzadas y murallas cuestan la mitad.' },
@@ -55,7 +55,10 @@ export function stepSenate(s) {
   if (S.motion || s.t < S.next) return;
   const open = DECREES.filter(d => !S.passed.includes(d.id) && S.failed.filter(f => f === d.id).length < 2);
   if (!open.length) return;
-  S.motion = open[Math.floor(((s.t * 7919) % 1000) / 1000 * open.length)].id;
+  // laws come in their own time (no grain law of the Gracchi in 450 BC); if none is due yet, the earliest waiting one
+  const due = open.filter(d => s.year >= d.y - 40).sort((a, b) => a.y - b.y);
+  const pool = due.length ? due.slice(0, 2) : open.slice().sort((a, b) => a.y - b.y).slice(0, 1);
+  S.motion = pool[Math.floor(((s.t * 7919) % 1000) / 1000 * pool.length)].id;
   S.persuade = 0;
 }
 
