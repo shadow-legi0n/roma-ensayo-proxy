@@ -169,8 +169,8 @@ export const EVENTS = [
     text: { en: 'To draw the legions away from Capua, Hannibal marches on Rome and camps three miles from the Colline Gate with his cavalry. Mothers sweep the temple floors with their hair. Livy says the very field he camped on was sold in the Forum that week, at full price.',
             es: 'Para apartar a las legiones de Capua, Aníbal marcha sobre Roma y acampa a tres millas de la puerta Colina con su caballería. Las madres barren con sus cabellos el suelo de los templos. Tito Livio cuenta que el campo mismo donde acampó se vendió esa semana en el Foro, a precio entero.' },
     choices: [
-      { label: { en: 'Man the walls, and sell his camp at full price', es: 'Guarnecer las murallas y vender su campamento a precio entero' }, siege: true, fx: { gold: 20, happy: 4 } },
-      { label: { en: 'Recall the legions from Capua', es: 'Llamar a las legiones de Capua' }, fx: { happy: -4 } },
+      { label: { en: 'Man the walls, and sell his camp at full price', es: 'Guarnecer las murallas y vender su campamento a precio entero' }, siege: true, fx: { food: -40, happy: 4 } },
+      { label: { en: 'Recall a legion from Capua to guard the city', es: 'Traer una legión de Capua para guardar la ciudad' }, legion: 1, fx: { happy: -4 } },
     ] },
   { id: 'zama', story: true, early: 6, y: -202, seen: 'cannae', age: [3, 3], once: true, minPop: 150, date: { en: '202 BC', es: '202 a. C.' },
     title: { en: 'Scipio at Zama', es: 'Escipión en Zama' },
