@@ -30,6 +30,8 @@ Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri
 - [x] Via Appia lined with tombs outside the walls; Rostra in the Forum
 - [x] Four more laws (11), newest-due first; decree hint with countdown; elections every 200 s; Republic laurels
 - [x] The plebs come back down the road after the Secession; DECISIONS for visit 2
+- [x] Republic city without thatch, Esquiline filled; Tour shows each age crowned; vote sounds; aqueduct coverage preview
+- [x] Aqueducts cross the walls; no Veii after 396; failed laws return in 45 s; Torquatus (340); fed at the leanest moment
 - [ ] Gate (hour 18): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 1 (done)
