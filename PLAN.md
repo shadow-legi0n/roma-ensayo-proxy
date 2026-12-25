@@ -42,7 +42,7 @@ Visit 0 (WOOD, I Founding) · doing: polish from self-play · next: gate at hour
 - I Founding: first-minute guidance arrows, seasons (harvest festival)
 - II Kingdom: king medallions, Forum market days, Sabine women event art
 - III Republic: decree list panel, Punic wars on the map, consuls
-- IV Expansion: campaign reports with Latin dispatches
+- IV Expansion: legion banners in the city, siege engines
 - V Empire: fire spreading drawn per tile, emperor busts
 - VI Golden: camera glide to a finished wonder, more laurels, trade laurel
 - VII Legacy: a final triumph procession through the city

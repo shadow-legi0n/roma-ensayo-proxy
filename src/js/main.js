@@ -433,7 +433,8 @@ class Game {
       const r = s.world.result; s.world.result = null;
       const R = regionById(r.id);
       this.audio.play(r.won ? 'age' : 'omenBad');
-      this.toast(t(r.won ? 'w.won' : 'w.lost', { p: L(R.name) }));
+      const D = t(r.won ? 'dispWon' : 'dispLost'), d = D[r.id] || D._;
+      this.toast(`${r.won ? `<span class="wr">${WREATH}</span> ` : ''}${t(r.won ? 'w.won' : 'w.lost', { p: L(R.name) })}<br><i>«${d[0]}»</i> <small>${d[1]}</small>`, true);
       if (this.world && this.world.isOpen) this.world.panel();
     }
     // palette affordability, and a glow on what the next goal needs
