@@ -297,7 +297,7 @@ class Game {
     $('#controls').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { this.speed = +b.dataset.sp; this.updateHUD(true); this.audio.play('click'); });
     $('#b-music').onclick = () => { this.audio.setMusic(!this.audio.musicOn); this.updateHUD(true); };
     $('#b-snd').onclick = () => { this.audio.setOn(!this.audio.on); this.updateHUD(true); };
-    $('#b-lang').onclick = () => { setLang(getLang() === 'es' ? 'en' : 'es'); this.buildStaticUI(); this.renderPalette(); this.updateHUD(true); };
+    $('#b-lang').onclick = () => { setLang(getLang() === 'es' ? 'en' : 'es'); $('#toasts').textContent = ''; this.buildStaticUI(); this.renderPalette(); this.updateHUD(true); }; // no old-language toasts left behind
     $('#b-menu').onclick = () => { this.save(); this.toast(t('saved')); this.showTitle(); };
     $('#b-help').onclick = () => this.showHelp();
     $('#b-annals').onclick = () => this.showAnnals();
@@ -749,6 +749,7 @@ class Game {
       const el = e.target.closest && e.target.closest('[data-tip]');
       if (!el) return;
       this.showTip(el.dataset.tip, el);
+      clearTimeout(this.tipT); if (e.pointerType === 'touch') this.tipT = setTimeout(() => { $('#tip').hidden = true; }, 4000); // on a phone it stays to be read, then gets out of the way
     });
     document.addEventListener('pointerout', e => { if (e.pointerType === 'touch') return; const el = e.target.closest && e.target.closest('[data-tip]'); if (el) $('#tip').hidden = true; });
     // on a phone a tap shows the tip and it stays until the next tap elsewhere (a finger cannot hover)
