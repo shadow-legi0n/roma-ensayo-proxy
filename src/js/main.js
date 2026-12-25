@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { newGame, step, seasonOf, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -279,6 +279,9 @@ class Game {
     const ru = rulerAt(s.year);
     const emp = s.age >= 4 ? emperorAt(s.year) : null;
     $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
+    const se = seasonOf(s).i;
+    if (this.mode === 'play' && this.lastSeason !== undefined && this.lastSeason !== se) this.toast(`${t('seasons')[se]} — ${t('seasonFx')[se]}`);
+    this.lastSeason = se;
     if (emp && this.lastEmp !== emp.n) { if (this.lastEmp) { this.toast(`<span class="wr">${coinSVG(emp.n, 30)}</span> ${t('newEmperor', { n: PN(emp.n), tr: L(TRAITS[emp.trait].name) })}`, true); this.audio.play('age'); } this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
@@ -695,6 +698,7 @@ class Game {
       const ru = rulerAt(s.year);
       const emp = s.age >= 4 ? emperorAt(s.year) : null, tr = emp && TRAITS[emp.trait];
       html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b> (${fmtYear(ru.from)} – ${fmtYear(ru.to)})` : ''}`
+        + `<br>${t('seasons')[seasonOf(s).i]}: ${t('seasonFx')[seasonOf(s).i]}`
         + (emp ? `<div class="coinrow">${coinSVG(emp.n, 56)}</div>${t('emperor')}: <b>${PN(emp.n)}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
     }
     if (!html) return;

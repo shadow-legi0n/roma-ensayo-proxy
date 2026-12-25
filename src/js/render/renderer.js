@@ -2,7 +2,7 @@
 import { TW, TH, EH, OX, OY, WORLD_W, WORLD_H, iso, tileElev, screenToTile, cornerHeights } from './iso.js';
 import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain.js';
 import { sprite, treeSprite, S, person } from './sprites.js';
-import { isFloodplain, enclosure, isGate, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
+import { isFloodplain, enclosure, isGate, seasonOf, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
@@ -342,7 +342,8 @@ export class Renderer {
     }
     // weather: a passing shower now and then
     this.rainT -= dt;
-    if (this.rainT <= 0) { this.raining = !this.raining; this.rainT = this.raining ? 30 + Math.random() * 30 : 150 + Math.random() * 200; }
+    const se = seasonOf(this.s).i, wet = se === 3 ? 2.2 : se === 2 ? 1.4 : se === 1 ? 0.5 : 1; // winter rains, summer is dry
+    if (this.rainT <= 0) { this.raining = !this.raining; this.rainT = this.raining ? (25 + Math.random() * 30) * Math.sqrt(wet) : (150 + Math.random() * 200) / wet; }
     if (this.weather === false) this.raining = false;
     this.rain += ((this.raining ? 1 : 0) - this.rain) * Math.min(1, dt * 0.4);
     if (this.rain > 0.02) {
@@ -357,6 +358,12 @@ export class Renderer {
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (this.rain > 0.02) { g.fillStyle = `rgba(70,80,95,${0.28 * this.rain})`; g.fillRect(0, 0, W, Hh); }
     g.globalCompositeOperation = 'multiply';
+    { // the season's colour: fresh spring, golden summer, russet autumn, grey-blue winter
+      const SC = [[228, 255, 214], [255, 238, 196], [255, 214, 176], [200, 214, 238]];
+      const { i, f } = seasonOf(this.s), k = clamp((f - 0.85) / 0.15, 0, 1), a = SC[i], b = SC[(i + 1) % 4];
+      g.fillStyle = `rgb(${a.map((v, j) => Math.round(lerp(v, b[j], k))).join(',')})`;
+      g.globalAlpha = this.hideLabels ? 0.25 : 0.5; g.fillRect(0, 0, W, Hh); g.globalAlpha = 1;
+    }
     g.fillStyle = `rgba(${L.col[0]},${L.col[1]},${L.col[2]},${L.amt})`;
     g.fillRect(0, 0, W, Hh);
     g.globalCompositeOperation = 'source-over';

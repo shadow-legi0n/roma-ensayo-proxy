@@ -283,6 +283,7 @@ export function bonusOf(s, b) {
     if (nearB(s, b, 3, 'warehouse')) f *= 1.25;
     if (nearB(s, b, 1, 'aqueduct')) f *= 1.15;
     f *= 1 + 0.3 * s.age; // better ploughs, villae rusticae, crop rotation
+    f *= SEASON_FARM[seasonOf(s).i];
   }
   if (B.prod && B.prod.gold && b.k !== 'forum' && nearB(s, b, 2, 'road')) f *= 1.2;
   return f;
@@ -346,6 +347,14 @@ export function omenFactor(s) {
   const o = s.flags.omen;
   if (!o || o.until <= s.t) return 1;
   return o.kind === 'good' ? 1.25 : 0.85;
+}
+
+// Seasons: a year of six minutes (90 s a season), starting in spring. Farms swing with them; the mean is 1.
+export const SEASON_LEN = 90;
+export const SEASON_FARM = [1.0, 1.15, 1.05, 0.8];
+export function seasonOf(s) {
+  const y = (s.t || 0) / SEASON_LEN;
+  return { i: Math.floor(y) % 4, f: y - Math.floor(y) };
 }
 
 export function step(s, dt) {

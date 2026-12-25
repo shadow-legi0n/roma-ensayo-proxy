@@ -1,5 +1,5 @@
 // A city planner: raises a handsome city up to a target age. Used by demo cities, the Tour and tests.
-import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices } from './sim.js';
+import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices, homesInWalls } from './sim.js';
 import { AGE_REQS, BUILDINGS } from './data.js';
 import { senateState, DECREES } from './senate.js';
 import { worldState } from './world.js';
@@ -157,6 +157,7 @@ export function planCity(target, seed = 753) {
   s.res = { food: 400 + target * 200, wood: 300 + target * 150, stone: 250 + target * 200, gold: target * 250 };
   s.happy = e.happy;
   checkAchievements(s); // a ready-made city keeps its laurels quietly
+  if (homesInWalls(s) >= 3) s.flags.circuit = true; // and its walls, without a toast
   s.feed = [];
   delete s.flags.noEvents;
   s.ev.next = 90; s.ev.pending = null;

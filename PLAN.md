@@ -38,7 +38,7 @@ Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 
 - [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Backlog
-- I Founding: Lupercal & she-wolf landmark, first-minute guidance arrows
+- I Founding: first-minute guidance arrows, seasons (harvest festival)
 - II Kingdom: Cloaca drains marsh visibly, king portraits, Forum life
 - III Republic: decree list panel, Punic wars on the map, consuls
 - IV Expansion: map polish (cartouche, province borders), naval battles, port quays

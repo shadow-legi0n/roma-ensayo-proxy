@@ -1,6 +1,7 @@
 // Spanish and English. The language follows the browser, and the player can switch it.
 export const STR = {
   en: {
+    seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], seasonFx: ['farms as usual', 'harvest: farms +15%', 'vintage: farms +5%', 'the fields rest: farms −20%, rain'],
     title: 'ROMA', subtitle: 'Rome wasn\'t built in a day.', tag: 'Raise a village on the Seven Hills into an empire, in seven ages.',
     newGame: 'Found a new city', cont: 'Continue', tour: 'Tour of the ages', demos: 'Ready-made cities', back: 'Back',
     food: 'Food', wood: 'Wood', stone: 'Stone', gold: 'Gold', pop: 'Citizens', happy: 'Happiness', housing: 'housing',
@@ -40,6 +41,7 @@ export const STR = {
     begin: 'Begin', free: 'free', pomerium: 'The sacred boundary Romulus ploughed with a bronze share, 21 April 753 BC. Remus leapt over it in scorn, and died for it.', resume: 'Resume', newCityConfirm: 'Start over? Your current city will be replaced.',
   },
   es: {
+    seasons: ['Primavera', 'Verano', 'Otoño', 'Invierno'], seasonFx: ['granjas como siempre', 'cosecha: granjas +15%', 'vendimia: granjas +5%', 'los campos descansan: granjas −20%, lluvia'],
     title: 'ROMA', subtitle: 'Roma no se construyó en un día.', tag: 'Convierte una aldea de las Siete Colinas en un imperio, en siete edades.',
     newGame: 'Fundar una ciudad', cont: 'Continuar', tour: 'Recorrido por las edades', demos: 'Ciudades ya hechas', back: 'Volver',
     food: 'Comida', wood: 'Madera', stone: 'Piedra', gold: 'Oro', pop: 'Ciudadanos', happy: 'Felicidad', housing: 'vivienda',
