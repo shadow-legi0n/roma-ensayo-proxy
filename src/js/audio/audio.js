@@ -190,6 +190,10 @@ export class Audio {
       for (let i = 0; i < 8; i++) this.drum(t + i * 0.44, i % 2 ? 0.3 : 0.5);
       this.crowd(t + 1.2, 4);
     }
+    else if (name === 'clash') { // sword on shield along the wall for eight seconds, and the shouting of the men
+      for (let i = 0; i < 26; i++) { const d = Math.random() * 7.5; this.bell(t + d, 1800 + Math.random() * 1600, 0.025, 0.18); this.thunk(t + d + 0.02, 160 + Math.random() * 80); }
+      this.noise(t, 600, 0.05, 8);
+    }
     else if (name === 'exile') { // a slow drum as the king's cart goes out, and the crowd's jeering swelling behind it
       for (let i = 0; i < 6; i++) this.thunk(t + i * 0.9, 60);
       for (let i = 0; i < 4; i++) this.noise(t + 0.4 + i * 1.1, 800 + i * 150, 0.05, 1.2);

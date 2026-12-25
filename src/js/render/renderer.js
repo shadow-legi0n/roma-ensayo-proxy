@@ -468,7 +468,7 @@ export class Renderer {
     // where the head of the column stands: marching in (0–9 s), at the wall (9–17 s), then away or through
     let head, phase;
     if (el < 9) { head = len * el / 9 - 1.2; phase = 'march'; }
-    else if (el < 17) { head = len - 1.2 + Math.sin(el * 3) * 0.15; phase = 'fight'; }
+    else if (el < 17) { head = len - 1.2 + Math.sin(el * 3) * 0.15; phase = 'fight'; if (!S0.clash) { S0.clash = true; (this.events = this.events || []).push({ type: 'clash' }); } }
     else if (S0.held) { head = len - 1.2 - (el - 17) * 2.2; phase = 'flee'; }
     else { head = len - 1.2 + (el - 17) * 1.3; phase = 'sack'; }
     const fade = clamp((30 - el) / 3, 0, 1); g.globalAlpha = fade;
