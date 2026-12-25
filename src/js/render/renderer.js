@@ -313,6 +313,7 @@ export class Renderer {
     g.globalAlpha = 1;
     this.drawFire(g, tt);
     this.drawGames(g, tt);
+    this.drawAqueductFlow(g, tt, view);
     // ghost / selection
     this.drawFlood(g, tt);
     this.drawOverlay(g);
@@ -391,6 +392,26 @@ export class Renderer {
 
   get puff() { return this._puff || (this._puff = softPuff('225,220,210')); }
   get puffDark() { return this._puffD || (this._puffD = softPuff('60,52,48')); }
+
+  drawAqueductFlow(g, tt, view) {
+    if (this.cam.z < 0.9) return;
+    const m = mapOf(this.s), h = 34;
+    g.strokeStyle = 'rgba(235,250,255,0.95)'; g.lineWidth = 1.8; g.lineCap = 'round';
+    g.beginPath();
+    for (const o of this.objs) {
+      if (!o.b || o.b.k !== 'aqueduct') continue;
+      if (view && (o.x < view.x0 - 64 || o.x > view.x1 + 64 || o.y < view.y0 - 80 || o.y > view.y1 + 40)) continue;
+      const mk = this.mask(o.b), axisU = (mk & 5) || !(mk & 10), b = o.b;
+      const e = tileElev(m, b.x, b.y, 1);
+      for (let k = 0; k < 2; k++) {
+        const f = ((tt * 0.5 + k * 0.5 + (axisU ? b.x : b.y) * 0.37) % 1);
+        const a = axisU ? iso(b.x + f, b.y + 0.5, e) : iso(b.x + 0.5, b.y + f, e);
+        const c = axisU ? iso(b.x + Math.min(1, f + 0.18), b.y + 0.5, e) : iso(b.x + 0.5, b.y + Math.min(1, f + 0.18), e);
+        g.moveTo(a.x, a.y - h); g.lineTo(c.x, c.y - h);
+      }
+    }
+    g.stroke();
+  }
 
   drawFire(g, tt) {
     const F = this.s.fire; if (!F) return;
