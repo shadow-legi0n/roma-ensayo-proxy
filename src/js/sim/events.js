@@ -147,7 +147,7 @@ export const EVENTS = [
     ] },
 
   // The Expansion (264–27 BC): the wars with Carthage, then the Republic's long crisis
-  { id: 'hannibal', early: 6, y: -218, age: [3, 3], once: true, minPop: 150, date: { en: '218 BC', es: '218 a. C.' },
+  { id: 'hannibal', story: true, early: 6, y: -218, age: [3, 3], once: true, minPop: 150, date: { en: '218 BC', es: '218 a. C.' },
     title: { en: 'Hannibal Crosses the Alps', es: 'Aníbal cruza los Alpes' },
     text: { en: 'From New Carthage in Spain, Hannibal marches over the Pyrenees, across the Rhône and through the snows of the Alps with some 26,000 men and his elephants, and comes down into the Po valley. The Senate must answer.',
             es: 'Desde Cartago Nova, en Hispania, Aníbal cruza los Pirineos, el Ródano y las nieves de los Alpes con unos 26 000 hombres y sus elefantes, y baja al valle del Po. El Senado debe responder.' },
@@ -155,7 +155,7 @@ export const EVENTS = [
       { label: { en: 'Levy a new legion at once', es: 'Reclutar de inmediato una nueva legión' }, legion: 1, fx: { gold: -40, food: -30, pop: -8 } },
       { label: { en: 'Trust the allies and the walls', es: 'Confiar en los aliados y en las murallas' }, fx: { happy: -6 } },
     ] },
-  { id: 'cannae', early: 6, y: -216, after: -232, seen: 'hannibal', age: [3, 3], once: true, minPop: 150, date: { en: '2 August 216 BC', es: '2 de agosto del 216 a. C.' },
+  { id: 'cannae', story: true, early: 6, y: -216, after: -232, seen: 'hannibal', age: [3, 3], once: true, minPop: 150, date: { en: '2 August 216 BC', es: '2 de agosto del 216 a. C.' },
     title: { en: 'Cannae', es: 'Cannas' },
     text: { en: 'The consul Varro gives battle at Cannae. Hannibal\'s centre gives way, his wings close, and some 50,000 Romans fall in a single afternoon. Maharbal urges him to march on Rome; Hannibal waits. In the city, the Senate meets.',
             es: 'El cónsul Varrón presenta batalla en Cannas. El centro de Aníbal cede, sus alas se cierran y unos 50 000 romanos caen en una sola tarde. Maharbal le insta a marchar sobre Roma; Aníbal espera. En la ciudad, se reúne el Senado.' },
@@ -164,7 +164,7 @@ export const EVENTS = [
         lasting: { en: 'for good: +8% odds in every campaign', es: 'para siempre: +8% de probabilidad en cada campaña' } },
       { label: { en: 'Ransom the prisoners and seek terms', es: 'Rescatar a los prisioneros y pedir la paz' }, fx: { gold: -60, happy: -3 } },
     ] },
-  { id: 'zama', early: 6, y: -202, seen: 'cannae', age: [3, 3], once: true, minPop: 150, date: { en: '202 BC', es: '202 a. C.' },
+  { id: 'zama', story: true, early: 6, y: -202, seen: 'cannae', age: [3, 3], once: true, minPop: 150, date: { en: '202 BC', es: '202 a. C.' },
     title: { en: 'Scipio at Zama', es: 'Escipión en Zama' },
     text: { en: 'Young Publius Cornelius Scipio has taken New Carthage and carried the war to Africa. Recalled to defend his city, Hannibal meets him at Zama; Scipio opens lanes in his lines and the elephants run harmlessly through.',
             es: 'El joven Publio Cornelio Escipión ha tomado Cartago Nova y ha llevado la guerra a África. Llamado a defender su ciudad, Aníbal se enfrenta a él en Zama; Escipión abre pasillos en sus filas y los elefantes los cruzan sin daño.' },
@@ -172,7 +172,7 @@ export const EVENTS = [
       { label: { en: 'A triumph for Scipio Africanus', es: 'Un triunfo para Escipión el Africano' }, triumph: true, fx: { gold: 90, happy: 8 } },
       { label: { en: 'Demand a crushing indemnity', es: 'Exigir una indemnización aplastante' }, fx: { gold: 160, happy: -2 } },
     ] },
-  { id: 'delenda', early: 6, y: -150, age: [3, 3], once: true, minPop: 180, date: { en: '150 BC', es: '150 a. C.' },
+  { id: 'delenda', story: true, early: 6, y: -150, age: [3, 3], once: true, minPop: 180, date: { en: '150 BC', es: '150 a. C.' },
     title: { en: 'Carthago Delenda Est', es: 'Carthago delenda est' },
     text: { en: 'Old Cato drops fresh figs from Carthage on the Senate floor: they were picked three days ago, so close is the enemy. Every speech he makes, on any subject, ends the same way: "Carthage must be destroyed."',
             es: 'El viejo Catón deja caer en el Senado higos frescos de Cartago: fueron cogidos hace tres días, tan cerca está el enemigo. Cada discurso suyo, sobre cualquier asunto, termina igual: «Cartago debe ser destruida».' },
@@ -309,6 +309,11 @@ export function stepEvents(s, dt) {
     if (Math.abs(s.flags.happyMod) < 0.3) s.flags.happyMod = 0;
   }
   if (s.ev.pending || s.flags.noEvents) return;
+  // the chapters of a story come as soon as their year does, a little after the last card, not when fortune's wheel happens to stop
+  if (s.t - (s.ev.lastAt ?? -1e9) > 25) {
+    const st = EVENTS.find(e => e.story && s.age >= e.age[0] && s.age <= e.age[1] && !s.ev.seen[e.id] && s.pop >= (e.minPop || 0) && inItsTime(s, e));
+    if (st) { s.ev.pending = st.id; return; }
+  }
   s.ev.next -= dt;
   if (s.ev.next > 0) return;
   const r = mulberryLike(s);
@@ -354,6 +359,7 @@ export function chooseEvent(s, i) {
   if (e.id === 'hannibal') s.flags.hannibal = { from: s.t }; // his march is drawn on the map of Mare Nostrum
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;
   s.ev.last = e.id;
+  s.ev.lastAt = s.t;
   s.ev.pending = null;
   s.feed.push({ t: s.t, key: 'eventDone', args: { id: e.id, i } });
   (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'event', args: { id: e.id, i } });
