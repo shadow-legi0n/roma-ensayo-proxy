@@ -188,16 +188,16 @@ export const RES = ['food', 'wood', 'stone', 'gold'];
 
 // The seven kings of Rome (traditional dates).
 export const KINGS = [
-  { n: 'Romulus', from: -753, to: -716 },
-  { n: 'Numa Pompilius', from: -715, to: -673 },
-  { n: 'Tullus Hostilius', from: -673, to: -642 },
-  { n: 'Ancus Marcius', from: -642, to: -617 },
-  { n: 'Tarquinius Priscus', from: -616, to: -579 },
-  { n: 'Servius Tullius', from: -578, to: -535 },
-  { n: 'Tarquinius Superbus', from: -535, to: -509 },
+  { n: 'Romulus', from: -753, to: -716, epi: { en: 'the founder, who ploughed the furrow', es: 'el fundador, que trazó el surco' } },
+  { n: 'Numa Pompilius', from: -715, to: -673, epi: { en: 'the peaceful, giver of rites and the calendar', es: 'el pacífico, dador de ritos y del calendario' } },
+  { n: 'Tullus Hostilius', from: -673, to: -642, epi: { en: 'the warrior, who razed Alba Longa', es: 'el guerrero, que arrasó Alba Longa' } },
+  { n: 'Ancus Marcius', from: -642, to: -617, epi: { en: 'builder of the Pons Sublicius and of Ostia', es: 'constructor del Pons Sublicius y de Ostia' } },
+  { n: 'Tarquinius Priscus', from: -616, to: -579, epi: { en: 'the Etruscan, who drained the Forum', es: 'el etrusco, que desecó el Foro' } },
+  { n: 'Servius Tullius', from: -578, to: -535, epi: { en: 'of the census and the walls', es: 'el del censo y las murallas' } },
+  { n: 'Tarquinius Superbus', from: -535, to: -509, epi: { en: 'the Proud, the last of the kings', es: 'el Soberbio, último de los reyes' } },
 ];
 export function rulerAt(year) {
-  if (year < -509) { const k = KINGS.find(k => year <= k.to) || KINGS[KINGS.length - 1]; return { title: { en: 'King', es: 'Rey' }, n: k.n, from: k.from, to: k.to }; }
+  if (year < -509) { const k = KINGS.find(k => year <= k.to) || KINGS[KINGS.length - 1]; return { title: { en: 'King', es: 'Rey' }, n: k.n, from: k.from, to: k.to, epi: k.epi }; }
   if (year < -27) return { title: { en: 'Consuls', es: 'Cónsules' }, n: 'SPQR' };
   return null; // emperors: see empire.js
 }
