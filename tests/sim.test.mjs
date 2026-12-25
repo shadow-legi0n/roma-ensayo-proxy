@@ -517,9 +517,9 @@ test('the Regia shortens the wait between auspices to 60 s', async () => {
 test('the years run forward gradually when a goal is met at once, instead of leaping', async () => {
   const { step } = await import('../src/js/sim/sim.js');
   const s = planCity(2); const y0 = s.year; s.yearF = 0; s.year = -509;
-  step(s, 1); assert.ok(s.year - -509 <= 6, 'one second moves the calendar a few years at most: ' + s.year);
-  for (let i = 0; i < 60; i++) step(s, 1);
-  assert.ok(s.year >= y0 - 2, 'and it catches up with the works within a minute: ' + s.year + ' vs ' + y0);
+  step(s, 1); assert.ok(s.year - -509 <= 2, 'one second moves the calendar two years at most: ' + s.year);
+  for (let i = 0; i < 150; i++) step(s, 1);
+  assert.ok(s.year >= y0 - 2, 'and it catches up with the works within a few minutes: ' + s.year + ' vs ' + y0);
 });
 
 test('dated events come in their own time: no Spolia Opima under Servius, no Gauls in 485 BC', () => {

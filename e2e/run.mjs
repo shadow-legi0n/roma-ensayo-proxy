@@ -47,7 +47,10 @@ try {
 
   // a modal (Senate vote, event) may open at any moment: answer it like a player, then click
   async function settle() {
-    for (let i = 0; i < 8 && await page.$('#modal:not([hidden])'); i++) {
+    for (let i = 0; i < 8; i++) {
+      // a card is heralded a few seconds before it opens (and waits while a hand is on the map): let it arrive
+      await page.waitForFunction(() => !window.roma.herald || window.roma.modalOpen, null, { timeout: 22000 }).catch(() => {});
+      if (!await page.$('#modal:not([hidden])')) break;
       if (await page.$('#modal [data-a=vote]:not([disabled])')) {
         if (await page.$('#modal [data-a=persuade]:not([disabled])')) { await page.click('#modal [data-a=persuade]'); await page.waitForTimeout(150); } // buy a few votes, as a player would
         await page.click('#modal [data-a=vote]');

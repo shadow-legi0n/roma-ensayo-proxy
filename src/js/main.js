@@ -317,7 +317,9 @@ class Game {
     $('#cats').querySelectorAll('button').forEach(b => b.onclick = () => {
       this.audio.play('click');
       if (b.dataset.c === 'demolish') { this.selectTool(this.tool === 'demolish' ? null : 'demolish'); return; }
-      this.cat = b.dataset.c; this.renderPalette();
+      this.cat = b.dataset.c;
+      if (this.tool && this.tool !== 'demolish' && BUILDINGS[this.tool] && BUILDINGS[this.tool].cat !== this.cat) this.selectTool(null); // never a hidden tool in hand: a tab change puts it away
+      this.renderPalette();
     });
     const tools = $('#tools'); tools.innerHTML = '';
     let nKey = 0;
@@ -420,7 +422,7 @@ class Game {
     $('#age-name').textContent = L(A.name);
     const ru = rulerAt(s.year);
     const emp = s.age >= 4 ? emperorAt(s.year) : null;
-    const co = ru && ru.n === 'SPQR' ? consulOf(s) : null; // between the famous years of the Fasti, the consul the city elected
+    const co = ru && s.year >= -509 && s.year < -27 ? consulOf(s) : null; // the consul the city elected rules, even in a famous year of the Fasti (those consuls are named in a toast)
     $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : co ? ` · ${t('consul')} ${co.n.split(' ').slice(1).join(' ')}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
     // a different city (a demo, a load): forget the last reign and season, so nothing is announced on arrival
     if (this.trackS !== s) { this.trackS = s; this.trackT = performance.now(); }
@@ -628,7 +630,7 @@ class Game {
       const sup = supportOf(s);
       const afford = Object.entries(d.cost).every(([k, v]) => (s.res[k] || 0) >= v);
       const card = $('#modal .card');
-      card.innerHTML = `<div class="date">${t('senateConvenes')} · ${L(d.date)}</div><h2>${L(d.title)}</h2><p>${L(d.text)}</p>
+      card.innerHTML = `<div class="date">${t('senateConvenes')} · ${fmtYear(s.year)}</div><h2>${L(d.title)}</h2><div class="lawdate">${t('inHistory', { d: L(d.date) })}</div><p>${L(d.text)}</p>
         <div class="fxline">${this.fxText(d)}${cost ? ` · <b>${t('cost')}:</b> ${cost}` : ''}</div>
         <div class="hemiwrap">${dots(null, 0)}</div>
         <div class="support"><span>${t('support')}</span><div class="bar"><i style="width:${sup}%"></i><em></em></div><b>${sup}%</b></div>${(() => { const c = s.age < 4 && consulOf(s), ct = c && CONSUL_TRAITS[c.trait]; return ct && ct.senate ? `<div class="fx" style="text-align:right;margin-top:-4px">${t('consul')} ${PN(c.n)}: <b class="${ct.senate > 0 ? 'good' : 'bad'}">${ct.senate > 0 ? '+' : '−'}${Math.abs(ct.senate)}%</b></div>` : ''; })()}
@@ -739,7 +741,7 @@ class Game {
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; this.drag = null; this.r.ghost = null; return; }
       if (e.button === 2) { this.selectTool(null); return; }
-      downAt = { x: e.clientX, y: e.clientY }; moved = false;
+      downAt = { x: e.clientX, y: e.clientY }; moved = false; this.handsAt = performance.now();
       panning = !this.tool || e.button === 1 || this.mode !== 'play';
       if (!panning && this.mode === 'play') {
         const tile = this.pickTile(e.clientX, e.clientY);
@@ -757,6 +759,7 @@ class Game {
       }
       if (p && panning) { this.r.pan(e.clientX - p.x, e.clientY - p.y); }
       if (p) { p.x = e.clientX; p.y = e.clientY; if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) moved = true; }
+      if (this.tool) this.handsAt = performance.now(); // a tool in hand, aiming
       if (this.mode !== 'play') return;
       const tile = this.pickTile(e.clientX, e.clientY);
       this.r.hover = tile;
@@ -1060,9 +1063,19 @@ class Game {
       } else this.econ = economy(this.s);
       const busy = this.tool && performance.now() - (this.lastBuild || 0) < 6000; // never snatch the click of someone building
       const drawing = this.drag && performance.now() - (this.drag.at || 0) < 8000; // nor a line being drawn (a lost pointer-up cannot hold the Senate back for long)
-      if (!this.modalOpen && this.s.ev.pending && !busy) this.showEvent();
-      if (!this.modalOpen && !busy && !drawing && this.s.senate && this.s.senate.motion) this.showSenate(); // the Senate waits for the end of a stroke of building
-      else if (!this.modalOpen && !busy && !drawing && this.s.comitia && this.s.comitia.cand) this.showComitia();
+      const pn = performance.now(), aiming = this.tool && pn - (this.handsAt || 0) < 2500; // a tool in hand over the map: about to build
+      const S0 = this.s, want = this.modalOpen ? null : S0.ev.pending ? 'ev:' + S0.ev.pending : S0.senate && S0.senate.motion ? 'sen:' + S0.senate.motion : S0.comitia && S0.comitia.cand ? 'com:' + S0.comitia.cand.join() : null;
+      if (!want) this.herald = null;
+      else {
+        if (this.herald !== want) { // a herald first: the card follows in a few seconds, never in the middle of a stroke
+          this.herald = want; this.heraldAt = pn;
+          const kind = want.slice(0, want.indexOf(':'));
+          if (kind === 'ev') { const ev = EVENTS.find(e => e.id === S0.ev.pending); this.toast(t('heraldEvent', { e: ev ? L(ev.title) : '' })); }
+          else this.toast(t(kind === 'sen' ? 'heraldSenate' : 'heraldComitia'));
+        }
+        const held = (busy || drawing || aiming) && pn - this.heraldAt < 20000; // but no one may hold the city's business back for long
+        if (!held && pn - this.heraldAt > 3000) { const k = want.slice(0, want.indexOf(':')); if (k === 'ev') this.showEvent(); else if (k === 'sen') this.showSenate(); else this.showComitia(); }
+      }
       this.drainFeed();
       this.hudT = (this.hudT || 0) + dt;
       if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }

@@ -39,6 +39,7 @@ button { font-family: var(--serif); cursor: pointer; }
 .goal.done .bar i { background: #8ac060; }
 #advance, .tl-btn { width: 100%; margin-top: 8px; padding: 9px; font-size: 16px; border-radius: 8px; border: 1px solid #f0d080; background: linear-gradient(#c4463a, #8a2420); color: #fff3cf; letter-spacing: 1px; animation: glow 1.2s infinite alternate; }
 @keyframes glow { from { box-shadow: 0 0 4px #f0c060; } to { box-shadow: 0 0 18px #ffd070; } }
+.card .lawdate { margin: -4px 0 6px; font-style: italic; font-size: 13px; color: #8a6a3a; }
 #goals .hint { margin-top: 6px; font-size: 12px; color: #ffb59a; }
 
 /* Palette */
@@ -138,7 +139,8 @@ button { font-family: var(--serif); cursor: pointer; }
 .tool.hint { border-color: #ffe08a; animation: glow 0.9s infinite alternate; }
 .tool.hint::after { content: ""; position: absolute; left: 50%; top: 1px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #ffe08a; animation: bob 0.6s infinite alternate; }
 @keyframes bob { to { top: 5px; } }
-#cats button.hint { box-shadow: 0 0 0 1px #ffe08a; opacity: 1; }
+#cats button.hint { opacity: 1; position: relative; }
+#cats button.hint::after { content: ""; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 6px #ffe08a; animation: glow 0.9s infinite alternate; } /* a dot, not an outline: an outline looks chosen */
 
 #goals h3 { cursor: pointer; }
 #goals.mini h3::after { content: ' ▸'; color: #e8c878; }
