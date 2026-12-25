@@ -84,7 +84,9 @@ try {
       const sent = await page.$('#world [data-a=attack]');
       if (sent) { await press('#world [data-a=attack]'); step('legions march on ' + target); } else await fail('no campaign possible on ' + target + ': ' + await page.textContent('#world .wpanel'));
       await page.screenshot({ path: 'e2e/shots/world.png' });
-      await press('#world [data-a=close]');
+      if (sent && !await page.$('#world [data-a=hasten]')) await fail('no way to hasten the march from the map');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+      if (await page.$('#world:not([hidden])')) await fail('Escape did not fold the map'); else step('Escape folds the map');
     }
     await settle();
     for (let i = 0; i < 20 && await page.evaluate(() => window.roma.s.age) !== age; i++) {
