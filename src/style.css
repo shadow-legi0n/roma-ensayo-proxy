@@ -173,3 +173,14 @@ button { font-family: var(--serif); cursor: pointer; }
 @media (max-width: 760px) { #omen { left: 6px; width: 200px; } }
 #modal .choices button[disabled] { opacity: 0.45; cursor: not-allowed; }
 #modal .choices button[disabled]:hover { background: #fbf3df; color: #5a160f; }
+
+.hemiwrap { text-align: center; margin: 4px 0 0; }
+.hemi { width: 260px; max-width: 80%; }
+.fxline { font-size: 14px; color: #5a3a18; background: #ead6a855; border-radius: 6px; padding: 6px 10px; }
+.support { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; margin: 6px 0; font-size: 14px; }
+.support .bar { position: relative; height: 10px; background: #a8322a55; border-radius: 5px; overflow: hidden; }
+.support .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5a9a3a, #8ac060); }
+.support .bar em { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: #2b1a10; }
+.verdict { text-align: center; font-size: 22px; padding: 8px; border-radius: 8px; }
+.verdict.yes { color: #3a6a1a; background: #8ac06033; }
+.verdict.no { color: #7a1f19; background: #a8322a22; }

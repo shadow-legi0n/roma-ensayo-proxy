@@ -9,7 +9,7 @@ const STR = {
     demolish: 'Demolish', cost: 'Cost', jobs: 'workers', houses: 'residents', amen: 'happiness', unlock: 'Unlocks in the', locked: 'Locked',
     why: { occupied: 'Something is already here', water: 'Cannot build on the Tiber', marsh: 'Marsh: drain it first (Cloaca Maxima)', steep: 'Too steep: needs flat ground',
       needHill: 'Must be on a hill', needShore: 'Must touch the river', cost: 'Not enough resources', locked: 'Not yet invented', unique: 'Only one can be built', bounds: 'Off the map', needMarsh: 'Must be near a marsh', sacred: 'This place is sacred', needShrine: 'Build a shrine or temple first', wait: 'Wait' },
-    req: { pop: 'Citizens', wonders: 'Wonders', auspices: 'Auspices taken' },
+    req: { pop: 'Citizens', wonders: 'Wonders', auspices: 'Auspices taken', decrees: 'Senate decrees' },
     feed: { welcome: 'Romulus has ploughed the sacred furrow on the Palatine. Build huts and farms!', newAge: 'A new age dawns: {age}', drained: 'The marsh is drained: {n} tiles of new land.', eventDone: '' },
     speed: 'Speed', paused: 'Paused', saved: 'Saved', sound: 'Sound', music: 'Music', lang: 'Español',
     help: 'Drag to pan · wheel to zoom · right-click to cancel',
@@ -26,6 +26,7 @@ const STR = {
     auspices: 'Take the auspices', omenGood: 'Favourable sign: +25% work', omenBad: 'Ill omen: −15% work', omenGoodLong: 'The birds fly from the left: the gods approve! +25% production.', omenBadLong: 'Few birds, from the right: an ill omen. Work slows for a while.',
     omenTip: 'Watch the sky, as Romulus did. A sign from the left is favourable: +25% production for 90 s. An ill omen slows work. Temples and a happy city improve the odds.',
     omenHist: 'Romans read the will of the gods in the flight of birds. Romulus won the right to found the city when twelve vultures appeared to him, against Remus\'s six.',
+    senateConvenes: 'The Senate convenes', support: 'Support', putToVote: 'Put it to the vote', persuade: 'Persuade senators', withdraw: 'Withdraw the motion', passed: 'The motion passes', rejected: 'The motion fails',
     begin: 'Begin', free: 'free', pomerium: 'The sacred boundary Romulus ploughed with a bronze share, 21 April 753 BC. Remus leapt over it in scorn, and died for it.', resume: 'Resume', newCityConfirm: 'Start over? Your current city will be replaced.',
   },
   es: {
@@ -37,7 +38,7 @@ const STR = {
     demolish: 'Demoler', cost: 'Coste', jobs: 'trabajadores', houses: 'residentes', amen: 'felicidad', unlock: 'Se desbloquea en la edad', locked: 'Bloqueado',
     why: { occupied: 'Ya hay algo aquí', water: 'No se puede construir en el Tíber', marsh: 'Marisma: drénala antes (Cloaca Máxima)', steep: 'Demasiado empinado: necesita terreno llano',
       needHill: 'Debe estar en una colina', needShore: 'Debe tocar el río', cost: 'Faltan recursos', locked: 'Aún no inventado', unique: 'Solo se puede construir uno', bounds: 'Fuera del mapa', needMarsh: 'Debe estar cerca de una marisma', sacred: 'Este lugar es sagrado', needShrine: 'Construye antes un santuario o templo', wait: 'Espera' },
-    req: { pop: 'Ciudadanos', wonders: 'Maravillas', auspices: 'Auspicios tomados' },
+    req: { pop: 'Ciudadanos', wonders: 'Maravillas', auspices: 'Auspicios tomados', decrees: 'Decretos del Senado' },
     feed: { welcome: 'Rómulo ha trazado el surco sagrado en el Palatino. ¡Construye chozas y granjas!', newAge: 'Amanece una nueva edad: {age}', drained: 'La marisma está drenada: {n} casillas de tierra nueva.', eventDone: '' },
     speed: 'Velocidad', paused: 'En pausa', saved: 'Guardado', sound: 'Sonido', music: 'Música', lang: 'English',
     help: 'Arrastra para mover · rueda para acercar · clic derecho para cancelar',
@@ -54,6 +55,7 @@ const STR = {
     auspices: 'Tomar los auspicios', omenGood: 'Señal favorable: +25% trabajo', omenBad: 'Mal augurio: −15% trabajo', omenGoodLong: 'Las aves vuelan por la izquierda: ¡los dioses aprueban! +25% de producción.', omenBadLong: 'Pocas aves, por la derecha: mal augurio. El trabajo se frena un tiempo.',
     omenTip: 'Observa el cielo, como Rómulo. Una señal por la izquierda es favorable: +25% de producción durante 90 s. Un mal augurio frena el trabajo. Los templos y una ciudad feliz mejoran las probabilidades.',
     omenHist: 'Los romanos leían la voluntad de los dioses en el vuelo de las aves. Rómulo ganó el derecho a fundar la ciudad cuando se le aparecieron doce buitres, frente a los seis de Remo.',
+    senateConvenes: 'El Senado se reúne', support: 'Apoyo', putToVote: 'Someterla a votación', persuade: 'Persuadir a los senadores', withdraw: 'Retirar la moción', passed: 'La moción se aprueba', rejected: 'La moción fracasa',
     begin: 'Comenzar', free: 'gratis', pomerium: 'El límite sagrado que Rómulo trazó con un arado de bronce el 21 de abril del 753 a. C. Remo lo saltó con desprecio, y murió por ello.', resume: 'Reanudar', newCityConfirm: '¿Empezar de nuevo? Tu ciudad actual será reemplazada.',
   },
 };

@@ -1,6 +1,7 @@
 // A city planner: raises a handsome city up to a target age. Used by demo cities, the Tour and tests.
 import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices } from './sim.js';
 import { AGE_REQS, BUILDINGS } from './data.js';
+import { senateState, DECREES } from './senate.js';
 import { T, idx, inBounds, HILLS, riverX, riverW } from './map.js';
 
 const H = id => HILLS.find(h => h.id === id);
@@ -119,6 +120,10 @@ export function topUp(s) {
     }
     if (q.k === 'stat' && q.s === 'auspices') {
       while ((s.stats.auspices || 0) < q.n) { s.flags.omenReady = 0; s.res.gold += 50; s.res.food += 50; if (!takeAuspices(s).ok) break; }
+    }
+    if (q.k === 'stat' && q.s === 'decrees') {
+      const S = senateState(s);
+      for (const d of DECREES) { if ((s.stats.decrees || 0) >= q.n) break; if (!S.passed.includes(d.id)) { S.passed.push(d.id); s.stats.decrees = S.passed.length; } }
     }
     if (q.k === 'wonders') {
       for (const k of ['pantheon', 'column', 'circus']) if (!count(s, k)) place(s, k, 24, 24);

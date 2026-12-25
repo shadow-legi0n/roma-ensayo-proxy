@@ -3,6 +3,7 @@ import { BUILDINGS, AGES, AGE_REQS, FOOD_PER_POP, RES } from './data.js';
 import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
 import { clamp, mulberry32 } from './util.js';
 import { stepEvents } from './events.js';
+import { stepSenate, decreeEffects } from './senate.js';
 
 export const SAVE_VERSION = 1;
 const derived = new WeakMap();
@@ -84,7 +85,8 @@ export function slopeAt(s, x, y, sz = 1) {
 
 export function costOf(s, k) {
   const c = { ...BUILDINGS[k].cost };
-  // Each extra hut costs a bit more, gently.
+  const ch = decreeEffects(s).cheaper[k];
+  if (ch) for (const r in c) c[r] = Math.ceil(c[r] * ch);
   return c;
 }
 export function canAfford(s, k) {
@@ -249,22 +251,22 @@ export function economy(s) {
   }
   const workforce = s.pop * 0.8;
   const staff = jobs ? Math.min(1, workforce / jobs) : 1;
-  const rate = { food: -s.pop * FOOD_PER_POP, wood: 0, stone: 0, gold: 0 };
+  // production, then lasting decrees and omens multiply it; consumption comes last
+  const prod = { food: 0, wood: 0, stone: 0, gold: 0 };
   for (const b of s.b) {
     const B = BUILDINGS[b.k];
     if (!B.prod) continue;
     const f = bonusOf(s, b) * staff;
-    for (const [r, v] of Object.entries(B.prod)) rate[r] += v * f;
+    for (const [r, v] of Object.entries(B.prod)) prod[r] += v * f;
   }
-  const om = omenFactor(s);
-  if (om !== 1) for (const r of ['food', 'wood', 'stone', 'gold']) if (rate[r] > 0) rate[r] *= om;
-  if (s.age >= 1) rate.gold += s.pop * 0.004;
-  if (s.flags.decrees) for (const d of s.flags.decrees) applyDecreeRate(d, rate, s);
-  const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) - (s.res.food <= 0 ? 25 : 0), 0, 100);
+  if (s.age >= 1) prod.gold += s.pop * 0.004; // taxes
+  const dfx = decreeEffects(s), om = omenFactor(s);
+  const rate = {};
+  for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om;
+  rate.food -= s.pop * FOOD_PER_POP;
+  const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy - (s.res.food <= 0 ? 25 : 0), 0, 100);
   return { housing, jobs, workforce, staff, rate, amen, happy };
 }
-
-function applyDecreeRate() {}
 
 // --- Augury: watch the birds; a sign from the left is favourable to Romans.
 export const AUSPICE_COOLDOWN = 90, AUSPICE_LEN = 90;
@@ -313,6 +315,7 @@ export function step(s, dt) {
   s.yearF = Math.max(s.yearF, p * 0.97);
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   stepEvents(s, dt);
+  stepSenate(s);
   return e;
 }
 

@@ -46,6 +46,13 @@ try {
   for (let age = 1; age <= 6; age++) {
     await page.evaluate(() => window.roma.cheatGoals());
     await page.waitForSelector('#advance', { timeout: 5000 });
+    // answer whatever the city asks first (Senate votes, omens, events), as a player would
+    for (let i = 0; i < 6 && await page.$('#modal:not([hidden])'); i++) {
+      if (await page.$('#modal [data-a=vote]')) { await page.click('#modal [data-a=vote]'); await page.waitForSelector('#modal .verdict'); step('senate voted: ' + await page.textContent('#modal .verdict')); await page.click('#modal .go'); }
+      else if (await page.$('#modal .choices button:not([disabled])')) await page.click('#modal .choices button:not([disabled])');
+      else if (await page.$('#modal .go')) await page.click('#modal .go');
+      await page.waitForTimeout(150);
+    }
     await page.click('#advance');
     await page.waitForSelector('#modal .go');
     await page.click('#modal .go');

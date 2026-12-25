@@ -2,6 +2,7 @@
 import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
 import { eventById, chooseEvent } from './sim/events.js';
+import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
 import { hillAt } from './sim/map.js';
@@ -280,6 +281,7 @@ class Game {
     if (a.key === 'first') return t('an.first', { b: L(BUILDINGS[a.args.k].name) });
     if (a.key === 'pop') return t('an.pop', { n: a.args.n });
     if (a.key === 'omen') return t(a.args.good ? 'an.omenG' : 'an.omenB');
+    if (a.key === 'decree') { const d = decreeById(a.args.id); return d ? `${L(d.title)}: ${t(a.args.passed ? 'passed' : 'rejected')}` : ''; }
     if (a.key === 'event') { const e = eventById(a.args.id); return e ? `${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}` : ''; }
     return '';
   }
@@ -310,6 +312,64 @@ class Game {
       setTimeout(() => this.toast(t(r.good ? 'omenGoodLong' : 'omenBadLong')), 2600);
       this.omenKey = null; this.updateHUD(true);
     };
+  }
+
+  fxText(d) {
+    const out = [];
+    if (d.fx.happy) out.push(`${d.fx.happy > 0 ? '+' : ''}${d.fx.happy} ${t('happy')}`);
+    for (const [r, m] of Object.entries(d.fx.rate || {})) out.push(`${m > 1 ? '+' : ''}${Math.round((m - 1) * 100)}% ${t(r)}`);
+    for (const k of Object.keys(d.fx.cheaper || {})) out.push(`${L(BUILDINGS[k].name)} −${Math.round((1 - d.fx.cheaper[k]) * 100)}%`);
+    return out.join(' · ');
+  }
+  showSenate() {
+    const s = this.s, S = senateState(s), d = decreeById(S.motion);
+    if (!d) return;
+    this.audio.play('event');
+    const dots = (votes, n) => {
+      let html = '';
+      for (let i = 0; i < 60; i++) {
+        const row = Math.floor(i / 15), k = i % 15, a = Math.PI * (k / 14), r = 46 + row * 14;
+        const x = 120 - Math.cos(a) * r, y = 112 - Math.sin(a) * r * 0.82;
+        const c = votes && i < n ? (votes[i] ? '#5a9a3a' : '#a8322a') : '#bba98a';
+        html += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${c}"/>`;
+      }
+      return `<svg viewBox="0 0 240 122" class="hemi">${html}<rect x="104" y="100" width="32" height="12" rx="2" fill="#7a1f19"/></svg>`;
+    };
+    const cost = Object.entries(d.cost).map(([k, v]) => `${v} ${t(k)}`).join(', ');
+    const render = () => {
+      const sup = supportOf(s);
+      const card = $('#modal .card');
+      card.innerHTML = `<div class="date">${t('senateConvenes')} · ${L(d.date)}</div><h2>${L(d.title)}</h2><p>${L(d.text)}</p>
+        <div class="fxline">${this.fxText(d)}${cost ? ` · <b>${t('cost')}:</b> ${cost}` : ''}</div>
+        <div class="hemiwrap">${dots(null, 0)}</div>
+        <div class="support"><span>${t('support')}</span><div class="bar"><i style="width:${sup}%"></i><em></em></div><b>${sup}%</b></div>
+        <div class="choices">
+          <button data-a="vote">${t('putToVote')}</button>
+          <button data-a="persuade" ${S.persuade >= 3 || s.res.gold < persuadeCost(s) ? 'disabled' : ''}>${t('persuade')} <span class="fx">−${persuadeCost(s)} ${t('gold')}, +12% ${t('support')}</span></button>
+          <button data-a="withdraw">${t('withdraw')}</button>
+        </div>`;
+      card.querySelector('[data-a=persuade]').onclick = () => { if (persuade(s)) { this.audio.play('coin'); render(); } };
+      card.querySelector('[data-a=withdraw]').onclick = () => { withdraw(s); this.closeModal(); };
+      card.querySelector('[data-a=vote]').onclick = () => {
+        const r = vote(s);
+        if (!r || r.error) { this.audio.play('error'); this.toast(t('why.cost')); return; }
+        card.querySelectorAll('.choices button').forEach(b => b.disabled = true);
+        let n = 0;
+        const tick = setInterval(() => {
+          n = Math.min(60, n + 3);
+          card.querySelector('.hemiwrap').innerHTML = dots(r.votes, n);
+          if (n % 12 === 0) this.audio.play('click');
+          if (n >= 60) {
+            clearInterval(tick);
+            this.audio.play(r.passed ? 'age' : 'omenBad');
+            card.querySelector('.choices').innerHTML = `<div class="verdict ${r.passed ? 'yes' : 'no'}">${r.passed ? t('passed') : t('rejected')} · ${r.ayes}–${60 - r.ayes}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`;
+            card.querySelector('.go').onclick = () => { this.closeModal(); this.updateHUD(true); };
+          }
+        }, 70);
+      };
+    };
+    this.modal('', () => {});
+    render();
   }
 
   showHelp() {
@@ -600,6 +660,7 @@ class Game {
         while (this.acc >= 0.25 && n++ < 20) { this.econ = step(this.s, 0.25); this.acc -= 0.25; }
       } else this.econ = economy(this.s);
       if (!this.modalOpen && this.s.ev.pending) this.showEvent();
+      if (!this.modalOpen && this.s.senate && this.s.senate.motion) this.showSenate();
       this.drainFeed();
       this.hudT = (this.hudT || 0) + dt;
       if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }

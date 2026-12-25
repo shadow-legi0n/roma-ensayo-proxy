@@ -154,3 +154,27 @@ test('augury: needs a shrine, costs, first sign is favourable, then a cooldown',
   for (let i = 0; i < 400; i++) step(s, 0.25);
   assert.equal(omenFactor(s), 1);
 });
+
+test('senate: motions need a curia, persuasion costs gold, a passed decree lowers costs', async () => {
+  const S = await import('../src/js/sim/senate.js');
+  const { costOf } = await import('../src/js/sim/sim.js');
+  const s = newGame();
+  S.stepSenate(s);
+  assert.equal(s.senate, undefined);
+  s.b.push({ id: 999, k: 'curia', x: 1, y: 1 });
+  s.res.gold = 500;
+  S.senateState(s).next = 0;
+  S.stepSenate(s);
+  assert.ok(s.senate.motion);
+  s.senate.motion = 'appia';
+  const before = S.supportOf(s);
+  assert.ok(S.persuade(s));
+  assert.equal(s.res.gold, 480);
+  assert.equal(S.supportOf(s), Math.min(95, before + 12));
+  s.senate.persuade = 3; s.happy = 100;
+  const base = costOf(s, 'aqueduct');
+  let r; do { s.senate.motion = 'appia'; r = S.vote(s); } while (!r.passed);
+  assert.equal(r.votes.length, 60);
+  const after = costOf(s, 'aqueduct');
+  for (const k in base) assert.equal(after[k], Math.ceil(base[k] * 0.5));
+});
