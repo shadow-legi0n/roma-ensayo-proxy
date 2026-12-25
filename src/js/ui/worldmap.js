@@ -246,8 +246,23 @@ export class WorldMap {
     // a campaign on the march
     if (W.campaign) {
       const R = regionById(W.campaign.id), f = Math.min(1, (s.t - W.campaign.t0) / (W.campaign.t1 - W.campaign.t0));
-      const [x1, y1] = proj(R.lon, R.lat), x = rome[0] + (x1 - rome[0]) * f, y = rome[1] + (y1 - rome[1]) * f;
-      eagle(g, x, y - 6, this.time);
+      // by sea the legions sail the trade lanes in a squadron of war galleys; by land the eagle marches
+      const pts = [rome, ...(R.sea ? (LANE[R.id] || []).map(p => proj(...p)) : []), proj(R.lon, R.lat)];
+      const at = q => { const lens = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(l); tot += l; }
+        let d = Math.max(0, Math.min(1, q)) * tot, i = 0; while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
+        const k = lens[i] ? d / lens[i] : 0; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k, Math.sign(pts[i + 1][0] - pts[i][0]) || 1]; };
+      const [x, y, dir] = at(f * 0.92);
+      if (R.sea) for (const [dx, dy, lag] of [[0, 0, 0], [-14, 10, 0.04], [12, 12, 0.07]]) { const [gx, gy, gd] = at(f * 0.92 - lag); galley(g, gx + dx, gy + dy, gd, this.time + dx); }
+      else eagle(g, x, y - 6, this.time);
+      if (f > 0.78) { // the battle: flashes of bronze and the dust of the fight around the enemy's stronghold
+        const [tx, ty] = proj(R.lon, R.lat), a = Math.min(1, (f - 0.78) / 0.08);
+        for (let i = 0; i < 7; i++) {
+          const ph = this.time * 3 + i * 1.7, rr = 8 + (i % 3) * 5;
+          const bx = tx + Math.cos(i * 2.3 + this.time * 0.6) * rr, by = ty + Math.sin(i * 2.3 + this.time * 0.6) * rr * 0.6;
+          g.fillStyle = `rgba(90,70,50,${0.4 * a})`; g.beginPath(); g.arc(bx, by, 7 + Math.sin(ph) * 2.5, 0, 7); g.fill();
+          if (Math.sin(ph * 2.3) > 0.6) { g.strokeStyle = `rgba(255,220,120,${0.9 * a})`; g.lineWidth = 1.2; g.beginPath(); g.moveTo(bx - 3, by - 3); g.lineTo(bx + 3, by + 3); g.moveTo(bx + 3, by - 3); g.lineTo(bx - 3, by + 3); g.stroke(); }
+        }
+      }
     }
     // markers
     for (const R of REGIONS) {
@@ -262,6 +277,19 @@ export class WorldMap {
       g.fillStyle = owned ? '#7a1f19' : '#3b2414'; g.fillText(L(R.name), x, y - 13);
     }
   }
+}
+
+// a war galley: dark hull with a ram, a bank of oars that sweep, a red square sail
+function galley(g, x, y, dir, tt) {
+  g.save(); g.translate(x, y); g.scale(dir * 1.5, 1.5);
+  g.fillStyle = 'rgba(240,245,240,0.5)'; g.beginPath(); g.ellipse(-12, 2, 6, 1.2, 0, 0, 7); g.fill(); // wake
+  g.strokeStyle = '#3b2414'; g.lineWidth = 0.8;
+  const sw = Math.sin(tt * 5) * 1.5;
+  for (let i = -3; i <= 3; i++) { g.beginPath(); g.moveTo(i * 2, 1); g.lineTo(i * 2 - 1 + sw, 5); g.stroke(); }
+  g.fillStyle = '#4a2e18'; g.beginPath(); g.moveTo(-9, -1); g.lineTo(9, -1); g.lineTo(12, 1); g.lineTo(7, 2.5); g.lineTo(-8, 2.5); g.quadraticCurveTo(-11, 1, -10, -3); g.closePath(); g.fill();
+  g.strokeStyle = '#3b2414'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(0, -1); g.lineTo(0, -11); g.stroke();
+  g.fillStyle = '#a8322a'; g.fillRect(-4, -10, 8, 6);
+  g.restore();
 }
 
 function eagle(g, x, y, tt) {
