@@ -347,11 +347,21 @@ const DRAW = {
     box(g, 0.12, 0.12, 1.88, 0.62, 0, 16, C.trav);
     columnsL(g, 0.15, 1.85, 0.62, 0, 16, 11, C.marble);
     gable(g, 0.08, 0.08, 1.92, 0.66, 16, 9, C.terra, 'u');
-    box(g, 0.25, 1.3, 0.85, 1.7, 0, 6, C.trav); // rostra
-    for (let i = 0; i < 3; i++) { const p = P(0.32 + i * 0.2, 1.7, 2); g.fillStyle = '#6d4a2a'; g.fillRect(p[0], p[1] - 3, 3, 2); }
+    box(g, 0.25, 1.3, 0.85, 1.7, 0, 6, C.trav); // the speakers' platform (the Comitium's, under the kings)
+    if (v >= 1) { // the Rostra: bronze rams of the ships taken at Antium in 338 BC, and an orator speaking
+      for (let i = 0; i < 4; i++) {
+        const a = P(0.31 + i * 0.16, 1.7, 2.2), b = P(0.39 + i * 0.16, 1.7, 2.2), tip = P(0.35 + i * 0.16, 1.86, 3.2), up = P(0.35 + i * 0.16, 1.7, 4.6);
+        g.fillStyle = '#6a7a5a'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(tip[0], tip[1]); g.lineTo(b[0], b[1]); g.lineTo(up[0], up[1]); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(220,230,180,0.5)'; g.beginPath(); g.moveTo(up[0], up[1]); g.lineTo(tip[0], tip[1]); g.lineTo(b[0], b[1]); g.closePath(); g.fill();
+      }
+      const o = P(0.55, 1.5, 6);
+      g.fillStyle = '#f4f0e4'; g.beginPath(); g.moveTo(o[0] - 2, o[1]); g.lineTo(o[0] - 1.6, o[1] - 7); g.lineTo(o[0] + 1.6, o[1] - 7); g.lineTo(o[0] + 2, o[1]); g.fill();
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(o[0], o[1] - 8.4, 1.5, 0, 7); g.fill();
+      g.strokeStyle = '#f4f0e4'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(o[0] + 1.2, o[1] - 6); g.lineTo(o[0] + 3.6, o[1] - 10.5); g.stroke(); // the arm raised in speech
+    } else for (let i = 0; i < 3; i++) { const p = P(0.32 + i * 0.2, 1.7, 2); g.fillStyle = '#6d4a2a'; g.fillRect(p[0], p[1] - 3, 3, 2); }
     cylinder(g, 1.5, 1.4, 0.07, 0, 30, C.marble, { noTop: false });
     const p = P(1.5, 1.4, 34); g.fillStyle = '#9b8a50'; g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill();
-    if (v === 1) { // the imperial Forum: statues of emperors on plinths and a gilded rider, as Marcus Aurelius rides still
+    if (v === 1) { // the imperial Forum (v 2 is the Republic's): statues of emperors on plinths and a gilded rider, as Marcus Aurelius rides still
       for (let i = 0; i < 4; i++) {
         const x = 0.95 + i * 0.22; box(g, x, 1.78, x + 0.1, 1.88, 0, 5, C.trav);
         const q = P(x + 0.05, 1.83, 5); g.fillStyle = '#e8e2d4'; g.fillRect(q[0] - 1.6, q[1] - 7, 3.2, 7); // a togate figure

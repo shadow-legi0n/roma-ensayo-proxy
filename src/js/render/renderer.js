@@ -39,7 +39,7 @@ export class Renderer {
   setState(s) {
     this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
     // caches keyed on the map's version counter, which another city may share: forget them with the city
-    this.occKey = null; this.senKey = null; this.aqKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.occKey = null; this.senKey = null; this.aqKey = null; this.tombKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
     this.invalidate();
   }
 
@@ -241,7 +241,7 @@ export class Renderer {
       const e = tileElev(m, b.x, b.y, sz);
       const p = iso(b.x, b.y, e);
       const mask = LINE[b.k] ? this.mask(b) : 0;
-      const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : b.k === 'temple' ? (s.age >= 4 ? 0 : 1) : b.k === 'forum' ? (s.age >= 4 ? 1 : 0) : b.k === 'farm' ? (b.id * 7) % 6 + 10 * seasonOf(s).i : (b.id * 7) % 6;
+      const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : b.k === 'temple' ? (s.age >= 4 ? 0 : 1) : b.k === 'forum' ? (s.age >= 4 ? 1 : s.age >= 2 ? 2 : 0) : b.k === 'farm' ? (b.id * 7) % 6 + 10 * seasonOf(s).i : (b.id * 7) % 6;
       objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant, mask), x: p.x, y: p.y, b, e, anim: this.born.has(b.id) });
     }
     objs.sort((a, b) => a.d - b.d);
@@ -636,6 +636,50 @@ export class Renderer {
       g.restore();
     }
   }
+  // The dead lie outside the walls: from the Republic, tombs line the roads that leave the city, as along the Via Appia —
+  // round drums like Caecilia Metella's, gabled stelae, and cypresses.
+  drawTombs(g) {
+    const s = this.s; if (s.age < 2) return;
+    if (this.tombKey !== mapVersion(s)) {
+      this.tombKey = mapVersion(s);
+      const enc = enclosure(s), m = mapOf(s), road = new Set();
+      for (const b of s.b) if (b.k === 'road') road.add(b.y * N + b.x);
+      const inside = enc.some(v => v), out = [];
+      if (inside) for (const i of road) {
+        const x = i % N, y = (i / N) | 0; if (enc[i]) continue;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const tx = x + dx, ty = y + dy; if (!inBounds(tx, ty)) continue;
+          const j = idx(tx, ty); if (enc[j] || road.has(j) || buildingAt(s, tx, ty) || m.terr[j] !== T.MEADOW) continue;
+          if (hash2(tx, ty, 41) < 0.5 && !out.some(o => o.x === tx && o.y === ty)) out.push({ x: tx, y: ty, k: Math.floor(hash2(tx, ty, 42) * 3) });
+        }
+      }
+      out.sort((a, b) => hash2(a.x, a.y, 43) - hash2(b.x, b.y, 43));
+      this.tombs = out.slice(0, 16).sort((a, b) => (a.x + a.y) - (b.x + b.y));
+    }
+    if (!this.tombs || !this.tombs.length) return;
+    const hid = this.occluder();
+    for (const T0 of this.tombs) {
+      if (hid(T0.x + 0.5, T0.y + 0.5)) continue;
+      const p = this.gp(T0.x + 0.5, T0.y + 0.5), x = 0, y = 0;
+      g.save(); g.translate(p[0], p[1]); g.scale(1.35, 1.35);
+      g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(x + 2, y + 1, 10, 4, 0, 0, 7); g.fill();
+      if (T0.k === 0) { // a drum tomb on a square base
+        g.fillStyle = '#cbbfa4'; g.fillRect(x - 9, y - 6, 18, 6); g.fillStyle = '#b5a88c'; g.fillRect(x - 9, y - 6, 18, 1.5);
+        g.fillStyle = '#e8e0cc'; g.fillRect(x - 7, y - 16, 14, 10); g.beginPath(); g.ellipse(x, y - 16, 7, 2.6, 0, 0, 7); g.fill();
+        g.fillStyle = '#c8bca0'; g.fillRect(x, y - 16, 7, 10); // shaded side of the drum
+        g.fillStyle = '#9a8a6a'; g.fillRect(x - 7, y - 14, 14, 1.3); // the frieze
+        g.fillStyle = '#7a8a4a'; g.beginPath(); g.ellipse(x, y - 17, 5, 1.8, 0, 0, 7); g.fill(); // grass on the top, as on the old tombs
+      } else if (T0.k === 1) { // a gabled stele
+        g.fillStyle = '#e4dcc8'; g.fillRect(x - 3, y - 12, 6, 12); g.fillStyle = '#cfc6b0'; g.fillRect(x, y - 12, 3, 12);
+        g.fillStyle = '#d8ceb6'; g.beginPath(); g.moveTo(x - 4, y - 12); g.lineTo(x, y - 16); g.lineTo(x + 4, y - 12); g.fill();
+        g.fillStyle = '#8a7a5a'; for (let r = 0; r < 3; r++) g.fillRect(x - 2, y - 10 + r * 2.2, 3.6, 0.7); // the inscription
+      } else { // an altar tomb and a cypress
+        g.fillStyle = '#ddd4be'; g.fillRect(x - 6, y - 8, 9, 8); g.fillStyle = '#c4ba9f'; g.fillRect(x - 1, y - 8, 4, 8); g.fillStyle = '#efe8d8'; g.fillRect(x - 7, y - 9.5, 11, 2);
+        g.fillStyle = '#3d5a2a'; g.beginPath(); g.ellipse(x + 6, y - 11, 2.6, 10, 0, 0, 7); g.fill(); g.fillStyle = '#4e6e34'; g.beginPath(); g.ellipse(x + 5.4, y - 12, 1.4, 8, 0, 0, 7); g.fill();
+      }
+      g.restore();
+    }
+  }
   // Water in the aqueducts: glints running along the channel toward the city, and where the arcade ends nearest the
   // centre it pours down into a basin (a lacus) where the women fill their jars.
   drawAqueductWater(g, tt) {
@@ -958,6 +1002,7 @@ export class Renderer {
     this.drawComitia(g, tt);
     this.drawSenators(g, tt);
     this.drawAqueductWater(g, tt);
+    this.drawTombs(g);
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
     this.drawLudi(g, dt, tt);

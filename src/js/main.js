@@ -871,6 +871,7 @@ class Game {
       const first = b && b.k === 'hut' && this.s.age >= 1 && b === this.s.b.filter(o => o.k === 'hut').reduce((a, o) => (o.id < a.id ? o : a), b);
       if (first) { tip.innerHTML = `<h4>Casa Romuli</h4>${t('casaRomuli')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       if (b) { const B = BUILDINGS[b.k]; tip.innerHTML = `<h4>${L(B.name)}</h4>${L(B.desc)}${b.k === 'farm' && isFloodplain(this.s, b.x, b.y) ? `<br><small class="${flooding(this.s) ? 'bad' : 'good'}">${t(flooding(this.s) ? 'flooded' : 'alluvial')}</small>` : ''}${B.hist && b.k !== 'road' && b.k !== 'wall' ? `<div class="hist">${L(B.hist)}</div>` : ''}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+      if (this.r.tombs && this.r.tombs.some(o => o.x === tile.x && o.y === tile.y)) { tip.innerHTML = `<h4>${t('tombsT')}</h4>${t('tombs')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const h = hillAt(tile.x, tile.y);
       const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
       if (Math.abs(d - 3.3) < 0.45) { tip.innerHTML = `<h4>Pomerium</h4>${t('pomerium')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
