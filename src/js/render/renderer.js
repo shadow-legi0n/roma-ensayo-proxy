@@ -615,7 +615,7 @@ export class Renderer {
     const at = d => { d = ((d % len) + len) % len; const i = Math.floor(d), j = (i + 1) % len, f = d - i; return [Lp[i][0] + (Lp[j][0] - Lp[i][0]) * f, Lp[i][1] + (Lp[j][1] - Lp[i][1]) * f, (Lp[j][0] - Lp[i][0]) - (Lp[j][1] - Lp[i][1])]; };
     for (let k = 12; k >= 0; k--) { // k = 0 is the ruler, the lictors walk ahead of him
       const [x0, y0, sd] = at(L0.head + k * ROW + (k ? 0.3 : 0)), side = (k % 2 ? 0.12 : -0.12) * (k ? 1 : 0);
-      const x = x0 + side, y = y0 - side; if (hid(x, y)) continue;
+      const x = x0 + side, y = y0 - side; if (k === 0) L0.at = [x, y, performance.now()]; if (hid(x, y)) continue;
       const p = this.gp(x, y), dir = sd >= 0 ? 1 : -1, bob = Math.abs(Math.sin(tt * 6 + k)) * 0.5;
       g.save(); g.translate(p[0], p[1] - bob); g.scale(1.35 * dir, 1.35);
       g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(1, bob, 2.4, 0.9, 0, 0, 7); g.fill();
