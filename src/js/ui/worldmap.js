@@ -417,6 +417,15 @@ export class WorldMap {
       else eagle(g, x, y - 6, this.time);
       if (f > 0.78) { // the battle: flashes of bronze and the dust of the fight around the enemy's stronghold
         const [tx, ty] = proj(R.lon, R.lat), a = Math.min(1, (f - 0.78) / 0.08);
+        if (R.str >= 6) { // a strong city is taken by siege: a tower rolled to the walls and a ballista loosing bolts
+          g.save(); g.globalAlpha = a; const sx = tx - 20, sy = ty + 2;
+          g.fillStyle = '#6a4a2a'; g.beginPath(); g.moveTo(sx - 5, sy); g.lineTo(sx - 3.5, sy - 16); g.lineTo(sx + 3.5, sy - 16); g.lineTo(sx + 5, sy); g.closePath(); g.fill();
+          g.fillStyle = '#4a321c'; g.fillRect(sx - 4, sy - 18, 8, 2.5); g.fillStyle = '#c9a26a'; for (let k = 0; k < 3; k++) g.fillRect(sx - 3, sy - 13 + k * 4.5, 6, 0.8); // hides on its face
+          g.fillStyle = '#2b1a10'; for (const wx of [-3.5, 3.5]) { g.beginPath(); g.arc(sx + wx, sy + 0.5, 1.6, 0, 7); g.fill(); }
+          const bx = tx + 16, by = ty + 6; g.strokeStyle = '#4a321c'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(bx - 5, by); g.lineTo(bx + 5, by - 3); g.moveTo(bx - 2, by - 6); g.quadraticCurveTo(bx + 4, by - 3, bx - 2, by + 1); g.stroke();
+          const q = (this.time * 1.4) % 1; g.strokeStyle = `rgba(60,40,20,${1 - q})`; g.lineWidth = 1; g.beginPath(); g.moveTo(bx - 2 - q * 12, by - 2 - q * 6); g.lineTo(bx - 6 - q * 12, by - 4 - q * 6); g.stroke(); // a bolt in flight
+          g.restore();
+        }
         for (let i = 0; i < 7; i++) {
           const ph = this.time * 3 + i * 1.7, rr = 8 + (i % 3) * 5;
           const bx = tx + Math.cos(i * 2.3 + this.time * 0.6) * rr, by = ty + Math.sin(i * 2.3 + this.time * 0.6) * rr * 0.6;

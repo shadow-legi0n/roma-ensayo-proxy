@@ -27,6 +27,7 @@ Visit 3 (WOOD, IV Expansion) · doing: play the Expansion, fix faults, backlog �
 - [x] Italy is Roman when the Expansion opens (264 BC); the years follow the wars (latest conquest dates the calendar); ready-made in 262 BC
 - [x] Guidance: the globe is pointed out, conquerable provinces glow with their odds; the first war's steps told
 - [x] Legions drill by the barracks; Columna Rostrata after the first sea war; the map is dragged on phones
+- [x] Laurels of the wars, story events, Tour at war, odds on hover, siege engines, triumph elephants, campaign news on the map
 - [ ] Gate (hour 25): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 2 (done)
@@ -42,7 +43,7 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 - I Founding: hut interiors at night (porters carrying stone, logs and grain home: done early)
 - II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), the House of the Vestals beside the shrine (BRICK; done early: the Regia, the Cloaca drains visibly, kings' choices with lasting cost, Kingdom laurels)
 - III Republic: Comitia on the Campus Martius (crowd, saepta); Punic wars on the map (done early: consuls of famous years named, the Tarquins expelled)
-- IV Expansion: siege engines (done early: the legions march out behind their eagle when a campaign begins)
+- IV Expansion: Marius/pirates/Spartacus seen more often; Rostra spoils; Second Punic War map of Scipio (done: siege engines, Hannibal's road)
 - V Empire: (done early: statues and a gilded rider in the imperial Forum; scorched ruins after fire)
 - VI Golden: more laurels for late deeds (Kingdom laurels and wonder glide: done early)
 - VII Legacy: (done early: a last triumph marches when a finished timelapse is closed)
