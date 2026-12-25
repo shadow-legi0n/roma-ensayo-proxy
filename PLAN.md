@@ -23,9 +23,12 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 
 ## Visit 1 works (biggest first)
 - [x] Ready-made Kingdom fills its walls (second quarter, markets, farms); no reign toast on arrival
-- [ ] Ox carts haul goods along the roads to the markets and the Forum
-- [ ] A king's triumph: procession along the roads to the Temple of Jupiter after a won war
-- [ ] Play Age II from the Founding as a newcomer; fix what hurts (roads/walls drag, auspices, gold)
+- [x] Ox carts haul goods along the roads
+- [x] Triumph after a won war: procession to the Temple of Jupiter; "Watch" follows it; the Tour shows one
+- [x] Temple of Jupiter in Etruscan form (podium, porch, terracotta) until the Empire
+- [x] Drag label: length and price of a road/wall line; shortage hint glows the quarry/woodcutter
+- [ ] Night in the Kingdom: torches at gates and the Forum, lit windows
+- [ ] Play Age II from the Founding as a newcomer; fix what hurts
 - [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 0 (done)

@@ -127,7 +127,7 @@ class Game {
     this.mode = 'play';
     $('#title').hidden = true; $('#tour').hidden = true; $('#ui').hidden = false;
     this.r.centerOn(21, 27, 1.15);
-    if (this.s.age > 0) { this.r.fitAll(); this.r.cam.z *= 1.5; this.r.centerOn(23, 25); }
+    if (this.s.age > 0) { this.r.fitAll(); this.r.cam.z *= innerWidth < 760 ? 2.4 : 1.5; this.r.centerOn(23, 25); }
     this.audio.setAge(this.s.age);
     this.cat = 'house'; this.tool = null;
     this.speed = 1;
