@@ -588,7 +588,7 @@ export class Renderer {
     const s = this.s; if (!this.roadSet || this.roadSet.size < 6) return null;
     const R = new Set(this.roadSet); // the Via Sacra runs through the Forum: its paving is part of the route
     for (const b of s.b) if (b.k === 'forum') for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) R.add((b.y + y) * N + b.x + x);
-    const temple = s.b.find(b => b.k === 'temple'); if (!temple) return null;
+    const temple = s.b.find(b => b.k === 'temple') || s.b.find(b => b.k === 'forum'); if (!temple) return null; // to Jupiter's temple, or the Forum while it is unbuilt
     const tx = temple.x + 1, ty = temple.y + 1;
     let goal = null, gd = 1e9; for (const i of R) { const d = Math.hypot(i % N - tx, ((i / N) | 0) - ty); if (d < gd) { gd = d; goal = i; } }
     // breadth-first from the goal over the road network; start from the farthest reachable tile

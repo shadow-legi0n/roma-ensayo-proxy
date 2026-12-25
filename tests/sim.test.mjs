@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { newGame, build, canPlace, step, costOf, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt, takeAuspices, canAuspice, omenFactor } from '../src/js/sim/sim.js';
 import { serialize, deserialize } from '../src/js/sim/save.js';
-import { planCity } from '../src/js/sim/planner.js';
-import { chooseEvent, EVENTS } from '../src/js/sim/events.js';
+import { planCity, topUp } from '../src/js/sim/planner.js';
+import { chooseEvent, EVENTS, inItsTime } from '../src/js/sim/events.js';
 import { AGES, BUILDINGS, AGE_REQS } from '../src/js/sim/data.js';
 import { T, idx, N } from '../src/js/sim/map.js';
 import { runNewcomer } from './bot.mjs';
@@ -390,9 +390,9 @@ test('a won war earns a triumph; a truce does not', async () => {
 
 test('Horatius: cutting the bridge leaves it down for a while; the event waits for Ancus\'s bridge', () => {
   const s = newGame(753); s.pop = 60; s.age = 1; s.year = -700;
-  const ok = e => e.id === 'cocles' && (!e.minYear || s.age > e.age[0] || s.year >= e.minYear);
+  const ok = e => e.id === 'cocles' && inItsTime(s, e);
   assert.equal(EVENTS.filter(ok).length, 0);
-  s.year = -600; assert.equal(EVENTS.filter(ok).length, 1);
+  s.year = -530; assert.equal(EVENTS.filter(ok).length, 1);
   s.ev.pending = 'cocles'; chooseEvent(s, 0);
   assert.ok(s.flags.bridgeCut > s.t);
 });
@@ -467,7 +467,8 @@ test('kings\' lasting choices: the twelve months and the census raise rates for 
 
 test('proclaiming the Republic marks the expulsion of the Tarquins for the eye', () => {
   const s = planCity(1); s.flags.noEvents = true;
-  s.stats.auspices = 1;
+  assert.ok(!s.b.some(b => b.k === 'temple'), 'the ready-made Kingdom leaves Jupiter\'s temple to the player');
+  topUp(s); s.stats.auspices = 1;
   assert.ok(advanceAge(s));
   assert.equal(s.age, 2); assert.equal(s.flags.exile, s.t);
 });
@@ -519,4 +520,15 @@ test('the years run forward gradually when a goal is met at once, instead of lea
   step(s, 1); assert.ok(s.year - -509 <= 6, 'one second moves the calendar a few years at most: ' + s.year);
   for (let i = 0; i < 60; i++) step(s, 1);
   assert.ok(s.year >= y0 - 2, 'and it catches up with the works within a minute: ' + s.year + ' vs ' + y0);
+});
+
+test('dated events come in their own time: no Spolia Opima under Servius, no Gauls in 485 BC', () => {
+  const by = id => EVENTS.find(e => e.id === id);
+  const s = newGame(753);
+  s.year = -601; assert.equal(inItsTime(s, by('spolia')), false); assert.equal(inItsTime(s, by('calendar')), false);
+  s.year = -703; assert.equal(inItsTime(s, by('horatii')), false); assert.equal(inItsTime(s, by('calendar')), true);
+  s.year = -690; assert.equal(inItsTime(s, by('horatii')), true);
+  s.year = -485; assert.equal(inItsTime(s, by('gauls')), false);
+  s.year = -400; assert.equal(inItsTime(s, by('gauls')), true);
+  s.year = -620; assert.equal(inItsTime(s, by('ludi')), false); s.year = -590; assert.equal(inItsTime(s, by('ludi')), true);
 });

@@ -85,7 +85,7 @@ export const BUILDINGS = {
   temple: { age: 1, size: 2, cost: { wood: 20, stone: 50 }, amen: 12, cat: 'civic',
     name: { en: 'Temple of Jupiter', es: 'Templo de Júpiter' },
     desc: { en: 'Greatest temple. Better omens.', es: 'El mayor templo. Mejores augurios.' },
-    hist: { en: 'Jupiter Optimus Maximus on the Capitoline was dedicated in 509 BC, first year of the Republic.', es: 'Júpiter Óptimo Máximo, en el Capitolio, se consagró en el 509 a. C., primer año de la República.' } },
+    hist: { en: 'Vowed by Tarquinius Priscus and raised by Tarquin the Proud, the last work of the kings: Jupiter Optimus Maximus on the Capitoline was dedicated in 509 BC, first year of the Republic.', es: 'Prometido por Tarquinio Prisco y levantado por Tarquinio el Soberbio, la última obra de los reyes: Júpiter Óptimo Máximo, en el Capitolio, se consagró en el 509 a. C., primer año de la República.' } },
   market: { age: 1, size: 1, cost: { wood: 20, stone: 15 }, jobs: 3, prod: { gold: 0.35 }, amen: 2, cat: 'prod',
     name: { en: 'Market', es: 'Mercado' },
     desc: { en: 'Stalls and traders. Earns gold.', es: 'Puestos y mercaderes. Genera oro.' },

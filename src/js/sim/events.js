@@ -2,7 +2,7 @@
 import { RES } from './data.js';
 
 export const EVENTS = [
-  { id: 'sabines', age: [0, 0], once: true, minPop: 15, date: { en: 'c. 750 BC', es: 'c. 750 a. C.' },
+  { id: 'sabines', y: -750, age: [0, 0], once: true, minPop: 15, date: { en: 'c. 750 BC', es: 'c. 750 a. C.' },
     title: { en: 'The Sabine War', es: 'La guerra sabina' },
     text: { en: 'King Titus Tatius and the Sabines march on the young city. Legend says the Sabine women threw themselves between the armies.',
             es: 'El rey Tito Tacio y los sabinos marchan contra la joven ciudad. Cuenta la leyenda que las sabinas se interpusieron entre los ejércitos.' },
@@ -51,7 +51,7 @@ export const EVENTS = [
       { label: { en: 'Light the bonfires for all the city', es: 'Encender hogueras para toda la ciudad' }, fx: { wood: -15, happy: 5 } },
       { label: { en: 'Only purify the flocks', es: 'Solo purificar los rebaños' }, fx: { food: 12 } },
     ] },
-  { id: 'vestal', age: [0, 1], once: true, minPop: 20, need: 'shrine', date: { en: 'c. 715 BC', es: 'c. 715 a. C.' },
+  { id: 'vestal', y: -715, age: [0, 1], once: true, minPop: 20, need: 'shrine', date: { en: 'c. 715 BC', es: 'c. 715 a. C.' },
     title: { en: 'Numa and the Vestals', es: 'Numa y las vestales' },
     text: { en: 'The peaceful king Numa Pompilius asks that six Vestal Virgins keep the hearth of Rome alight forever.',
             es: 'El pacífico rey Numa Pompilio pide que seis vírgenes vestales mantengan encendido para siempre el hogar de Roma.' },
@@ -59,7 +59,7 @@ export const EVENTS = [
       { label: { en: 'Endow the order', es: 'Dotar la orden' }, fx: { stone: -20, happy: 12 } },
       { label: { en: 'Not yet', es: 'Todavía no' }, fx: { happy: -3 } },
     ] },
-  { id: 'asylum', age: [0, 0], once: true, minPop: 8, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
+  { id: 'asylum', y: -752, age: [0, 0], once: true, minPop: 8, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
     title: { en: 'The Asylum of Romulus', es: 'El Asilo de Rómulo' },
     text: { en: 'Between the two summits of the Capitoline, Romulus may open a sanctuary for outlaws and runaways, so the empty city fills with men.',
             es: 'Entre las dos cumbres del Capitolio, Rómulo puede abrir un santuario para proscritos y fugitivos, y así llenar de hombres la ciudad vacía.' },
@@ -67,7 +67,7 @@ export const EVENTS = [
       { label: { en: 'Open the Asylum', es: 'Abrir el Asilo' }, fx: { pop: 6, happy: -6 } },
       { label: { en: 'Keep the city for its founders', es: 'Reservar la ciudad a sus fundadores' }, fx: { happy: 5 } },
     ] },
-  { id: 'spolia', age: [0, 1], once: true, minPop: 18, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
+  { id: 'spolia', y: -752, age: [0, 1], once: true, minPop: 18, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
     title: { en: 'The Spolia Opima', es: 'Los spolia opima' },
     text: { en: 'Romulus has slain King Acron of Caenina in single combat. He may hang the armour on an oak for Jupiter Feretrius, the first temple of Rome.',
             es: 'Rómulo ha matado en combate singular al rey Acrón de Caenina. Puede colgar su armadura en un roble para Júpiter Feretrio: el primer templo de Roma.' },
@@ -85,7 +85,7 @@ export const EVENTS = [
       { label: { en: 'Hold the walls (better with 10+ wall sections)', es: 'Defender las murallas (mejor con 10+ tramos)' }, siege: true, fx: { food: -10, happy: -6 },
         fxFn: s => wallCount(s) >= 10 ? { happy: 4 } : { food: -10 - 2 * (10 - wallCount(s)), happy: -6 } },
     ] },
-  { id: 'tarquin', age: [1, 1], once: true, minPop: 60, date: { en: '509 BC', es: '509 a. C.' },
+  { id: 'tarquin', y: -509, age: [1, 1], once: true, minPop: 60, date: { en: '509 BC', es: '509 a. C.' },
     title: { en: 'Lucretia and the Fall of Tarquin', es: 'Lucrecia y la caída de Tarquinio' },
     text: { en: 'The outrage of Sextus Tarquinius against Lucretia sets the city ablaze. Lucius Junius Brutus swears on her dagger that no king shall rule Rome again.',
             es: 'El ultraje de Sexto Tarquinio contra Lucrecia enciende la ciudad. Lucio Junio Bruto jura sobre su puñal que ningún rey volverá a gobernar Roma.' },
@@ -93,7 +93,7 @@ export const EVENTS = [
       { label: { en: 'Expel the Tarquins', es: 'Expulsar a los Tarquinios' }, fx: { happy: 12, gold: -20 } },
       { label: { en: 'Stand by the king', es: 'Apoyar al rey' }, fx: { gold: 40, happy: -15 } },
     ] },
-  { id: 'gauls', age: [2, 2], once: true, minPop: 120, date: { en: '18 July 390 BC (Allia)', es: '18 de julio del 390 a. C. (Alia)' },
+  { id: 'gauls', y: -390, age: [2, 2], once: true, minPop: 120, date: { en: '18 July 390 BC (Allia)', es: '18 de julio del 390 a. C. (Alia)' },
     title: { en: 'Brennus and the Gauls', es: 'Breno y los galos' },
     text: { en: 'The Senones rout the legions at the Allia and march on Rome. The sacred geese of Juno wake the defenders of the Capitol.',
             es: 'Los senones derrotan a las legiones en el Alia y marchan sobre Roma. Los gansos sagrados de Juno despiertan a los defensores del Capitolio.' },
@@ -113,7 +113,7 @@ export const EVENTS = [
       { label: { en: 'Pray to Apollo the Healer', es: 'Rezar a Apolo Sanador' }, fx: { pop: -60, happy: 2 },
         fxFn: s => ({ pop: -Math.round(s.pop * 0.15 * plagueSoft(s)), happy: 2 }) },
     ] },
-  { id: 'calendar', age: [1, 1], once: true, minPop: 20, date: { en: 'c. 713 BC', es: 'c. 713 a. C.' },
+  { id: 'calendar', y: -713, age: [1, 1], once: true, minPop: 20, date: { en: 'c. 713 BC', es: 'c. 713 a. C.' },
     title: { en: 'Numa\'s Calendar', es: 'El calendario de Numa' },
     text: { en: 'King Numa adds January and February to Romulus\'s ten-month year, so feasts and sowing fall in their right seasons.',
             es: 'El rey Numa añade enero y febrero al año de diez meses de Rómulo, para que fiestas y siembras caigan en su estación.' },
@@ -122,7 +122,7 @@ export const EVENTS = [
         lasting: { en: 'for good: harvests +5%', es: 'para siempre: cosechas +5%' } },
       { label: { en: 'Keep the old ways', es: 'Mantener las costumbres' }, fx: { happy: -2 } },
     ] },
-  { id: 'horatii', age: [1, 1], once: true, minPop: 30, date: { en: 'c. 670 BC', es: 'c. 670 a. C.' },
+  { id: 'horatii', y: -670, age: [1, 1], once: true, minPop: 30, date: { en: 'c. 670 BC', es: 'c. 670 a. C.' },
     title: { en: 'The Horatii and the Curiatii', es: 'Los Horacios y los Curiacios' },
     text: { en: 'Rome and Alba Longa will settle their war by a duel of triplets: three Horatii against three Curiatii.',
             es: 'Roma y Alba Longa resolverán su guerra con un duelo de trillizos: tres Horacios contra tres Curiacios.' },
@@ -130,7 +130,7 @@ export const EVENTS = [
       { label: { en: 'Trust the Horatii (Alba is absorbed)', es: 'Confiar en los Horacios (Alba es absorbida)' }, triumph: true, fx: { pop: 12, happy: 6, food: -20 } },
       { label: { en: 'Pay Alba to keep the peace', es: 'Pagar a Alba por la paz' }, fx: { gold: -30 } },
     ] },
-  { id: 'sibyl', age: [1, 2], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
+  { id: 'sibyl', y: -520, age: [1, 2], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
     title: { en: 'The Sibylline Books', es: 'Los Libros Sibilinos' },
     text: { en: 'An old woman offers Tarquin nine books of prophecy for a vast price. Refused, she burns three and asks the same for six.',
             es: 'Una anciana ofrece a Tarquinio nueve libros de profecías por un precio enorme. Rechazada, quema tres y pide lo mismo por seis.' },
@@ -141,7 +141,7 @@ export const EVENTS = [
         lasting: { en: 'for good: kinder auspices', es: 'para siempre: auspicios más propicios' } },
       { label: { en: 'Send her away', es: 'Despedirla' }, fx: { happy: -6 } },
     ] },
-  { id: 'census', age: [1, 2], once: true, minPop: 50, date: { en: 'c. 566 BC', es: 'c. 566 a. C.' },
+  { id: 'census', y: -566, age: [1, 2], once: true, minPop: 50, date: { en: 'c. 566 BC', es: 'c. 566 a. C.' },
     title: { en: 'The Census of Servius Tullius', es: 'El censo de Servio Tulio' },
     text: { en: 'King Servius counts the citizens and ranks them by wealth into classes and centuries, for war and for voting.',
             es: 'El rey Servio cuenta a los ciudadanos y los ordena por riqueza en clases y centurias, para la guerra y el voto.' },
@@ -150,7 +150,7 @@ export const EVENTS = [
         lasting: { en: 'for good: gold +5%', es: 'para siempre: oro +5%' } },
       { label: { en: 'Postpone it', es: 'Aplazarlo' }, fx: {} },
     ] },
-  { id: 'stones', age: [1, 1], once: true, minPop: 30, date: { en: 'c. 660 BC (Tullus Hostilius)', es: 'c. 660 a. C. (Tulo Hostilio)' },
+  { id: 'stones', y: -660, age: [1, 1], once: true, minPop: 30, date: { en: 'c. 660 BC (Tullus Hostilius)', es: 'c. 660 a. C. (Tulo Hostilio)' },
     title: { en: 'A Rain of Stones', es: 'Una lluvia de piedras' },
     text: { en: 'Word comes from the Alban Mount: stones have fallen from the sky like hail. The pontiffs call it a portent that must be expiated.',
             es: 'Llega la noticia del monte Albano: han caído piedras del cielo como granizo. Los pontífices lo llaman un prodigio que hay que expiar.' },
@@ -158,7 +158,7 @@ export const EVENTS = [
       { label: { en: 'Hold a nine-day rite (novendiale sacrum)', es: 'Celebrar un rito de nueve días (novendiale sacrum)' }, fx: { food: -20, happy: 6 } },
       { label: { en: 'Gather the stones for building', es: 'Recoger las piedras para construir' }, portent: true, fx: { stone: 25, happy: -6 } },
     ] },
-  { id: 'ludi', age: [1, 2], minPop: 40, season: [2], date: { en: 'from c. 600 BC, every September', es: 'desde c. 600 a. C., cada septiembre' },
+  { id: 'ludi', after: -600, age: [1, 2], minPop: 40, season: [2], date: { en: 'from c. 600 BC, every September', es: 'desde c. 600 a. C., cada septiembre' },
     title: { en: 'The Roman Games', es: 'Los Juegos Romanos' },
     text: { en: 'Tarquinius Priscus marked out a racecourse in the valley of the Murcia, between the Palatine and the Aventine. The people ask for the games.',
             es: 'Tarquinio Prisco trazó una pista en el valle de la Murcia, entre el Palatino y el Aventino. El pueblo pide los juegos.' },
@@ -166,7 +166,7 @@ export const EVENTS = [
       { label: { en: 'Hold the chariot races', es: 'Celebrar las carreras de carros' }, ludi: true, fx: { food: -25, gold: -15, happy: 10 } },
       { label: { en: 'Keep the grain for winter', es: 'Guardar el grano para el invierno' }, fx: { happy: -3 } },
     ] },
-  { id: 'eagle', age: [1, 1], once: true, minPop: 35, date: { en: 'c. 616 BC', es: 'c. 616 a. C.' },
+  { id: 'eagle', y: -616, age: [1, 1], once: true, minPop: 35, date: { en: 'c. 616 BC', es: 'c. 616 a. C.' },
     title: { en: 'The Eagle and the Cap', es: 'El águila y el gorro' },
     text: { en: 'A rich Etruscan, Lucumo, comes up the road from Tarquinii with his wife Tanaquil. On the Janiculum an eagle swoops, lifts the cap from his head, and sets it back again. Tanaquil, skilled in omens, embraces him: he will rise high.',
             es: 'Un etrusco rico, Lucumón, sube por el camino desde Tarquinia con su esposa Tanaquil. En el Janículo un águila desciende, le quita el gorro de la cabeza y se lo vuelve a poner. Tanaquil, experta en presagios, lo abraza: llegará alto.' },
@@ -175,7 +175,7 @@ export const EVENTS = [
         lasting: { en: 'for good: civic buildings cost 15% less', es: 'para siempre: los edificios cívicos cuestan un 15% menos' } },
       { label: { en: 'Let him settle quietly as a citizen', es: 'Dejarlo asentarse tranquilo como ciudadano' }, fx: { pop: 3, happy: 3 } },
     ] },
-  { id: 'cocles', age: [1, 2], once: true, minPop: 55, minYear: -642, date: { en: '508 BC', es: '508 a. C.' },
+  { id: 'cocles', y: -508, age: [1, 2], once: true, minPop: 55, date: { en: '508 BC', es: '508 a. C.' },
     title: { en: 'Horatius at the Bridge', es: 'Horacio en el puente' },
     text: { en: 'Lars Porsenna\'s Etruscans storm the Janiculum and rush for the Pons Sublicius. One man, Horatius Cocles, stands at its far end.',
             es: 'Los etruscos de Lars Porsena toman el Janículo y corren hacia el Pons Sublicius. Un solo hombre, Horacio Cocles, se planta en su extremo.' },
@@ -186,6 +186,10 @@ export const EVENTS = [
     ] },
 ];
 
+// A dated deed comes in its own time (from 30 years before its date to 35 after): no Romulus under Servius, no Gauls in 485 BC.
+export function inItsTime(s, e) {
+  return (e.y === undefined || (s.year >= e.y - 30 && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after);
+}
 export function stepEvents(s, dt) {
   if (s.flags.happyMod) {
     s.flags.happyMod *= Math.pow(0.5, dt / 90);
@@ -197,8 +201,9 @@ export function stepEvents(s, dt) {
   const r = mulberryLike(s);
   const pool = EVENTS.filter(e => s.age >= e.age[0] && s.age <= e.age[1]
     && (!e.once || !s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
-    && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id && (!e.minYear || s.age > e.age[0] || s.year >= e.minYear)
-    && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4))); // festivals keep their season (see seasonOf)
+    && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id
+    && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4)) // festivals keep their season (see seasonOf)
+    && inItsTime(s, e));
   s.ev.next = 75 + r * 60;
   if (!pool.length) return;
   const e = pool[Math.floor(mulberryLike(s) * pool.length)];

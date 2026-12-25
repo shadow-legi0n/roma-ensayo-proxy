@@ -363,6 +363,17 @@ class Game {
   }
 
   // First steps: while the city is young, mark the three best free spots for the chosen building
+  // The tile under the pointer; a click on one of the gold arrows (which float above their tile) means the tile it marks.
+  pickTile(x, y) {
+    const S = this.tool && this.r.suggest;
+    if (S) for (const c of S) {
+      const r = this.r, w = r.gp(c.x, c.y), z = r.cam.z;
+      const dx = (x - ((w[0] - r.cam.x) * z + r.cv.width / 2 / r.dpr)) / z, dy = (y - ((w[1] - r.cam.y) * z + r.cv.height / 2 / r.dpr)) / z;
+      if (Math.abs(dx) < 11 && dy < 2 && dy > -36) { const h = (c.sz || 1) / 2; return { x: Math.floor(c.x - h), y: Math.floor(c.y - h) }; } // the arrow spans 36 px above its tile
+    }
+    return this.r.tileAt(x, y);
+  }
+
   suggestSpots(k) {
     const s = this.s, B = BUILDINGS[k];
     if (!s || !B || B.line || s.age > 0 || s.b.filter(b => b.k === k).length >= 3) return null;
@@ -459,7 +470,11 @@ class Game {
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
       const qb = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), sh = this.shortage(s, e);
+      const foodLeft = e.rate.food < -0.05 ? s.res.food / -e.rate.food : Infinity; // seconds until the granaries are empty
+      $('#r-food') && $('#r-food').classList.toggle('warn', foodLeft < 60);
+      if (foodLeft < 60 && s.res.food > 0 && (this.foodWarnAt === undefined || performance.now() - this.foodWarnAt > 90000)) { this.foodWarnAt = performance.now(); this.audio.play('error'); this.toast(t('foodLow', { n: Math.ceil(foodLeft) })); }
       if (hint) hint.textContent = s.res.food <= 0 ? t('starving')
+        : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
         : e.staff < 0.6 && s.pop > 12 ? t('idle')
         : sh ? t('shortOf', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : qb ? nextUp()
@@ -671,7 +686,7 @@ class Game {
       downAt = { x: e.clientX, y: e.clientY }; moved = false;
       panning = !this.tool || e.button === 1 || this.mode !== 'play';
       if (!panning && this.mode === 'play') {
-        const tile = this.r.tileAt(e.clientX, e.clientY);
+        const tile = this.pickTile(e.clientX, e.clientY);
         this.drag = { start: tile, end: tile, painted: new Set() };
         if (!BUILDINGS[this.tool]?.line) this.paint(tile);
       }
@@ -687,7 +702,7 @@ class Game {
       if (p && panning) { this.r.pan(e.clientX - p.x, e.clientY - p.y); }
       if (p) { p.x = e.clientX; p.y = e.clientY; if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) moved = true; }
       if (this.mode !== 'play') return;
-      const tile = this.r.tileAt(e.clientX, e.clientY);
+      const tile = this.pickTile(e.clientX, e.clientY);
       this.r.hover = tile;
       if (this.drag) {
         this.drag.end = tile;
@@ -919,10 +934,12 @@ class Game {
 
   toast(msg, html, ms) {
     if (!msg) return;
+    const last = $('#toasts').lastChild; // the same words again (a second click on a taken tile): one toast, held a little longer
+    if (!html && last && !last.classList.contains('gold') && last.textContent === msg) { clearTimeout(last._t); last._t = setTimeout(() => last.remove(), ms || 4200); return; }
     const el = document.createElement('div'); el.className = 'toast' + (html ? ' gold' : '');
     if (html) el.innerHTML = msg; else el.textContent = msg;
     $('#toasts').appendChild(el);
-    setTimeout(() => el.remove(), ms || (html ? 6000 : 4200));
+    el._t = setTimeout(() => el.remove(), ms || (html ? 6000 : 4200));
     const cap = innerWidth < 760 ? 2 : 4; // phones keep the map in view
     while ($('#toasts').children.length > cap) $('#toasts').firstChild.remove();
   }

@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 25 10:05 UTC), fix 3 faults, CHRONICLE, rest
+Visit 1 (WOOD, II Kingdom) · gate done, faults fixed · next: CHRONICLE, rest until visit 2 (III Republic) at hour 14 (Fri 25 13:05 UTC)
 
 ## Visit 1 works (biggest first)
 - [x] Ready-made Kingdom fills its walls (second quarter, markets, farms); no reign toast on arrival
@@ -45,7 +45,7 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
 - [x] The Regia beside Vesta (auspices again after 60 s); Vestals walk round the shrine; 4 Kingdom laurels
 - [x] Consuls of famous years (Fasti); porters carry goods home; legions march out on campaign; tap tooltips on phones
-- [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
+- [x] Gate (hour 11): events kept to their years; gold arrows click true; ready-made Kingdom leaves the temple to build, fed, food warning
 
 ## Visit 0 (done)
 Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, arrows, gate faults fixed (41d8964)

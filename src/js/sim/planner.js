@@ -163,6 +163,16 @@ export function planCity(target, seed = 753) {
     RECIPES[a](s);
     if (a < target) { topUp(s); s.res.food += 200; for (let i = 0; i < 20; i++) step(s, 0.5); topUp(s); advanceAge(s); }
   }
+  if (target === 1) { // the ready-made Kingdom still has its last work to do: Jupiter's temple on the Capitol, dedicated in 509 BC
+    const tp = s.b.find(b => b.k === 'temple'); if (tp) demolish(s, tp.x, tp.y);
+  }
+  // enough fields that the city, grown to its full housing, still eats through a winter (harvests −20%)
+  for (let i = 0; i < 30; i++) {
+    const p0 = s.pop; s.pop = economy(s).housing; const e0 = economy(s); s.pop = p0;
+    const farmFood = s.b.filter(b => b.k === 'farm').length * 1.2; // a rough share of the harvest that winter takes
+    if (e0.rate.food - 0.2 * farmFood >= 2) break;
+    if (!place(s, 'farm', 29 + (i % 3), 34 + (i >> 1), flatMeadow(s), 16) && !place(s, 'farm', 15, 33, flatMeadow(s), 18) && !place(s, 'farm', 24, 24, (x, y) => terr(s, x, y) === T.MEADOW, 24)) break;
+  }
   s.pop = economy(s).housing * 0.96;
   feed(s);
   const e = economy(s);
