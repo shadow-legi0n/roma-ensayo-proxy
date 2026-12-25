@@ -2,7 +2,7 @@
 import { TW, TH, EH, OX, OY, WORLD_W, WORLD_H, iso, tileElev, screenToTile, cornerHeights } from './iso.js';
 import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain.js';
 import { sprite, treeSprite, S, person } from './sprites.js';
-import { isFloodplain, enclosure, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
+import { isFloodplain, enclosure, isGate, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
@@ -185,7 +185,14 @@ export class Renderer {
     }
     for (const b of s.b) {
       const B = BUILDINGS[b.k];
-      if (b.k === 'road') continue;
+      if (b.k === 'road') {
+        if (isGate(s, b.x, b.y)) { // porta: walls east-west of it, or north-south
+          const ew = buildingAt(s, b.x - 1, b.y) && buildingAt(s, b.x - 1, b.y).k === 'wall' && buildingAt(s, b.x + 1, b.y) && buildingAt(s, b.x + 1, b.y).k === 'wall';
+          const e = tileElev(m, b.x, b.y, 1), p = iso(b.x, b.y, e);
+          objs.push({ d: b.x + b.y + 0.5, sp: sprite('porta', ew ? 0 : 1, 0), x: p.x, y: p.y, b, e, anim: false });
+        }
+        continue;
+      }
       const sz = B.size;
       const e = tileElev(m, b.x, b.y, sz);
       const p = iso(b.x, b.y, e);

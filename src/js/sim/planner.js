@@ -60,7 +60,7 @@ const RECIPES = [
     place(s, 'cloaca', 19, 25);
     place(s, 'forum', 19, 24);
     place(s, 'temple', H('capitoline').x - 1, H('capitoline').y - 1);
-    line(s, 'road', [[21, 24], [26, 24], [31, 22], [36, 22]]);
+    line(s, 'road', [[21, 24], [26, 24], [31, 22], [36, 22], [41, 22]]); // out through the Porta Esquilina
     line(s, 'road', [[20, 26], [21, 30], [26, 34]]);
     line(s, 'road', [[18, 23], [20, 16], [22, 10]]);
     // the Servian circuit: from the Tiber's bank north of the Capitoline round the hills to the bank below the Aventine

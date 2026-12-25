@@ -209,6 +209,25 @@ const DRAW = {
     // roads are ground decals; the sprite only adds kerb stones
   },
 
+  porta(g, sz, v) {
+    // a city gate over the road: jambs and an arched passage under a crenellated lintel
+    const col = C.tuff, t0 = 0.34, t1 = 0.66;
+    shadow(g, 1, 0.4);
+    if (v === 0) {
+      box(g, 0.0, t0, 0.16, t1, 0, 12, col); box(g, 0.84, t0, 1.0, t1, 0, 12, col);
+      box(g, 0.0, t0, 1.0, t1, 12, 7, col);
+      for (let k = 0; k < 4; k++) box(g, 0.05 + k * 0.25, t1 - 0.08, 0.17 + k * 0.25, t1, 19, 3.5, col, { edge: null });
+      const a = P(0.16, t1, 6), b = P(0.84, t1, 6);
+      g.strokeStyle = sh(col, 0.6); g.lineWidth = 1.2; g.beginPath(); g.moveTo(...P(0.16, t1, 0)); g.lineTo(...a); g.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 9, ...b); g.lineTo(...P(0.84, t1, 0)); g.stroke();
+    } else {
+      box(g, t0, 0.0, t1, 0.16, 0, 12, col); box(g, t0, 0.84, t1, 1.0, 0, 12, col);
+      box(g, t0, 0.0, t1, 1.0, 12, 7, col);
+      for (let k = 0; k < 4; k++) box(g, t1 - 0.08, 0.05 + k * 0.25, t1, 0.17 + k * 0.25, 19, 3.5, col, { edge: null });
+      const a = P(t1, 0.16, 6), b = P(t1, 0.84, 6);
+      g.strokeStyle = sh(col, 0.6); g.lineWidth = 1.2; g.beginPath(); g.moveTo(...P(t1, 0.16, 0)); g.lineTo(...a); g.quadraticCurveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 9, ...b); g.lineTo(...P(t1, 0.84, 0)); g.stroke();
+    }
+  },
+
   wall(g, sz, v, m) {
     // v = 1 marks a tower; otherwise a continuous curtain wall following the neighbours
     const col = C.tuff, h = 16, t0 = 0.36, t1 = 0.64;
