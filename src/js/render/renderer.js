@@ -534,14 +534,17 @@ export class Renderer {
         const ox = ((i * 37) % 23 - 11) * sz * 0.9, ph = tt * 9 + i * 1.7;
         const h = (24 + 14 * Math.sin(ph) + (i % 3) * 8) * (0.5 + 0.5 * k) * (0.8 + sz * 0.2);
         const x = p.x + ox, y = p.y - 8 - ((i * 13) % 7) * sz;
-        g.fillStyle = i % 2 ? 'rgba(255,200,70,0.9)' : 'rgba(240,90,30,0.85)';
-        g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x - 5 + Math.sin(ph) * 3, y - h * 0.6, x + Math.sin(ph * 1.3) * 4, y - h); g.quadraticCurveTo(x + 5, y - h * 0.5, x + 6, y); g.closePath(); g.fill();
+        const fg = g.createLinearGradient(x, y, x, y - h); // white-hot at the root, red at the tip
+        fg.addColorStop(0, i % 2 ? 'rgba(255,245,190,0.95)' : 'rgba(255,210,90,0.95)'); fg.addColorStop(0.45, 'rgba(255,150,40,0.9)'); fg.addColorStop(1, 'rgba(200,50,20,0.15)');
+        g.fillStyle = fg;
+        const tx = x + Math.sin(ph * 1.3) * 4; // a rounded tongue: full belly, licking tip
+        g.beginPath(); g.moveTo(x - 6, y); g.bezierCurveTo(x - 10, y - h * 0.35, x - 3 + Math.sin(ph) * 3, y - h * 0.7, tx, y - h); g.bezierCurveTo(x + 4 + Math.sin(ph) * 2, y - h * 0.65, x + 10, y - h * 0.3, x + 6, y); g.closePath(); g.fill();
       }
       // embers ride the heat upward, drifting on the wind and dimming as they cool
       for (let i = 0; i < 10 * sz; i++) {
         const life = (tt * 0.6 + i * 0.137 + b.id * 0.31) % 1, ox = ((i * 53) % 29 - 14) * sz;
         const x = p.x + ox + life * 22 + Math.sin(tt * 3 + i) * 3, y = p.y - 20 - life * (70 + (i % 4) * 12) * k;
-        g.fillStyle = `rgba(255,${180 - life * 120 | 0},60,${(1 - life) * 0.95 * k})`; g.fillRect(x, y, 2.8, 2.8);
+        g.fillStyle = `rgba(255,${180 - life * 120 | 0},60,${(1 - life) * 0.95 * k})`; g.beginPath(); g.arc(x, y, 1.4, 0, 7); g.fill();
       }
     }
   }
