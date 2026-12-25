@@ -34,13 +34,14 @@ Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 
 - [x] Keyboard shortcuts (1–9 tools, Tab tabs, X, L, H, +/−)
 - [x] Ahead: Tiber floods, walls vs raids, Mare Nostrum (IV), emperors/fire/plague/games (V), laurels (VI), timelapse (VII)
 - [x] Balance probe: full-game bot (tests/fullbot.mjs) + envelope test; offline test in e2e
+- [x] Servian circuit + gates, aqueduct water, emperor coins, Latin hill names, bilingual test
 - [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Backlog
-- I Founding: Romulus & Remus intro, she-wolf, flood events of Tiber
-- II Kingdom: Servian wall ring bonus, Cloaca drains marsh visibly, Tarquin's fall event
-- III Republic: aqueduct water flow drawn, Gauls sack 390 BC, decree list panel
-- IV Expansion: map polish (cartouche, province borders), naval battles, tribute ships arriving at the port
-- V Empire: emperor portraits, fire spreading drawn per tile, plague visual, games crowd sound loop
+- I Founding: Lupercal & she-wolf landmark, first-minute guidance arrows
+- II Kingdom: Cloaca drains marsh visibly, king portraits, Forum life
+- III Republic: decree list panel, Punic wars on the map, consuls
+- IV Expansion: map polish (cartouche, province borders), naval battles, port quays
+- V Empire: fire spreading drawn per tile, plague visual, games crowd sound loop
 - VI Golden: wonders spectacle (construction cinematics), late-game sinks (food/wood pile up), more laurels
 - VII Legacy: timelapse with music crescendo, captions of the annals, shareable end card

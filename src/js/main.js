@@ -10,7 +10,7 @@ import { hillAt } from './sim/map.js';
 import { Renderer } from './render/renderer.js';
 import { buildIcon } from './render/sprites.js';
 import { Audio } from './audio/audio.js';
-import { t, L, getLang, setLang, fmtYear } from './ui/i18n.js';
+import { t, L, getLang, setLang, fmtYear, PN } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
 import { WorldMap } from './ui/worldmap.js';
 import { coinSVG } from './ui/coin.js';
@@ -278,8 +278,8 @@ class Game {
     $('#age-name').textContent = L(A.name);
     const ru = rulerAt(s.year);
     const emp = s.age >= 4 ? emperorAt(s.year) : null;
-    $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${emp.n}` : ru ? ` · ${L(ru.title)} ${ru.n}` : '');
-    if (emp && this.lastEmp !== emp.n) { if (this.lastEmp) { this.toast(`<span class="wr">${coinSVG(emp.n, 30)}</span> ${t('newEmperor', { n: emp.n, tr: L(TRAITS[emp.trait].name) })}`, true); this.audio.play('age'); } this.lastEmp = emp.n; }
+    $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
+    if (emp && this.lastEmp !== emp.n) { if (this.lastEmp) { this.toast(`<span class="wr">${coinSVG(emp.n, 30)}</span> ${t('newEmperor', { n: PN(emp.n), tr: L(TRAITS[emp.trait].name) })}`, true); this.audio.play('age'); } this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
       el.querySelector('.v').textContent = Math.floor(s.res[k]);
@@ -694,8 +694,8 @@ class Game {
       const A = AGES[s.age];
       const ru = rulerAt(s.year);
       const emp = s.age >= 4 ? emperorAt(s.year) : null, tr = emp && TRAITS[emp.trait];
-      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${ru.n}</b> (${fmtYear(ru.from)} – ${fmtYear(ru.to)})` : ''}`
-        + (emp ? `<div class="coinrow">${coinSVG(emp.n, 56)}</div>${t('emperor')}: <b>${emp.n}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
+      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b> (${fmtYear(ru.from)} – ${fmtYear(ru.to)})` : ''}`
+        + (emp ? `<div class="coinrow">${coinSVG(emp.n, 56)}</div>${t('emperor')}: <b>${PN(emp.n)}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
     }
     if (!html) return;
     tip.innerHTML = html; tip.hidden = false;

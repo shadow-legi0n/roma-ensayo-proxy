@@ -96,3 +96,12 @@ export function t(path, args) {
 }
 export function L(obj) { return obj ? (obj[lang] || obj.en) : ''; }
 export function fmtYear(y) { return y < 0 ? t('yearBC', { y: -y }) : t('yearAD', { y }); }
+// Proper names of kings and emperors, as Spanish writes them
+const PN_ES = {
+  Romulus: 'Rómulo', 'Numa Pompilius': 'Numa Pompilio', 'Tullus Hostilius': 'Tulo Hostilio', 'Ancus Marcius': 'Anco Marcio',
+  'Tarquinius Priscus': 'Tarquinio Prisco', 'Servius Tullius': 'Servio Tulio', 'Tarquinius Superbus': 'Tarquinio el Soberbio',
+  Augustus: 'Augusto', Tiberius: 'Tiberio', Caligula: 'Calígula', Claudius: 'Claudio', Nero: 'Nerón', Vespasian: 'Vespasiano',
+  Titus: 'Tito', Domitian: 'Domiciano', Nerva: 'Nerva', Trajan: 'Trajano', Hadrian: 'Adriano', 'Antoninus Pius': 'Antonino Pío',
+  'Marcus Aurelius': 'Marco Aurelio', Commodus: 'Cómodo',
+};
+export function PN(n) { return lang === 'es' ? (PN_ES[n] || n) : n; }
