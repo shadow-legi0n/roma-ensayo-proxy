@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri 25 17:05 UTC), fix 3 faults, CHRONICLE, rest to 20:05
+Visit 2 (WOOD, III Republic) · doing: play-checks until the gate at 17:05 UTC (hour 18) · next: fix its 3 faults, CHRONICLE, rest to 20:05
 
 ## Visit 2 works (biggest first)
 - [x] Ready-made Republic leaves the Aqua Appia to build (not 5/6 goals met); the Senate sits within seconds; fed
