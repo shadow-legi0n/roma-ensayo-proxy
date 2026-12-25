@@ -9,6 +9,7 @@ import { makeReplay } from './sim/replay.js';
 import { hillAt } from './sim/map.js';
 import { Renderer } from './render/renderer.js';
 import { buildIcon } from './render/sprites.js';
+import { clamp } from './sim/util.js';
 import { Audio } from './audio/audio.js';
 import { t, L, getLang, setLang, fmtYear, PN } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
@@ -971,7 +972,10 @@ class Game {
       else if (ev.type === 'monument' && this.mode === 'play') { this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })}`, true); }
     }
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
-    if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); this.audio.setCrowd(this.s && this.mode === 'play' && gamesOn(this.s) ? 1 : 0); }
+    if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); const s = this.s, live = s && this.mode !== 'title';
+      const cheer = live && (gamesOn(s) || (s.flags.ludi && s.flags.ludi.until > s.t) || (s.flags.triumph && s.t - s.flags.triumph.from < 25));
+      this.audio.setCrowd(cheer ? 1 : 0);
+      this.audio.setTown(live ? Math.min(1, s.pop / 300) * clamp((this.r.cam.z - 0.4) / 1.4, 0.15, 1) * (1 - 0.7 * this.r.light().night) : 0); }
   }
 }
 

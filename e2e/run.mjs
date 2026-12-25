@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 mkdirSync('e2e/shots', { recursive: true });
 const PORT = 8092;
 const srv = await serve('dist', PORT);
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }); // so the sound code runs too
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
 const page = await ctx.newPage();
 const errors = [];
@@ -25,6 +25,7 @@ try {
   await page.click('#prologue .skip');
   await page.waitForSelector('#modal .go');
   await page.click('#modal .go');
+  if (!(await page.evaluate(() => { window.roma.audio.start(); return !!window.roma.audio.ctx; }))) await fail('no audio context');
   // build huts and farms by clicking on the map through the real UI
   await page.waitForTimeout(300);
   const place = async (tool, tiles) => {

@@ -84,7 +84,15 @@ export class Audio {
     const crowdMod = c.createGain(); crowdMod.gain.value = 0.65;
     sw.connect(swg); swg.connect(crowdMod.gain); cs.connect(cb); cb.connect(crowdMod); crowdMod.connect(this.crowdG); this.crowdG.connect(this.master);
     cs.start(); sw.start();
+    // the town: a low babble of voices, carts and hammers that grows with the city and as the eye comes closer
+    const ts = c.createBufferSource(); ts.buffer = this.noiseBuf; ts.loop = true; ts.playbackRate.value = 0.45;
+    const tb = c.createBiquadFilter(); tb.type = 'bandpass'; tb.frequency.value = 480; tb.Q.value = 1.4;
+    const tw = c.createOscillator(); tw.frequency.value = 0.31; const twg = c.createGain(); twg.gain.value = 0.3;
+    const townMod = c.createGain(); townMod.gain.value = 0.7; tw.connect(twg); twg.connect(townMod.gain);
+    this.townG = c.createGain(); this.townG.gain.value = 0;
+    ts.connect(tb); tb.connect(townMod); townMod.connect(this.townG); this.townG.connect(this.master); ts.start(); tw.start();
   }
+  setTown(v) { if (this.townG && Math.abs((this.townV || 0) - v) > 0.02) { this.townV = v; this.townG.gain.setTargetAtTime(v * 0.035, this.ctx.currentTime, 1.2); } }
   setCrowd(v) { if (this.crowdG && Math.abs((this.crowdV || 0) - v) > 0.01) { this.crowdV = v; this.crowdG.gain.setTargetAtTime(v * 0.07, this.ctx.currentTime, 0.8); } }
 
   chirp(t) {

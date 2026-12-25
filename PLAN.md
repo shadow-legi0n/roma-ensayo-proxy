@@ -34,7 +34,8 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Townsfolk stroll the roads (not only straight lines across fields)
 - [x] Play Age II as a newcomer: hint-following bot reaches II at 55 s, all III goals at 257 s, no errors (e2e/newcomer2.mjs)
 - [x] Rain of stones portent (Livy 1.31)
-- [x] Calendar drifts with time: reigns change; goals line matches the glowing card; spring ploughing
+- [x] Calendar drifts with time: reigns change; goals line matches the glowing card
+- [x] Fields follow the seasons; winter ploughing; Casa Romuli; history in hover tips
 - [x] Phones: two-finger pan with a tool in hand
 - [x] Sieges: Veii/Gauls march on the walls; held or broken (toast + Watch)
 - [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
