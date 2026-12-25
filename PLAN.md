@@ -43,6 +43,8 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Phones: two-finger pan with a tool in hand
 - [x] Sieges: Veii/Gauls march on the walls; held or broken (toast + Watch)
 - [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
+- [x] The Regia beside Vesta (auspices again after 60 s); Vestals walk round the shrine; 4 Kingdom laurels
+- [x] Consuls of famous years (Fasti); porters carry goods home; legions march out on campaign; tap tooltips on phones
 - [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 0 (done)
