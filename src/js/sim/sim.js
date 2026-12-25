@@ -5,6 +5,7 @@ import { clamp, mulberry32 } from './util.js';
 import { stepEvents } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
 import { stepWorld, worldIncome } from './world.js';
+import { stepComitia } from './comitia.js';
 import { traitOf, stepFire, fireRisk, ignite, gamesOn } from './empire.js';
 import { checkAchievements } from './achievements.js';
 
@@ -388,6 +389,7 @@ export function step(s, dt) {
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   stepEvents(s, dt);
   stepSenate(s);
+  stepComitia(s);
   stepWorld(s);
   if (Math.floor(s.t) !== Math.floor(s.t - dt)) {
     for (const id of checkAchievements(s)) push(s, 'ach', { id });

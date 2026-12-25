@@ -17,6 +17,7 @@ import { WorldMap } from './ui/worldmap.js';
 import { coinSVG } from './ui/coin.js';
 import { vaseSVG, vaseAge } from './ui/vase.js';
 import { regionById } from './sim/world.js';
+import { CONSULS, CONSUL_TRAITS, elect, consulOf } from './sim/comitia.js';
 import { ACHIEVEMENTS, achById } from './sim/achievements.js';
 import { emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
 
@@ -402,7 +403,8 @@ class Game {
     $('#age-name').textContent = L(A.name);
     const ru = rulerAt(s.year);
     const emp = s.age >= 4 ? emperorAt(s.year) : null;
-    $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
+    const co = ru && ru.n === 'SPQR' ? consulOf(s) : null; // between the famous years of the Fasti, the consul the city elected
+    $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : co ? ` · ${t('consul')} ${co.n.split(' ').slice(1).join(' ')}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
     // a different city (a demo, a load): forget the last reign and season, so nothing is announced on arrival
     if (this.trackS !== s) { this.trackS = s; this.trackT = performance.now(); }
     if (performance.now() - this.trackT < 3000) this.lastKing = this.lastEmp = this.lastSeason = undefined; // the calendar settles in the first moments
@@ -527,6 +529,7 @@ class Game {
     if (a.key === 'greatFire') return t('feed.greatFire');
     if (a.key === 'circuit') return t('feed.circuit', a.args);
     if (a.key === 'campaign') { const R = regionById(a.args.id); return R ? t(a.args.won ? 'w.won' : 'w.lost', { p: L(R.name) }) : ''; }
+    if (a.key === 'consul') return t('consulElected', { n: PN(a.args.n) });
     if (a.key === 'decree') { const d = decreeById(a.args.id); return d ? `${L(d.title)}: ${t(a.args.passed ? 'passed' : 'rejected')}` : ''; }
     if (a.key === 'event') { const e = eventById(a.args.id); return e ? `${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}` : ''; }
     return '';
@@ -633,6 +636,35 @@ class Game {
     };
     this.modal('', () => {});
     render();
+  }
+
+  // The Comitia: two candidates for the consulship, each a real Roman with a trait; the city's vote decides.
+  showComitia() {
+    const s = this.s, C = s.comitia; if (!C || !C.cand) return;
+    this.audio.play('event');
+    const bust = (i, col) => { // a profile bust in a toga, its hair and features varied by the man
+      const h = ['#3a2a1a', '#6a5a4a', '#c8c0b0', '#2a1a10'][i % 4], nose = 1 + (i % 3) * 0.6;
+      return `<svg viewBox="0 0 60 64" class="bust"><circle cx="30" cy="30" r="29" fill="${col}"/><path d="M12 64 Q14 44 30 42 Q46 44 48 64Z" fill="#f2eee2"/><path d="M14 62 Q22 48 40 46" stroke="#7a2a6a" stroke-width="3" fill="none"/>
+        <path d="M23 42 L24 34 Q18 33 19 25 Q20 14 31 13 Q41 13 41 24 L${43 + nose} 28 L41 30 Q41 37 35 39 L35 43Z" fill="#d9a37a"/><path d="M19 25 Q19 12 31 12 Q42 12 41 22 Q36 17 28 19 Q24 21 23 27Z" fill="${h}"/><circle cx="37" cy="24" r="1.2" fill="#2a1a10"/></svg>`;
+    };
+    const card = i => { const c = CONSULS[i], tr = CONSUL_TRAITS[c.trait];
+      return `<div class="cand"><div>${bust(i, i % 2 ? '#b89a6a' : '#a8865a')}</div><b>${PN(c.n)}</b><i>${L(c.epi)}</i><div class="trait"><b>${L(tr.name)}</b>: ${L(tr.desc)}</div></div>`; };
+    this.modal(`<div class="date">${t('comitiaTitle')} · ${fmtYear(s.year)}</div><h2>${t('electConsul')}</h2><p>${t('comitiaText')}</p>
+      <div class="cands">${card(C.cand[0])}${card(C.cand[1])}</div>
+      <div class="choices two"><button data-v="0">${t('voteFor', { n: PN(CONSULS[C.cand[0]].n.split(' ').pop()) })}</button><button data-v="1">${t('voteFor', { n: PN(CONSULS[C.cand[1]].n.split(' ').pop()) })}</button></div>`, card => {
+      card.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+        const c = elect(s, +b.dataset.v); if (!c) return this.closeModal();
+        const ayes = 97 + Math.floor(Math.random() * 60); // of the 193 centuries
+        card.querySelector('.choices').classList.remove('two');
+        card.querySelector('.choices').innerHTML = `<div class="centuries">${Array.from({ length: 193 }, (_, k) => `<i class="${k < ayes ? 'y' : ''}" style="animation-delay:${(k * 6)}ms"></i>`).join('')}</div>`;
+        this.audio.play('click');
+        setTimeout(() => {
+          this.audio.play('age');
+          card.querySelector('.choices').insertAdjacentHTML('beforeend', `<div class="verdict yes">${t('elected', { n: PN(c.n), a: ayes })}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`);
+          card.querySelector('.go').onclick = () => { this.closeModal(); this.updateHUD(true); };
+        }, 1300);
+      });
+    });
   }
 
   showHelp() {
@@ -885,6 +917,7 @@ class Game {
       html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b>, ${L(ru.epi)} (${ru.from === ru.to ? fmtYear(ru.from) : `${fmtYear(ru.from)} – ${fmtYear(ru.to)}`})${TRAITS[ru.trait] ? `<br><b>${L(TRAITS[ru.trait].name)}</b>: ${L(TRAITS[ru.trait].desc)}<div class="hist">${L(TRAITS[ru.trait].quote)}</div>` : ''}` : ''}`
         + `<br>${t('seasons')[seasonOf(s).i]}: ${t('seasonFx')[seasonOf(s).i]}`
         + this.keptHTML(s)
+        + ((c => c ? `<br>${t('consul')}: <b>${PN(c.n)}</b>, ${L(c.epi)}<br><b>${L(CONSUL_TRAITS[c.trait].name)}</b>: ${L(CONSUL_TRAITS[c.trait].desc)}` : '')(consulOf(s)))
         + (s.age <= 1 ? `<div class="kings">${KINGS.map(k => `<div class="${ru && ru.n === k.n ? 'now' : s.year > k.to ? 'past' : ''}"><b>${PN(k.n)}</b><span>${fmtYear(k.from)} – ${fmtYear(k.to)}</span></div>`).join('')}</div>` : '')
         + (emp ? `<div class="coinrow">${coinSVG(emp.n, 56)}</div>${t('emperor')}: <b>${PN(emp.n)}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
     }
@@ -997,6 +1030,7 @@ class Game {
       const busy = this.tool && performance.now() - (this.lastBuild || 0) < 6000; // never snatch the click of someone building
       if (!this.modalOpen && this.s.ev.pending && !busy) this.showEvent();
       if (!this.modalOpen && this.s.senate && this.s.senate.motion) this.showSenate();
+      else if (!this.modalOpen && this.s.comitia && this.s.comitia.cand) this.showComitia();
       this.drainFeed();
       this.hudT = (this.hudT || 0) + dt;
       if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }

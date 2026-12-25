@@ -1,3 +1,4 @@
+import { consulTrait } from './comitia.js';
 // Age V–VI: emperors with traits, fires the vigiles must fight, and games in the arena. Pure and DOM-free.
 import { BUILDINGS, KINGS } from './data.js';
 
@@ -48,7 +49,7 @@ export function emperorAt(year) {
 }
 export function traitOf(s) {
   if (s.age <= 1 && s.year < -509) { const k = KINGS.find(k => s.year <= k.to) || KINGS[KINGS.length - 1]; return TRAITS[k.trait] || null; }
-  if (s.age < 4) return null;
+  if (s.age < 4) return consulTrait(s); // under the Republic, the elected consul's
   const e = emperorAt(s.year);
   return e ? TRAITS[e.trait] : null;
 }

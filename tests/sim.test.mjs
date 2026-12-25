@@ -543,3 +543,21 @@ test('ready-made cities leave the age its last work, sit the Senate soon, and ea
     assert.ok(economy(s).rate.food > 0, 'age ' + a + ' starves in winter: ' + economy(s).rate.food);
   }
 });
+
+test('the Comitia: two candidates of their own time stand, the city elects one, his trait rules', async () => {
+  const C = await import('../src/js/sim/comitia.js');
+  const { traitOf } = await import('../src/js/sim/empire.js');
+  const { economy } = await import('../src/js/sim/sim.js');
+  const s = planCity(2); s.year = -460; s.flags.noEvents = false; s.ev.pending = null; s.senate.motion = null; s.senate.next = 1e9;
+  const st = C.comitiaState(s); st.next = s.t;
+  C.stepComitia(s);
+  assert.equal(st.cand.length, 2);
+  for (const i of st.cand) assert.ok(Math.abs(C.CONSULS[i].y - -460) <= 60, C.CONSULS[i].n + ' is of his time');
+  const g0 = economy(s).rate.gold;
+  const ci = st.cand.find(i => C.CONSULS[i].trait === 'c_plough') ?? st.cand[0];
+  const who = C.elect(s, st.cand.indexOf(ci));
+  assert.equal(C.consulOf(s), who); assert.equal(traitOf(s), C.CONSUL_TRAITS[who.trait]);
+  assert.ok(st.next > s.t && !st.cand);
+  if (who.trait === 'c_plough') assert.ok(economy(s).rate.gold < g0, 'the farmer costs gold');
+  s.age = 4; assert.equal(C.consulOf(s), null, 'no consul rules the Empire');
+});

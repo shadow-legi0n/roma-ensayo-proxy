@@ -23,7 +23,7 @@ Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri
 
 ## Visit 2 works (biggest first)
 - [x] Ready-made Republic leaves the Aqua Appia to build (not 5/6 goals met); the Senate sits within seconds; fed
-- [ ] Elections in the Comitia: choose the year's consul from two candidates with traits (a real tradeoff); crowd in the Forum
+- [x] Elections in the Comitia: choose the year's consul from two candidates with traits (a real tradeoff); crowd in the Forum
 - [ ] Senators in togas walk to the Curia when the Senate convenes; decrees come in their own time
 - [ ] Republic events from history: Secession of the Plebs (494), Cincinnatus (458), Caudine Forks (321), Pyrrhus (280)
 - [ ] Aqueduct water: glints flowing along the channel, a fountain where it ends, water-carriers

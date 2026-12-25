@@ -636,6 +636,29 @@ export class Renderer {
       g.restore();
     }
   }
+  // Election day: the citizens crowd the Forum, togas and tunics, arms raised for their man, until the result is known.
+  drawComitia(g, tt) {
+    const s = this.s, C = s.comitia;
+    if (!C || !(C.cand || s.t - C.at < 15)) return;
+    const f = s.b.find(b => b.k === 'forum'); if (!f) return;
+    const hid = this.occluder(), cx = f.x + 1, cy = f.y + 1, fade = C.cand ? 1 : clamp((15 - (s.t - C.at)) / 4, 0, 1);
+    const cols = ['#f2eee2', '#f2eee2', '#c0703a', '#4a6a8a', '#8a3a2a', '#e8dcc0', '#6a7a3a'];
+    g.save(); g.globalAlpha = fade;
+    const pts = [];
+    for (let k = 0; k < 34; k++) { const a = k * 2.399, r = 1.25 + (k % 5) * 0.22; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.9, k]); }
+    pts.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1])); // far to near
+    for (const [x, y, k] of pts) {
+      if (hid(x, y)) continue;
+      const p = this.gp(x, y), dir = (x - cx) - (y - cy) > 0 ? -1 : 1, cheer = !C.cand && (k % 3 === 0), bob = cheer ? Math.abs(Math.sin(tt * 7 + k)) * 1.5 : Math.abs(Math.sin(tt * 2 + k)) * 0.3;
+      g.save(); g.translate(p[0], p[1] - bob); g.scale(1.25 * dir, 1.25);
+      g.fillStyle = 'rgba(40,30,15,0.22)'; g.beginPath(); g.ellipse(0.4, bob, 2, 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = cols[k % cols.length]; g.fillRect(-1.4, -5, 2.8, 5);
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0, -6.1, 1.15, 0, 7); g.fill();
+      if (cheer || (C.cand && k % 7 === 0)) { g.strokeStyle = '#d9a37a'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(0.8, -4.4); g.lineTo(1.8, -8.6); g.stroke(); } // an arm raised
+      g.restore();
+    }
+    g.restore();
+  }
   // Two Vestals in white, veiled, walk slowly round each shrine of Vesta; at night one keeps watch by the door, for the fire must not go out.
   drawVestals(g, tt, n) {
     const s = this.s, hid = this.occluder(); let c = 0;
@@ -853,6 +876,7 @@ export class Renderer {
     this.drawTriumph(g, dt, tt);
     if (n < 0.5) this.drawLictors(g, dt, tt);
     this.drawVestals(g, tt, n);
+    this.drawComitia(g, tt);
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
     this.drawLudi(g, dt, tt);
