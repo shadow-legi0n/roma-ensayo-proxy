@@ -15,6 +15,38 @@ const C = {
 
 const cache = new Map();
 
+// The Temple of Jupiter Optimus Maximus as the Tarquins built it (dedicated 509 BC): Etruscan, not Greek.
+// A tall tuff podium, a deep porch of widely spaced columns at the front only, a closed cella behind,
+// a low spreading terracotta roof with painted antefixes, and Jupiter's quadriga of terracotta on the ridge.
+function etruscanTemple(g) {
+  shadow(g, 2);
+  box(g, 0.08, 0.08, 1.92, 1.92, 0, 13, C.tuff); // the high podium
+  g.strokeStyle = 'rgba(80,55,30,0.35)'; g.lineWidth = 0.8;
+  for (const h of [4, 8.5]) { const a = P(0.08, 1.92, h), b = P(1.92, 1.92, h), c = P(1.92, 0.08, h); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.stroke(); }
+  for (let i = 0; i < 5; i++) box(g, 0.82, 1.92, 1.18, 1.92 + 0.06 * (5 - i), 0, 2.6 * (i + 1), '#d2b682', { edge: null }); // one stair, at the front
+  box(g, 0.2, 0.15, 1.8, 1.05, 13, 18, '#d9b98a'); // the closed cella: three shrines, Jupiter, Juno, Minerva
+  for (const u of [0.55, 1.0, 1.45]) { const a = P(u - 0.1, 1.05, 13), b = P(u + 0.1, 1.05, 13); g.fillStyle = '#4a2e1e'; g.fillRect(a[0], a[1] - 12, b[0] - a[0], 12 - (b[1] - a[1])); }
+  // the deep porch: two rows of four stout columns, painted, with Tuscan capitals
+  const col = (u, w) => { const a = P(u, w, 13); g.fillStyle = sh('#e8d4ae', 0.95); g.fillRect(a[0] - 1.6, a[1] - 18, 3.2, 18); g.fillStyle = sh('#e8d4ae', 0.7); g.fillRect(a[0] + 0.6, a[1] - 18, 1, 18); g.fillStyle = '#7a3a22'; g.fillRect(a[0] - 2.4, a[1] - 19.5, 4.8, 1.8); };
+  for (const w of [1.35, 1.8]) for (const u of [0.25, 0.75, 1.25, 1.75]) col(u, w);
+  box(g, 0.12, 0.08, 1.88, 1.92, 31, 3, '#a8502e', { kt: 1.0 }); // the painted timber entablature
+  // terracotta revetment plaques along the front: alternating red and black
+  for (let i = 0; i < 12; i++) { const a = P(0.12 + i * 0.147, 1.92, 31.5); g.fillStyle = i % 2 ? '#2a1a12' : '#d8b070'; g.fillRect(a[0], a[1] - 2.2, 3.5, 1.6); }
+  gable(g, 0.02, 0.0, 1.98, 2.0, 34, 10, '#b8573a', 'v'); // low, wide roof with deep eaves
+  const a = P(0.02, 2.0, 34), b = P(1.98, 2.0, 34), c = P(1.0, 2.0, 44);
+  poly(g, [a, b, c], '#c9a070', sh('#c9a070', 0.6)); // the open pediment, painted
+  const q = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3 + 1]; g.fillStyle = '#a8322a'; g.beginPath(); g.arc(q[0], q[1], 2.2, 0, 7); g.fill();
+  // antefixes: little painted heads along the eave
+  for (let i = 0; i < 9; i++) { const e = P(1.98, 0.1 + i * 0.22, 34); g.fillStyle = i % 2 ? '#d8b070' : '#a8322a'; g.beginPath(); g.arc(e[0] + 1, e[1] - 1.5, 1.2, 0, 7); g.fill(); }
+  // Jupiter's quadriga on the ridge, the work of Vulca of Veii
+  const r = P(1.0, 2.0, 44);
+  g.fillStyle = '#9a4a2a';
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(r[0] - 4 + i * 1.4, r[1] - 3.5 - i * 0.2, 2.6, 1.4, -0.2, 0, 7); g.fill(); g.fillRect(r[0] - 6 + i * 1.4, r[1] - 3, 0.7, 3); g.fillRect(r[0] - 2.5 + i * 1.4, r[1] - 3, 0.7, 3); }
+  g.fillRect(r[0] + 1.5, r[1] - 9, 2.2, 6); g.beginPath(); g.arc(r[0] + 2.6, r[1] - 10, 1.3, 0, 7); g.fill();
+  // statues on the corners (acroteria)
+  for (const u of [0.02, 1.98]) { const e = P(u, 2.0, 34); g.fillStyle = '#9a4a2a'; g.fillRect(e[0] - 1, e[1] - 6, 2, 6); g.beginPath(); g.arc(e[0], e[1] - 7, 1.2, 0, 7); g.fill(); }
+}
+
 export function sprite(k, variant = 0, mask = 0) {
   const key = k + '|' + variant + '|' + mask;
   let sp = cache.get(key);
@@ -306,7 +338,8 @@ const DRAW = {
     for (let i = 0; i < 9; i++) { const q = P(0.6 + hash2(i, 3, 4) * 1.2, 0.85 + hash2(3, i, 4) * 0.9); person(g, q[0], q[1], i); }
   },
 
-  temple(g) {
+  temple(g, sz, v) {
+    if (v === 1) return etruscanTemple(g);
     shadow(g, 2);
     box(g, 0.1, 0.1, 1.9, 1.9, 0, 9, C.tuff); // podium
     // steps at front (+v)

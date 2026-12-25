@@ -100,8 +100,9 @@ export class Renderer {
   // --- layers
   refresh() {
     const s = this.s, m = mapOf(s);
-    const v = mapVersion(s);
+    const v = mapVersion(s) + ':' + (s.age >= 4 ? 'm' : 'e'); // the Capitol's temple is rebuilt in marble under the late Republic
     if (v === this.mapVer) return;
+    if (String(this.mapVer).split(':')[1] !== v.split(':')[1]) this.terrFull = true;
     const key = Object.keys(s.mods).length + ':' + s.seed;
     if (key !== this.terrKey) {
       const prevMods = this.prevMods || {};
@@ -220,7 +221,7 @@ export class Renderer {
       const e = tileElev(m, b.x, b.y, sz);
       const p = iso(b.x, b.y, e);
       const mask = LINE[b.k] ? this.mask(b) : 0;
-      const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : (b.id * 7) % 6;
+      const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : b.k === 'temple' ? (s.age >= 4 ? 0 : 1) : (b.id * 7) % 6;
       objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant, mask), x: p.x, y: p.y, b, e, anim: this.born.has(b.id) });
     }
     objs.sort((a, b) => a.d - b.d);

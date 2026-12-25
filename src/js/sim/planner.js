@@ -52,7 +52,7 @@ const RECIPES = [
     for (let i = 0; i < 3; i++) place(s, 'farm', 26 + i, 30, flatMeadow(s));
     place(s, 'woodcutter', 31, 41, nearForest(s));
     place(s, 'woodcutter', 6, 26, nearForest(s));
-    place(s, 'quarry', H('capitoline').x, H('capitoline').y);
+    place(s, 'quarry', H('capitoline').x - 1.5, H('capitoline').y + 3); // off the summit, which the Temple of Jupiter will crown
     place(s, 'quarry', H('aventine').x, H('aventine').y);
     place(s, 'shrine', 20, 25); place(s, 'well', 23, 27);
   },
