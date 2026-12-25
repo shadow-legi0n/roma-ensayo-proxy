@@ -112,6 +112,8 @@ export function worldIncome(s) {
   const out = { food: 0, wood: 0, stone: 0, gold: 0 };
   const W = s.world; if (!W) return out;
   const port = hasPort(s);
+  const army = W.legions + (W.campaign ? W.campaign.k : 0); // upkeep of the legions
+  out.gold -= 0.25 * army; out.food -= 0.3 * army;
   for (const id of W.owned) {
     const R = regionById(id); if (!R) continue;
     if (R.sea && !port) continue;

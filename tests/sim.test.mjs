@@ -245,9 +245,12 @@ test('world: legions need barracks, campaigns resolve, provinces pay tribute (ov
   assert.ok(s.world.result);
   if (s.world.result.won) assert.ok(Wd.worldIncome(s).wood > 0);
   s.world.owned.push('samnium', 'magna', 'sicilia');
-  assert.equal(Wd.worldIncome(s).food, 0.8); // Sicily's grain waits for a port
+  const noPort = Wd.worldIncome(s).food; // Sicily's grain waits for a port
   s.b.push({ id: 991, k: 'port', x: 4, y: 4 });
-  assert.ok(Math.abs(Wd.worldIncome(s).food - 2.4) < 1e-9);
+  assert.ok(Math.abs(Wd.worldIncome(s).food - noPort - 1.6) < 1e-9);
+  // legions cost upkeep
+  const before = Wd.worldIncome(s).gold; s.world.legions++;
+  assert.ok(Math.abs(before - Wd.worldIncome(s).gold - 0.25) < 1e-9);
 });
 
 test('empire: emperors by year with traits; fire spreads unless vigiles are near; games lift the mood', async () => {
@@ -304,4 +307,13 @@ test('achievements: earned once, kept in saves, quiet in ready-made cities', asy
   assert.ok(c.ach.legacy && c.ach.republic);
   assert.equal(c.feed.length, 0);
   for (const a of A.ACHIEVEMENTS) for (const l of ['en', 'es']) assert.ok(a.name[l] && a.desc[l]);
+});
+
+test('balance: a competent player reaches the Legacy with the real economy, and no later age is a formality', async () => {
+  const { playAll } = await import('./fullbot.mjs');
+  const { s, out } = playAll(60 * 60);
+  assert.equal(s.age, 6, 'bot finished: ' + JSON.stringify(out.map(o => [o.age, o.at])));
+  const total = out[out.length - 1].at;
+  assert.ok(total > 12 * 60 && total < 40 * 60, 'total ' + total);
+  for (const o of out.slice(2)) assert.ok(o.took >= 90, `age ${o.age} took only ${o.took}s`);
 });

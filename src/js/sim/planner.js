@@ -132,6 +132,7 @@ export function topUp(s) {
       for (const id of ['etruria', 'samnium', 'magna', 'sicilia']) { if ((s.stats.provinces || 0) >= q.n) break; if (!W.owned.includes(id)) { W.owned.push(id); W.won++; s.stats.provinces = W.owned.length - 1; } }
       W.legions = Math.max(W.legions, 2);
     }
+    if (q.k === 'stat' && q.s === 'games') { s.stats.games = Math.max(s.stats.games || 0, q.n); }
     if (q.k === 'wonders') {
       for (const k of ['pantheon', 'column', 'circus']) if (!count(s, k)) place(s, k, 24, 24);
     }

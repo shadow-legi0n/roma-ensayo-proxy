@@ -91,7 +91,7 @@ export function fireRisk(s) {
 }
 
 // ---- Games: bread and circuses.
-export const GAMES_COST = { gold: 120, food: 60 };
+export const GAMES_COST = { gold: 150, food: 200 };
 export const GAMES_LEN = 120;
 export function canHoldGames(s) {
   if (!s.b.some(b => b.k === 'colosseum' || b.k === 'circus')) return { ok: false, why: 'needArena' };
