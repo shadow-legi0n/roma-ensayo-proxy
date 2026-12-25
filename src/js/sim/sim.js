@@ -383,7 +383,7 @@ export function step(s, dt) {
   // Year advances with progress toward the next age.
   const A = AGES[s.age];
   const p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
-  s.yearF = Math.max(s.yearF, p * 0.97);
+  if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * 0.02); // the years run forward, a few each second, rather than leap
   if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * 0.025 / 60); // and time passes on its own, so reigns change even while the goals wait
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   stepEvents(s, dt);

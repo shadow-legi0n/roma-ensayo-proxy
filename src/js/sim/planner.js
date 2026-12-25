@@ -1,6 +1,6 @@
 // A city planner: raises a handsome city up to a target age. Used by demo cities, the Tour and tests.
 import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices, homesInWalls, demolish } from './sim.js';
-import { AGE_REQS, BUILDINGS } from './data.js';
+import { AGE_REQS, BUILDINGS, AGES } from './data.js';
 import { senateState, DECREES } from './senate.js';
 import { worldState } from './world.js';
 import { checkAchievements } from './achievements.js';
@@ -174,6 +174,10 @@ export function planCity(target, seed = 753) {
   delete s.flags.noEvents;
   s.ev.next = 90; s.ev.pending = null;
   if (s.senate) { s.senate.motion = null; s.senate.next = s.t + 60; }
+  if (s.age < AGE_REQS.length) { // a ready-made city stands at the date its works have reached (in play the years run there gradually)
+    s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97); const A = AGES[s.age];
+    s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
+  }
   return s;
 }
 
