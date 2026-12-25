@@ -851,7 +851,8 @@ class Game {
     if (html) el.innerHTML = msg; else el.textContent = msg;
     $('#toasts').appendChild(el);
     setTimeout(() => el.remove(), html ? 6000 : 4200);
-    while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
+    const cap = innerWidth < 760 ? 2 : 4; // phones keep the map in view
+    while ($('#toasts').children.length > cap) $('#toasts').firstChild.remove();
   }
 
   drainFeed() {
