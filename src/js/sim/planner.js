@@ -1,5 +1,5 @@
 // A city planner: raises a handsome city up to a target age. Used by demo cities, the Tour and tests.
-import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices, homesInWalls } from './sim.js';
+import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices, homesInWalls, demolish } from './sim.js';
 import { AGE_REQS, BUILDINGS } from './data.js';
 import { senateState, DECREES } from './senate.js';
 import { worldState } from './world.js';
@@ -57,6 +57,9 @@ const RECIPES = [
     place(s, 'shrine', 20, 25); place(s, 'well', 23, 27);
   },
   s => { // Kingdom
+    // the Palatine village is rebuilt in timber and tile; five huts are kept, as the Romans kept the Hut of Romulus
+    const huts = s.b.filter(b => b.k === 'hut');
+    for (const h of huts.slice(5)) { const { x, y } = h; demolish(s, x, y); s.t += 1; place(s, 'domus', x, y, null, 3); }
     place(s, 'cloaca', 19, 25);
     place(s, 'forum', 19, 24);
     place(s, 'temple', H('capitoline').x - 1, H('capitoline').y - 1);

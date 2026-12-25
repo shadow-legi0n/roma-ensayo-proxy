@@ -220,7 +220,7 @@ test('replay: the build log rebuilds the very same city (Legacy timelapse)', asy
   const { planCity } = await import('../src/js/sim/planner.js');
   const city = planCity(6);
   // a demolition too
-  const hut = city.b.find(b => b.k === 'hut' && b.id > 5);
+  const hut = city.b.find(b => b.k === 'domus');
   demolish(city, hut.x, hut.y);
   const r = makeReplay(city.log);
   while (!r.done()) r.advance(7);
