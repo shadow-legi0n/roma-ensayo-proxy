@@ -469,6 +469,11 @@ class Game {
       const hint = g.querySelector('.hint');
       // with the citizens counted, point at the first goal still open
       const nextUp = () => { if (p.ready) return ''; const q = p.list.find(q => !q.done && q.k !== 'pop'); if (!q) return ''; if (q.k === 'stat' && q.s === 'auspices') return t('nextAuspice');
+        if (q.k === 'stat' && q.s === 'decrees') { // the Senate sits on its own: say when, and what else to do meanwhile
+          if (!s.b.some(b => b.k === 'curia')) return t('nextGoal', { n: L(BUILDINGS.curia.name) });
+          const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
+          return t('nextDecree', { n: left }) + (other ? ' ' + t('meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
+        }
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
       const qb = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), sh = this.shortage(s, e);
