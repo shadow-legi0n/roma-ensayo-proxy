@@ -31,6 +31,7 @@ node serve.mjs dist 8080
 - Painterly isometric Seven Hills with the Tiber, its island, the Janiculum and the Forum marsh (drained by the Cloaca Maxima).
 - 30 building types across seven ages, each with Spanish/English history notes and real dates.
 - Economy: food, wood, stone, gold, housing, workers, happiness; famine and growth.
+- **First steps**: gold arrows point to the best spots for a newcomer's first buildings.
 - **Seasons**: a six-minute year; summer harvests (+15%), winter rests and rains (−20%), and the land changes colour.
 - Day and night with lit windows, smoke, walking citizens, birds, drifting cloud shadows; 60 fps via chunked scene cache.
 - Generated music per age (lyre, aulos, frame drum, drone in a modal scale), ambient river and cicadas, sound effects.
@@ -38,11 +39,12 @@ node serve.mjs dist 8080
 - **Augury** (Kingdom): take the auspices; a flight of birds from the left (+25% work) or an ill omen.
 - **Tiber floods**: riverside fields earn rich alluvial harvests but drown when the river rises.
 - **Walls matter**: close a circuit of walls (the Tiber can be one side; roads through it become gates) and the homes inside gain room and happiness; raids from Veii and the Gauls of 390 BC hit harder without walls.
-- **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs.
-- **Mare Nostrum** (Expansion): a hand-drawn map of the Mediterranean; raise legions at barracks, conquer 13 provinces in their historical order of adjacency (Etruria to Egypt), and watch tribute arrive along trade routes (overseas ones need a port).
-- **Empire**: emperors reign over their real years (Augustus the Builder, Nero the Artist, Trajan the Conqueror…) and their traits shape the economy; fires spread through crowded insulae unless vigiles are near; the Great Fire of AD 64; the Antonine Plague; hold games in the Colosseum.
+- **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs, listed in the Curia.
+- **Mare Nostrum** (Expansion): a hand-drawn map of the Mediterranean; raise legions at barracks, conquer 13 provinces in their historical order of adjacency (Etruria to Egypt), and watch tribute arrive along trade routes (overseas ones need a port); fleets of galleys sail to overseas wars.
+- **Empire**: emperors reign over their real years (Augustus the Builder, Nero the Artist, Trajan the Conqueror…) and their traits shape the economy; fires spread through crowded insulae unless vigiles are near; the Great Fire of AD 64; the Antonine Plague hangs over the homes; hold games in the Colosseum to the roar of the crowd.
 - **Laurels**: 24 achievements from *Ab Urbe Condita* to *Roma Aeterna*, remembered across your cities.
-- **Annals**: a dated chronicle of your city's deeds. **Legacy timelapse**: watch your own city rise again from its build log.
+- **Annals**: a dated chronicle of your city's deeds. **Legacy timelapse**: watch your own city rise again from its build log, captioned with its annals.
+- **Market trade**: sell a surplus or buy what is short; prices sag as the market fills. **Monuments** rise in timber scaffolding with a treadwheel crane.
 - Latin hill names on the map; each emperor's aureus drawn in SVG; water running along the aqueducts; merchant ships grow with trade.
 - Keyboard: 1–9 tools, Tab tabs, X demolish, L annals, H help, Space pause, +/− speed. Works offline (tested).
 
