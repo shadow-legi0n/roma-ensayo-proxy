@@ -235,6 +235,17 @@ export class Renderer {
       const p = iso(h.x + 0.5, h.y + 0.5, tileElev(m, h.x, h.y));
       this.smoke.push({ x: p.x, y: p.y - top, a: 0.5, r: 2, vx: 4 + Math.random() * 3 });
     }
+    if (this.s.fire) {
+      const m = mapOf(this.s);
+      for (const id of Object.keys(this.s.fire)) {
+        const b = this.s.b.find(b => b.id === +id); if (!b) continue;
+        const sz = BUILDINGS[b.k].size;
+        if (Math.random() < dt * 14) {
+          const p = iso(b.x + sz / 2 + (Math.random() - 0.5) * sz * 0.6, b.y + sz / 2 + (Math.random() - 0.5) * sz * 0.6, tileElev(m, b.x, b.y));
+          this.smoke.push({ x: p.x, y: p.y - 30 - Math.random() * 15, a: 0.75, r: 4 + Math.random() * 3, vx: 8 + Math.random() * 6, dark: true });
+        }
+      }
+    }
     for (const q of this.smoke) { q.y -= (q.col ? 4 : 9) * dt; q.x += q.vx * dt; q.r += 3 * dt; q.a -= (q.col ? 0.6 : 0.12) * dt; if (q.col) q.vx *= 0.95; }
     this.smoke = this.smoke.filter(q => q.a > 0);
     void night;
@@ -287,7 +298,9 @@ export class Renderer {
     this.drawBirths(g, now);
     this.drawFloaters(g, dt, view);
     // smoke
-    for (const q of this.smoke) { g.fillStyle = `rgba(${q.col || '220,215,205'},${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
+    for (const q of this.smoke) { g.fillStyle = `rgba(${q.col || (q.dark ? '60,52,48' : '220,215,205')},${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
+    this.drawFire(g, tt);
+    this.drawGames(g, tt);
     // ghost / selection
     this.drawFlood(g, tt);
     this.drawOverlay(g);
@@ -362,6 +375,50 @@ export class Renderer {
       g.stroke();
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  drawFire(g, tt) {
+    const F = this.s.fire; if (!F) return;
+    const m = mapOf(this.s);
+    for (const id of Object.keys(F)) {
+      const b = this.s.b.find(b => b.id === +id); if (!b) continue;
+      const sz = BUILDINGS[b.k].size, p = iso(b.x + sz / 2, b.y + sz / 2, tileElev(m, b.x, b.y));
+      const k = Math.min(1, F[id] / 2.5);
+      // glow
+      const gl = g.createRadialGradient(p.x, p.y - 16, 0, p.x, p.y - 16, 46 * sz);
+      gl.addColorStop(0, `rgba(255,150,40,${0.45 * k})`); gl.addColorStop(1, 'rgba(255,90,20,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y - 16, 46 * sz, 0, 7); g.fill();
+      // tongues of flame
+      for (let i = 0; i < 6 * sz; i++) {
+        const ox = ((i * 37) % 23 - 11) * sz * 0.9, ph = tt * 9 + i * 1.7;
+        const h = (24 + 14 * Math.sin(ph) + (i % 3) * 8) * (0.5 + 0.5 * k) * (0.8 + sz * 0.2);
+        const x = p.x + ox, y = p.y - 8 - ((i * 13) % 7) * sz;
+        g.fillStyle = i % 2 ? 'rgba(255,200,70,0.9)' : 'rgba(240,90,30,0.85)';
+        g.beginPath(); g.moveTo(x - 6, y); g.quadraticCurveTo(x - 5 + Math.sin(ph) * 3, y - h * 0.6, x + Math.sin(ph * 1.3) * 4, y - h); g.quadraticCurveTo(x + 5, y - h * 0.5, x + 6, y); g.closePath(); g.fill();
+      }
+    }
+  }
+  drawGames(g, tt) {
+    const G = this.s.flags && this.s.flags.games; if (!G || G.until <= this.s.t) return;
+    const m = mapOf(this.s);
+    for (const b of this.s.b) {
+      if (b.k !== 'colosseum' && b.k !== 'circus') continue;
+      const sz = BUILDINGS[b.k].size, p = iso(b.x + sz / 2, b.y + sz / 2, tileElev(m, b.x, b.y));
+      // banners on poles and petals in the air
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * Math.PI * 2, x = p.x + Math.cos(a) * 52, y = p.y - 40 + Math.sin(a) * 24;
+        g.strokeStyle = '#5b3a1a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 18); g.stroke();
+        g.fillStyle = i % 2 ? '#a8322a' : '#e8b85a';
+        const w = Math.sin(tt * 5 + i) * 3;
+        g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 10, y - 15 + w); g.lineTo(x, y - 11); g.closePath(); g.fill();
+      }
+      for (let i = 0; i < 24; i++) {
+        const f = ((tt * 0.35 + i * 0.137) % 1);
+        const x = p.x + Math.sin(i * 7.3 + tt) * 50, y = p.y - 90 + f * 70;
+        g.fillStyle = ['#e85a4a', '#f0d080', '#ffffff', '#c04070'][i % 4];
+        g.globalAlpha = 1 - f; g.fillRect(x, y, 2.5, 2.5); g.globalAlpha = 1;
+      }
+    }
   }
 
   drawFlood(g, tt) {

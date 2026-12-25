@@ -1,5 +1,6 @@
 // The world beyond the walls (Age IV Expansion): provinces, legions, campaigns and trade routes.
 // Pure and DOM-free. Coordinates are longitude/latitude, projected by the renderer.
+import { traitOf } from './empire.js';
 
 export const REGIONS = [
   { id: 'latium', lon: 12.6, lat: 41.9, str: 0, date: -753, sea: false, yield: {},
@@ -81,7 +82,8 @@ export function canAttack(s, id) {
 }
 export function odds(s, id, k) {
   const R = regionById(id); const power = 2 * k + (worldState(s).won * 0.25);
-  return Math.max(0.1, Math.min(0.95, power / (power + R.str)));
+  const tr = traitOf(s);
+  return Math.max(0.1, Math.min(0.95, power / (power + R.str) + ((tr && tr.odds) || 0)));
 }
 export function attack(s, id, k) {
   const c = canAttack(s, id); if (!c.ok) return c;

@@ -199,6 +199,6 @@ export const KINGS = [
 export function rulerAt(year) {
   if (year < -509) { const k = KINGS.find(k => year <= k.to) || KINGS[KINGS.length - 1]; return { title: { en: 'King', es: 'Rey' }, n: k.n, from: k.from, to: k.to }; }
   if (year < -27) return { title: { en: 'Consuls', es: 'Cónsules' }, n: 'SPQR' };
-  return null;
+  return null; // emperors: see empire.js
 }
 export const FOOD_PER_POP = 0.045; // per second

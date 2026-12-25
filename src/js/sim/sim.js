@@ -5,6 +5,7 @@ import { clamp, mulberry32 } from './util.js';
 import { stepEvents } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
 import { stepWorld, worldIncome } from './world.js';
+import { traitOf, stepFire, fireRisk, ignite, gamesOn } from './empire.js';
 
 export const SAVE_VERSION = 1;
 const derived = new WeakMap();
@@ -88,6 +89,8 @@ export function costOf(s, k) {
   const c = { ...BUILDINGS[k].cost };
   const ch = decreeEffects(s).cheaper[k];
   if (ch) for (const r in c) c[r] = Math.ceil(c[r] * ch);
+  const tr = traitOf(s);
+  if (tr && tr.cost) for (const r in c) c[r] = Math.ceil(c[r] * tr.cost);
   return c;
 }
 export function canAfford(s, k) {
@@ -168,6 +171,15 @@ function drainMarsh(s, x, y) {
     if (m.terr[i] === T.MARSH && Math.hypot(xx - x, yy - y) < 7) { setTerr(s, i, T.MEADOW); n++; }
   }
   push(s, 'drained', { n });
+}
+
+// Removal without refund (fire); the replay sees it as a demolition.
+export function destroy(s, b) {
+  const d = D(s);
+  occupy(d, b, 0);
+  s.b.splice(s.b.indexOf(b), 1);
+  s.log.push([Math.round(s.t), 'd', b.k, b.x, b.y, Math.round(s.year)]);
+  d.ver++;
 }
 
 export function demolish(s, x, y) {
@@ -274,9 +286,11 @@ export function economy(s) {
   const wi = worldIncome(s); for (const r of RES) prod[r] += wi[r]; // provinces
   const dfx = decreeEffects(s), om = omenFactor(s);
   const rate = {};
-  for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om;
+  const tr = traitOf(s) || {};
+  for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1);
   rate.food -= s.pop * FOOD_PER_POP;
-  const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy - (s.res.food <= 0 ? 25 : 0), 0, 100);
+  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0);
+  const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy + fun - (s.res.food <= 0 ? 25 : 0), 0, 100);
   return { housing, jobs, workforce, staff, rate, amen, happy };
 }
 
@@ -329,6 +343,22 @@ export function step(s, dt) {
   stepEvents(s, dt);
   stepSenate(s);
   stepWorld(s);
+  // fire: a spark now and then in the crowded imperial city; AD 64 brings the Great Fire
+  if (s.age >= 4) {
+    if (s.year >= 64 && !s.flags.greatFire && s.age === 4 && !s.flags.noEvents) {
+      s.flags.greatFire = true;
+      const fuel = s.b.filter(b => b.k === 'insula' || b.k === 'domus').slice(0, 4);
+      for (const b of fuel) ignite(s, b);
+      if (fuel.length) { annal(s, 'greatFire'); push(s, 'greatFire'); }
+    } else if (rand(s) < fireRisk(s) * dt) {
+      const fuel = s.b.filter(b => ['insula', 'domus', 'hut', 'warehouse', 'market'].includes(b.k));
+      if (fuel.length && ignite(s, fuel[Math.floor(rand(s) * fuel.length)])) push(s, 'fire');
+    }
+    for (const id of stepFire(s, dt, () => rand(s))) {
+      const b = s.b.find(b => b.id === id);
+      if (b) { destroy(s, b); s.stats.burnt = (s.stats.burnt || 0) + 1; }
+    }
+  }
   return e;
 }
 

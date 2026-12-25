@@ -87,6 +87,16 @@ export const EVENTS = [
         fxFn: s => wallCount(s) >= 20 ? { pop: -3, happy: 8 } : { pop: -20, food: -40, wood: -40, happy: -6 } },
     ] },
 
+  { id: 'plague', age: [5, 6], once: true, minPop: 250, date: { en: 'AD 165–180', es: '165–180 d. C.' },
+    title: { en: 'The Antonine Plague', es: 'La peste antonina' },
+    text: { en: 'Legions returning from Parthia carry a pestilence. Galen describes fever, pustules and death; millions perish across the empire.',
+            es: 'Las legiones que vuelven de Partia traen una pestilencia. Galeno describe fiebre, pústulas y muerte; mueren millones en el imperio.' },
+    choices: [
+      { label: { en: 'Close the baths and markets (−gold, fewer deaths)', es: 'Cerrar termas y mercados (−oro, menos muertes)' }, fx: { gold: -80, pop: -30, happy: -6 },
+        fxFn: s => ({ gold: -80, pop: -Math.round(s.pop * 0.06 * plagueSoft(s)), happy: -6 }) },
+      { label: { en: 'Pray to Apollo the Healer', es: 'Rezar a Apolo Sanador' }, fx: { pop: -60, happy: 2 },
+        fxFn: s => ({ pop: -Math.round(s.pop * 0.15 * plagueSoft(s)), happy: 2 }) },
+    ] },
   { id: 'calendar', age: [1, 1], once: true, minPop: 20, date: { en: 'c. 713 BC', es: 'c. 713 a. C.' },
     title: { en: 'Numa\'s Calendar', es: 'El calendario de Numa' },
     text: { en: 'King Numa adds January and February to Romulus\'s ten-month year, so feasts and sowing fall in their right seasons.',
@@ -147,6 +157,7 @@ function mulberryLike(s) {
 
 export function eventById(id) { return EVENTS.find(e => e.id === id); }
 
+function plagueSoft(s) { return s.year >= 161 && s.year < 180 ? 0.5 : 1; } // Marcus Aurelius, the philosopher
 export function wallCount(s) { return s.b.reduce((n, b) => n + (b.k === 'wall'), 0); }
 export function choiceFx(s, c) { return c.fxFn ? c.fxFn(s) : c.fx; }
 

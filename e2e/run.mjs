@@ -53,6 +53,7 @@ try {
       else if (await page.$('#modal .go')) await page.click('#modal .go');
       await page.waitForTimeout(150);
     }
+    if (age === 5 && await page.$('#games:not([disabled])')) { await page.click('#games'); step('games held in the arena'); }
     if (age === 4) {
       // Expansion: open Mare Nostrum, raise a legion, march on Etruria
       await page.click('#b-world');

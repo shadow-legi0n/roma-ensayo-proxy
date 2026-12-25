@@ -165,7 +165,16 @@ export class Audio {
     else if (name === 'age') { this.cornu(t, [48, 55, 60, 64, 67, 72], 0.28); this.drum(t, 0.5); this.drum(t + 0.56, 0.5); }
     else if (name === 'omenGood') { for (let i = 0; i < 6; i++) this.cry(t + 0.3 + i * 0.28); this.cornu(t + 2.2, [55, 59, 62, 67], 0.22); }
     else if (name === 'omenBad') { for (let i = 0; i < 3; i++) this.cry(t + 0.3 + i * 0.5); this.drone(t + 1.5, 38, 2.5); }
+    else if (name === 'games') { this.cornu(t, [60, 64, 67, 72, 67, 72], 0.2); this.crowd(t + 0.4, 3.5); }
     else if (name === 'coin') { this.bell(t, 2093, 0.04); this.bell(t + 0.07, 2637, 0.04); }
+  }
+  crowd(t, len) { // a roaring crowd: band-passed noise swelling and fading
+    const c = this.ctx, n = c.createBufferSource(), b = c.createBuffer(1, c.sampleRate * len, c.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = b;
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.7;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.8); g.gain.linearRampToValueAtTime(0.08, t + len * 0.6); g.gain.linearRampToValueAtTime(0, t + len);
+    n.connect(bp); bp.connect(g); g.connect(this.sfx); n.start(t); n.stop(t + len);
   }
   cry(t) { // a vulture's harsh call
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter();

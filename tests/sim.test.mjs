@@ -249,3 +249,41 @@ test('world: legions need barracks, campaigns resolve, provinces pay tribute (ov
   s.b.push({ id: 991, k: 'port', x: 4, y: 4 });
   assert.ok(Math.abs(Wd.worldIncome(s).food - 2.4) < 1e-9);
 });
+
+test('empire: emperors by year with traits; fire spreads unless vigiles are near; games lift the mood', async () => {
+  const E = await import('../src/js/sim/empire.js');
+  const { costOf, economy } = await import('../src/js/sim/sim.js');
+  assert.equal(E.emperorAt(-20).n, 'Augustus');
+  assert.equal(E.emperorAt(64).n, 'Nero');
+  assert.equal(E.emperorAt(110).n, 'Trajan');
+  assert.equal(E.emperorAt(-100), null);
+  const s = newGame();
+  const base = costOf(s, 'insula').wood;
+  s.age = 4; s.year = 0; // Augustus, the builder
+  assert.equal(costOf(s, 'insula').wood, Math.ceil(base * 0.85));
+  // a row of insulae, no vigiles: the fire spreads and destroys
+  s.flags.noEvents = true;
+  const row = [];
+  for (let i = 0; i < 6; i++) { const b = { id: 500 + i, k: 'insula', x: 5 + i, y: 5 }; s.b.push(b); row.push(b); }
+  let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  E.ignite(s, row[0]);
+  let gone = [];
+  for (let i = 0; i < 200; i++) gone = gone.concat(E.stepFire(s, 0.25, rnd));
+  assert.ok(gone.length >= 2, 'fire spread: ' + gone.length);
+  // with vigiles beside it, the fire is put out
+  const s2 = newGame(); s2.age = 4;
+  const h = { id: 600, k: 'insula', x: 5, y: 5 }; s2.b.push(h, { id: 601, k: 'vigiles', x: 7, y: 5 });
+  E.ignite(s2, h);
+  let g2 = []; for (let i = 0; i < 80; i++) g2 = g2.concat(E.stepFire(s2, 0.25, rnd));
+  assert.equal(g2.length, 0);
+  assert.equal(Object.keys(s2.fire).length, 0);
+  // games
+  s2.res.gold = 500; s2.res.food = 500;
+  assert.equal(E.canHoldGames(s2).why, 'needArena');
+  s2.b.push({ id: 602, k: 'colosseum', x: 20, y: 5 });
+  s2.pop = 400;
+  const r = E.holdGames(s2);
+  assert.ok(r.ok, JSON.stringify(r));
+  const on = economy(s2).happy; s2.flags.games = null; const off = economy(s2).happy;
+  assert.ok(on > off, `${on} > ${off}`);
+});

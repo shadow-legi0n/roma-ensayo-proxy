@@ -14,6 +14,7 @@ import { t, L, getLang, setLang, fmtYear } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
 import { WorldMap } from './ui/worldmap.js';
 import { regionById } from './sim/world.js';
+import { emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
 
 const $ = s => document.querySelector(s);
 // Storage that survives private mode and sandboxed frames.
@@ -273,7 +274,9 @@ class Game {
     $('#age-num').textContent = ROMAN[s.age];
     $('#age-name').textContent = L(A.name);
     const ru = rulerAt(s.year);
-    $('#age-year').textContent = fmtYear(s.year) + (ru && !s.flags.emperor ? ` · ${L(ru.title)} ${ru.n}` : '');
+    const emp = s.age >= 4 ? emperorAt(s.year) : null;
+    $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${emp.n}` : ru ? ` · ${L(ru.title)} ${ru.n}` : '');
+    if (emp && this.lastEmp !== emp.n) { if (this.lastEmp) { this.toast(t('newEmperor', { n: emp.n, tr: L(TRAITS[emp.trait].name) })); this.audio.play('age'); } this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
       el.querySelector('.v').textContent = Math.floor(s.res[k]);
@@ -358,6 +361,7 @@ class Game {
     if (a.key === 'first') return t('an.first', { b: L(BUILDINGS[a.args.k].name) });
     if (a.key === 'pop') return t('an.pop', { n: a.args.n });
     if (a.key === 'omen') return t(a.args.good ? 'an.omenG' : 'an.omenB');
+    if (a.key === 'greatFire') return t('feed.greatFire');
     if (a.key === 'campaign') { const R = regionById(a.args.id); return R ? t(a.args.won ? 'w.won' : 'w.lost', { p: L(R.name) }) : ''; }
     if (a.key === 'decree') { const d = decreeById(a.args.id); return d ? `${L(d.title)}: ${t(a.args.passed ? 'passed' : 'rejected')}` : ''; }
     if (a.key === 'event') { const e = eventById(a.args.id); return e ? `${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}` : ''; }
@@ -384,10 +388,14 @@ class Game {
     const c = canAuspice(s), o = s.flags.omen, active = o && o.until > s.t;
     const cost = Object.entries(auspiceCost(s)).map(([k, v]) => `${v} ${t(k)}`).join(', ');
     const status = active ? `<div class="st ${o.kind}">${t(o.kind === 'good' ? 'omenGood' : 'omenBad')} · ${Math.ceil(o.until - s.t)}s</div>` : '';
-    const key = [c.ok, c.left, active && Math.ceil(o.until - s.t), getLang()].join('|');
+    const key = [c.ok, c.left, active && Math.ceil(o.until - s.t), getLang(), canHoldGames(s).ok, canHoldGames(s).why, gamesOn(s) && Math.ceil(s.flags.games.until - s.t)].join('|');
     if (key === this.omenKey) return;
     this.omenKey = key;
-    el.innerHTML = `<button id="auspice" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t('auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`;
+    const gc = canHoldGames(s), arena = gc.why !== 'needArena', gon = gamesOn(s);
+    el.innerHTML = `<button id="auspice" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t('auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`
+      + (arena ? `<button id="games" ${gc.ok ? '' : 'disabled'} data-tip="games">${t('holdGames')} <small>${gon ? Math.ceil(s.flags.games.until - s.t) + 's' : `${GAMES_COST.gold} ${t('gold')}, ${GAMES_COST.food} ${t('food')}`}</small></button>` : '');
+    const gb = $('#games');
+    if (gb) gb.onclick = () => { if (holdGames(s).ok) { this.audio.play('games'); this.toast(t('gamesBegin')); this.omenKey = null; this.updateHUD(true); } };
     $('#auspice').onclick = () => {
       const r = takeAuspices(s);
       if (!r.ok) return;
@@ -673,12 +681,16 @@ class Game {
         html += `${t('tipProd')}: <b>+${(prod + tax).toFixed(2)}</b>${t('perSec')}` + (eat ? `<br>${t('tipEat')}: <b>−${eat.toFixed(2)}</b>${t('perSec')}` : '') + `<div class="hist">${t('tipRes.' + k)}</div>`;
       } else if (k === 'pop' && e) html += `${Math.floor(s.pop)} / ${e.housing} ${t('housing')}<br>${t('jobs')}: ${Math.round(e.workforce)} / ${e.jobs}<div class="hist">${t('tipRes.pop')}</div>`;
       else if (k === 'happy' && e) html += `${t('amen')}: +${Math.round(e.amen)}<div class="hist">${t('tipRes.happy')}</div>`;
+    } else if (key === 'games') {
+      html = `<h4>${t('holdGames')}</h4>${t('gamesTip')}<div class="hist">${t('gamesHist')}</div>`;
     } else if (key === 'omen') {
       html = `<h4>${t('auspices')}</h4>${t('omenTip')}<div class="hist">${t('omenHist')}</div>`;
     } else if (key === 'age' && s) {
       const A = AGES[s.age];
       const ru = rulerAt(s.year);
-      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${ru.n}</b> (${fmtYear(ru.from)} – ${fmtYear(ru.to)})` : ''}<div class="hist">${L(A.hist)}</div>`;
+      const emp = s.age >= 4 ? emperorAt(s.year) : null, tr = emp && TRAITS[emp.trait];
+      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${ru.n}</b> (${fmtYear(ru.from)} – ${fmtYear(ru.to)})` : ''}`
+        + (emp ? `<br>${t('emperor')}: <b>${emp.n}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
     }
     if (!html) return;
     tip.innerHTML = html; tip.hidden = false;

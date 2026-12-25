@@ -163,7 +163,7 @@ button { font-family: var(--serif); cursor: pointer; }
 #splash.gone { opacity: 0; pointer-events: none; }
 
 #omen { position: fixed; left: 12px; z-index: 4; width: 250px; }
-#auspice { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid #c9a24a88; background: var(--dark); color: var(--parch); font-size: 14px; text-align: left; }
+#auspice, #games { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid #c9a24a88; background: var(--dark); color: var(--parch); font-size: 14px; text-align: left; }
 #auspice small { float: right; opacity: 0.75; margin-top: 2px; }
 #auspice:not([disabled]):hover { border-color: #f0d080; box-shadow: 0 0 10px #f0c06066; }
 #auspice[disabled] { opacity: 0.6; cursor: default; }
@@ -224,3 +224,6 @@ button { font-family: var(--serif); cursor: pointer; }
 @media (max-width: 760px) { #world { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; } #world .wpanel { border-left: 0; border-top: 3px solid #b8943f; } }
 .goal[data-s=provinces], .goal[data-s=auspices] { cursor: pointer; }
 .goal[data-s=provinces]:hover span:nth-child(2), .goal[data-s=auspices]:hover span:nth-child(2) { text-decoration: underline; }
+#games { margin-top: 5px; }
+#auspice small, #games small { float: right; opacity: 0.75; margin-top: 2px; }
+#games[disabled] { opacity: 0.6; }
