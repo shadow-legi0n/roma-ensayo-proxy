@@ -743,7 +743,7 @@ class Game {
       panning = !this.tool || e.button === 1 || this.mode !== 'play';
       if (!panning && this.mode === 'play') {
         const tile = this.pickTile(e.clientX, e.clientY);
-        this.drag = { start: tile, end: tile, painted: new Set() };
+        this.drag = { start: tile, end: tile, painted: new Set(), at: performance.now() };
         if (!BUILDINGS[this.tool]?.line) this.paint(tile);
       }
     });
@@ -1054,9 +1054,10 @@ class Game {
         while (this.acc >= 0.25 && n++ < 20) { this.econ = step(this.s, 0.25); this.acc -= 0.25; }
       } else this.econ = economy(this.s);
       const busy = this.tool && performance.now() - (this.lastBuild || 0) < 6000; // never snatch the click of someone building
+      const drawing = this.drag && performance.now() - (this.drag.at || 0) < 8000; // nor a line being drawn (a lost pointer-up cannot hold the Senate back for long)
       if (!this.modalOpen && this.s.ev.pending && !busy) this.showEvent();
-      if (!this.modalOpen && !busy && !this.drag && this.s.senate && this.s.senate.motion) this.showSenate(); // the Senate waits for the end of a stroke of building
-      else if (!this.modalOpen && !busy && !this.drag && this.s.comitia && this.s.comitia.cand) this.showComitia();
+      if (!this.modalOpen && !busy && !drawing && this.s.senate && this.s.senate.motion) this.showSenate(); // the Senate waits for the end of a stroke of building
+      else if (!this.modalOpen && !busy && !drawing && this.s.comitia && this.s.comitia.cand) this.showComitia();
       this.drainFeed();
       this.hudT = (this.hudT || 0) + dt;
       if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }
