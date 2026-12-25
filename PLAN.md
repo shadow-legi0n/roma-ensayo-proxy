@@ -33,6 +33,8 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Figures no longer show through buildings in front of them
 - [x] Townsfolk stroll the roads (not only straight lines across fields)
 - [x] Play Age II as a newcomer: hint-following bot reaches II at 55 s, all III goals at 257 s, no errors (e2e/newcomer2.mjs)
+- [x] Rain of stones portent (Livy 1.31)
+- [x] Phones: two-finger pan with a tool in hand
 - [x] Sieges: Veii/Gauls march on the walls; held or broken (toast + Watch)
 - [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
 - [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
@@ -42,7 +44,7 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 
 ## Backlog
 - I Founding: hut interiors at night, a cart on the road to the quarry
-- II Kingdom: Circus Maximus with chariot races, Etruscan temple roofs, triumph of a king
+- II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), Cloaca draining the Forum visibly, the Regia and Vestals' house, kings' choices with lasting cost (BRICK)
 - III Republic: Punic wars on the map, consuls named each year
 - IV Expansion: legion banners in the city, siege engines
 - V Empire: emperor busts in the Forum, scorched ruins after fire
