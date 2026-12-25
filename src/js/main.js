@@ -78,7 +78,7 @@ class Game {
 
   // ---------------------------------------------------------------- title
   showTitle(sub) {
-    this.mode = 'title'; this.r.replay = false; this.tool = null;
+    this.mode = 'title'; this.r.replay = false; this.tool = null; this.r.suggest = null; this.r.suggestLine = null; this.r.ghost = null;
     $('#ui').hidden = true; $('#tour').hidden = true; $('#info').hidden = true;
     if (!this.titleCity) this.titleCity = planCity(5);
     this.s = this.titleCity; this.r.setState(this.s); this.r.autoDay = true;
@@ -135,7 +135,7 @@ class Game {
     if (this.s.senate && !this.s.senate.motion) this.s.senate.next = Math.max(this.s.senate.next, this.s.t + 20);
     if (!this.s.ev.pending) this.s.ev.next = Math.max(this.s.ev.next, 40);
     this.r.setState(this.s);
-    this.mode = 'play'; this.r.replay = false;
+    this.mode = 'play'; this.r.replay = false; this.r.suggestLine = null;
     $('#title').hidden = true; $('#tour').hidden = true; $('#ui').hidden = false;
     this.r.centerOn(21, 27, 1.15);
     if (this.s.age > 0) { this.r.fitAll(); this.r.cam.z *= innerWidth < 760 ? 2.4 : 1.5; this.r.centerOn(23, 25); }
