@@ -11,7 +11,7 @@ export const EVENTS = [
       { label: { en: 'Pay tribute in grain', es: 'Pagar tributo en grano' }, fx: { food: -40 } },
       { label: { en: 'Fight at the Capitoline', es: 'Luchar en el Capitolio' }, fx: { pop: -4, wood: 15, happy: 8 } },
     ] },
-  { id: 'lupercalia', age: [0, 3], minPop: 10, date: { en: '15 February', es: '15 de febrero' },
+  { id: 'lupercalia', age: [0, 3], minPop: 10, season: [3], date: { en: '15 February', es: '15 de febrero' },
     title: { en: 'Lupercalia', es: 'Lupercales' },
     text: { en: 'At the cave where the she-wolf nursed Romulus and Remus, the Luperci run the bounds of the Palatine.',
             es: 'En la cueva donde la loba amamantó a Rómulo y Remo, los lupercos recorren los límites del Palatino.' },
@@ -27,13 +27,21 @@ export const EVENTS = [
       { label: { en: 'Raise dykes and save the granaries (−wood)', es: 'Levantar diques y salvar los graneros (−madera)' }, fx: { wood: -20, food: -10, flood: 25 } },
       { label: { en: 'Let the waters pass', es: 'Dejar pasar las aguas' }, fx: { food: -45, happy: -4, flood: 45 } },
     ] },
-  { id: 'harvest', age: [0, 6], minPop: 8, date: { en: 'Consualia, 21 August', es: 'Consualia, 21 de agosto' },
+  { id: 'harvest', age: [0, 6], minPop: 8, season: [1, 2], date: { en: 'Consualia, 21 August', es: 'Consualia, 21 de agosto' },
     title: { en: 'A bountiful harvest', es: 'Una cosecha abundante' },
     text: { en: 'Consus, god of the stored grain, has blessed the fields.',
             es: 'Conso, dios del grano almacenado, ha bendecido los campos.' },
     choices: [
       { label: { en: 'Store it all', es: 'Guardarlo todo' }, fx: { food: 50 } },
       { label: { en: 'Trade the surplus for timber', es: 'Cambiar el excedente por madera' }, fx: { food: 15, wood: 30 } },
+    ] },
+  { id: 'robigalia', age: [0, 4], minPop: 10, season: [0], need: 'farm', date: { en: 'Robigalia, 25 April', es: 'Robigalia, 25 de abril' },
+    title: { en: 'Robigalia', es: 'Robigalia' },
+    text: { en: 'Rust creeps over the young wheat. At the fifth milestone of the Via Claudia the flamen of Quirinus may offer a red dog to Robigus, that he spare the crop.',
+            es: 'La roya avanza sobre el trigo joven. En el quinto miliario de la Vía Claudia el flamen de Quirino puede ofrecer un perro rojo a Robigo para que perdone la cosecha.' },
+    choices: [
+      { label: { en: 'Make the offering (−10 food)', es: 'Hacer la ofrenda (−10 comida)' }, fx: { food: -10, happy: 3 } },
+      { label: { en: 'Trust to the weather (the rust takes its share)', es: 'Confiar en el tiempo (la roya se lleva su parte)' }, fx: { food: -35, happy: -2 } },
     ] },
   { id: 'vestal', age: [0, 1], once: true, minPop: 20, need: 'shrine', date: { en: 'c. 715 BC', es: 'c. 715 a. C.' },
     title: { en: 'Numa and the Vestals', es: 'Numa y las vestales' },
@@ -143,7 +151,8 @@ export function stepEvents(s, dt) {
   const r = mulberryLike(s);
   const pool = EVENTS.filter(e => s.age >= e.age[0] && s.age <= e.age[1]
     && (!e.once || !s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
-    && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id);
+    && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id
+    && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4))); // festivals keep their season (see seasonOf)
   s.ev.next = 75 + r * 60;
   if (!pool.length) return;
   const e = pool[Math.floor(mulberryLike(s) * pool.length)];
