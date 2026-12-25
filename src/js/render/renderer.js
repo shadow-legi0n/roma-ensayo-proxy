@@ -1088,6 +1088,14 @@ export class Renderer {
         }
       }
     }
+    if (gh && gh.label && gh.tiles.length > 1) { // a dragged line tells its length and price at its end
+      const t = gh.tiles[gh.tiles.length - 1], p = this.gp(t.x + 0.5, t.y + 0.5), z = 1 / this.cam.z;
+      g.save(); g.translate(p[0], p[1] - 26 * z); g.scale(z, z);
+      g.font = '600 13px Georgia, serif'; const w = g.measureText(gh.label).width + 16;
+      g.fillStyle = gh.poor ? 'rgba(120,30,20,0.92)' : 'rgba(40,26,14,0.9)'; g.beginPath(); g.roundRect(-w / 2, -12, w, 22, 6); g.fill();
+      g.fillStyle = '#f5e6c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(gh.label, 0, 0);
+      g.restore();
+    }
     if (this.selected) {
       const b = this.selected, sz = BUILDINGS[b.k].size;
       diamond(b.x, b.y, sz, 'rgba(255,230,150,0.18)', 'rgba(255,240,190,0.95)');

@@ -747,7 +747,9 @@ class Game {
         for (const o of [a, b]) if (o) m |= o.x > c.x ? 1 : o.y > c.y ? 2 : o.x < c.x ? 4 : 8;
         c.mask = m || 5;
       }
-      this.r.ghost = { k: this.tool, tiles };
+      const n = tiles.filter(t => t.ok).length, cost = Object.entries(B.cost).map(([r, v]) => [r, v * n]);
+      const label = `${n} × ${L(B.name)} · ` + cost.map(([r, v]) => `${v} ${t(r).toLowerCase()}`).join(' · ');
+      this.r.ghost = { k: this.tool, tiles, label, poor: cost.some(([r, v]) => v > this.s.res[r]) };
     } else {
       const sz = B.size, x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
       const c = canPlace(this.s, this.tool, x, y);
