@@ -95,7 +95,7 @@ class Game {
           <button data-a="tour">${t('tour')}</button>
           <button data-a="ages">${t('demos')}</button>
         </div>
-        <div class="foot"><button data-a="lang">${t('lang')}</button><button data-a="snd">${t('sound')}: ${this.audio.on ? 'ON' : 'OFF'}</button><span>MIT · drawn & scored in code</span></div>`;
+        <div class="foot"><button data-a="lang">${t('lang')}</button><button data-a="snd">${t('sound')}: ${this.audio.on ? 'ON' : 'OFF'}</button><span>MIT · ${t('madeIn')}</span></div>`;
       el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
         this.audio.start(); this.audio.play('click');
         const a = b.dataset.a;
