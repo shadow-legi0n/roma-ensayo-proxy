@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { newGame, build, canPlace, step, costOf, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt, takeAuspices, canAuspice, omenFactor } from '../src/js/sim/sim.js';
+import { newGame, build, canPlace, step, costOf, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt, takeAuspices, canAuspice, omenFactor, homesInWalls } from '../src/js/sim/sim.js';
 import { serialize, deserialize } from '../src/js/sim/save.js';
 import { planCity, topUp } from '../src/js/sim/planner.js';
 import { chooseEvent, EVENTS, inItsTime } from '../src/js/sim/events.js';
@@ -587,4 +587,16 @@ test('no war with Veii after Veii fell (396 BC); Torquatus in his time', () => {
   assert.ok(inItsTime({ year: -420 }, veii));
   assert.ok(!inItsTime({ year: -300 }, veii));
   assert.ok(inItsTime({ year: -340 }, tq) && !inItsTime({ year: -450 }, tq));
+});
+
+test('an aqueduct may ride over the wall and the circuit stays closed', () => {
+  const s = planCity(2);
+  const before = homesInWalls(s);
+  const w = s.b.find(b => b.k === 'wall');
+  const r = build(s, 'aqueduct', w.x, w.y);
+  assert.ok(r.ok, JSON.stringify(r));
+  assert.equal(buildingAt(s, w.x, w.y).k, 'aqueduct');
+  assert.equal(homesInWalls(s), before);
+  const t = deserialize(serialize(s));
+  assert.equal(homesInWalls(t), before);
 });

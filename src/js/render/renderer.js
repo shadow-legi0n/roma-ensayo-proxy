@@ -208,7 +208,7 @@ export class Renderer {
 
   mask(b) {
     const s = this.s;
-    const same = (x, y) => { const o = buildingAt(s, x, y); return o && (o.k === b.k || (b.k === 'road' && (o.k === 'forum' || o.k === 'arch')) || (b.k === 'wall' && o.k === 'arch')); };
+    const same = (x, y) => { const o = buildingAt(s, x, y); return o && (o.k === b.k || (b.k === 'road' && (o.k === 'forum' || o.k === 'arch')) || (b.k === 'wall' && (o.k === 'arch' || (o.k === 'aqueduct' && o.w)))); }; // the wall runs up to an aqueduct that rides over it
     return (same(b.x + 1, b.y) ? 1 : 0) | (same(b.x, b.y + 1) ? 2 : 0) | (same(b.x - 1, b.y) ? 4 : 0) | (same(b.x, b.y - 1) ? 8 : 0);
   }
 

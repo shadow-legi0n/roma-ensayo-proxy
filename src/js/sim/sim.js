@@ -113,7 +113,7 @@ export function canPlace(s, k, x, y) {
     const xx = x + dx, yy = y + dy;
     if (!inBounds(xx, yy)) return { ok: false, why: 'bounds' };
     const i = idx(xx, yy);
-    if (D(s).occ[i]) return { ok: false, why: 'occupied' };
+    if (D(s).occ[i] && !(k === 'aqueduct' && (buildingAt(s, xx, yy) || {}).k === 'wall')) return { ok: false, why: 'occupied' }; // an aqueduct may ride over the wall, as at the Porta Maggiore
     const t = m.terr[i];
     if (t === T.WATER) return { ok: false, why: 'water' };
     if (t === T.MARSH && k !== 'cloaca') return { ok: false, why: 'marsh' };
@@ -146,6 +146,7 @@ export function build(s, k, x, y, opt = {}) {
   const d = D(s);
   const B = BUILDINGS[k];
   const b = { id: s.nextId++, k, x, y, at: Math.round(s.t) };
+  if (k === 'aqueduct') { const w = buildingAt(s, x, y); if (w && w.k === 'wall') { destroy(s, w); b.w = 1; } } // its arch takes the wall's place and closes the circuit
   // Clearing forest yields timber.
   for (let dy = 0; dy < B.size; dy++) for (let dx = 0; dx < B.size; dx++) {
     const i = idx(x + dx, y + dy);
@@ -239,7 +240,7 @@ export function enclosure(s) {
   if (d.encVer === d.ver && d.enc) return d.enc;
   const m = d.map, out = new Uint8Array(N * N).fill(1);
   const wall = new Uint8Array(N * N);
-  for (const b of s.b) if (b.k === 'wall') wall[idx(b.x, b.y)] = 1;
+  for (const b of s.b) if (b.k === 'wall' || (b.k === 'aqueduct' && b.w)) wall[idx(b.x, b.y)] = 1;
   // a road through the wall is a gate (porta): it closes the circuit
   const W = (x, y) => inBounds(x, y) && wall[idx(x, y)] === 1;
   for (const b of s.b) if (b.k === 'road' && ((W(b.x - 1, b.y) && W(b.x + 1, b.y)) || (W(b.x, b.y - 1) && W(b.x, b.y + 1)))) wall[idx(b.x, b.y)] = 2;
