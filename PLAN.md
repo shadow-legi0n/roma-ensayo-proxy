@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 4 (03:05 UTC), CHRONICLE, rest
+Visit 0 (WOOD, I Founding) · doing: polish from self-play · next: gate at hour 4 (03:05 UTC), fix 3 faults, CHRONICLE, rest
 
 ## Visit 0 works (biggest first)
 - [x] Painterly isometric terrain: Seven Hills, Tiber, warm light, day/night
@@ -40,9 +40,9 @@ Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 
 
 ## Backlog
 - I Founding: first-minute guidance arrows, seasons (harvest festival)
-- II Kingdom: Cloaca drains marsh visibly, king portraits, Forum life
+- II Kingdom: king medallions, Forum market days, Sabine women event art
 - III Republic: decree list panel, Punic wars on the map, consuls
-- IV Expansion: port quays with docked ships, province borders on the map
+- IV Expansion: province borders on the map, campaign reports with Latin dispatches
 - V Empire: fire spreading drawn per tile, emperor busts
 - VI Golden: camera glide to a finished wonder, more laurels, trade laurel
-- VII Legacy: shareable end card (image export), a final triumph procession
+- VII Legacy: a final triumph procession through the city

@@ -14,6 +14,7 @@ import { t, L, getLang, setLang, fmtYear, PN } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
 import { WorldMap } from './ui/worldmap.js';
 import { coinSVG } from './ui/coin.js';
+import { vaseSVG } from './ui/vase.js';
 import { regionById } from './sim/world.js';
 import { ACHIEVEMENTS, achById } from './sim/achievements.js';
 import { emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
@@ -594,7 +595,7 @@ class Game {
     const fxStr = fx => Object.entries(fx).map(([k, v]) => k === 'flood' ? t('floodFx', { n: v }) : `${v > 0 ? '+' : ''}${v} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
     const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); };
     const any = e.choices.some(can);
-    this.modal(`<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${fxStr(choiceFx(s, c))}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
+    this.modal(`${vaseSVG(e.id)}<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${fxStr(choiceFx(s, c))}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
       card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); }));
   }
 

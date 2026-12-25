@@ -270,3 +270,4 @@ button { font-family: var(--serif); cursor: pointer; }
 #info .bp.up { background: #6a8a3a33; color: #3e5a1a; }
 #info .bp.dn { background: #a8322a22; color: #8a2420; }
 #info .row b { text-align: right; }
+.vase { display: block; width: 100%; height: auto; max-height: 112px; margin: -6px 0 10px; border-radius: 8px; box-shadow: inset 0 0 0 1px #0003, 0 2px 6px #0004; }
