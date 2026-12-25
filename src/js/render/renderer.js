@@ -784,7 +784,8 @@ export class Renderer {
     for (let k = 0; k < 34; k++) { const a = k * 2.399, r = 1.25 + (k % 5) * 0.22; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.9, k]); }
     pts.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1])); // far to near
     for (const [x, y, k] of pts) {
-      if (hid(x, y)) continue;
+      const o = buildingAt(s, Math.floor(x), Math.floor(y));
+      if (hid(x, y) || (o && o.k !== 'road' && o.k !== 'forum') || (o && o.k === 'forum' && y - o.y < 0.75)) continue; // no one stands on a roof (the basilica fills the Forum's back)
       const p = this.gp(x, y), dir = (x - cx) - (y - cy) > 0 ? -1 : 1, cheer = !C.cand && (k % 3 === 0), bob = cheer ? Math.abs(Math.sin(tt * 7 + k)) * 1.5 : Math.abs(Math.sin(tt * 2 + k)) * 0.3;
       g.save(); g.translate(p[0], p[1] - bob); g.scale(1.25 * dir, 1.25);
       g.fillStyle = 'rgba(40,30,15,0.22)'; g.beginPath(); g.ellipse(0.4, bob, 2, 0.8, 0, 0, 7); g.fill();
