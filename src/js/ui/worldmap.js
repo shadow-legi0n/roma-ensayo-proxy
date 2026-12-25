@@ -59,6 +59,50 @@ export class WorldMap {
     this.ox = (w - MW * this.scale) / 2; this.oy = Math.max(0, (h - MH * this.scale) / 2);
     this.cv.width = w * dpr; this.cv.height = h * dpr; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
     this.dpr = dpr;
+    this.table = null; // the writing table under the map is repainted at the new size
+  }
+  // A dark walnut table with grain, under the parchment: painted once per size
+  paintTable() {
+    const c = document.createElement('canvas'); c.width = this.cv.width; c.height = this.cv.height;
+    const g = c.getContext('2d'), W = c.width, H = c.height;
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3a2414'); gr.addColorStop(0.5, '#2e1c10'); gr.addColorStop(1, '#24160c');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) {
+      const y = (i * 53.7) % H, a = 0.04 + (i % 4) * 0.015;
+      g.strokeStyle = i % 3 ? `rgba(20,10,4,${a})` : `rgba(120,80,40,${a * 0.6})`; g.lineWidth = 1 + (i % 3);
+      g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= W; x += 40) g.lineTo(x, y + Math.sin(x / 140 + i) * 4 + Math.sin(x / 37 + i * 2) * 1.5);
+      g.stroke();
+    }
+    const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.max(W, H) * 0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.45)'); g.fillStyle = v; g.fillRect(0, 0, W, H);
+    this.table = c;
+  }
+  // Title cartouche above the map, legend below, when the table leaves room for them
+  drawFrame(g, s, W) {
+    const d = this.dpr, top = this.oy, bottom = this.oy + MH * this.scale, cx = this.ox + MW * this.scale / 2;
+    g.setTransform(d, 0, 0, d, 0, 0);
+    if (top > 64) {
+      const y = top / 2, w = Math.min(460, MW * this.scale * 0.6);
+      g.fillStyle = '#e9d6a8'; g.strokeStyle = '#7a5a2a'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(cx - w / 2, y - 22); g.lineTo(cx + w / 2, y - 22); g.quadraticCurveTo(cx + w / 2 + 18, y, cx + w / 2, y + 22); g.lineTo(cx - w / 2, y + 22); g.quadraticCurveTo(cx - w / 2 - 18, y, cx - w / 2, y - 22); g.closePath(); g.fill(); g.stroke();
+      for (const sx of [-1, 1]) { g.fillStyle = '#c9a86a'; g.beginPath(); g.ellipse(cx + sx * (w / 2 + 10), y, 7, 24, 0, 0, 7); g.fill(); g.stroke(); }
+      g.fillStyle = '#5a1a12'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `600 ${Math.round(Math.min(24, w / 16))}px Georgia, serif`; g.fillText('IMPERIVM · ROMANVM', cx, y - 5);
+      g.font = `italic 13px Georgia, serif`; g.fillStyle = '#6a4a22'; g.fillText(`${fmtYear(Math.round(s.year))} · ${t('provinces')}: ${W.owned.length - 1}`, cx, y + 12);
+    }
+    if (this.g.r && innerHeight - bottom > 46 && innerWidth >= 760) {
+      const y = bottom + Math.min(34, (innerHeight - bottom) / 2);
+      const items = [['#a8322a', t('w.legRoman')], ['#f3e6c4', t('w.legFree')], ['dash', t('w.legRoute')]];
+      g.font = '13px Georgia, serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+      const ws = items.map(([, l]) => g.measureText(l).width + 34), tot = ws.reduce((a, b) => a + b, 0);
+      let x = cx - tot / 2;
+      items.forEach(([c, l], i) => {
+        if (c === 'dash') { g.strokeStyle = '#e9d6a8'; g.setLineDash([3, 3]); g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18, y); g.stroke(); g.setLineDash([]); }
+        else { g.fillStyle = c; g.strokeStyle = '#2b1a10'; g.beginPath(); g.arc(x + 8, y, 6, 0, 7); g.fill(); g.stroke(); }
+        g.fillStyle = '#e9d6a8'; g.fillText(l, x + 24, y + 1); x += ws[i];
+      });
+    }
   }
   // The parchment map is painted once into an offscreen canvas.
   bake() {
@@ -95,7 +139,7 @@ export class WorldMap {
     g.fillStyle = 'rgba(30,50,60,0.55)'; g.font = 'italic 20px Georgia, serif'; g.textAlign = 'center';
     g.fillText('MARE NOSTRUM', ...proj(18.5, 34.6));
     g.font = 'italic 13px Georgia, serif';
-    g.fillText('Oceanus Atlanticus', ...proj(-8.3, 45.5)); g.fillText('Pontus Euxinus', ...proj(34.5, 43.4));
+    g.textAlign = 'left'; g.fillText('Oceanus Atlanticus', ...proj(-9.5, 45.5)); g.textAlign = 'center'; g.fillText('Pontus Euxinus', ...proj(34.5, 43.4));
     g.fillText('Mare Tyrrhenum', ...proj(11.6, 39.9)); g.fillText('Mare Adriaticum', ...proj(15.4, 43.0));
     // border
     g.strokeStyle = '#5b4224'; g.lineWidth = 6; g.strokeRect(3, 3, MW - 6, MH - 6);
@@ -164,8 +208,11 @@ export class WorldMap {
     if (this.key() !== this.panelKey) this.panel();
     const g = this.ctx, s = this.g.s, W = worldState(s);
     g.setTransform(1, 0, 0, 1, 0, 0);
-    g.fillStyle = '#2b1a10'; g.fillRect(0, 0, this.cv.width, this.cv.height);
+    if (!this.table) this.paintTable();
+    g.drawImage(this.table, 0, 0);
+    this.drawFrame(g, s, W);
     g.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, this.ox * this.dpr, this.oy * this.dpr);
+    g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 24 * this.dpr; g.fillStyle = '#d9b98a'; g.fillRect(0, 0, MW, MH); g.shadowBlur = 0; g.shadowColor = 'transparent';
     g.drawImage(this.base, 0, 0, MW, MH);
     // provinces: owned ones wash red
     for (const R of REGIONS) {
