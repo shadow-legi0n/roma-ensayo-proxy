@@ -1061,6 +1061,19 @@ export class Renderer {
         person(g, p[0], p[1], 4); g.strokeStyle = '#d9a43a'; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + dir, p[1] - 6); g.lineTo(p[0] + dir * 7, p[1] - 10); g.stroke();
         continue;
       }
+      if ((k === 2 || k === 3) && ['zama', 'africa', 'hispania', 'sicilia', 'sardinia', 'delenda'].includes(T0.by)) { // spoils of Carthage: captured war elephants led on foot (Metellus brought a hundred to Rome in 250 BC)
+        g.save(); g.translate(p[0], p[1]); g.scale(dir * 1.5, 1.5);
+        g.fillStyle = 'rgba(40,30,10,0.3)'; g.beginPath(); g.ellipse(0, 1, 8, 2, 0, 0, 7); g.fill();
+        g.fillStyle = '#8a8580'; const sw = Math.sin(tt * 4 + k) * 0.8;
+        for (const [lx, ph] of [[-4.5, 1], [-2, -1], [2, 1], [4.5, -1]]) g.fillRect(lx - 0.9 + sw * ph * 0.3, -3, 1.9, 3.6);
+        g.beginPath(); g.ellipse(0, -5.5, 6.5, 4, 0, 0, 7); g.fill(); // body
+        g.beginPath(); g.ellipse(6, -7, 2.8, 3.2, 0, 0, 7); g.fill(); // head
+        g.fillStyle = '#76716c'; g.beginPath(); g.ellipse(4.6, -7.2, 1.6, 2.4, 0, 0, 7); g.fill(); // ear
+        g.strokeStyle = '#8a8580'; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, -6); g.quadraticCurveTo(9.6, -3, 8.6, 0); g.stroke(); // trunk
+        g.strokeStyle = '#f4ecd8'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(7.6, -5.4); g.lineTo(9.6, -4.6); g.stroke(); // tusk
+        g.fillStyle = '#6a3a7a'; g.fillRect(-3, -9.4, 5, 2.4); g.fillStyle = '#c89a30'; g.fillRect(-3, -7.4, 5, 0.6); // the purple cloth of Carthage
+        g.restore(); continue;
+      }
       if (k >= 4 && k <= 6) { person(g, p[0], p[1] + step * 0.2, 5); continue; } // the captives, heads down
       // legionaries: red cloak, round shield, spear on the shoulder
       person(g, p[0], p[1] + step * 0.2, 0);

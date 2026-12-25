@@ -19,13 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 3 (WOOD, IV Expansion) · doing: the map's rival powers and relief · next: Punic Wars events; gate at hour 25 = Sat 26 00:05 UTC
+Visit 3 (WOOD, IV Expansion) · doing: play the Expansion, fix faults, backlog · next: gate at hour 25 = Sat 26 00:05 UTC
 
 ## Visit 3 works (biggest first)
-- [ ] The map painted: relief (Alps, Apennines, Pyrenees, Atlas, Taurus), rivers, the rival powers' lands and names (Carthage, Greeks, Gauls, Seleucids, Ptolemies)
-- [ ] The Punic Wars from history: Hannibal over the Alps (218, drawn on the map), Cannae (216), Zama (202), Carthage razed (146); Marius, Spartacus, pirates
+- [x] The map painted: relief (Alps, Apennines, Pyrenees, Atlas, Taurus), rivers, the rival powers' lands and names (Carthage, Greeks, Gauls, Seleucids, Ptolemies)
+- [x] The Punic Wars from history: Hannibal over the Alps (218, drawn on the map), Cannae (216), Zama (202), Carthage razed (146); Marius, Spartacus, pirates
 - [x] Italy is Roman when the Expansion opens (264 BC); the years follow the wars (latest conquest dates the calendar); ready-made in 262 BC
-- [ ] Guidance: the globe is pointed out, conquerable provinces glow with their odds; the first war's steps told
+- [x] Guidance: the globe is pointed out, conquerable provinces glow with their odds; the first war's steps told
+- [x] Legions drill by the barracks; Columna Rostrata after the first sea war; the map is dragged on phones
 - [ ] Gate (hour 25): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 2 (done)
