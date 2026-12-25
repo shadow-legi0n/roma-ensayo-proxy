@@ -70,8 +70,13 @@ export class WorldMap {
     this.cv = this.el.querySelector('canvas');
     this.ctx = this.cv.getContext('2d');
     this.sel = null; this.k = 1; this.time = 0;
-    this.cv.addEventListener('pointerdown', e => this.click(e));
-    this.cv.addEventListener('pointermove', e => this.hover(e));
+    this.panX = 0; // on a phone the map is shown large and dragged east and west; a tap still picks a province
+    this.cv.addEventListener('pointerdown', e => { this.down = { x: e.clientX, p: this.panX, moved: false }; try { this.cv.setPointerCapture(e.pointerId); } catch (err) { /* gone */ } });
+    this.cv.addEventListener('pointermove', e => {
+      if (this.down && this.wide && e.buttons) { const dx = e.clientX - this.down.x; if (Math.abs(dx) > 6) this.down.moved = true; if (this.down.moved) { this.panX = this.down.p + dx; this.layout(true); } return; }
+      this.hover(e);
+    });
+    this.cv.addEventListener('pointerup', e => { const d = this.down; this.down = null; if (d && !d.moved) this.click(e); });
     addEventListener('resize', () => { if (this.isOpen) this.layout(); });
   }
   open() {
@@ -81,11 +86,19 @@ export class WorldMap {
     this.panel();
   }
   close() { this.el.hidden = true; this.isOpen = false; }
-  layout() {
+  layout(panOnly) {
     const dpr = Math.min(2, devicePixelRatio || 1), narrow = innerWidth < 760;
-    const w = Math.max(300, narrow ? innerWidth : innerWidth - 320), h = Math.max(200, narrow ? innerHeight * 0.45 : innerHeight);
+    const w = Math.max(300, narrow ? innerWidth : innerWidth - 320), h = Math.max(200, narrow ? innerHeight * 0.5 : innerHeight);
     this.scale = Math.min(w / MW, (h - 10) / MH);
-    this.ox = (w - MW * this.scale) / 2; this.oy = Math.max(0, (h - MH * this.scale) / 2);
+    this.wide = false;
+    if (narrow && (h - 10) / MH > this.scale * 1.3) { // a phone: fill the height, centre on Rome, drag to see the rest
+      this.scale = (h - 10) / MH; this.wide = true;
+      const rome = proj(12.5, 41.9)[0] * this.scale, min = w - MW * this.scale;
+      this.panX = Math.max(min - (w / 2 - rome), Math.min(-(w / 2 - rome), this.panX));
+      this.ox = w / 2 - rome + this.panX;
+    } else this.ox = (w - MW * this.scale) / 2;
+    this.oy = Math.max(0, (h - MH * this.scale) / 2);
+    if (panOnly) return;
     this.cv.width = w * dpr; this.cv.height = h * dpr; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
     this.dpr = dpr;
     this.table = null; // the writing table under the map is repainted at the new size
