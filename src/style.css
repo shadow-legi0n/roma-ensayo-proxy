@@ -285,3 +285,5 @@ button { font-family: var(--serif); cursor: pointer; }
 #goals.mini .goal.next { display: grid; }
 #palette.flash { animation: palflash 1.2s ease-out; }
 @keyframes palflash { 0%, 40% { box-shadow: 0 0 0 3px #f2c24a, 0 0 24px #f2c24aaa; } 100% { box-shadow: none; } }
+.toast.click { cursor: pointer; pointer-events: auto; }
+.toast.click u { color: #f0d080; text-decoration: none; margin-left: 4px; white-space: nowrap; }

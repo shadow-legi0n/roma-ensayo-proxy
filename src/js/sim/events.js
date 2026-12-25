@@ -9,7 +9,7 @@ export const EVENTS = [
     choices: [
       { label: { en: 'Unite the peoples (share the rule)', es: 'Unir los pueblos (compartir el trono)' }, fx: { pop: 8, food: -20, happy: -5 } },
       { label: { en: 'Pay tribute in grain', es: 'Pagar tributo en grano' }, fx: { food: -40 } },
-      { label: { en: 'Fight at the Capitoline', es: 'Luchar en el Capitolio' }, fx: { pop: -4, wood: 15, happy: 8 } },
+      { label: { en: 'Fight at the Capitoline', es: 'Luchar en el Capitolio' }, triumph: true, fx: { pop: -4, wood: 15, happy: 8 } },
     ] },
   { id: 'lupercalia', age: [0, 3], minPop: 10, season: [3], date: { en: '15 February', es: '15 de febrero' },
     title: { en: 'Lupercalia', es: 'Lupercales' },
@@ -72,7 +72,7 @@ export const EVENTS = [
     text: { en: 'Romulus has slain King Acron of Caenina in single combat. He may hang the armour on an oak for Jupiter Feretrius, the first temple of Rome.',
             es: 'Rómulo ha matado en combate singular al rey Acrón de Caenina. Puede colgar su armadura en un roble para Júpiter Feretrio: el primer templo de Roma.' },
     choices: [
-      { label: { en: 'Dedicate the spoils', es: 'Consagrar los despojos' }, fx: { wood: -15, happy: 10 } },
+      { label: { en: 'Dedicate the spoils', es: 'Consagrar los despojos' }, triumph: true, fx: { wood: -15, happy: 10 } },
       { label: { en: 'Melt the bronze for tools', es: 'Fundir el bronce para herramientas' }, fx: { stone: 15, happy: -3 } },
     ] },
   { id: 'veii', age: [0, 2], minPop: 25, date: { en: 'wars of 8th–5th c. BC; Veii fell 396 BC', es: 'guerras de los siglos VIII–V a. C.; Veyes cayó en el 396 a. C.' },
@@ -80,7 +80,7 @@ export const EVENTS = [
     text: { en: 'The Etruscan city of Veii, across the Tiber, raids the salt-beds at the river mouth.',
             es: 'La ciudad etrusca de Veyes, al otro lado del Tíber, asalta las salinas de la desembocadura.' },
     choices: [
-      { label: { en: 'March out', es: 'Salir a luchar' }, fx: { pop: -5, wood: 30, stone: 20 } },
+      { label: { en: 'March out', es: 'Salir a luchar' }, triumph: true, fx: { pop: -5, wood: 30, stone: 20 } },
       { label: { en: 'Buy a truce', es: 'Comprar una tregua' }, fx: { food: -30 } },
       { label: { en: 'Hold the walls (better with 10+ wall sections)', es: 'Defender las murallas (mejor con 10+ tramos)' }, fx: { food: -10, happy: -6 },
         fxFn: s => wallCount(s) >= 10 ? { happy: 4 } : { food: -10 - 2 * (10 - wallCount(s)), happy: -6 } },
@@ -126,7 +126,7 @@ export const EVENTS = [
     text: { en: 'Rome and Alba Longa will settle their war by a duel of triplets: three Horatii against three Curiatii.',
             es: 'Roma y Alba Longa resolverán su guerra con un duelo de trillizos: tres Horacios contra tres Curiacios.' },
     choices: [
-      { label: { en: 'Trust the Horatii (Alba is absorbed)', es: 'Confiar en los Horacios (Alba es absorbida)' }, fx: { pop: 12, happy: 6, food: -20 } },
+      { label: { en: 'Trust the Horatii (Alba is absorbed)', es: 'Confiar en los Horacios (Alba es absorbida)' }, triumph: true, fx: { pop: 12, happy: 6, food: -20 } },
       { label: { en: 'Pay Alba to keep the peace', es: 'Pagar a Alba por la paz' }, fx: { gold: -30 } },
     ] },
   { id: 'sibyl', age: [1, 2], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
@@ -183,6 +183,7 @@ export function chooseEvent(s, i) {
   if (!e) { s.ev.pending = null; return false; }
   const c = e.choices[i] || e.choices[0];
   applyFx(s, choiceFx(s, c));
+  if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;
   s.ev.last = e.id;

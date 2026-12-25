@@ -104,6 +104,7 @@ export function stepWorld(s) {
   else { const lost = Math.ceil(c.k / 2); W.legions += c.k - lost; W.lost += lost; }
   (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'campaign', args: { id: c.id, won } });
   W.result = { id: c.id, won, k: c.k };
+  if (won) { s.flags = s.flags || {}; s.flags.triumph = { from: s.t, by: c.id }; }
   return W.result;
 }
 

@@ -313,6 +313,75 @@ export class Renderer {
     }
   }
 
+  // A triumph: the victors march in along the roads from the outermost gate to the Temple of Jupiter:
+  // trumpeters, standards, legionaries, captives, the general in his four-horse chariot, then more troops
+  triumphPath() {
+    const s = this.s, R = this.roadSet; if (!R || R.size < 6) return null;
+    const temple = s.b.find(b => b.k === 'temple'); if (!temple) return null;
+    const tx = temple.x + 1, ty = temple.y + 1;
+    let goal = null, gd = 1e9; for (const i of R) { const d = Math.hypot(i % N - tx, ((i / N) | 0) - ty); if (d < gd) { gd = d; goal = i; } }
+    // breadth-first from the goal over the road network; start from the farthest reachable tile
+    const prev = new Map([[goal, -1]]), q = [goal]; let far = goal;
+    while (q.length) { const i = q.shift(); far = i; const x = i % N, y = (i / N) | 0;
+      for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = (y + b) * N + x + a; if (R.has(j) && !prev.has(j)) { prev.set(j, i); q.push(j); } } }
+    const path = []; for (let i = far; i !== -1; i = prev.get(i)) path.push([i % N + 0.5, ((i / N) | 0) + 0.5]);
+    path.push([tx, ty]);
+    return path.length > 4 ? path : null;
+  }
+  drawTriumph(g, dt, tt) {
+    const T0 = this.s.flags && this.s.flags.triumph;
+    if (!T0) { this.triumph = null; return; }
+    if (!this.triumph || this.triumph.from !== T0.from) {
+      const path = this.s.t - T0.from < 10 ? this.triumphPath() : null; // a victory long past (an old save) is not marched again
+      this.triumph = { from: T0.from, path, head: 0 };
+      if (path) (this.events = this.events || []).push({ type: 'triumph' });
+    }
+    const P = this.triumph.path; if (!P) return;
+    const ROW = 0.55, members = 18, len = P.length - 1;
+    this.triumph.head += dt * 0.8;
+    const head = this.triumph.head;
+    if (head - members * ROW > len + 2) { this.triumph.path = null; return; } // all have reached the Capitol
+    const at = d => { d = clamp(d, 0, len); const i = Math.min(len - 1, Math.floor(d)), f = d - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f, (P[i + 1][0] - P[i][0]) - (P[i + 1][1] - P[i][1])]; };
+    for (let k = members - 1; k >= 0; k--) {
+      const d = head - k * ROW; if (d < 0 || d > len + 0.3) continue;
+      const [x, y, sd] = at(d), p = this.gp(x, y), dir = sd >= 0 ? 1 : -1, step = Math.sin(tt * 8 + k) * 0.6;
+      if (k === 7) { // the triumphator: four white horses and a gilded chariot, the general in purple wearing laurel
+        g.save(); g.translate(p[0], p[1]); g.scale(dir * 1.4, 1.4);
+        g.fillStyle = 'rgba(40,30,10,0.3)'; g.beginPath(); g.ellipse(2, 1, 12, 2.5, 0, 0, 7); g.fill();
+        for (let h = 0; h < 4; h++) { const hx = 5 + (h % 2) * 1.5, hy = -1.5 + (h >> 1) * 1.6 - h * 0.3; g.fillStyle = h > 1 ? '#f4f0e6' : '#e4dccb';
+          g.beginPath(); g.ellipse(hx + 2, hy - 4 + step * 0.3, 3.2, 1.8, 0, 0, 7); g.fill(); g.fillRect(hx, hy - 3, 0.8, 3); g.fillRect(hx + 3.4, hy - 3, 0.8, 3);
+          g.beginPath(); g.ellipse(hx + 5.4, hy - 6, 1.2, 1.6, 0.5, 0, 7); g.fill(); }
+        g.fillStyle = '#c89a30'; g.beginPath(); g.moveTo(-6, -2); g.lineTo(1, -2); g.lineTo(1.5, -7); g.lineTo(-6, -6); g.closePath(); g.fill();
+        g.fillStyle = '#7a4a10'; g.beginPath(); g.arc(-3, -1.6, 1.8, 0, 7); g.fill();
+        g.fillStyle = '#6a2a6a'; g.fillRect(-4.5, -12, 3.4, 6); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(-2.8, -13.4, 1.6, 0, 7); g.fill();
+        g.strokeStyle = '#4a8a2a'; g.lineWidth = 0.8; g.beginPath(); g.arc(-2.8, -13.6, 1.8, Math.PI, 0); g.stroke();
+        g.restore();
+        continue;
+      }
+      if (k === 1 || k === 13) { // standards: a pole with a red banner and a bronze disc
+        person(g, p[0], p[1], 1);
+        g.strokeStyle = '#5a3a1a'; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + 2, p[1]); g.lineTo(p[0] + 2, p[1] - 16); g.stroke();
+        g.fillStyle = '#a8322a'; g.fillRect(p[0] + 2, p[1] - 15, 5 * dir, 4); g.fillStyle = '#d9a43a'; g.beginPath(); g.arc(p[0] + 2, p[1] - 17, 1.6, 0, 7); g.fill();
+        continue;
+      }
+      if (k === 0) { // trumpeters lead, horns raised
+        person(g, p[0], p[1], 4); g.strokeStyle = '#d9a43a'; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + dir, p[1] - 6); g.lineTo(p[0] + dir * 7, p[1] - 10); g.stroke();
+        continue;
+      }
+      if (k >= 4 && k <= 6) { person(g, p[0], p[1] + step * 0.2, 5); continue; } // the captives, heads down
+      // legionaries: red cloak, round shield, spear on the shoulder
+      person(g, p[0], p[1] + step * 0.2, 0);
+      g.fillStyle = '#a8322a'; g.fillRect(p[0] - 1.6, p[1] - 6, 3.2, 3.5);
+      g.fillStyle = '#c8902a'; g.beginPath(); g.arc(p[0] + dir * 1.8, p[1] - 3.5, 1.9, 0, 7); g.fill();
+      g.strokeStyle = '#6a5030'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(p[0] - dir, p[1] - 2); g.lineTo(p[0] + dir * 3, p[1] - 13); g.stroke();
+    }
+    // the crowd's petals fall around the chariot
+    const [cx, cy] = at(head - 7 * ROW), cp = this.gp(cx, cy);
+    for (let i = 0; i < 14; i++) { const f = (tt * 0.5 + i * 0.137) % 1; g.fillStyle = ['#e85a4a', '#f0d080', '#ffffff', '#c04070'][i % 4]; g.globalAlpha = 1 - f;
+      g.fillRect(cp[0] + Math.sin(i * 5.1 + tt) * 16, cp[1] - 30 + f * 26, 2, 2); }
+    g.globalAlpha = 1;
+  }
+
   stepSmoke(dt, night) {
     if (this.homes && this.homes.length && Math.random() < dt * Math.min(12, this.homes.length * 0.4)) {
       const h = this.homes[Math.floor(Math.random() * this.homes.length)];
@@ -380,6 +449,7 @@ export class Renderer {
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
     this.drawCarts(g, dt, tt, view, n);
+    this.drawTriumph(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);

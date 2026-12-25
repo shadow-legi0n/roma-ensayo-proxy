@@ -850,12 +850,12 @@ class Game {
     el.querySelectorAll('[data-tr]').forEach(btn => btn.onclick = () => { if (trade(this.s, btn.dataset.tr)) { this.audio.play('coin'); this.updateHUD(true); this.selectAt(tile); } });
   }
 
-  toast(msg, html) {
+  toast(msg, html, ms) {
     if (!msg) return;
     const el = document.createElement('div'); el.className = 'toast' + (html ? ' gold' : '');
     if (html) el.innerHTML = msg; else el.textContent = msg;
     $('#toasts').appendChild(el);
-    setTimeout(() => el.remove(), html ? 6000 : 4200);
+    setTimeout(() => el.remove(), ms || (html ? 6000 : 4200));
     const cap = innerWidth < 760 ? 2 : 4; // phones keep the map in view
     while ($('#toasts').children.length > cap) $('#toasts').firstChild.remove();
   }
@@ -922,7 +922,12 @@ class Game {
     if (this.world && this.world.isOpen) { if (this.mode !== 'play') this.world.close(); else this.world.frame(dt); }
     this.r.hideLabels = this.mode !== 'play';
     if (this.r.events && this.r.events.length) { // a monument finished rising
-      for (const ev of this.r.events.splice(0)) if (ev.type === 'monument' && this.mode === 'play') { this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })}`, true); }
+      for (const ev of this.r.events.splice(0)) if (ev.type === 'triumph' && this.mode === 'play') {
+        this.audio.play('age'); this.toast(`<span class="wr">${WREATH}</span> ${t('triumph')} <u>${t('watch')}</u>`, true, 14000);
+        const el = $('#toasts').lastChild; el.classList.add('click'); // follow the chariot
+        el.onclick = () => { const T = this.r.triumph; if (!T || !T.path) return; const P = T.path, d = Math.max(0, Math.min(P.length - 1, Math.floor(T.head - 7 * 0.55))); this.r.centerOn(P[d][0], P[d][1], 2.6); el.remove(); };
+      }
+      else if (ev.type === 'monument' && this.mode === 'play') { this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })}`, true); }
     }
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
     if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); this.audio.setCrowd(this.s && this.mode === 'play' && gamesOn(this.s) ? 1 : 0); }
