@@ -89,7 +89,8 @@ export class WorldMap {
   close() { this.el.hidden = true; this.isOpen = false; }
   layout(panOnly) {
     const dpr = Math.min(2, devicePixelRatio || 1), narrow = innerWidth < 760;
-    const w = Math.max(300, narrow ? innerWidth : innerWidth - 320), h = Math.max(200, narrow ? innerHeight * 0.5 : innerHeight);
+    const w = Math.max(300, narrow ? innerWidth : innerWidth - (innerWidth <= 1100 ? 260 : 320)), // the panel's width, as the stylesheet sets it
+          h = Math.max(200, narrow ? innerHeight * 0.5 : innerHeight);
     this.scale = Math.min(w / MW, (h - 10) / MH);
     this.wide = false;
     if (narrow && (h - 10) / MH > this.scale * 1.3) { // a phone: fill the height, centre on Rome, drag to see the rest
