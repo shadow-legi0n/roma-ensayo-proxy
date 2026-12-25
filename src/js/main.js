@@ -469,7 +469,7 @@ class Game {
   }
   showAnnals() {
     const list = (this.s.annals || []).slice().reverse();
-    this.modal(`<h2>${t('annals')}</h2><div class="date">${t('annalsSub')}</div><div class="annals">${list.map(a => `<div><b>${fmtYear(a.y)}</b><span>${this.annalText(a)}</span></div>`).join('')}</div><div style="text-align:center"><button class="go">${t('close')}</button> <button class="go alt" data-a="tl">${t('timelapse')}</button></div>`,
+    this.modal(`${vaseSVG(null, 'scribe')}<h2>${t('annals')}</h2><div class="date">${t('annalsSub')}</div><div class="annals">${list.map(a => `<div><b>${fmtYear(a.y)}</b><span>${this.annalText(a)}</span></div>`).join('')}</div><div style="text-align:center"><button class="go">${t('close')}</button> <button class="go alt" data-a="tl">${t('timelapse')}</button></div>`,
       card => { card.querySelector('.go').onclick = () => this.closeModal(); card.querySelector('[data-a=tl]').onclick = () => this.startTimelapse(); });
   }
 

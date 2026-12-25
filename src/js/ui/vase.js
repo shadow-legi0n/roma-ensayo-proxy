@@ -41,6 +41,8 @@ export function vaseSVG(id, forced) {
   else if (kind === 'rite') scene = temple(230, B) + flame(230, B - 6) + man(120, B, 1, 1) + man(340, B, -1, 1);
   else if (kind === 'omen') scene = man(150, B, 1, 1) + bird(250, 40) + bird(290, 30, 0.8) + bird(320, 46, 0.7) + bird(270, 56, 0.6) + `<rect x="340" y="${B - 36}" width="34" height="26" rx="3"/><path d="M340,${B - 30} h34" stroke="${CLAY}"/>`;
   else if (kind === 'plough') scene = man(110, B, 1, 1) + plough(120, B) + ox(270, B) + ox(330, B) + `<path d="M60,${B + 2} H400" stroke="${K}" stroke-width="1.4" stroke-dasharray="6 5"/>`;
+  else if (kind === 'scribe') scene = toga(212, B, 1) + `<path d="M246,${B} h16 l-6,-4 v-30 h-4 v30 z"/><path d="M236,${B - 38} l34,-8 l2,8 l-34,8 z"/><path d="M240,${B - 36} l26,-6" stroke="${CLAY}" stroke-width="1.2"/><path d="M218,${B - 34} L238,${B - 40}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`
+    + [100, 120, 140, 320, 340, 360].map((x, i) => `<rect x="${x - 6}" y="${B - 14 - (i % 3) * 13}" width="12" height="${14 + (i % 3) * 13}" rx="5"/>`).join('');
   else if (kind === 'king') scene = king(230, B) + man(130, B, 1, 1) + man(330, B, -1, 1);
   else if (kind === 'senate') scene = [120, 170, 220, 270, 320].map((x, i) => toga(x, B, i < 2 ? 1 : -1)).join('') + `<rect x="200" y="${B - 70}" width="40" height="8" rx="2"/>`;
   else if (kind === 'march') scene = warrior(110, B, 1) + warrior(200, B, 1) + warrior(290, B, 1) + `<path d="M380,${B} V${B - 66}" stroke="${K}" stroke-width="2"/><path d="M370,${B - 70} q10,-12 20,0 q-10,-4 -20,0 z"/><rect x="372" y="${B - 62}" width="16" height="12"/>`;
