@@ -555,9 +555,12 @@ export class Renderer {
 
   drawBoats(g, dt, tt) {
     const s = this.s;
-    const want = 2 + Math.min(6, s.age) + s.b.filter(b => b.k === 'port').length * 3;
+    // tribute and trade: each province with its goods flowing to Rome sends ships up the Tiber
+    const port = s.b.some(b => b.k === 'port');
+    const trade = s.world && port ? s.world.owned.length - 1 : 0;
+    const want = Math.min(18, 2 + Math.min(6, s.age) + (port ? 3 : 0) + trade);
     this.boats = this.boats || [];
-    while (this.boats.length < want) this.boats.push({ y: Math.random() * N, dir: Math.random() < 0.5 ? 1 : -1, off: (Math.random() - 0.5) * 1.2, sp: 0.4 + Math.random() * 0.5, big: s.age >= 3 && Math.random() < 0.5, c: Math.floor(Math.random() * 4) });
+    while (this.boats.length < want) this.boats.push({ y: Math.random() * N, dir: Math.random() < 0.5 ? 1 : -1, off: (Math.random() - 0.5) * 1.2, sp: 0.4 + Math.random() * 0.5, big: s.age >= 3 && (trade > 0 || Math.random() < 0.5), c: Math.floor(Math.random() * 4) });
     this.boats.length = want;
     for (const b of this.boats) {
       b.y += b.dir * b.sp * dt;
