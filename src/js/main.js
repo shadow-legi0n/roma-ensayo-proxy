@@ -1083,7 +1083,7 @@ class Game {
           this.herald = want; this.heraldAt = pn;
           const kind = want.slice(0, want.indexOf(':'));
           if (kind === 'ev') { const ev = EVENTS.find(e => e.id === S0.ev.pending); this.toast(t('heraldEvent', { e: ev ? L(ev.title) : '' })); }
-          else this.toast(t(kind === 'sen' ? 'heraldSenate' : 'heraldComitia'));
+          else if (kind === 'com') this.toast(t('heraldComitia')); // the Senate has its own herald: the senators seen walking to the Curia
         }
         const held = (busy || drawing || aiming) && pn - this.heraldAt < 20000; // but no one may hold the city's business back for long
         if (!held && pn - this.heraldAt > 3000) { const k = want.slice(0, want.indexOf(':')); if (k === 'ev') this.showEvent(); else if (k === 'sen') this.showSenate(); else this.showComitia(); }
