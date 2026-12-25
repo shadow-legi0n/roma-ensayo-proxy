@@ -378,3 +378,12 @@ test('market trade: needs a market, pays less as the market fills, recovers with
   const s0 = newGame(); s0.res.food = 500;
   assert.equal(S.trade(s0, 'sellFood'), false, 'no market, no trade');
 });
+
+test('a won war earns a triumph; a truce does not', async () => {
+  const { chooseEvent } = await import('../src/js/sim/events.js');
+  const s = newGame(753); s.pop = 40; s.flags = s.flags || {};
+  s.ev.pending = 'veii'; chooseEvent(s, 1); // buy a truce
+  assert.equal(s.flags.triumph, undefined);
+  s.ev.pending = 'veii'; chooseEvent(s, 0); // march out
+  assert.ok(s.flags.triumph && s.flags.triumph.by === 'veii');
+});
