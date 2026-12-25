@@ -733,7 +733,9 @@ class Game {
       if (!el) return;
       this.showTip(el.dataset.tip, el);
     });
-    document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el) $('#tip').hidden = true; });
+    document.addEventListener('pointerout', e => { if (e.pointerType === 'touch') return; const el = e.target.closest && e.target.closest('[data-tip]'); if (el) $('#tip').hidden = true; });
+    // on a phone a tap shows the tip and it stays until the next tap elsewhere (a finger cannot hover)
+    document.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !(e.target.closest && e.target.closest('[data-tip], #tip'))) $('#tip').hidden = true; }, true);
   }
 
   paint(tile) {
