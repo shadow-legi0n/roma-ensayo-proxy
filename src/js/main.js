@@ -1093,12 +1093,12 @@ class Game {
         if (!held && pn - this.heraldAt > 3000) { const k = want.slice(0, want.indexOf(':')); if (k === 'ev') this.showEvent(); else if (k === 'sen') this.showSenate(); else this.showComitia(); }
       }
       const Sf = S0.flags.scipio; // and Scipio's road to Zama
-      if (Sf && this.sciSeen !== Sf.from && S0.t - Sf.from < 10 && !this.modalOpen) {
+      if (Sf && this.sciSeen !== Sf.from && S0.t >= Sf.from && S0.t - Sf.from < 10 && !this.modalOpen) {
         this.sciSeen = Sf.from; this.toast(`${t('scipioMap')} <u>${t('seeMap')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click'); el.onclick = () => { $('#b-world').click(); el.remove(); };
       }
       const Hf = S0.flags.hannibal; // Hannibal's road is drawn on the map: say so, and open it on a click
-      if (Hf && this.hanSeen !== Hf.from && S0.t - Hf.from < 10 && !this.modalOpen) {
+      if (Hf && this.hanSeen !== Hf.from && S0.year >= -225 && S0.t >= Hf.from && S0.t - Hf.from < 10 && !this.modalOpen) {
         this.hanSeen = Hf.from; this.audio.play('march'); this.toast(`${t('hannibalMap')} <u>${t('seeMap')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click'); el.onclick = () => { $('#b-world').click(); el.remove(); };
       }
