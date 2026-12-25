@@ -532,3 +532,14 @@ test('dated events come in their own time: no Spolia Opima under Servius, no Gau
   s.year = -400; assert.equal(inItsTime(s, by('gauls')), true);
   s.year = -620; assert.equal(inItsTime(s, by('ludi')), false); s.year = -590; assert.equal(inItsTime(s, by('ludi')), true);
 });
+
+test('ready-made cities leave the age its last work, sit the Senate soon, and eat through winter', async () => {
+  const { economy } = await import('../src/js/sim/sim.js');
+  const r = planCity(2);
+  assert.equal(r.b.filter(b => b.k === 'aqueduct').length, 0, 'the Aqua Appia is the player\'s to draw');
+  assert.ok(r.senate && r.senate.next - r.t <= 20, 'the Senate sits soon');
+  for (let a = 0; a < 7; a++) {
+    const s = planCity(a); s.pop = economy(s).housing; s.t = Math.floor(s.t / 360) * 360 + 270;
+    assert.ok(economy(s).rate.food > 0, 'age ' + a + ' starves in winter: ' + economy(s).rate.food);
+  }
+});

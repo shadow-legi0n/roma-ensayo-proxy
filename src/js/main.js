@@ -131,7 +131,7 @@ class Game {
     this.s = s || newGame(753);
     this.lastKing = this.lastEmp = this.lastSeason = undefined; // a new city: no stale 'new king' or 'new season' toasts
     // a moment of peace on arrival: no vote or event in the first seconds of a loaded city
-    if (this.s.senate && !this.s.senate.motion) this.s.senate.next = Math.max(this.s.senate.next, this.s.t + 45);
+    if (this.s.senate && !this.s.senate.motion) this.s.senate.next = Math.max(this.s.senate.next, this.s.t + 20);
     if (!this.s.ev.pending) this.s.ev.next = Math.max(this.s.ev.next, 40);
     this.r.setState(this.s);
     this.mode = 'play';

@@ -166,11 +166,14 @@ export function planCity(target, seed = 753) {
   if (target === 1) { // the ready-made Kingdom still has its last work to do: Jupiter's temple on the Capitol, dedicated in 509 BC
     const tp = s.b.find(b => b.k === 'temple'); if (tp) demolish(s, tp.x, tp.y);
   }
+  if (target === 2) { // the ready-made Republic waits for Appius Claudius: its first aqueduct (312 BC) is the player's to draw
+    for (const a of s.b.filter(b => b.k === 'aqueduct')) demolish(s, a.x, a.y);
+  }
   // enough fields that the city, grown to its full housing, still eats through a winter (harvests −20%)
   for (let i = 0; i < 30; i++) {
-    const p0 = s.pop; s.pop = economy(s).housing; const e0 = economy(s); s.pop = p0;
-    const farmFood = s.b.filter(b => b.k === 'farm').length * 1.2; // a rough share of the harvest that winter takes
-    if (e0.rate.food - 0.2 * farmFood >= 2) break;
+    const p0 = s.pop, t0 = s.t; s.pop = economy(s).housing; s.t = Math.floor(t0 / 360) * 360 + 270; // measured at full housing, in winter
+    const e0 = economy(s); s.pop = p0; s.t = t0;
+    if (e0.rate.food >= 1.5) break;
     if (!place(s, 'farm', 29 + (i % 3), 34 + (i >> 1), flatMeadow(s), 16) && !place(s, 'farm', 15, 33, flatMeadow(s), 18) && !place(s, 'farm', 24, 24, (x, y) => terr(s, x, y) === T.MEADOW, 24)) break;
   }
   s.pop = economy(s).housing * 0.96;
@@ -183,7 +186,8 @@ export function planCity(target, seed = 753) {
   s.feed = [];
   delete s.flags.noEvents;
   s.ev.next = 90; s.ev.pending = null;
-  if (s.senate) { s.senate.motion = null; s.senate.next = s.t + 60; }
+  if (target >= 2) senateState(s);
+  if (s.senate) { s.senate.motion = null; s.senate.next = s.t + (target === 2 ? 20 : 60); } // the Republic's Senate sits soon after you arrive
   if (s.age < AGE_REQS.length) { // a ready-made city stands at the date its works have reached (in play the years run there gradually)
     s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97); const A = AGES[s.age];
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);

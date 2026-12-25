@@ -19,33 +19,19 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 1 (WOOD, II Kingdom) · gate done, faults fixed · next: CHRONICLE, rest until visit 2 (III Republic) at hour 14 (Fri 25 13:05 UTC)
+Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri 25 17:05 UTC), fix 3 faults, CHRONICLE, rest to 20:05
 
-## Visit 1 works (biggest first)
-- [x] Ready-made Kingdom fills its walls (second quarter, markets, farms); no reign toast on arrival
-- [x] Ox carts haul goods along the roads
-- [x] Triumph after a won war: procession to the Temple of Jupiter; "Watch" follows it; the Tour shows one
-- [x] Temple of Jupiter in Etruscan form (podium, porch, terracotta) until the Empire
-- [x] Drag label: length and price of a road/wall line; shortage hint glows the quarry/woodcutter
-- [x] Pons Sublicius over the Tiber (stone from Age IV); Horatius at the Bridge event; triumph music
-- [x] Phones open ready-made cities closer in
-- [x] Ludi Romani: autumn event, chariot races on a course near the Murcia valley
-- [x] Figures no longer show through buildings in front of them
-- [x] Townsfolk stroll the roads (not only straight lines across fields)
-- [x] Play Age II as a newcomer: hint-following bot reaches II at 55 s, all III goals at 257 s, no errors (e2e/newcomer2.mjs)
-- [x] Rain of stones portent (Livy 1.31)
-- [x] Calendar drifts with time: reigns change; goals line matches the glowing card
-- [x] Fields follow the seasons; winter ploughing; Casa Romuli; history in hover tips
-- [x] Tanaquil's eagle omen; Cloaca drains the Velabrum visibly; town murmur; e2e plays every spectacle
-- [x] Lictors walk before the ruler; seven kings in the age tooltip; title previews each age; tall buildings occlude
-- [x] Lasting choices (eagle, calendar, census, Sibyl) shown on cards and kept in the age tooltip; Watch glides
-- [x] The Tarquins driven out when the Republic is proclaimed; bridge-cut sound; hill names fade over houses
-- [x] Phones: two-finger pan with a tool in hand
-- [x] Sieges: Veii/Gauls march on the walls; held or broken (toast + Watch)
-- [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
-- [x] The Regia beside Vesta (auspices again after 60 s); Vestals walk round the shrine; 4 Kingdom laurels
-- [x] Consuls of famous years (Fasti); porters carry goods home; legions march out on campaign; tap tooltips on phones
-- [x] Gate (hour 11): events kept to their years; gold arrows click true; ready-made Kingdom leaves the temple to build, fed, food warning
+## Visit 2 works (biggest first)
+- [x] Ready-made Republic leaves the Aqua Appia to build (not 5/6 goals met); the Senate sits within seconds; fed
+- [ ] Elections in the Comitia: choose the year's consul from two candidates with traits (a real tradeoff); crowd in the Forum
+- [ ] Senators in togas walk to the Curia when the Senate convenes; decrees come in their own time
+- [ ] Republic events from history: Secession of the Plebs (494), Cincinnatus (458), Caudine Forks (321), Pyrrhus (280)
+- [ ] Aqueduct water: glints flowing along the channel, a fountain where it ends, water-carriers
+- [ ] Via Appia lined with tombs outside the walls; Rostra in the Forum
+- [ ] Gate (hour 18): fresh subagent plays live URL, 3 worst faults fixed
+
+## Visit 1 (done)
+Kingdom whole: triumphs, carts, bridge, ludi, sieges, kings' traits, lictors, lasting choices, Regia, Fasti, gate fixed (17142de)
 
 ## Visit 0 (done)
 Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, arrows, gate faults fixed (41d8964)
