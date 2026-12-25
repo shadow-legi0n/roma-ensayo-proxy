@@ -1,7 +1,7 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS } from './sim/data.js';
-import { eventById, chooseEvent, choiceFx } from './sim/events.js';
+import { eventById, chooseEvent, choiceFx, EVENTS } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
@@ -548,6 +548,12 @@ class Game {
     };
   }
 
+  // the lasting choices this city has made, as the event cards worded them
+  keptHTML(s) {
+    const out = [];
+    for (const e of EVENTS) for (const c of e.choices) if (c.lasting && ((c.keep && s.flags.keep && s.flags.keep[c.keep]) || (c.arts && s.flags.etruscanArts)) && !out.some(o => o[1] === L(c.lasting))) out.push([L(e.title), L(c.lasting)]);
+    return out.length ? `<div class="kept"><b>${t('kept')}</b>${out.map(([a, b]) => `<div>${a}: <i>${b}</i></div>`).join('')}</div>` : '';
+  }
   fxText(d) {
     const out = [];
     if (d.fx.happy) out.push(`${d.fx.happy > 0 ? '+' : ''}${d.fx.happy} ${t('happy')}`);
@@ -847,6 +853,7 @@ class Game {
       const emp = s.age >= 4 ? emperorAt(s.year) : null, tr = emp && TRAITS[emp.trait];
       html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b>, ${L(ru.epi)} (${fmtYear(ru.from)} – ${fmtYear(ru.to)})${TRAITS[ru.trait] ? `<br><b>${L(TRAITS[ru.trait].name)}</b>: ${L(TRAITS[ru.trait].desc)}<div class="hist">${L(TRAITS[ru.trait].quote)}</div>` : ''}` : ''}`
         + `<br>${t('seasons')[seasonOf(s).i]}: ${t('seasonFx')[seasonOf(s).i]}`
+        + this.keptHTML(s)
         + (s.age <= 1 ? `<div class="kings">${KINGS.map(k => `<div class="${ru && ru.n === k.n ? 'now' : s.year > k.to ? 'past' : ''}"><b>${PN(k.n)}</b><span>${fmtYear(k.from)} – ${fmtYear(k.to)}</span></div>`).join('')}</div>` : '')
         + (emp ? `<div class="coinrow">${coinSVG(emp.n, 56)}</div>${t('emperor')}: <b>${PN(emp.n)}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
     }

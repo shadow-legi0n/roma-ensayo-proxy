@@ -294,3 +294,4 @@ button { font-family: var(--serif); cursor: pointer; }
 #tip .kings div.now { opacity: 1; color: #7a1a12; }
 #tip .kings div.now b::before { content: '♛ '; }
 #modal .fx .lasting { color: #7a1a12; font-weight: 600; }
+#tip .kept { margin-top: 6px; font-size: 12px; color: #7a1a12; } #tip .kept i { color: #4a2a1a; }
