@@ -175,6 +175,7 @@ export function chooseEvent(s, i) {
   if (!e) { s.ev.pending = null; return false; }
   const c = e.choices[i] || e.choices[0];
   applyFx(s, choiceFx(s, c));
+  if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;
   s.ev.last = e.id;
   s.ev.pending = null;

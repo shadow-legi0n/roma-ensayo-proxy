@@ -209,7 +209,7 @@ export class Renderer {
   // --- animated folk
   stepWalkers(dt) {
     const s = this.s;
-    const want = Math.min(90, Math.floor(s.pop / 4));
+    const want = Math.floor(Math.min(90, Math.floor(s.pop / 4)) * (1 - 0.7 * this.plagueOn()));
     const m = mapOf(s);
     while (this.walkers.length < want && this.homes.length && this.works.length) {
       const h = this.homes[Math.floor(Math.random() * this.homes.length)];
@@ -312,6 +312,7 @@ export class Renderer {
     }
     g.globalAlpha = 1;
     this.drawFire(g, tt);
+    this.drawPlague(g, tt, view);
     this.drawGames(g, tt);
     this.drawAqueductFlow(g, tt, view);
     // ghost / selection
@@ -437,6 +438,29 @@ export class Renderer {
     }
     g.restore();
   }
+
+  // The Antonine Plague: a pallid miasma over the crowded homes, and pyre smoke from the edge of the city
+  plagueOn() { const p = this.s.flags && this.s.flags.plague; return p && this.s.t < p.until ? clamp(Math.min(this.s.t - p.from, p.until - this.s.t) / 6, 0, 1) : 0; }
+  drawPlague(g, tt, view) {
+    const a = this.plagueOn(); if (!a) return;
+    const m = mapOf(this.s), puff = this.puffSick;
+    g.save();
+    for (const b of this.homes) {
+      if (b.id % 2) continue;
+      const p = iso(b.x + 0.5, b.y + 0.5, tileElev(m, b.x, b.y, 1));
+      if (view && (p.x < view.x0 - 60 || p.x > view.x1 + 60 || p.y < view.y0 - 60 || p.y > view.y1 + 60)) continue;
+      const r = 40 + Math.sin(tt * 0.7 + b.id) * 8;
+      g.globalAlpha = a * (0.6 + 0.2 * Math.sin(tt * 0.9 + b.id * 1.7));
+      g.drawImage(puff, p.x - r + Math.sin(tt * 0.3 + b.id) * 6, p.y - r * 0.6 - 10, r * 2, r * 1.2);
+    }
+    g.restore();
+    if (Math.random() < 0.15 * a && this.homes.length) { // pyres outside the walls send up dark smoke
+      const h = this.homes[Math.floor(Math.random() * this.homes.length)];
+      const p = iso(h.x + 0.5, h.y + 0.5, tileElev(m, h.x, h.y, 1));
+      this.smoke.push({ x: p.x + (Math.random() - 0.5) * 8, y: p.y - 8, a: 0.5, r: 4, vx: (Math.random() - 0.5) * 8, dark: true });
+    }
+  }
+  get puffSick() { return this._puffS || (this._puffS = softPuff('150,175,105')); }
 
   drawAqueductFlow(g, tt, view) {
     if (this.cam.z < 0.9) return;
