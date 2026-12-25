@@ -63,6 +63,7 @@ const RECIPES = [
     line(s, 'road', [[21, 24], [26, 24], [31, 22], [36, 22], [41, 22]]); // out through the Porta Esquilina
     line(s, 'road', [[20, 26], [21, 30], [26, 34]]);
     line(s, 'road', [[18, 23], [20, 16], [22, 10]]);
+    { const f = s.b.find(b => b.k === 'forum'); if (f) line(s, 'road', [[18, 22], [f.x - 1, f.y]]); } // the Via Sacra joins the Capitol road to the Forum
     // the Servian circuit: from the Tiber's bank north of the Capitoline round the hills to the bank below the Aventine
     line(s, 'wall', SERVIAN);
     place(s, 'market', 17, 28);
