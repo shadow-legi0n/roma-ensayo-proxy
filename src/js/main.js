@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
 import { eventById, chooseEvent } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -408,7 +408,7 @@ class Game {
     const s = this.s, e = eventById(s.ev.pending);
     if (!e) { s.ev.pending = null; return; }
     this.audio.play('event');
-    const fxStr = fx => Object.entries(fx).map(([k, v]) => `${v > 0 ? '+' : ''}${v} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
+    const fxStr = fx => Object.entries(fx).map(([k, v]) => k === 'flood' ? t('floodFx', { n: v }) : `${v > 0 ? '+' : ''}${v} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
     const can = c => RES.every(r => !(c.fx[r] < 0) || s.res[r] >= -c.fx[r]);
     const any = e.choices.some(can);
     this.modal(`<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${fxStr(c.fx)}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
@@ -555,7 +555,8 @@ class Game {
     const gt = this.r.ghost && this.r.ghost.tiles.length === 1 && this.r.ghost.tiles[0];
     if (this.tool && gt && gt.ok && BUILDINGS[this.tool].prod) {
       const B = BUILDINGS[this.tool], f = bonusOf(this.s, { k: this.tool, x: gt.x, y: gt.y, id: -1 });
-      tip.innerHTML = Object.entries(B.prod).map(([r, v]) => `<b>+${(v * f).toFixed(2)}</b> ${t(r)}${t('perSec')}`).join(' · ') + (Math.abs(f - 1) > 0.01 ? ` <span class="${f > 1 ? 'good' : 'bad'}">(${f > 1 ? '+' : ''}${Math.round((f - 1) * 100)}%)</span>` : '');
+      tip.innerHTML = Object.entries(B.prod).map(([r, v]) => `<b>+${(v * f).toFixed(2)}</b> ${t(r)}${t('perSec')}`).join(' · ') + (Math.abs(f - 1) > 0.01 ? ` <span class="${f > 1 ? 'good' : 'bad'}">(${f > 1 ? '+' : ''}${Math.round((f - 1) * 100)}%)</span>` : '')
+        + (this.tool === 'farm' && isFloodplain(this.s, gt.x, gt.y) ? `<br><small>${t(flooding(this.s) ? 'flooded' : 'alluvial')}</small>` : '');
       this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
     }
     if (this.tool && gt && !gt.ok && gt.why) {
@@ -564,7 +565,7 @@ class Game {
     }
     if (!this.tool) {
       const b = buildingAt(this.s, tile.x, tile.y);
-      if (b) { const B = BUILDINGS[b.k]; tip.innerHTML = `<h4>${L(B.name)}</h4>${L(B.desc)}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+      if (b) { const B = BUILDINGS[b.k]; tip.innerHTML = `<h4>${L(B.name)}</h4>${L(B.desc)}${b.k === 'farm' && isFloodplain(this.s, b.x, b.y) ? `<br><small class="${flooding(this.s) ? 'bad' : 'good'}">${t(flooding(this.s) ? 'flooded' : 'alluvial')}</small>` : ''}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const h = hillAt(tile.x, tile.y);
       const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
       if (Math.abs(d - 3.3) < 0.45) { tip.innerHTML = `<h4>Pomerium</h4>${t('pomerium')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }

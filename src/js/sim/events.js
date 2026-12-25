@@ -24,8 +24,8 @@ export const EVENTS = [
     text: { en: 'Pater Tiberinus rises over his banks and the lowlands are under water.',
             es: 'El padre Tíber sale de su cauce y las tierras bajas quedan anegadas.' },
     choices: [
-      { label: { en: 'Save the granaries (−wood)', es: 'Salvar los graneros (−madera)' }, fx: { wood: -20, food: -10 } },
-      { label: { en: 'Let the waters pass', es: 'Dejar pasar las aguas' }, fx: { food: -45, happy: -4 } },
+      { label: { en: 'Raise dykes and save the granaries (−wood)', es: 'Levantar diques y salvar los graneros (−madera)' }, fx: { wood: -20, food: -10, flood: 25 } },
+      { label: { en: 'Let the waters pass', es: 'Dejar pasar las aguas' }, fx: { food: -45, happy: -4, flood: 45 } },
     ] },
   { id: 'harvest', age: [0, 6], minPop: 8, date: { en: 'Consualia, 21 August', es: 'Consualia, 21 de agosto' },
     title: { en: 'A bountiful harvest', es: 'Una cosecha abundante' },
@@ -145,4 +145,5 @@ export function applyFx(s, fx) {
   for (const r of RES) if (fx[r]) s.res[r] = Math.max(0, s.res[r] + fx[r]);
   if (fx.pop) s.pop = Math.max(2, s.pop + fx.pop);
   if (fx.happy) s.flags.happyMod = (s.flags.happyMod || 0) + fx.happy;
+  if (fx.flood) s.flags.flood = { from: s.t, until: s.t + fx.flood };
 }

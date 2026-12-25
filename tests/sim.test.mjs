@@ -178,3 +178,17 @@ test('senate: motions need a curia, persuasion costs gold, a passed decree lower
   const after = costOf(s, 'aqueduct');
   for (const k in base) assert.equal(after[k], Math.ceil(base[k] * 0.5));
 });
+
+test('Tiber floods: riverside farms earn +25% but yield nothing under water', async () => {
+  const { isFloodplain, bonusOf } = await import('../src/js/sim/sim.js');
+  const s = newGame();
+  let spot = null;
+  for (let y = 10; y < 46 && !spot; y++) for (let x = 2; x < 46 && !spot; x++) if (isFloodplain(s, x, y) && canPlace(s, 'farm', x, y).ok) spot = [x, y];
+  assert.ok(spot, 'there is floodplain to farm');
+  const b = { k: 'farm', x: spot[0], y: spot[1], id: -1 };
+  const dry = bonusOf(s, b);
+  s.flags.flood = { from: s.t, until: s.t + 30 };
+  assert.equal(bonusOf(s, b), 0);
+  s.t += 31;
+  assert.equal(bonusOf(s, b), dry);
+});

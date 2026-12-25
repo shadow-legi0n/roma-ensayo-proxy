@@ -2,7 +2,7 @@
 import { TW, TH, EH, OX, OY, WORLD_W, WORLD_H, iso, tileElev, screenToTile, cornerHeights } from './iso.js';
 import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain.js';
 import { sprite, treeSprite, S, person } from './sprites.js';
-import { mapOf, mapVersion, buildingAt } from '../sim/sim.js';
+import { isFloodplain, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
@@ -289,6 +289,7 @@ export class Renderer {
     // smoke
     for (const q of this.smoke) { g.fillStyle = `rgba(${q.col || '220,215,205'},${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
     // ghost / selection
+    this.drawFlood(g, tt);
     this.drawOverlay(g);
     // cloud shadows, clipped to the land
     g.save();
@@ -361,6 +362,33 @@ export class Renderer {
       g.stroke();
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  drawFlood(g, tt) {
+    const s = this.s, f = s.flags && s.flags.flood;
+    if (!f || f.until <= s.t - 6) { this.floodTiles = null; return; }
+    if (!this.floodTiles || this.floodVer !== mapVersion(s)) {
+      this.floodVer = mapVersion(s); this.floodTiles = [];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (isFloodplain(s, x, y)) this.floodTiles.push([x, y]);
+    }
+    // rise over 5 s, hold, recede over the last 6 s
+    const a = clamp(Math.min((s.t - f.from) / 5, (f.until - s.t + 6) / 6), 0, 1);
+    if (a <= 0) return;
+    g.fillStyle = `rgba(78,118,128,${0.7 * a})`;
+    g.beginPath();
+    for (const [x, y] of this.floodTiles) {
+      const p0 = this.gp(x, y), p1 = this.gp(x + 1, y), p2 = this.gp(x + 1, y + 1), p3 = this.gp(x, y + 1);
+      g.moveTo(...p0); g.lineTo(...p1); g.lineTo(...p2); g.lineTo(...p3); g.closePath();
+    }
+    g.fill();
+    g.strokeStyle = `rgba(220,235,225,${0.35 * a})`; g.lineWidth = 1;
+    g.beginPath();
+    for (const [x, y] of this.floodTiles) {
+      if (hash2(x, y, 7) > 0.5) continue;
+      const p = this.gp(x + 0.5, y + 0.5), o = ((tt * 0.6 + hash2(x, y, 3) * 6) % 6) * 2;
+      g.moveTo(p[0] - 6 + o, p[1]); g.lineTo(p[0] + 2 + o, p[1]);
+    }
+    g.stroke();
   }
 
   omenFlight(good) {

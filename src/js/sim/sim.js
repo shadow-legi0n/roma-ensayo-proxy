@@ -225,6 +225,15 @@ export function houseCap(s, b) {
   return cap;
 }
 
+// Low land beside the Tiber: rich alluvial soil, but it floods.
+export function isFloodplain(s, x, y) {
+  const m = mapOf(s), i = idx(x, y);
+  if (m.terr[i] === T.WATER || m.elev[i] > 0.9) return false;
+  for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (inBounds(x + dx, y + dy) && m.terr[idx(x + dx, y + dy)] === T.WATER) return true;
+  return false;
+}
+export function flooding(s) { return !!(s.flags.flood && s.flags.flood.until > s.t); }
+
 export function bonusOf(s, b) {
   const B = BUILDINGS[b.k];
   let f = 1;
@@ -233,6 +242,7 @@ export function bonusOf(s, b) {
   if (b.k === 'farm') {
     const t = mapOf(s).terr[idx(b.x, b.y)];
     if (t === T.SAND) f *= 0.7;
+    if (isFloodplain(s, b.x, b.y)) f *= flooding(s) && !s.b.some(c => c.k === 'cloaca') ? 0 : 1.25;
     if (nearB(s, b, 3, 'warehouse')) f *= 1.25;
     if (nearB(s, b, 1, 'aqueduct')) f *= 1.15;
     f *= 1 + 0.3 * s.age; // better ploughs, villae rusticae, crop rotation
