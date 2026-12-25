@@ -40,7 +40,7 @@ Visit 0 (WOOD, I Founding) · doing: polish from self-play · next: gate at hour
 - [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Backlog
-- I Founding: hut interiors at night, a shepherd with his flock
+- I Founding: hut interiors at night, sheep kept off the fields
 - II Kingdom: Circus Maximus with chariot races, Etruscan temple roofs, triumph of a king
 - III Republic: Punic wars on the map, consuls named each year
 - IV Expansion: legion banners in the city, siege engines

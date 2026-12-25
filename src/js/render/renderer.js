@@ -812,6 +812,16 @@ export class Renderer {
       g.fillStyle = '#efe9da'; g.beginPath(); g.ellipse(p[0], p[1] - 2.2, 2.8, 1.9, 0, 0, 7); g.fill();
       g.fillStyle = '#3a3028'; g.beginPath(); g.arc(p[0] + (dx > 0 ? 2.6 : -2.6), p[1] - 2.8, 1.1, 0, 7); g.fill();
     }
+    // a shepherd keeps each of the first flocks, leaning on his crook a little behind them
+    for (const f of farms.slice(0, 2)) {
+      const fl = this.sheep.filter(q => q.fx === f.x && q.fy === f.y); if (!fl.length) continue;
+      const cx = fl.reduce((a, q) => a + q.x, 0) / fl.length, cy = fl.reduce((a, q) => a + q.y, 0) / fl.length;
+      const spot = [[-0.45, 0.35], [0.45, 0.35], [0.35, -0.45], [-0.35, -0.45], [0, 0]].map(([a, b]) => [cx + a, cy + b]).find(([x, y]) => inBounds(x | 0, y | 0) && !buildingAt(this.s, x | 0, y | 0) && m.terr[idx(x | 0, y | 0)] !== T.WATER);
+      if (!spot) continue;
+      const p = this.gp(spot[0], spot[1]);
+      person(g, p[0], p[1], 3);
+      g.strokeStyle = '#6a4a26'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(p[0] + 2.2, p[1]); g.lineTo(p[0] + 2.2, p[1] - 9); g.arc(p[0] + 3.4, p[1] - 9, 1.2, Math.PI, 0); g.stroke();
+    }
   }
 
   drawWater(g, tt) {
