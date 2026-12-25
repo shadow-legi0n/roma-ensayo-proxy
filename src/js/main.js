@@ -701,6 +701,6 @@ const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12"><rect x="5" y="10"
 window.addEventListener('error', e => { (window.__romaErrors = window.__romaErrors || []).push(String(e.message)); });
 new Game();
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && isSecureContext && !new URLSearchParams(location.search).has('nosw')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
