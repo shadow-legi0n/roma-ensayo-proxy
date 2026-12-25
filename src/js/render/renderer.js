@@ -1037,7 +1037,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
-    this.drawDrain(g, tt);
+    if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
     this.drawEagle(g, tt);
     this.drawBoats(g, dt, tt);
@@ -1268,7 +1268,7 @@ export class Renderer {
     for (let k = 0; k < D0.tiles.length; k++) {
       const i = D0.tiles[k], x = i % N, y = Math.floor(i / N);
       const tree = (a, b) => inBounds(a, b) && ((m.terr[idx(a, b)] === T.MEADOW && hash2(a, b, 6) < 0.05) || m.terr[idx(a, b)] === T.FOREST);
-      if (hid(x + 0.6, y + 0.6) || tree(x, y) || tree(x + 1, y) || tree(x, y + 1) || tree(x + 1, y + 1)) continue;
+      if (hid(x + 0.6, y + 0.6) || buildingAt(this.s, x, y) || tree(x, y) || tree(x + 1, y) || tree(x, y + 1) || tree(x + 1, y + 1)) continue; // (in a timelapse, homes rise on the drained ground at once)
       const far = Math.min(1, Math.hypot(x - D0.x, y - D0.y) / 7), w = clamp(1 - f * 1.6 + far * 0.5, 0, 1); // far pools last longest
       const c = this.gp(x + 0.5, y + 0.5), a = this.gp(x + 0.1, y + 0.1), b = this.gp(x + 0.9, y + 0.1), d = this.gp(x + 0.9, y + 0.9), e = this.gp(x + 0.1, y + 0.9);
       g.globalAlpha = 0.3 * clamp(1 - f, 0, 1); g.fillStyle = '#4e3c28'; // wet earth, drying

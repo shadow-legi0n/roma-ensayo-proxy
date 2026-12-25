@@ -78,7 +78,7 @@ class Game {
 
   // ---------------------------------------------------------------- title
   showTitle(sub) {
-    this.mode = 'title'; this.tool = null;
+    this.mode = 'title'; this.r.replay = false; this.tool = null;
     $('#ui').hidden = true; $('#tour').hidden = true; $('#info').hidden = true;
     if (!this.titleCity) this.titleCity = planCity(5);
     this.s = this.titleCity; this.r.setState(this.s); this.r.autoDay = true;
@@ -135,7 +135,7 @@ class Game {
     if (this.s.senate && !this.s.senate.motion) this.s.senate.next = Math.max(this.s.senate.next, this.s.t + 20);
     if (!this.s.ev.pending) this.s.ev.next = Math.max(this.s.ev.next, 40);
     this.r.setState(this.s);
-    this.mode = 'play';
+    this.mode = 'play'; this.r.replay = false;
     $('#title').hidden = true; $('#tour').hidden = true; $('#ui').hidden = false;
     this.r.centerOn(21, 27, 1.15);
     if (this.s.age > 0) { this.r.fitAll(); this.r.cam.z *= innerWidth < 760 ? 2.4 : 1.5; this.r.centerOn(23, 25); }
@@ -158,7 +158,7 @@ class Game {
 
   // ---------------------------------------------------------------- tour
   startTour() {
-    this.mode = 'tour';
+    this.mode = 'tour'; this.r.replay = false;
     $('#title').hidden = true; $('#ui').hidden = true;
     this.tourCities = this.tourCities || [];
     this.tourIdx = -1;
@@ -200,7 +200,7 @@ class Game {
     if (this.mode === 'play') this.save();
     this.tlHome = this.s;
     this.closeModal();
-    this.mode = 'timelapse';
+    this.mode = 'timelapse'; this.r.replay = true;
     this.tl = makeReplay(this.s.log);
     this.tlT = 0; this.tlAge = 0;
     this.tlDur = Math.max(24, Math.min(75, this.tl.total * 0.12));
@@ -248,7 +248,7 @@ class Game {
     this.r.dayLen = this.tlDay || this.r.dayLen;
     this.s = this.tlHome; this.tl = null;
     this.r.setState(this.s);
-    this.mode = 'play';
+    this.mode = 'play'; this.r.replay = false;
     $('#ui').hidden = false;
     this.audio.setAge(this.s.age);
     this.updateHUD(true);
