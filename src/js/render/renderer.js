@@ -6,6 +6,7 @@ import { isFloodplain, enclosure, isGate, seasonOf, mapOf, mapVersion, buildingA
 import { BUILDINGS } from '../sim/data.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
+const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
 
@@ -264,11 +265,16 @@ export class Renderer {
 
   // Small figures are drawn over the baked scene, so one inside a building, or just behind one, would show
   // through its walls. Such figures are not drawn: (x, y) is hidden if its tile or a tile in front holds a building.
-  occluder() {
+  occluder() { // a test: is a figure at (x, y) hidden by a building drawn over it?
     const s = this.s, key = mapVersion(s) + ':' + s.b.length;
     if (this.occKey !== key) {
       this.occKey = key; const o = this.occ = new Uint8Array(N * N);
-      for (const b of s.b) { if (b.k === 'road' || b.k === 'forum') continue; const sz = BUILDINGS[b.k].size; for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) if (inBounds(b.x + x, b.y + y)) o[(b.y + y) * N + b.x + x] = 1; }
+      for (const b of s.b) {
+        if (b.k === 'road' || b.k === 'forum') continue; const sz = BUILDINGS[b.k].size;
+        // tall buildings also hide the row of tiles behind them (up the screen)
+        const back = TALL.has(b.k) ? 1 : 0;
+        for (let y = -back; y < sz; y++) for (let x = -back; x < sz; x++) if (inBounds(b.x + x, b.y + y)) o[(b.y + y) * N + b.x + x] = 1;
+      }
     }
     const o = this.occ;
     return (x, y) => { const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
@@ -573,6 +579,43 @@ export class Renderer {
     path.push([tx, ty]);
     return path.length > 4 ? path : null;
   }
+  // The ruler goes about the city behind twelve lictors bearing the fasces (Livy 1.8: Romulus took them from the
+  // Etruscans). Under the kings the rods carry the axe and the king wears purple; the Republic's consuls lay the
+  // axe aside inside the city (Valerius Publicola, 509 BC) and wear the purple-bordered toga; emperors take purple again.
+  drawLictors(g, dt, tt) {
+    const s = this.s; if (s.age < 1 || (this.triumph && this.triumph.path)) return;
+    const key = mapVersion(s);
+    if (this.lictKey !== key) {
+      this.lictKey = key; const P = this.triumphPath(), seg = P ? P.slice(-Math.min(P.length, 14), -1) : null;
+      this.lict = seg && seg.length >= 7 ? { loop: seg.concat(seg.slice(1, -1).reverse()), head: 0 } : null;
+    }
+    const L0 = this.lict; if (!L0) return;
+    const Lp = L0.loop, len = Lp.length; L0.head = (L0.head + dt * 0.32) % len;
+    const hid = this.occluder(), ROW = 0.32, emp = s.age >= 4, rep = s.age >= 2 && !emp;
+    const at = d => { d = ((d % len) + len) % len; const i = Math.floor(d), j = (i + 1) % len, f = d - i; return [Lp[i][0] + (Lp[j][0] - Lp[i][0]) * f, Lp[i][1] + (Lp[j][1] - Lp[i][1]) * f, (Lp[j][0] - Lp[i][0]) - (Lp[j][1] - Lp[i][1])]; };
+    for (let k = 12; k >= 0; k--) { // k = 0 is the ruler, the lictors walk ahead of him
+      const [x0, y0, sd] = at(L0.head + k * ROW + (k ? 0.3 : 0)), side = (k % 2 ? 0.12 : -0.12) * (k ? 1 : 0);
+      const x = x0 + side, y = y0 - side; if (hid(x, y)) continue;
+      const p = this.gp(x, y), dir = sd >= 0 ? 1 : -1, bob = Math.abs(Math.sin(tt * 6 + k)) * 0.5;
+      g.save(); g.translate(p[0], p[1] - bob); g.scale(1.35 * dir, 1.35);
+      g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(1, bob, 2.4, 0.9, 0, 0, 7); g.fill();
+      if (k) {
+        g.fillStyle = '#8a3a2a'; g.fillRect(-1.2, -4.6, 2.4, 4.6); // the lictor's red cloak
+        g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0, -5.7, 1.2, 0, 7); g.fill();
+        g.strokeStyle = '#7a5a30'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-0.5, -2.5); g.lineTo(-1.8, -10); g.stroke(); // the bundle of rods on the shoulder
+        g.strokeStyle = '#b8433a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(-0.8, -4.5); g.lineTo(-1.5, -8.5); g.stroke(); // its red thongs
+        if (!rep) { g.fillStyle = '#c8ccd0'; g.beginPath(); g.moveTo(-1.8, -10); g.lineTo(-3.6, -10.6); g.lineTo(-3.4, -8.6); g.closePath(); g.fill(); } // the axe
+      } else {
+        g.fillStyle = rep ? '#f2eee2' : '#6a2a6a'; g.fillRect(-1.6, -5.6, 3.2, 5.6);
+        if (rep) { g.fillStyle = '#7a2a6a'; g.fillRect(-1.6, -5.6, 0.7, 5.6); g.fillRect(-1.6, -0.8, 3.2, 0.8); } // the purple border
+        else { g.fillStyle = '#d8b040'; g.fillRect(-1.6, -3.2, 3.2, 0.6); }
+        g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0, -6.9, 1.4, 0, 7); g.fill();
+        if (!rep) { g.fillStyle = emp ? '#5a8a3a' : '#e0b840'; g.fillRect(-1.5, -8.6, 3, 0.9); } // a gold circlet, or the emperor's laurel
+        if (!emp && !rep) { g.strokeStyle = '#e8d8a0'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(1.6, -3); g.lineTo(2.6, -10); g.stroke(); g.fillStyle = '#e0b840'; g.beginPath(); g.arc(2.6, -10.4, 0.8, 0, 7); g.fill(); } // the sceptre with its eagle
+      }
+      g.restore();
+    }
+  }
   drawTriumph(g, dt, tt) {
     const T0 = this.s.flags && this.s.flags.triumph;
     if (!T0) { this.triumph = null; return; }
@@ -697,6 +740,7 @@ export class Renderer {
     this.drawBridge(g, tt, n);
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);
+    if (n < 0.5) this.drawLictors(g, dt, tt);
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
