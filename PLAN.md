@@ -39,6 +39,7 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Tanaquil's eagle omen; Cloaca drains the Velabrum visibly; town murmur; e2e plays every spectacle
 - [x] Lictors walk before the ruler; seven kings in the age tooltip; title previews each age; tall buildings occlude
 - [x] Lasting choices (eagle, calendar, census, Sibyl) shown on cards and kept in the age tooltip; Watch glides
+- [x] The Tarquins driven out when the Republic is proclaimed; bridge-cut sound; hill names fade over houses
 - [x] Phones: two-finger pan with a tool in hand
 - [x] Sieges: Veii/Gauls march on the walls; held or broken (toast + Watch)
 - [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
