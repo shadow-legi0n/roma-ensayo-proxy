@@ -192,6 +192,8 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   s.ev.next = 90; s.ev.pending = null;
   if (target >= 2) senateState(s);
   if (s.senate) { s.senate.motion = null; s.senate.next = s.t + (target === 2 ? 20 : 60); } // the Republic's Senate sits soon after you arrive
+  { const m = [50, 100, 250, 500, 1000].filter(n => s.pop >= n).pop(); // the census it has passed, dated with the age's works, not once each on arrival
+    if (m && !(s.stats.popM >= m)) { s.stats.popM = m; (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'pop', args: { n: m } }); } }
   if (s.age < AGE_REQS.length) { // a ready-made city stands at the date its works have reached (in play the years run there gradually)
     s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97); const A = AGES[s.age];
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
