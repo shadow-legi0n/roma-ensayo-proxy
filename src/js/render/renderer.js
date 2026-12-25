@@ -415,6 +415,15 @@ export class Renderer {
   drawForumLife(g, tt, view) {
     if (this.cam.z < 0.8 || this.plagueOn() > 0.5) return;
     for (const b of this.works || []) {
+      if (b.k === 'market') { // shoppers drift between the stalls; one carries an amphora home
+        for (let i = 0; i < 5; i++) {
+          const a = tt * 0.25 + i * 1.3 + b.id, px = b.x + 0.5 + Math.cos(a) * 0.55, py = b.y + 1.05 + Math.abs(Math.sin(a * 0.7)) * 0.25;
+          const p = this.gp(px, py); if (p[0] < view.x0 - 20 || p[0] > view.x1 + 20 || p[1] < view.y0 - 20 || p[1] > view.y1 + 20) continue;
+          person(g, p[0], p[1], (b.id + i * 2) % 6);
+          if (i === 2) { g.fillStyle = '#b5683a'; g.beginPath(); g.ellipse(p[0] + 2, p[1] - 8, 1.4, 2.2, 0, 0, 7); g.fill(); }
+        }
+        continue;
+      }
       if (b.k !== 'forum') continue;
       const o = this.gp(b.x + 1.0, b.y + 2.35);
       if (o[0] < view.x0 - 40 || o[0] > view.x1 + 40 || o[1] < view.y0 - 40 || o[1] > view.y1 + 40) continue;
