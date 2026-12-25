@@ -408,4 +408,7 @@ test('holding the walls against Veii: the siege is held with 10 sections, lost w
   const s = newGame(753); s.pop = 40; s.res.food = 100;
   s.ev.pending = 'veii'; chooseEvent(s, 2);
   assert.equal(s.flags.siege.held, false);
+  const k = planCity(1); // the ready-made Kingdom has its Servian circuit
+  k.ev.pending = 'veii'; chooseEvent(k, 2);
+  assert.equal(k.flags.siege.held, true);
 });
