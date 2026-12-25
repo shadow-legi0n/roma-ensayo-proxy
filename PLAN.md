@@ -37,6 +37,7 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Calendar drifts with time: reigns change; goals line matches the glowing card
 - [x] Fields follow the seasons; winter ploughing; Casa Romuli; history in hover tips
 - [x] Tanaquil's eagle omen; Cloaca drains the Velabrum visibly; town murmur; e2e plays every spectacle
+- [x] Lictors walk before the ruler; seven kings in the age tooltip; title previews each age; tall buildings occlude
 - [x] Phones: two-finger pan with a tool in hand
 - [x] Sieges: Veii/Gauls march on the walls; held or broken (toast + Watch)
 - [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
