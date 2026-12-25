@@ -780,6 +780,10 @@ class Game {
       const h = hillAt(tile.x, tile.y);
       const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
       if (Math.abs(d - 3.3) < 0.45) { tip.innerHTML = `<h4>Pomerium</h4>${t('pomerium')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+      const br = this.r.bridge; // the bridge over the Tiber, once it stands
+      if (br && br.x0 >= 0 && tile.y === 31 && tile.x >= br.x0 - 1 && tile.x <= br.x1 + 1 && (this.s.age > 1 || (this.s.age === 1 && this.s.year >= -642))) {
+        tip.innerHTML = `<h4>${this.s.age >= 3 ? 'Pons Aemilius' : 'Pons Sublicius'}</h4>${t(this.s.age >= 3 ? 'pontAem' : 'pontSub')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
+      }
       if (h && !buildingAt(this.s, tile.x, tile.y)) { tip.innerHTML = `<h4>${L(h.name)}</h4>`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
     }
     tip.hidden = true;
