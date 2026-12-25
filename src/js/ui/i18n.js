@@ -102,6 +102,7 @@ export function L(obj) { return obj ? (obj[lang] || obj.en) : ''; }
 export function fmtYear(y) { return y < 0 ? t('yearBC', { y: -y }) : t('yearAD', { y }); }
 // Proper names of kings and emperors, as Spanish writes them
 const PN_ES = {
+  'Duilius & Scipio Asina': 'Duilio y Escipión Asina', 'Regulus & Vulso': 'Régulo y Vulsón', 'Catulus & Cerco': 'Cátulo y Cerco', 'Scipio & Crassus': 'Escipión y Craso', 'Paullus & Crassus': 'Paulo y Craso', 'Censorinus & Manilius': 'Censorino y Manilio', 'Scaevola & Piso': 'Escévola y Pisón', 'Sulla & Rufus': 'Sila y Rufo', 'Pompey & Crassus': 'Pompeyo y Craso',
   'Brutus & Collatinus': 'Bruto y Colatino', 'Sextius & Aemilius': 'Sextio y Emilio', 'Torquatus & Decius': 'Torcuato y Decio', 'Rullianus & Decius': 'Ruliano y Decio', 'Caudex & Flaccus': 'Cáudex y Flaco', 'Scipio & Sempronius': 'Escipión y Sempronio', 'Paullus & Varro': 'Paulo y Varrón', 'Lentulus & Mummius': 'Léntulo y Mumio', 'Marius & Cassius': 'Mario y Casio', 'Cicero & Antonius': 'Cicerón y Antonio', 'Caesar & Bibulus': 'César y Bíbulo', 'Pompey & Crassus': 'Pompeyo y Craso', 'Caesar & Antony': 'César y Antonio', 'Octavian & Messalla': 'Octaviano y Mesala',
   Romulus: 'Rómulo', 'Numa Pompilius': 'Numa Pompilio', 'Tullus Hostilius': 'Tulo Hostilio', 'Ancus Marcius': 'Anco Marcio',
   'Tarquinius Priscus': 'Tarquinio Prisco', 'Servius Tullius': 'Servio Tulio', 'Tarquinius Superbus': 'Tarquinio el Soberbio',
