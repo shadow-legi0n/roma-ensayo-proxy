@@ -415,6 +415,7 @@ export class Renderer {
     }
     // the deck; cut down (Horatius Cocles, 508 BC), only stubs stand on the banks and the span floats away
     const cut = !stone && s.flags.bridgeCut > s.t, mid = (a + b) / 2;
+    if (cut && this.cutT !== s.flags.bridgeCut) { this.cutT = s.flags.bridgeCut; if (s.flags.bridgeCut - s.t > 148) (this.events = this.events || []).push({ type: 'bridgeCut' }); }
     const segs = cut ? [[a, x0 + 0.3], [x1 + 0.7, b]] : [[a, b]];
     for (const [u0, u1] of segs) {
       const A = pt(u0, yc - w), B = pt(u1, yc - w), C = pt(u1, yc + w), D = pt(u0, yc + w);

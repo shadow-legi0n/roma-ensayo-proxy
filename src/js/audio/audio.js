@@ -190,6 +190,12 @@ export class Audio {
       for (let i = 0; i < 8; i++) this.drum(t + i * 0.44, i % 2 ? 0.3 : 0.5);
       this.crowd(t + 1.2, 4);
     }
+    else if (name === 'timber') { // axes on the piles, the crack of the span, the splash, and a cheer from the bank
+      for (let i = 0; i < 5; i++) this.thunk(t + i * 0.32, 120 + Math.random() * 40);
+      this.noise(t + 1.7, 900, 0.25, 0.25); this.thunk(t + 1.7, 70);
+      this.noise(t + 2.2, 400, 0.18, 1.6);
+      this.noise(t + 3.0, 700, 0.05, 2.2);
+    }
     else if (name === 'eagle') { // the eagle's cry, twice, high and falling, over a held drone
       for (const d of [0.2, 1.1, 4.3]) { const o = this.ctx.createOscillator(), g = this.ctx.createGain(); o.type = 'sawtooth';
         o.frequency.setValueAtTime(2600, t + d); o.frequency.exponentialRampToValueAtTime(1500, t + d + 0.5);

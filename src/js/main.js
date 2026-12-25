@@ -985,6 +985,7 @@ class Game {
         el.onclick = () => { const S = this.r.siege; if (S) this.r.glideTo(S.tgt.x - 2, S.tgt.y - 2, 2.2); el.remove(); };
       }
       else if (ev.type === 'stones' && this.mode === 'play') this.audio.play('stones');
+      else if (ev.type === 'bridgeCut' && this.mode === 'play') this.audio.play('timber');
       else if (ev.type === 'eagle' && this.mode === 'play') {
         this.audio.play('eagle'); this.toast(`${t('eagleSeen')} <u>${t('watch')}</u>`, true, 11000);
         const el = $('#toasts').lastChild; el.classList.add('click');
