@@ -318,6 +318,7 @@ export class Renderer {
     this.drawFlood(g, tt);
     this.drawHillNames(g, n);
     this.drawOverlay(g);
+    this.drawSuggest(g, tt);
     // cloud shadows, clipped to the land
     g.save();
     { const a = iso(0, 0), b = iso(N, 0), c = iso(N, N), d = iso(0, N); g.beginPath(); g.moveTo(a.x, a.y - 40); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y + 40); g.lineTo(d.x, d.y); g.closePath(); g.clip(); }
@@ -400,6 +401,18 @@ export class Renderer {
 
   get puff() { return this._puff || (this._puff = softPuff('225,220,210')); }
   get puffDark() { return this._puffD || (this._puffD = softPuff('60,52,48')); }
+
+  drawSuggest(g, tt) { // bouncing gold markers over the best spots for a newcomer's first buildings
+    if (!this.suggest || this.hideLabels) return;
+    const m = mapOf(this.s);
+    for (const [k, c] of this.suggest.entries()) {
+      const p = iso(c.x, c.y, tileElev(m, Math.floor(c.x), Math.floor(c.y)));
+      const b = Math.abs(Math.sin(tt * 3 + k)) * 7, y = p.y - 34 - b;
+      g.fillStyle = 'rgba(255,220,120,0.25)'; g.beginPath(); g.ellipse(p.x, p.y, 16, 8, 0, 0, 7); g.fill();
+      g.beginPath(); g.moveTo(p.x, y + 16); g.lineTo(p.x - 8, y + 4); g.lineTo(p.x - 3.5, y + 4); g.lineTo(p.x - 3.5, y - 6); g.lineTo(p.x + 3.5, y - 6); g.lineTo(p.x + 3.5, y + 4); g.lineTo(p.x + 8, y + 4); g.closePath();
+      g.fillStyle = '#f2c24a'; g.strokeStyle = '#6a4410'; g.lineWidth = 1.5; g.fill(); g.stroke();
+    }
+  }
 
   drawHillNames(g, night) {
     if (this.hideLabels) return;

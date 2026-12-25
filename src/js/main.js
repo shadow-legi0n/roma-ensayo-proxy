@@ -267,7 +267,28 @@ class Game {
     if (k && BUILDINGS[k]) this.cat = BUILDINGS[k].cat;
     this.canvas.classList.toggle('tool', !!k);
     if (k) { this.r.selected = null; $('#info').hidden = true; }
+    this.r.suggest = k ? this.suggestSpots(k) : null;
     this.renderPalette();
+  }
+
+  // First steps: while the city is young, mark the three best free spots for the chosen building
+  suggestSpots(k) {
+    const s = this.s, B = BUILDINGS[k];
+    if (!s || !B || B.line || s.age > 0 || s.b.filter(b => b.k === k).length >= 3) return null;
+    const P = { x: 21, y: 28 }, out = [];
+    const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    const seen = (x, y) => { const p = this.tileToScreen(x, y); return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
+    for (let y = 6; y < 44; y++) for (let x = 6; x < 44; x++) {
+      const d = Math.hypot(x - P.x, y - P.y); if (d > 11) continue;
+      if (!canPlace(s, k, x, y).ok || !seen(x, y)) continue;
+      const f = B.prod ? bonusOf(s, { k, x, y, id: -1 }) : 1;
+      out.push({ x, y, score: f * 10 - d * (B.house ? 0.6 : 0.25) });
+    }
+    out.sort((a, b) => b.score - a.score);
+    const pick = [];
+    for (const c of out) { if (pick.every(p => Math.hypot(p.x - c.x, p.y - c.y) > 2.5)) pick.push(c); if (pick.length === 3) break; }
+    return pick.length ? pick.map(c => ({ x: c.x + B.size / 2, y: c.y + B.size / 2 })) : null;
   }
 
   updateHUD(force) {
@@ -603,7 +624,7 @@ class Game {
     const k = this.tool, sz = BUILDINGS[k].size;
     const x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
     const r = build(this.s, k, x, y);
-    if (r.ok) { this.audio.play('build'); this.updateHUD(); }
+    if (r.ok) { this.audio.play('build'); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
     else if (this.drag.painted.size === 1) { this.audio.play('error'); this.toast(t('why.' + r.why)); }
   }
 
