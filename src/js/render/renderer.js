@@ -1097,6 +1097,19 @@ export class Renderer {
         g.fillStyle = '#6a3a7a'; g.fillRect(-3, -9.4, 5, 2.4); g.fillStyle = '#c89a30'; g.fillRect(-3, -7.4, 5, 0.6); // the purple cloth of Carthage
         g.restore(); continue;
       }
+      if ((k === 2 || k === 3) && T0.by && !['cincinnatus', 'veii', 'sabines'].includes(T0.by)) { // the spoils of other lands on a ferculum, a litter borne on the shoulders of four men
+        const sp = T0.by === 'graecia' ? 'statue' : ['asia', 'syria', 'aegyptus'].includes(T0.by) ? 'gold' : 'trophy';
+        for (const [bx, by] of [[-4, -1], [4, -1], [-4, 1.4], [4, 1.4]]) person(g, p[0] + bx * dir, p[1] + by + step * 0.2, 3);
+        g.save(); g.translate(p[0], p[1] - 9 + step * 0.2); g.scale(dir, 1);
+        g.fillStyle = '#7a4a1a'; g.fillRect(-7, 0, 14, 1.6); g.fillStyle = '#a8322a'; g.fillRect(-5, -0.6, 10, 1.2); // the litter and its cloth
+        if (k === 3 && sp !== 'statue') { // a placard naming the conquered land, as triumphs carried
+          g.fillStyle = '#f0e6cc'; g.fillRect(-4, -6, 8, 4.4); g.strokeStyle = '#5a3a1a'; g.lineWidth = 0.4; g.strokeRect(-4, -6, 8, 4.4); g.fillStyle = '#5a3a1a'; for (let l = 0; l < 3; l++) g.fillRect(-3, -5 + l * 1.3, 6 - l, 0.5);
+        } else if (sp === 'statue') { g.fillStyle = '#efe6d2'; g.fillRect(-1.4, -9, 2.8, 8.6); g.beginPath(); g.arc(0, -10.4, 1.4, 0, 7); g.fill(); g.strokeStyle = '#cfc2a4'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(1.4, -7.6); g.lineTo(3.4, -10.6); g.stroke(); }
+        else if (sp === 'gold') { g.fillStyle = '#d9a43a'; for (const [vx, vh] of [[-3.5, 4], [0, 6], [3.5, 4.5]]) { g.beginPath(); g.ellipse(vx, -vh / 2, 1.5, vh / 2, 0, 0, 7); g.fill(); } g.fillStyle = '#f4d47a'; g.fillRect(-0.5, -6, 1, 1); }
+        else { g.strokeStyle = '#5a3a1a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -12); g.moveTo(-4, -9); g.lineTo(4, -9); g.stroke(); // a tropaeum: the enemy's arms hung on a post
+          g.fillStyle = '#8a8a90'; g.fillRect(-2, -9, 4, 5); g.beginPath(); g.arc(0, -11, 1.8, Math.PI, 0); g.fill(); g.fillStyle = '#c8902a'; g.beginPath(); g.ellipse(-4, -7, 1.6, 2.6, 0, 0, 7); g.fill(); g.strokeStyle = '#d9a43a'; g.beginPath(); g.arc(3.5, -7.5, 1.4, 0, 7); g.stroke(); } // helmet, cuirass, an oval Gallic shield, a gold torque
+        g.restore(); continue;
+      }
       if (k >= 4 && k <= 6) { person(g, p[0], p[1] + step * 0.2, 5); continue; } // the captives, heads down
       // legionaries: red cloak, round shield, spear on the shoulder
       person(g, p[0], p[1] + step * 0.2, 0);
