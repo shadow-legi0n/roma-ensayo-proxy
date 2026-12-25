@@ -855,6 +855,9 @@ class Game {
     else if (this.mode === 'title') { this.r.cam.x += dt * 6; if (this.r.cam.x > 2600) this.r.cam.x = 600; }
     if (this.world && this.world.isOpen) { if (this.mode !== 'play') this.world.close(); else this.world.frame(dt); }
     this.r.hideLabels = this.mode !== 'play';
+    if (this.r.events && this.r.events.length) { // a monument finished rising
+      for (const ev of this.r.events.splice(0)) if (ev.type === 'monument' && this.mode === 'play') { this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })}`, true); }
+    }
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
     if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); }
   }

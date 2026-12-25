@@ -565,9 +565,11 @@ export class Renderer {
     const inv = 1 / S, done = [];
     for (const o of this.objs) {
       if (!o.anim) continue;
-      const t0 = this.born.get(o.b.id);
-      const f = t0 === undefined ? 1 : Math.min(1, (now - t0) / 650);
-      if (f >= 1) { done.push(o); continue; }
+      const t0 = this.born.get(o.b.id), B = BUILDINGS[o.b.k];
+      const grand = B.cat === 'wonder' || (B.unique && B.size >= 2 && B.cost.stone >= 300); // monuments rise slowly, in scaffolding
+      const f = t0 === undefined ? 1 : Math.min(1, (now - t0) / (grand ? 6500 : 650));
+      if (f >= 1) { done.push(o); if (grand) this.completed(o); continue; }
+      if (grand) { this.drawRising(g, o, f, now); continue; }
       const k = 1 + 2.2 * Math.pow(f - 1, 3) + 1.2 * Math.pow(f - 1, 2); // ease-out-back
       g.save(); g.translate(o.x, o.y); g.scale(1, Math.max(0.05, k)); g.globalAlpha = Math.min(1, f * 2);
       g.drawImage(o.sp.cv, -o.sp.ax, -o.sp.ay, o.sp.cv.width * inv, o.sp.cv.height * inv);
@@ -579,6 +581,49 @@ export class Renderer {
       this.invalidate(rects);
     }
   }
+  // A monument rises from its footings inside timber scaffolding, with dust and a treadwheel crane
+  drawRising(g, o, f, now) {
+    const inv = 1 / S, sp = o.sp, B = BUILDINGS[o.b.k], sz = B.size;
+    const e = f < 0.9 ? f / 0.9 : 1; // the last tenth: the scaffolding comes down
+    if (sp.top === undefined) { // the sprite's real top: its first row with paint, measured once
+      const d = sp.cv.getContext('2d').getImageData(0, 0, sp.cv.width, sp.cv.height).data, w = sp.cv.width;
+      let r = 0; scan: for (; r < sp.cv.height; r++) for (let x = 3; x < w * 4; x += 16) if (d[r * w * 4 + x] > 40) break scan;
+      sp.top = r * inv;
+    }
+    const top = o.y - sp.ay, h = sp.h, real = top + sp.top, bottom = top + h - 24, cut = real + (bottom - real) * (1 - e);
+    g.save(); g.beginPath(); g.rect(o.x - sp.ax, cut, sp.w, h); g.clip();
+    g.drawImage(sp.cv, o.x - sp.ax, top, sp.cv.width * inv, sp.cv.height * inv);
+    g.restore();
+    // scaffolding: poles on the footprint's front edges, ledgers every few pixels up to just above the cut
+    const m = mapOf(this.s), z = tileElev(m, o.b.x, o.b.y, sz);
+    const a = 1 - Math.max(0, (f - 0.9) / 0.1);
+    g.save(); g.globalAlpha = a; g.strokeStyle = '#8a6a40'; g.lineWidth = 1.2;
+    const edge = Math.max(real, cut - 7); // the scaffold stands a little above the courses laid so far
+    const pts = [];
+    for (let i = 0; i <= sz * 2; i++) { pts.push(iso(o.b.x + i / 2, o.b.y + sz, z)); pts.push(iso(o.b.x + sz, o.b.y + i / 2, z)); }
+    g.beginPath();
+    for (const p of pts) { g.moveTo(p.x, p.y); g.lineTo(p.x, Math.min(p.y - 6, edge + (p.y - pts[0].y) * 0.35)); }
+    const L0 = iso(o.b.x, o.b.y + sz, z), C0 = iso(o.b.x + sz, o.b.y + sz, z), R0 = iso(o.b.x + sz, o.b.y, z);
+    for (let yy = 8; C0.y - yy > edge; yy += 9) { g.moveTo(L0.x, L0.y - yy); g.lineTo(C0.x, C0.y - yy); g.lineTo(R0.x, R0.y - yy); }
+    g.stroke();
+    // treadwheel crane at the back corner, its jib swinging
+    const c = iso(o.b.x + 0.2, o.b.y + 0.2, z), jh = Math.max(30, c.y - edge + 22), sw = Math.sin(now / 700) * 0.5;
+    g.lineWidth = 1.6; g.beginPath(); g.moveTo(c.x - 4, c.y); g.lineTo(c.x, c.y - jh); g.lineTo(c.x + 4, c.y);
+    g.moveTo(c.x, c.y - jh); g.lineTo(c.x + 30 * Math.cos(sw), c.y - jh + 8 + 6 * Math.sin(sw)); g.stroke();
+    g.lineWidth = 0.7; g.beginPath(); g.moveTo(c.x + 30 * Math.cos(sw), c.y - jh + 8 + 6 * Math.sin(sw)); g.lineTo(c.x + 30 * Math.cos(sw), c.y - jh + 22 + 6 * Math.sin(sw)); g.stroke();
+    g.fillStyle = '#d8c8a8'; g.fillRect(c.x + 30 * Math.cos(sw) - 3, c.y - jh + 22 + 6 * Math.sin(sw), 6, 4);
+    g.restore();
+    if (Math.random() < 0.08) { const p = iso(o.b.x + Math.random() * sz, o.b.y + sz, z); this.smoke.push({ x: p.x, y: p.y, a: 0.5, r: 3 + Math.random() * 3, vx: (Math.random() - 0.5) * 24, col: '200,175,130' }); }
+  }
+  completed(o) { // gold sparks, and word to the game for its fanfare
+    const B = BUILDINGS[o.b.k], m = mapOf(this.s);
+    for (let i = 0; i < 40; i++) {
+      const p = iso(o.b.x + Math.random() * B.size, o.b.y + Math.random() * B.size, tileElev(m, o.b.x, o.b.y, B.size));
+      this.smoke.push({ x: p.x, y: p.y - Math.random() * 40, a: 0.9, r: 1.5 + Math.random() * 2, vx: (Math.random() - 0.5) * 50, col: '255,214,110' });
+    }
+    (this.events = this.events || []).push({ type: 'monument', b: o.b });
+  }
+
   drawFloaters(g, dt, view) {
     const s = this.s;
     if (this.cam.z > 0.65 && this.works && this.works.length && Math.random() < dt * 1.6) {
