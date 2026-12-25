@@ -342,6 +342,12 @@ class Game {
     if (k) { this.r.selected = null; $('#info').hidden = true; }
     this.r.suggest = k ? this.suggestSpots(k) : null;
     this.r.suggestLine = k === 'aqueduct' ? this.aqueductRoute() : null;
+    if (this.r.suggestLine && !this.routeShown) { // the first time, bring the route into view if it lies off the screen
+      this.routeShown = true;
+      const L = this.r.suggestLine, W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+      const off = [L[0], L[L.length - 1]].some(t => { const p = this.tileToScreen(t.x, t.y); return p.x < 20 || p.x > W - 20 || p.y < 80 || p.y > H - 140; });
+      if (off) { const m = L[Math.floor(L.length / 2)]; this.r.glideTo(m.x + 0.5, m.y + 0.5, Math.max(this.r.cam.z, W < 600 ? 0.8 : 0.9)); }
+    }
     this.renderPalette();
   }
 
