@@ -94,15 +94,17 @@ test('save round-trip preserves the city', () => {
   assert.equal(economy(t).housing, economy(s).housing);
 });
 
+const RES_OK = s => Object.values(s.res).every(Number.isFinite);
 test('old saves still load (frozen fixtures)', () => {
   const dir = new URL('./fixtures/', import.meta.url);
   const v1 = new URL('save-v1.json', dir);
   if (!existsSync(v1)) { const s = planCity(1); writeFileSync(v1, serialize(s)); }
-  for (const f of ['save-v1.json']) {
+  for (const f of ['save-v1.json', 'save-v1-late.json']) {
     const s = deserialize(readFileSync(new URL(f, dir), 'utf8'));
-    assert.ok(s.b.length > 0);
-    for (let i = 0; i < 8; i++) step(s, 0.25);
-    assert.ok(Number.isFinite(s.pop));
+    assert.ok(s.b.length > 0, f);
+    for (let i = 0; i < 40; i++) step(s, 0.25);
+    assert.ok(Number.isFinite(s.pop) && RES_OK(s), f);
+    assert.ok(economy(s).housing > 0, f);
   }
 });
 

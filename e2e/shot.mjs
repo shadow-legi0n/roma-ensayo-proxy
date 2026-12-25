@@ -14,5 +14,5 @@ await page.screenshot({ path: 'e2e/shots/a.png' });
 const script = process.argv[3];
 if (script) { await page.evaluate(script); await page.waitForTimeout(2500); await page.screenshot({ path: 'e2e/shots/b.png' }); }
 console.log('fps', await page.evaluate(() => window.roma && window.roma.fps));
-console.log('errors', errs);
+console.log('errors', JSON.stringify(errs).slice(0, 400));
 await browser.close(); srv.close();

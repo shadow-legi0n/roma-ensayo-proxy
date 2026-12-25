@@ -13,5 +13,5 @@ for (const a of only) {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `e2e/shots/age${a}.png` });
 }
-console.log('errors', errs);
+console.log('errors', JSON.stringify(errs).slice(0, 400));
 await browser.close(); srv.close();
