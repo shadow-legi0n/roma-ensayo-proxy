@@ -796,7 +796,7 @@ class Game {
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT') return;
       this.keys.add(e.key.toLowerCase());
-      if (this.world && this.world.isOpen && !this.modalOpen) { if (e.key === 'Escape') this.world.close(); return; } // the map has the keyboard while it is open: Escape folds it
+      if (this.world && this.world.isOpen && !this.modalOpen && !' +=-'.includes(e.key)) { if (e.key === 'Escape') this.world.close(); return; } // the map has the keyboard while it is open: Escape folds it; space and + / − still set the pace
       if (e.key === 'Escape') { if (this.modalOpen) return; this.selectTool(null); this.r.selected = null; $('#info').hidden = true; }
       if (this.mode === 'play' && !this.modalOpen) {
         if (e.key === ' ') { this.speed = this.speed ? 0 : 1; this.updateHUD(true); e.preventDefault(); }

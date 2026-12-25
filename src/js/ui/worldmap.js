@@ -317,6 +317,8 @@ export class WorldMap {
       }
       html += '</div>';
     } else html += `<p class="hintw">${t('worldHint')}</p>`;
+    if (!W.campaign && this.hastened) { this.hastened = false; this.g.speed = 1; this.g.updateHUD(true); } // the news has come: back to the city's pace
+    if (W.campaign) { const fast = this.g.speed >= 4; html += `<button class="wb hasten${fast ? ' on' : ''}" data-a="hasten">${fast ? '▶ ' + t('marchNormal') : '▶▶▶ ' + t('hasten')} <small>${L(regionById(W.campaign.id).name)} · ${Math.max(0, Math.ceil(W.campaign.t1 - s.t))}s</small></button>`; } // the city's speed buttons are hidden behind the map
     html += `<button class="wb close" data-a="close">${t('backToCity')}</button>`;
     p.innerHTML = html;
     const on = (a, f) => { const b = p.querySelector(`[data-a=${a}]`); if (b) b.onclick = f; };
@@ -324,10 +326,11 @@ export class WorldMap {
     on('minus', () => { this.k = Math.max(1, this.k - 1); this.panel(); });
     on('plus', () => { this.k = Math.min(W.legions, this.k + 1); this.panel(); });
     on('attack', () => { if (attack(s, R.id, this.k).ok) this.panel(); }); // the march's own drums and horn sound when the legions set out
+    on('hasten', () => { this.g.speed = this.g.speed >= 4 ? 1 : 4; this.hastened = this.g.speed >= 4; this.g.updateHUD(true); this.panel(); });
     on('close', () => this.close());
     this.panelKey = this.key();
   }
-  key() { const s = this.g.s, W = worldState(s); return [W.legions, W.owned.length, !!W.campaign, W.campaign && Math.ceil(W.campaign.t1 - s.t), canRecruit(s).ok, Math.floor(s.res.gold / 10), hasPort(s)].join('|'); }
+  key() { const s = this.g.s, W = worldState(s); return [W.legions, W.owned.length, !!W.campaign, W.campaign && Math.ceil(W.campaign.t1 - s.t), canRecruit(s).ok, Math.floor(s.res.gold / 10), hasPort(s), this.g.speed].join('|'); }
 
   frame(dt) {
     if (!this.isOpen) return;
