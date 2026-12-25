@@ -358,16 +358,20 @@ export class Renderer {
     // light: tint and night glows
     g.setTransform(1, 0, 0, 1, 0, 0);
     if (this.rain > 0.02) { g.fillStyle = `rgba(70,80,95,${0.28 * this.rain})`; g.fillRect(0, 0, W, Hh); }
-    g.globalCompositeOperation = 'multiply';
-    { // the season's colour: fresh spring, golden summer, russet autumn, grey-blue winter
+    { // one multiply pass = the season's colour (fresh spring, golden summer, russet autumn, grey-blue winter)
+      // times the hour's light: a multiply at alpha a by colour c scales each channel by (1 - a + a·c)
       const SC = [[228, 255, 214], [255, 238, 196], [255, 214, 176], [200, 214, 238]];
       const { i, f } = seasonOf(this.s), k = clamp((f - 0.85) / 0.15, 0, 1), a = SC[i], b = SC[(i + 1) % 4];
-      g.fillStyle = `rgb(${a.map((v, j) => Math.round(lerp(v, b[j], k))).join(',')})`;
-      g.globalAlpha = this.hideLabels ? 0.25 : 0.5; g.fillRect(0, 0, W, Hh); g.globalAlpha = 1;
+      const sa = this.hideLabels ? 0.25 : 0.5;
+      const col = a.map((v, j) => {
+        const sc = lerp(v, b[j], k) / 255, lc = L.col[j] / 255;
+        return Math.round(255 * (1 - sa + sa * sc) * (1 - L.amt + L.amt * lc));
+      });
+      g.globalCompositeOperation = 'multiply';
+      g.fillStyle = `rgb(${col.join(',')})`;
+      g.fillRect(0, 0, W, Hh);
+      g.globalCompositeOperation = 'source-over';
     }
-    g.fillStyle = `rgba(${L.col[0]},${L.col[1]},${L.col[2]},${L.amt})`;
-    g.fillRect(0, 0, W, Hh);
-    g.globalCompositeOperation = 'source-over';
     if (n > 0.05) {
       g.setTransform(z, 0, 0, z, W / 2 - this.cam.x * z, Hh / 2 - this.cam.y * z);
       g.globalCompositeOperation = 'lighter';
