@@ -5,6 +5,7 @@ import { eventById, chooseEvent, choiceFx } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
+import { makeReplay } from './sim/replay.js';
 import { hillAt } from './sim/map.js';
 import { Renderer } from './render/renderer.js';
 import { buildIcon } from './render/sprites.js';
@@ -95,6 +96,9 @@ class Game {
     this.audio.start();
     const fresh = !s;
     this.s = s || newGame(753);
+    // a moment of peace on arrival: no vote or event in the first seconds of a loaded city
+    if (this.s.senate && !this.s.senate.motion) this.s.senate.next = Math.max(this.s.senate.next, this.s.t + 45);
+    if (!this.s.ev.pending) this.s.ev.next = Math.max(this.s.ev.next, 40);
     this.r.setState(this.s);
     this.mode = 'play';
     $('#title').hidden = true; $('#tour').hidden = true; $('#ui').hidden = false;
@@ -152,6 +156,53 @@ class Game {
     const e = f * f * (3 - 2 * f);
     this.r.centerOn(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e);
     if (this.tourT > 17) this.nextTour();
+  }
+
+  // ---------------------------------------------------------------- timelapse (Legacy)
+  startTimelapse() {
+    if (this.mode === 'play') this.save();
+    this.tlHome = this.s;
+    this.closeModal();
+    this.mode = 'timelapse';
+    this.tl = makeReplay(this.s.log);
+    this.tlT = 0; this.tlAge = 0;
+    this.tlDur = Math.max(24, Math.min(75, this.tl.total * 0.12));
+    this.r.setState(this.tl.s);
+    this.r.selected = null; this.r.ghost = null;
+    this.tlDay = this.r.dayLen; this.r.dayLen = 9; this.r.autoDay = true;
+    this.audio.setAge(0);
+    $('#ui').hidden = true;
+    const el = $('#tour'); el.hidden = false; el.classList.add('tl');
+    el.innerHTML = `<div class="num">${t('timelapse')}</div><h2 id="tl-year"></h2><div class="yr" id="tl-age"></div><div class="tlbar"><i id="tl-bar"></i></div><p id="tl-count"></p>
+      <div class="btns"><button data-a="again">${t('again')}</button><button data-a="exit">${t('backToCity')}</button></div>`;
+    el.querySelector('[data-a=again]').onclick = () => this.startTimelapse();
+    el.querySelector('[data-a=exit]').onclick = () => this.endTimelapse();
+  }
+  stepTimelapse(dt) {
+    const tl = this.tl;
+    this.tlT += dt;
+    const f = Math.min(1, this.tlT / this.tlDur);
+    const target = Math.ceil(tl.total * Math.pow(f, 1.25));
+    if (target > tl.i) tl.advance(Math.min(target - tl.i, 6));
+    if (tl.s.age !== this.tlAge) { this.tlAge = tl.s.age; this.audio.setAge(tl.s.age); this.audio.play('age'); }
+    // camera: from the Palatine out to the whole city
+    const e = f * f * (3 - 2 * f);
+    const zEnd = Math.min(this.r.cv.width / this.r.dpr / 1500, this.r.cv.height / this.r.dpr / 900);
+    this.r.centerOn(21 + 2 * e, 28 - 3 * e, 2.2 + (Math.max(0.5, zEnd) - 2.2) * e);
+    $('#tl-year').textContent = fmtYear(tl.year());
+    $('#tl-age').textContent = `${ROMAN[tl.s.age]} · ${L(AGES[tl.s.age].name)}`;
+    $('#tl-bar').style.width = (100 * tl.i / Math.max(1, tl.total)).toFixed(1) + '%';
+    $('#tl-count').textContent = t('tlCount', { n: tl.s.b.length });
+  }
+  endTimelapse() {
+    const el = $('#tour'); el.hidden = true; el.classList.remove('tl');
+    this.r.dayLen = this.tlDay || this.r.dayLen;
+    this.s = this.tlHome; this.tl = null;
+    this.r.setState(this.s);
+    this.mode = 'play';
+    $('#ui').hidden = false;
+    this.audio.setAge(this.s.age);
+    this.updateHUD(true);
   }
 
   // ---------------------------------------------------------------- static UI
@@ -251,13 +302,18 @@ class Game {
           return `<div class="goal ${q.done ? 'done' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('advance')} ${L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
+        g.dataset.legacy = '';
         g.querySelector('h3').onclick = () => g.classList.toggle('mini');
         g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
       }
       const hint = g.querySelector('.hint');
       if (hint) hint.textContent = s.res.food <= 0 ? t('starving') : (e.staff < 0.6 && s.pop > 12 ? t('idle') : (s.pop >= e.housing - 0.5 ? t('homeless') : ''));
     } else {
-      g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3>`;
+      if (g.dataset.legacy !== getLang()) {
+        g.dataset.legacy = getLang();
+        g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3><p class="lg">${t('legacyText')}</p><button class="tl-btn">${t('timelapse')}</button>`;
+        g.querySelector('.tl-btn').onclick = () => this.startTimelapse();
+      }
     }
     this.layoutPanels();
     this.updateOmen();
@@ -289,8 +345,8 @@ class Game {
   }
   showAnnals() {
     const list = (this.s.annals || []).slice().reverse();
-    this.modal(`<h2>${t('annals')}</h2><div class="date">${t('annalsSub')}</div><div class="annals">${list.map(a => `<div><b>${fmtYear(a.y)}</b><span>${this.annalText(a)}</span></div>`).join('')}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`,
-      card => card.querySelector('.go').onclick = () => this.closeModal());
+    this.modal(`<h2>${t('annals')}</h2><div class="date">${t('annalsSub')}</div><div class="annals">${list.map(a => `<div><b>${fmtYear(a.y)}</b><span>${this.annalText(a)}</span></div>`).join('')}</div><div style="text-align:center"><button class="go">${t('close')}</button> <button class="go alt" data-a="tl">${t('timelapse')}</button></div>`,
+      card => { card.querySelector('.go').onclick = () => this.closeModal(); card.querySelector('[data-a=tl]').onclick = () => this.startTimelapse(); });
   }
 
   layoutPanels() {
@@ -683,6 +739,7 @@ class Game {
       if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }
       if (now - this.lastSave > 10000) this.save();
     } else if (this.mode === 'tour') this.stepTour(dt);
+    else if (this.mode === 'timelapse') this.stepTimelapse(dt);
     else if (this.mode === 'title') { this.r.cam.x += dt * 6; if (this.r.cam.x > 2600) this.r.cam.x = 600; }
     this.r.frame(now, dt);
     if (this.audio.ctx) { this.audio.setNight(this.r.light().night); this.audio.setRain(this.r.rain); }

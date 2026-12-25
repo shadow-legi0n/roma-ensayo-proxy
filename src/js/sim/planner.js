@@ -151,7 +151,8 @@ export function planCity(target, seed = 753) {
   s.happy = e.happy;
   s.feed = [];
   delete s.flags.noEvents;
-  s.ev.next = 90;
+  s.ev.next = 90; s.ev.pending = null;
+  if (s.senate) { s.senate.motion = null; s.senate.next = s.t + 60; }
   return s;
 }
 

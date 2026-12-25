@@ -212,3 +212,18 @@ test('walls blunt raids: holding the walls costs less with a real circuit', asyn
   const walled = E.choiceFx(s, hold);
   assert.ok((bare.food || 0) < 0 && !(walled.food < 0) && walled.happy > 0);
 });
+
+test('replay: the build log rebuilds the very same city (Legacy timelapse)', async () => {
+  const { makeReplay } = await import('../src/js/sim/replay.js');
+  const { planCity } = await import('../src/js/sim/planner.js');
+  const city = planCity(6);
+  // a demolition too
+  const hut = city.b.find(b => b.k === 'hut' && b.id > 5);
+  demolish(city, hut.x, hut.y);
+  const r = makeReplay(city.log);
+  while (!r.done()) r.advance(7);
+  const key = s => s.b.map(b => `${b.k}@${b.x},${b.y}`).sort().join('|');
+  assert.equal(key(r.s), key(city));
+  assert.equal(r.s.age, city.age);
+  assert.ok(r.year() > 0);
+});

@@ -28,6 +28,7 @@ const STR = {
     omenHist: 'Romans read the will of the gods in the flight of birds. Romulus won the right to found the city when twelve vultures appeared to him, against Remus\'s six.',
     senateConvenes: 'The Senate convenes', support: 'Support', putToVote: 'Put it to the vote', persuade: 'Persuade senators', withdraw: 'Withdraw the motion', passed: 'The motion passes', rejected: 'The motion fails',
     floodFx: 'riverside fields flooded {n}s', alluvial: 'Alluvial soil by the Tiber: +25%, but floods drown it', flooded: 'Under the flood: no harvest',
+    timelapse: 'Watch your city rise', again: 'Again', backToCity: 'Back to the city', tlCount: '{n} buildings', legacyText: 'Your city stands complete. Watch it rise again from the first hut, as the centuries pass in moments.',
     begin: 'Begin', free: 'free', pomerium: 'The sacred boundary Romulus ploughed with a bronze share, 21 April 753 BC. Remus leapt over it in scorn, and died for it.', resume: 'Resume', newCityConfirm: 'Start over? Your current city will be replaced.',
   },
   es: {
@@ -58,6 +59,7 @@ const STR = {
     omenHist: 'Los romanos leían la voluntad de los dioses en el vuelo de las aves. Rómulo ganó el derecho a fundar la ciudad cuando se le aparecieron doce buitres, frente a los seis de Remo.',
     senateConvenes: 'El Senado se reúne', support: 'Apoyo', putToVote: 'Someterla a votación', persuade: 'Persuadir a los senadores', withdraw: 'Retirar la moción', passed: 'La moción se aprueba', rejected: 'La moción fracasa',
     floodFx: 'campos ribereños anegados {n}s', alluvial: 'Suelo aluvial junto al Tíber: +25%, pero las crecidas lo anegan', flooded: 'Bajo las aguas: sin cosecha',
+    timelapse: 'Ver crecer tu ciudad', again: 'Otra vez', backToCity: 'Volver a la ciudad', tlCount: '{n} edificios', legacyText: 'Tu ciudad está completa. Mírala alzarse de nuevo desde la primera choza, mientras los siglos pasan en instantes.',
     begin: 'Comenzar', free: 'gratis', pomerium: 'El límite sagrado que Rómulo trazó con un arado de bronce el 21 de abril del 753 a. C. Remo lo saltó con desprecio, y murió por ello.', resume: 'Reanudar', newCityConfirm: '¿Empezar de nuevo? Tu ciudad actual será reemplazada.',
   },
 };

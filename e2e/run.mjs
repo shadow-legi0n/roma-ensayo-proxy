@@ -62,6 +62,14 @@ try {
     await page.waitForTimeout(400);
   }
   await page.screenshot({ path: 'e2e/shots/age7.png' });
+  // Legacy: the timelapse replays this very city, then returns to it
+  await page.click('.tl-btn');
+  await page.waitForTimeout(2500);
+  const tl = await page.evaluate(() => ({ mode: window.roma.mode, i: window.roma.tl && window.roma.tl.i }));
+  if (tl.mode !== 'timelapse' || !(tl.i > 0)) await fail('timelapse did not play: ' + JSON.stringify(tl));
+  await page.click('#tour [data-a=exit]');
+  if (await page.evaluate(() => window.roma.mode) !== 'play') await fail('timelapse did not return to the city');
+  step(`timelapse replayed ${tl.i} steps and returned`);
   // speed and time pass without trouble
   await page.click('[data-sp="4"]');
   await page.waitForTimeout(1500);

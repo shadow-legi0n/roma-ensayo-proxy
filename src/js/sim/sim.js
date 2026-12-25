@@ -146,7 +146,7 @@ export function build(s, k, x, y, opt = {}) {
   }
   s.b.push(b);
   occupy(d, b, b.id);
-  s.log.push([Math.round(s.t), 'b', k, x, y]);
+  s.log.push([Math.round(s.t), 'b', k, x, y, Math.round(s.year)]);
   s.stats.built++;
   if (!opt.free || s.t > 0) {
     s.stats.first = s.stats.first || {};
@@ -179,7 +179,7 @@ export function demolish(s, x, y) {
   s.b.splice(s.b.indexOf(b), 1);
   const c = BUILDINGS[b.k].cost;
   for (const r of RES) if (c[r]) s.res[r] += Math.floor(c[r] / 2);
-  s.log.push([Math.round(s.t), 'd', b.k, b.x, b.y]);
+  s.log.push([Math.round(s.t), 'd', b.k, b.x, b.y, Math.round(s.year)]);
   d.ver++;
   return { ok: true, b };
 }
@@ -349,7 +349,7 @@ export function advanceAge(s) {
   s.age++;
   s.yearF = 0;
   s.year = AGES[s.age].start;
-  s.log.push([Math.round(s.t), 'a', s.age, 0, 0]);
+  s.log.push([Math.round(s.t), 'a', s.age, 0, 0, Math.round(s.year)]);
   if (s.age === 6) s.flags.legacyAt = s.t;
   push(s, 'newAge', { age: s.age });
   annal(s, 'age', { age: s.age });
