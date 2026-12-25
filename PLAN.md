@@ -29,6 +29,9 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Drag label: length and price of a road/wall line; shortage hint glows the quarry/woodcutter
 - [x] Pons Sublicius over the Tiber (stone from Age IV); Horatius at the Bridge event; triumph music
 - [x] Phones open ready-made cities closer in
+- [x] Ludi Romani: autumn event, chariot races on a course near the Murcia valley
+- [x] Figures no longer show through buildings in front of them
+- [x] Townsfolk stroll the roads (not only straight lines across fields)
 - [ ] Play Age II from the Founding as a newcomer; fix what hurts
 - [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
 

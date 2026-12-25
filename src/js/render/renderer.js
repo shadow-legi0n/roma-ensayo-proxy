@@ -35,7 +35,7 @@ export class Renderer {
   }
 
   setState(s) {
-    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
+    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
   }
 
   makeGlow() {
@@ -281,6 +281,7 @@ export class Renderer {
       const set = new Set(); for (const b of s.b) if (b.k === 'road') set.add(b.y * N + b.x);
       this.roadSet = set; this.roadList = [...set];
       if (this.carts) this.carts = this.carts.filter(c => set.has(c.ty * N + c.tx) && set.has(c.fy * N + c.fx));
+      if (this.strollers) this.strollers = this.strollers.filter(c => set.has(c.ty * N + c.tx) && set.has(c.fy * N + c.fx));
     }
     const R = this.roadSet, list = this.roadList, hid = this.occluder();
     const want = Math.min(14, Math.floor(list.length / 7)) * (night > 0.5 ? 0.3 : 1) | 0;
@@ -293,6 +294,31 @@ export class Renderer {
       this.carts.push({ fx: x, fy: y, tx, ty, f: Math.random(), load: Math.floor(Math.random() * 4), sp: 0.45 + Math.random() * 0.2 });
     }
     if (this.carts.length > want) this.carts.length = want;
+    // townsfolk stroll the streets too, each keeping to one side
+    this.strollers = this.strollers || [];
+    const wantS = Math.min(40, Math.floor(list.length / 2)) * (night > 0.5 ? 0.25 : 1) * (1 - 0.7 * this.plagueOn()) | 0;
+    while (this.strollers.length < wantS) {
+      const i = list[Math.floor(Math.random() * list.length)], x = i % N, y = (i / N) | 0, nb = nbrs(x, y);
+      if (!nb.length) break;
+      const [tx, ty] = nb[Math.floor(Math.random() * nb.length)];
+      this.strollers.push({ fx: x, fy: y, tx, ty, f: Math.random(), side: Math.random() < 0.5 ? -0.28 : 0.28, sp: 0.3 + Math.random() * 0.25, c: Math.floor(Math.random() * 6) });
+    }
+    if (this.strollers.length > wantS) this.strollers.length = wantS;
+    for (const w of this.strollers) {
+      w.f += w.sp * dt;
+      while (w.f >= 1) {
+        w.f -= 1;
+        let nb = nbrs(w.tx, w.ty).filter(([a, b]) => a !== w.fx || b !== w.fy);
+        if (!nb.length) nb = [[w.fx, w.fy]];
+        const [nx, ny] = nb[Math.floor(Math.random() * nb.length)];
+        w.fx = w.tx; w.fy = w.ty; w.tx = nx; w.ty = ny;
+      }
+      const dx = w.tx - w.fx, dy = w.ty - w.fy; // walk on the right of the way: offset across the direction of travel
+      const x = w.fx + dx * w.f + 0.5 - dy * w.side, y = w.fy + dy * w.f + 0.5 + dx * w.side;
+      if (hid(x, y)) continue;
+      const p = this.gp(x, y); if (p[0] < view.x0 - 20 || p[0] > view.x1 + 20 || p[1] < view.y0 - 20 || p[1] > view.y1 + 20) continue;
+      person(g, p[0], p[1], w.c);
+    }
     for (const c of this.carts) {
       c.f += c.sp * dt;
       while (c.f >= 1) {
