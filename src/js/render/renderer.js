@@ -35,7 +35,7 @@ export class Renderer {
   }
 
   setState(s) {
-    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
+    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.cartKey = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
   }
 
   makeGlow() {
@@ -257,6 +257,62 @@ export class Renderer {
     }
   }
 
+  // Ox carts haul the city's goods along its roads: they wander the road network, never doubling back
+  // unless the road ends, and carry what the city makes: tuff blocks, timber, amphorae, sacks of grain
+  drawCarts(g, dt, tt, view, night) {
+    const s = this.s, key = mapVersion(s) + ':' + s.b.length;
+    if (this.cartKey !== key) {
+      this.cartKey = key;
+      const set = new Set(); for (const b of s.b) if (b.k === 'road') set.add(b.y * N + b.x);
+      this.roadSet = set; this.roadList = [...set];
+      if (this.carts) this.carts = this.carts.filter(c => set.has(c.ty * N + c.tx) && set.has(c.fy * N + c.fx));
+    }
+    const R = this.roadSet, list = this.roadList;
+    const want = Math.min(14, Math.floor(list.length / 7)) * (night > 0.5 ? 0.3 : 1) | 0;
+    this.carts = this.carts || [];
+    const nbrs = (x, y) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [x + a, y + b]).filter(([a, b]) => R.has(b * N + a));
+    while (this.carts.length < want) {
+      const i = list[Math.floor(Math.random() * list.length)], x = i % N, y = (i / N) | 0, nb = nbrs(x, y);
+      if (!nb.length) break;
+      const [tx, ty] = nb[Math.floor(Math.random() * nb.length)];
+      this.carts.push({ fx: x, fy: y, tx, ty, f: Math.random(), load: Math.floor(Math.random() * 4), sp: 0.45 + Math.random() * 0.2 });
+    }
+    if (this.carts.length > want) this.carts.length = want;
+    for (const c of this.carts) {
+      c.f += c.sp * dt;
+      while (c.f >= 1) {
+        c.f -= 1;
+        let nb = nbrs(c.tx, c.ty).filter(([a, b]) => a !== c.fx || b !== c.fy);
+        if (!nb.length) nb = [[c.fx, c.fy]]; // a dead end: turn the oxen round
+        const [nx, ny] = nb[Math.floor(Math.random() * nb.length)];
+        c.fx = c.tx; c.fy = c.ty; c.tx = nx; c.ty = ny;
+      }
+      const x = c.fx + (c.tx - c.fx) * c.f + 0.5, y = c.fy + (c.ty - c.fy) * c.f + 0.5;
+      const p = this.gp(x, y); if (p[0] < view.x0 - 30 || p[0] > view.x1 + 30 || p[1] < view.y0 - 30 || p[1] > view.y1 + 30) continue;
+      // screen direction of travel: +1 right, -1 left; going "up" the screen we see the cart from behind
+      const sdx = (c.tx - c.fx) - (c.ty - c.fy), dir = sdx >= 0 ? 1 : -1, bob = Math.abs(Math.sin(tt * 6 + c.fx)) * 0.5;
+      g.save(); g.translate(p[0], p[1]); g.scale(dir * 1.5, 1.5);
+      g.fillStyle = 'rgba(40,30,10,0.28)'; g.beginPath(); g.ellipse(0, 1, 11, 2.6, 0, 0, 7); g.fill();
+      // the ox, ahead of the cart
+      g.fillStyle = '#5e4630'; g.beginPath(); g.ellipse(6, -4 - bob, 4, 2.4, 0, 0, 7); g.fill();
+      g.fillRect(3.4, -3, 1, 3); g.fillRect(7.6, -3, 1, 3);
+      g.beginPath(); g.ellipse(10.2, -5 - bob, 1.6, 1.3, 0, 0, 7); g.fill();
+      g.strokeStyle = '#e8dcc0'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(10, -6.3 - bob); g.lineTo(9.3, -7.6 - bob); g.moveTo(10.8, -6.3 - bob); g.lineTo(11.6, -7.4 - bob); g.stroke();
+      // the cart: bed, two solid wheels, and its load
+      g.strokeStyle = '#5a3a1a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(2, -3.5); g.lineTo(5, -4); g.stroke();
+      g.fillStyle = '#8a5a30'; g.fillRect(-7, -6, 9, 2.4);
+      g.fillStyle = '#4a2e14'; g.beginPath(); g.arc(-4.5, -2.4, 2.2, 0, 7); g.arc(0.5, -2.4, 2.2, 0, 7); g.fill();
+      g.fillStyle = '#9a7040'; g.beginPath(); g.arc(-4.5, -2.4, 0.7, 0, 7); g.arc(0.5, -2.4, 0.7, 0, 7); g.fill();
+      if (c.load === 0) { g.fillStyle = '#b8a888'; g.fillRect(-6.5, -9.2, 3.6, 3.2); g.fillRect(-2.6, -9.2, 3.6, 3.2); g.fillStyle = '#a89878'; g.fillRect(-4.6, -11.6, 3.6, 2.6); }
+      else if (c.load === 1) { g.fillStyle = '#7a4e28'; for (let i = 0; i < 3; i++) { g.fillRect(-7.5, -7.6 - i * 1.6, 10, 1.4); } g.fillStyle = '#c89a60'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(2.5, -6.9 - i * 1.6, 0.7, 0, 7); g.fill(); } }
+      else if (c.load === 2) { g.fillStyle = '#b5683a'; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(-5 + i * 2.8, -8.6, 1.3, 2.4, 0, 0, 7); g.fill(); } }
+      else { g.fillStyle = '#d8c69a'; for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(-5 + i * 2.7, -7.6 - (i % 2) * 1.2, 1.7, 1.5, 0, 0, 7); g.fill(); } }
+      // the drover walks beside his oxen
+      g.restore();
+      person(g, p[0] + dir * 14, p[1] + 3, (c.fx + c.fy) % 6);
+    }
+  }
+
   stepSmoke(dt, night) {
     if (this.homes && this.homes.length && Math.random() < dt * Math.min(12, this.homes.length * 0.4)) {
       const h = this.homes[Math.floor(Math.random() * this.homes.length)];
@@ -323,6 +379,7 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
+    this.drawCarts(g, dt, tt, view, n);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);

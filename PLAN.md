@@ -19,25 +19,17 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 0 (WOOD, I Founding) done: gate passed, 3 faults fixed, chronicle written · next: rest; visit 1 (WOOD, II Kingdom) opens at hour 7 (Fri 25 06:05 UTC)
+Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 25 10:05 UTC), fix 3 faults, CHRONICLE, rest
 
-## Visit 0 works (biggest first)
-- [x] Painterly isometric terrain: Seven Hills, Tiber, warm light, day/night
-- [x] Huts, farms, woodcutters, quarries, shrine, well; food/wood/stone/pop economy
-- [x] Title: Continue / New / Ready-made cities / Tour (?demo)
-- [x] Autosave + load (versioned, frozen fixture)
-- [x] Music & sound in code; ES/EN; history tooltips with dates
-- [x] Pages workflow, service worker; unit tests + e2e through all ages
-- [x] 60 fps (chunk cache); construction animation; floaters; goal hints; mobile layout
-- [x] Placement bonus preview; Annals; splash; reigning king in HUD
-- [x] Ahead of time: augury (II), Kingdom events, Senate votes with real laws (III)
-- [x] Keyboard shortcuts (1–9 tools, Tab tabs, X, L, H, +/−)
-- [x] Ahead: Tiber floods, walls vs raids, Mare Nostrum (IV), emperors/fire/plague/games (V), laurels (VI), timelapse (VII)
-- [x] Balance probe: full-game bot (tests/fullbot.mjs) + envelope test; offline test in e2e
-- [x] Servian circuit + gates, aqueduct water, emperor coins, Latin hill names, bilingual test
-- [x] Seasons + dial, festivals in season, first-step arrows, market trade, laws panel, monuments rise, timelapse captions
-- [x] Moorings, history in resource tips, kings hailed, vase scenes, market shoppers, province borders, Latin dispatches, Parilia, embers
-- [x] Gate (hour 4): faults were wrong-tile picking on hills, cards toggling tools off, buried phone HUD. All fixed (41d8964)
+## Visit 1 works (biggest first)
+- [x] Ready-made Kingdom fills its walls (second quarter, markets, farms); no reign toast on arrival
+- [ ] Ox carts haul goods along the roads to the markets and the Forum
+- [ ] A king's triumph: procession along the roads to the Temple of Jupiter after a won war
+- [ ] Play Age II from the Founding as a newcomer; fix what hurts (roads/walls drag, auspices, gold)
+- [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
+
+## Visit 0 (done)
+Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, arrows, gate faults fixed (41d8964)
 
 ## Backlog
 - I Founding: hut interiors at night, a cart on the road to the quarry
