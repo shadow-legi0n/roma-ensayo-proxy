@@ -574,6 +574,7 @@ class Game {
   doAdvance() {
     const s = this.s;
     if (!advanceAge(s)) return;
+    this.r.suggest = null; // the first-step arrows belong to the Founding
     this.audio.play('age'); this.audio.setAge(s.age);
     const A = AGES[s.age];
     this.modal(`${vaseAge(s.age)}<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
