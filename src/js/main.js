@@ -417,7 +417,9 @@ class Game {
         g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
       }
       const hint = g.querySelector('.hint');
-      if (hint) hint.textContent = s.res.food <= 0 ? t('starving') : this.needGold(s) ? t('needGold') : (e.staff < 0.6 && s.pop > 12 ? t('idle') : (s.pop >= e.housing - 0.5 ? t('homeless') : ''));
+      // with the citizens counted, point at the first goal still open
+      const nextUp = () => { if (p.ready) return ''; const q = p.list.find(q => !q.done && q.k !== 'pop'); if (!q) return ''; return t('nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
+      if (hint) hint.textContent = s.res.food <= 0 ? t('starving') : this.needGold(s) ? t('needGold') : (e.staff < 0.6 && s.pop > 12 ? t('idle') : (s.pop >= e.housing - 0.5 && !(p.list.find(q => q.k === 'pop') || {}).done ? t('homeless') : nextUp()));
     } else {
       if (g.dataset.legacy !== getLang()) {
         g.dataset.legacy = getLang();
