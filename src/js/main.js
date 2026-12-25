@@ -629,9 +629,9 @@ class Game {
     cv.addEventListener('contextmenu', e => e.preventDefault());
     cv.addEventListener('pointerdown', e => {
       this.audio.start();
-      cv.setPointerCapture(e.pointerId);
+      try { cv.setPointerCapture(e.pointerId); } catch (err) { /* a pointer the browser no longer tracks */ }
       pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; this.drag = null; return; }
+      if (pointers.size === 2) { const [a, b] = [...pointers.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; this.drag = null; this.r.ghost = null; return; }
       if (e.button === 2) { this.selectTool(null); return; }
       downAt = { x: e.clientX, y: e.clientY }; moved = false;
       panning = !this.tool || e.button === 1 || this.mode !== 'play';
@@ -645,8 +645,9 @@ class Game {
       const p = pointers.get(e.pointerId);
       if (pinch && pointers.size === 2) {
         p.x = e.clientX; p.y = e.clientY;
-        const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
-        this.r.zoomAt(d / pinch.d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch.d = d; return;
+        const [a, b] = [...pointers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        this.r.pan(mx - pinch.mx, my - pinch.my); // two fingers pan as they pinch, even with a tool in hand
+        this.r.zoomAt(d / pinch.d, mx, my); pinch.d = d; pinch.mx = mx; pinch.my = my; return;
       }
       if (p && panning) { this.r.pan(e.clientX - p.x, e.clientY - p.y); }
       if (p) { p.x = e.clientX; p.y = e.clientY; if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) moved = true; }
