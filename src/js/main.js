@@ -382,7 +382,7 @@ class Game {
     if (performance.now() - this.trackT < 3000) this.lastKing = this.lastEmp = this.lastSeason = undefined; // the calendar settles in the first moments
     // a new king takes the throne: a toast with his epithet
     const king = ru && ru.from ? ru.n : null;
-    if (king && this.lastKing && this.lastKing !== king && this.mode === 'play') { this.toast(`<span class="wr">${WREATH}</span> ${t('newKing', { n: PN(king), e: L(ru.epi), a: fmtYear(ru.from), b: fmtYear(ru.to) })}`, true); this.audio.play('laurel'); }
+    if (king && this.lastKing && this.lastKing !== king && this.mode === 'play') { const kt = TRAITS[ru.trait]; this.toast(`<span class="wr">${WREATH}</span> ${t('newKing', { n: PN(king), e: L(ru.epi), a: fmtYear(ru.from), b: fmtYear(ru.to) })}${kt ? `<br><small><b>${L(kt.name)}</b>: ${L(kt.desc)}</small>` : ''}`, true, 9000); this.audio.play('laurel'); }
     this.lastKing = king;
     const so = seasonOf(s), se = so.i;
     const sk = se + ':' + Math.floor(so.f * 12);
@@ -820,7 +820,7 @@ class Game {
       const A = AGES[s.age];
       const ru = rulerAt(s.year);
       const emp = s.age >= 4 ? emperorAt(s.year) : null, tr = emp && TRAITS[emp.trait];
-      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b>, ${L(ru.epi)} (${fmtYear(ru.from)} – ${fmtYear(ru.to)})` : ''}`
+      html = `<h4>${ROMAN[s.age]} · ${L(A.name)}</h4><span class="date">${fmtYear(A.start)} – ${fmtYear(A.end)}</span>${ru && ru.from ? `<br>${L(ru.title)}: <b>${PN(ru.n)}</b>, ${L(ru.epi)} (${fmtYear(ru.from)} – ${fmtYear(ru.to)})${TRAITS[ru.trait] ? `<br><b>${L(TRAITS[ru.trait].name)}</b>: ${L(TRAITS[ru.trait].desc)}<div class="hist">${L(TRAITS[ru.trait].quote)}</div>` : ''}` : ''}`
         + `<br>${t('seasons')[seasonOf(s).i]}: ${t('seasonFx')[seasonOf(s).i]}`
         + (emp ? `<div class="coinrow">${coinSVG(emp.n, 56)}</div>${t('emperor')}: <b>${PN(emp.n)}</b> (${fmtYear(emp.from)} – ${fmtYear(emp.to)})<br><b>${L(tr.name)}</b>: ${L(tr.desc)}<div class="hist">${L(tr.quote)}</div>` : `<div class="hist">${L(A.hist)}</div>`);
     }

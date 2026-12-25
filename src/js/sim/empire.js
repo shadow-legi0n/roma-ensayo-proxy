@@ -1,5 +1,5 @@
 // Age V–VI: emperors with traits, fires the vigiles must fight, and games in the arena. Pure and DOM-free.
-import { BUILDINGS } from './data.js';
+import { BUILDINGS, KINGS } from './data.js';
 
 // Each emperor reigns over his real years; his trait shapes the city while he rules.
 export const EMPERORS = [
@@ -31,11 +31,23 @@ export const TRAITS = {
   philosopher: { happy: 5, plague: 0.5, name: { en: 'Philosopher', es: 'Filósofo' }, desc: { en: '+5 happiness; plague strikes softer.', es: '+5 felicidad; la peste golpea menos.' }, quote: { en: '"The happiness of your life depends on the quality of your thoughts." (Marcus Aurelius)', es: '«La felicidad de tu vida depende de la calidad de tus pensamientos». (Marco Aurelio)' } },
 };
 
+// The seven kings rule by traits too: mild ones, each from what Livy tells of the reign.
+Object.assign(TRAITS, {
+  founder: { rate: { wood: 1.1 }, name: { en: 'Founder', es: 'Fundador' }, desc: { en: '+10% wood: the Palatine is walled.', es: '+10% madera: se amuralla el Palatino.' }, quote: { en: 'Romulus first fortified the Palatine, where he had been raised. (Livy 1.7)', es: 'Rómulo fortificó primero el Palatino, donde se había criado. (Livio 1.7)' } },
+  numa: { happy: 5, name: { en: 'Peaceful', es: 'Pacífico' }, desc: { en: '+5 happiness: forty-three years of peace.', es: '+5 felicidad: cuarenta y tres años de paz.' }, quote: { en: 'Numa built the shrine of Janus, whose doors stood shut in peace; in his reign they never opened. (Livy 1.19)', es: 'Numa erigió el templo de Jano, cerrado en tiempo de paz; en su reinado nunca se abrió. (Livio 1.19)' } },
+  warlike: { rate: { stone: 1.1 }, happy: -2, name: { en: 'Warlike', es: 'Belicoso' }, desc: { en: '+10% stone, −2 happiness: levies for war.', es: '+10% piedra, −2 felicidad: levas para la guerra.' }, quote: { en: 'Tullus thought the state grew old in idleness, and looked everywhere for war. (Livy 1.22)', es: 'Tulo creía que la ciudad envejecía en el ocio y buscaba la guerra por doquier. (Livio 1.22)' } },
+  ostia: { rate: { gold: 1.25 }, name: { en: 'Builder of Ostia', es: 'Fundador de Ostia' }, desc: { en: '+25% gold: the salt pans at the Tiber\'s mouth.', es: '+25% oro: las salinas de la desembocadura del Tíber.' }, quote: { en: 'Ancus founded Ostia at the mouth of the Tiber and opened salt works around it. (Livy 1.33)', es: 'Anco fundó Ostia en la desembocadura del Tíber y abrió salinas a su alrededor. (Livio 1.33)' } },
+  etruscan: { cost: 0.9, name: { en: 'Etruscan engineer', es: 'Ingeniero etrusco' }, desc: { en: 'Buildings cost 10% less.', es: 'Los edificios cuestan un 10% menos.' }, quote: { en: 'Tarquin laid out the Circus and drained the low ground of the Forum by sewers. (Livy 1.35–38)', es: 'Tarquinio trazó el Circo y desecó la hondonada del Foro con cloacas. (Livio 1.35–38)' } },
+  census: { rate: { gold: 1.1, food: 1.05 }, name: { en: 'Lawgiver', es: 'Legislador' }, desc: { en: '+10% gold, +5% food: every citizen counted and ranked.', es: '+10% oro, +5% comida: cada ciudadano contado y clasificado.' }, quote: { en: 'Servius held the first census and ranked the citizens in classes by wealth. (Livy 1.42)', es: 'Servio celebró el primer censo y ordenó a los ciudadanos en clases por su riqueza. (Livio 1.42)' } },
+  proud: { happy: -6, rate: { stone: 1.15, gold: 1.1 }, name: { en: 'Proud', es: 'Soberbio' }, desc: { en: '−6 happiness; +15% stone, +10% gold: forced labour on the Capitol.', es: '−6 felicidad; +15% piedra, +10% oro: trabajos forzados en el Capitolio.' }, quote: { en: 'Walking in his garden, Tarquin silently struck off the heads of the tallest poppies. (Livy 1.54)', es: 'Paseando por su jardín, Tarquinio cortó en silencio las cabezas de las amapolas más altas. (Livio 1.54)' } },
+});
+
 export function emperorAt(year) {
   if (year < -27) return null;
   return EMPERORS.find(e => year < e.to) || EMPERORS[EMPERORS.length - 1];
 }
 export function traitOf(s) {
+  if (s.age <= 1 && s.year < -509) { const k = KINGS.find(k => s.year <= k.to) || KINGS[KINGS.length - 1]; return TRAITS[k.trait] || null; }
   if (s.age < 4) return null;
   const e = emperorAt(s.year);
   return e ? TRAITS[e.trait] : null;
