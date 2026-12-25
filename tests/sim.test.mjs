@@ -202,3 +202,13 @@ test('every history tooltip carries a real date, in both languages', async () =>
   for (const e of EVENTS) for (const l of ['en', 'es']) assert.match(e.date[l], /\d/, `${e.id} ${l}`);
   for (const d of DECREES) for (const l of ['en', 'es']) assert.match(d.date[l], /\d/, `${d.id} ${l}`);
 });
+
+test('walls blunt raids: holding the walls costs less with a real circuit', async () => {
+  const E = await import('../src/js/sim/events.js');
+  const veii = E.eventById('veii'), hold = veii.choices[2];
+  const s = newGame();
+  const bare = E.choiceFx(s, hold);
+  for (let i = 0; i < 10; i++) s.b.push({ id: 900 + i, k: 'wall', x: i, y: 0 });
+  const walled = E.choiceFx(s, hold);
+  assert.ok((bare.food || 0) < 0 && !(walled.food < 0) && walled.happy > 0);
+});

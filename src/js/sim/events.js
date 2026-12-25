@@ -66,8 +66,27 @@ export const EVENTS = [
     choices: [
       { label: { en: 'March out (−5 citizens, +wood, +stone)', es: 'Salir a luchar (−5 ciudadanos, +madera, +piedra)' }, fx: { pop: -5, wood: 30, stone: 20 } },
       { label: { en: 'Buy a truce (−30 food)', es: 'Comprar una tregua (−30 comida)' }, fx: { food: -30 } },
-      { label: { en: 'Hold the walls', es: 'Defender las murallas' }, fx: { food: -10, happy: -6 } },
+      { label: { en: 'Hold the walls (better with 10+ wall sections)', es: 'Defender las murallas (mejor con 10+ tramos)' }, fx: { food: -10, happy: -6 },
+        fxFn: s => wallCount(s) >= 10 ? { happy: 4 } : { food: -10 - 2 * (10 - wallCount(s)), happy: -6 } },
     ] },
+  { id: 'tarquin', age: [1, 1], once: true, minPop: 60, date: { en: '509 BC', es: '509 a. C.' },
+    title: { en: 'Lucretia and the Fall of Tarquin', es: 'Lucrecia y la caída de Tarquinio' },
+    text: { en: 'The outrage of Sextus Tarquinius against Lucretia sets the city ablaze. Lucius Junius Brutus swears on her dagger that no king shall rule Rome again.',
+            es: 'El ultraje de Sexto Tarquinio contra Lucrecia enciende la ciudad. Lucio Junio Bruto jura sobre su puñal que ningún rey volverá a gobernar Roma.' },
+    choices: [
+      { label: { en: 'Expel the Tarquins', es: 'Expulsar a los Tarquinios' }, fx: { happy: 12, gold: -20 } },
+      { label: { en: 'Stand by the king', es: 'Apoyar al rey' }, fx: { gold: 40, happy: -15 } },
+    ] },
+  { id: 'gauls', age: [2, 2], once: true, minPop: 120, date: { en: '18 July 390 BC (Allia)', es: '18 de julio del 390 a. C. (Alia)' },
+    title: { en: 'Brennus and the Gauls', es: 'Breno y los galos' },
+    text: { en: 'The Senones rout the legions at the Allia and march on Rome. The sacred geese of Juno wake the defenders of the Capitol.',
+            es: 'Los senones derrotan a las legiones en el Alia y marchan sobre Roma. Los gansos sagrados de Juno despiertan a los defensores del Capitolio.' },
+    choices: [
+      { label: { en: 'Pay the ransom (−gold). "Vae victis!"', es: 'Pagar el rescate (−oro). «¡Ay de los vencidos!»' }, fx: { gold: -80, happy: -5 } },
+      { label: { en: 'Hold the walls (stronger with 20+ sections)', es: 'Defender las murallas (más fuerte con 20+ tramos)' }, fx: { pop: -20, food: -40 },
+        fxFn: s => wallCount(s) >= 20 ? { pop: -3, happy: 8 } : { pop: -20, food: -40, wood: -40, happy: -6 } },
+    ] },
+
   { id: 'calendar', age: [1, 1], once: true, minPop: 20, date: { en: 'c. 713 BC', es: 'c. 713 a. C.' },
     title: { en: 'Numa\'s Calendar', es: 'El calendario de Numa' },
     text: { en: 'King Numa adds January and February to Romulus\'s ten-month year, so feasts and sowing fall in their right seasons.',
@@ -128,11 +147,14 @@ function mulberryLike(s) {
 
 export function eventById(id) { return EVENTS.find(e => e.id === id); }
 
+export function wallCount(s) { return s.b.reduce((n, b) => n + (b.k === 'wall'), 0); }
+export function choiceFx(s, c) { return c.fxFn ? c.fxFn(s) : c.fx; }
+
 export function chooseEvent(s, i) {
   const e = eventById(s.ev.pending);
   if (!e) { s.ev.pending = null; return false; }
   const c = e.choices[i] || e.choices[0];
-  applyFx(s, c.fx);
+  applyFx(s, choiceFx(s, c));
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;
   s.ev.last = e.id;
   s.ev.pending = null;

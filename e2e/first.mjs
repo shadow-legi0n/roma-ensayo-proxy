@@ -1,0 +1,16 @@
+import { chromium } from '/home/roma/code/roma-ensayo-proxy/node_modules/playwright/index.mjs';
+import { serve } from '/home/roma/code/roma-ensayo-proxy/serve.mjs';
+const srv = await serve('/home/roma/code/roma-ensayo-proxy/dist', 8099);
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+await page.goto('http://localhost:8099/?lang=en');
+await page.click('text=Found a new city');
+await page.waitForTimeout(6000);
+await page.screenshot({ path: 'e2e/shots/p1.png' });
+await page.click('#prologue .skip');
+await page.waitForTimeout(500);
+await page.screenshot({ path: 'e2e/shots/p2.png' });
+await page.click('#modal .go');
+await page.waitForTimeout(1500);
+await page.screenshot({ path: 'e2e/shots/p3.png' });
+await browser.close(); srv.close();

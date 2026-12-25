@@ -1,7 +1,7 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { newGame, step, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt } from './sim/data.js';
-import { eventById, chooseEvent } from './sim/events.js';
+import { eventById, chooseEvent, choiceFx } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
@@ -409,9 +409,9 @@ class Game {
     if (!e) { s.ev.pending = null; return; }
     this.audio.play('event');
     const fxStr = fx => Object.entries(fx).map(([k, v]) => k === 'flood' ? t('floodFx', { n: v }) : `${v > 0 ? '+' : ''}${v} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
-    const can = c => RES.every(r => !(c.fx[r] < 0) || s.res[r] >= -c.fx[r]);
+    const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); };
     const any = e.choices.some(can);
-    this.modal(`<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${fxStr(c.fx)}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
+    this.modal(`<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${fxStr(choiceFx(s, c))}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
       card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); }));
   }
 
