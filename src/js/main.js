@@ -250,6 +250,10 @@ class Game {
     $('#ui').hidden = false;
     this.audio.setAge(this.s.age);
     this.updateHUD(true);
+    if (this.tlDone && this.s.age >= 6) { // the story told to its end: a last triumph marches through the city
+      this.s.flags.triumph = { from: this.s.t, by: 'legacy', head: 3 };
+      requestAnimationFrame(() => requestAnimationFrame(() => { const T = this.r.triumph; if (T && T.path) { const P = T.path[Math.min(T.path.length - 1, 2)]; this.r.centerOn(P[0], P[1], 2.4); } }));
+    }
   }
 
   // A keepsake: the city as it stands, framed in a parchment border with its deeds, saved as a PNG

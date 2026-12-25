@@ -52,4 +52,4 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 - IV Expansion: legion banners in the city, siege engines
 - V Empire: emperor busts in the Forum, scorched ruins after fire
 - VI Golden: camera glide to a finished wonder, more laurels
-- VII Legacy: a final triumph procession through the city
+- VII Legacy: (done early: a last triumph marches when a finished timelapse is closed)
