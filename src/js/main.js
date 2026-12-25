@@ -33,7 +33,24 @@ const ICON = {
   pop: '<svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.4" fill="#e0b08a"/><path d="M5 21c0-6 3-9 7-9s7 3 7 9z" fill="#efe6d4" stroke="#a8322a" stroke-width="1.2"/></svg>',
   happy: '<svg viewBox="0 0 24 24"><g fill="#7a9a4a"><ellipse cx="6" cy="10" rx="1.6" ry="3" transform="rotate(-30 6 10)"/><ellipse cx="5" cy="15" rx="1.6" ry="3" transform="rotate(-60 5 15)"/><ellipse cx="18" cy="10" rx="1.6" ry="3" transform="rotate(30 18 10)"/><ellipse cx="19" cy="15" rx="1.6" ry="3" transform="rotate(60 19 15)"/><ellipse cx="8" cy="6" rx="1.4" ry="2.6"/><ellipse cx="16" cy="6" rx="1.4" ry="2.6"/></g><path d="M7 18q5 4 10 0" stroke="#7a9a4a" stroke-width="1.6" fill="none"/></svg>',
 };
-const LAUREL = '<svg class="laurel" viewBox="0 0 220 40"><g fill="#c9a24a">' + Array.from({ length: 9 }, (_, i) => `<ellipse cx="${100 - i * 10}" cy="${20 + i * 1.5}" rx="6" ry="2.6" transform="rotate(${-20 - i * 4} ${100 - i * 10} ${20 + i * 1.5})"/><ellipse cx="${120 + i * 10}" cy="${20 + i * 1.5}" rx="6" ry="2.6" transform="rotate(${20 + i * 4} ${120 + i * 10} ${20 + i * 1.5})"/>`).join('') + '</g><circle cx="110" cy="20" r="4" fill="#a8322a"/></svg>';
+const LAUREL = (() => { // a laurel wreath: two branches rising from a red ribbon round an ellipse, leaves paired along each stem
+  const cx = 120, cy = 36, R = 104, r = 34;
+  const branch = side => {
+    let leaves = '', d = '';
+    for (let i = 0; i <= 12; i++) {
+      const th = (90 + side * (12 + i * 12.5)) * Math.PI / 180, x = cx + R * Math.cos(th), y = cy + r * Math.sin(th);
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+      if (i === 0) continue;
+      const tang = Math.atan2(r * Math.cos(th), -R * Math.sin(th)) * 180 / Math.PI, sz = 1 - i * 0.035;
+      for (const o of [-1, 1]) {
+        const lx = x + Math.cos(th) * 6 * o, ly = y + Math.sin(th) * 6 * o;
+        leaves += `<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="${(8 * sz).toFixed(1)}" ry="${(3.1 * sz).toFixed(1)}" transform="rotate(${(tang + o * 32 * side).toFixed(0)} ${lx.toFixed(1)} ${ly.toFixed(1)})"/>`;
+      }
+    }
+    return `<path d="${d}" fill="none" stroke="#8a6a24" stroke-width="1.6"/><g fill="url(#lg)" stroke="#7a5a1a" stroke-width="0.6">${leaves}</g>`;
+  };
+  return `<svg class="laurel" viewBox="0 0 240 80"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d27a"/><stop offset="1" stop-color="#b8892e"/></linearGradient></defs>${branch(1)}${branch(-1)}<path d="M112,70 l-7,8 M128,70 l7,8" stroke="#a8322a" stroke-width="3" stroke-linecap="round"/><circle cx="120" cy="70" r="5" fill="#a8322a"/></svg>`;
+})();
 
 class Game {
   constructor() {

@@ -104,7 +104,7 @@ button { font-family: var(--serif); cursor: pointer; }
 #title .ages button b { display: block; font-size: 22px; color: #e8b85a; }
 #title .foot { position: absolute; bottom: 12px; font-size: 13px; opacity: 0.8; display: flex; gap: 10px; align-items: center; }
 #title .foot button { background: #0006; border: 1px solid #ffffff33; color: var(--parch); border-radius: 6px; padding: 4px 10px; }
-.laurel { width: 220px; height: 40px; margin-bottom: -4px; }
+.laurel { width: 260px; height: 87px; margin-bottom: -40px; filter: drop-shadow(0 2px 4px #000a); }
 
 /* Tour */
 #tour { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 22px 30px 26px; background: linear-gradient(#0000, #1a0c04cc 40%); text-align: center; }
