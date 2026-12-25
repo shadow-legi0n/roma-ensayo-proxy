@@ -331,7 +331,7 @@ const DRAW = {
     const t = P(0.15, 0.85); blob(g, t[0] - 2, t[1] - 12, 4.5, '#5e7434');
   },
 
-  forum(g) {
+  forum(g, sz, v) {
     shadow(g, 2, 0.6);
     // paving decal is in the ground layer; draw basilica at back, rostra and an honorary column
     box(g, 0.12, 0.12, 1.88, 0.62, 0, 16, C.trav);
@@ -341,6 +341,21 @@ const DRAW = {
     for (let i = 0; i < 3; i++) { const p = P(0.32 + i * 0.2, 1.7, 2); g.fillStyle = '#6d4a2a'; g.fillRect(p[0], p[1] - 3, 3, 2); }
     cylinder(g, 1.5, 1.4, 0.07, 0, 30, C.marble, { noTop: false });
     const p = P(1.5, 1.4, 34); g.fillStyle = '#9b8a50'; g.beginPath(); g.arc(p[0], p[1], 3, 0, 7); g.fill();
+    if (v === 1) { // the imperial Forum: statues of emperors on plinths and a gilded rider, as Marcus Aurelius rides still
+      for (let i = 0; i < 4; i++) {
+        const x = 0.95 + i * 0.22; box(g, x, 1.78, x + 0.1, 1.88, 0, 5, C.trav);
+        const q = P(x + 0.05, 1.83, 5); g.fillStyle = '#e8e2d4'; g.fillRect(q[0] - 1.6, q[1] - 7, 3.2, 7); // a togate figure
+        g.fillStyle = '#d8d0c0'; g.beginPath(); g.arc(q[0], q[1] - 8.2, 1.5, 0, 7); g.fill();
+        g.fillStyle = '#9a9080'; g.fillRect(q[0] + 0.6, q[1] - 7, 1, 7);
+      }
+      box(g, 1.55, 0.85, 1.8, 1.0, 0, 7, C.marble); // the equestrian statue
+      const h = P(1.67, 0.92, 7); g.fillStyle = '#b8902a';
+      g.beginPath(); g.ellipse(h[0], h[1] - 5, 5, 2.4, 0, 0, 7); g.fill(); // horse body
+      g.fillRect(h[0] - 4, h[1] - 4, 1.2, 4); g.fillRect(h[0] + 3, h[1] - 4, 1.2, 4); g.fillRect(h[0] - 1.5, h[1] - 4, 1.2, 3); g.fillRect(h[0] + 4.6, h[1] - 9, 1.2, 4); // legs, one raised
+      g.beginPath(); g.moveTo(h[0] + 4, h[1] - 6); g.lineTo(h[0] + 7, h[1] - 10); g.lineTo(h[0] + 8.4, h[1] - 9); g.lineTo(h[0] + 5.6, h[1] - 5); g.fill(); // neck and head
+      g.fillStyle = '#d8b040'; g.fillRect(h[0] - 1, h[1] - 11, 2.4, 5); g.beginPath(); g.arc(h[0] + 0.2, h[1] - 12, 1.3, 0, 7); g.fill(); // the rider, arm out
+      g.strokeStyle = '#d8b040'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(h[0] + 1, h[1] - 9.5); g.lineTo(h[0] + 4, h[1] - 11); g.stroke();
+    }
     // Romans
     for (let i = 0; i < 9; i++) { const q = P(0.6 + hash2(i, 3, 4) * 1.2, 0.85 + hash2(3, i, 4) * 0.9); person(g, q[0], q[1], i); }
   },

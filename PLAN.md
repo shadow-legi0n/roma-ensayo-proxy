@@ -38,6 +38,7 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Fields follow the seasons; winter ploughing; Casa Romuli; history in hover tips
 - [x] Tanaquil's eagle omen; Cloaca drains the Velabrum visibly; town murmur; e2e plays every spectacle
 - [x] Lictors walk before the ruler; seven kings in the age tooltip; title previews each age; tall buildings occlude
+- [x] Lasting choices (eagle, calendar, census, Sibyl) shown on cards and kept in the age tooltip; Watch glides
 - [x] Phones: two-finger pan with a tool in hand
 - [x] Sieges: Veii/Gauls march on the walls; held or broken (toast + Watch)
 - [x] Kings rule by traits from Livy (Romulus +wood … Superbus −happy +stone)
@@ -51,6 +52,6 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 - II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), Cloaca draining the Forum visibly, the Regia and Vestals' house, kings' choices with lasting cost (BRICK)
 - III Republic: Punic wars on the map, consuls named each year
 - IV Expansion: legion banners in the city, siege engines
-- V Empire: emperor busts in the Forum (scorched ruins after fire: done early)
+- V Empire: (done early: statues and a gilded rider in the imperial Forum; scorched ruins after fire)
 - VI Golden: more laurels (camera glide to a finished wonder: done early)
 - VII Legacy: (done early: a last triumph marches when a finished timelapse is closed)
