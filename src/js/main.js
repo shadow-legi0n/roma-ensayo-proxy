@@ -995,6 +995,11 @@ class Game {
       else if (ev.type === 'stones' && this.mode === 'play') this.audio.play('stones');
       else if (ev.type === 'bridgeCut' && this.mode === 'play') this.audio.play('timber');
       else if (ev.type === 'clash' && this.mode === 'play') this.audio.play('clash');
+      else if (ev.type === 'march' && this.mode === 'play') {
+        this.audio.play('march'); this.toast(`${t('marchOut', { r: L(regionById(ev.to).name) })} <u>${t('watch')}</u>`, true, 12000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { const M = this.r.march; if (M && M.path) { const P = M.path[Math.min(M.path.length - 1, Math.floor(M.head))]; this.r.glideTo(P[0], P[1], 2.6); } el.remove(); };
+      }
       else if (ev.type === 'exile' && this.mode === 'play') {
         this.audio.play('exile'); this.toast(`${t('exile')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click');

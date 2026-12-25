@@ -39,7 +39,7 @@ export class Renderer {
   setState(s) {
     this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
     // caches keyed on the map's version counter, which another city may share: forget them with the city
-    this.occKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.occKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
     this.invalidate();
   }
 
@@ -603,7 +603,7 @@ export class Renderer {
   // Etruscans). Under the kings the rods carry the axe and the king wears purple; the Republic's consuls lay the
   // axe aside inside the city (Valerius Publicola, 509 BC) and wear the purple-bordered toga; emperors take purple again.
   drawLictors(g, dt, tt) {
-    const s = this.s; if (s.age < 1 || (this.triumph && this.triumph.path) || (this.exile && this.exile.path)) return;
+    const s = this.s; if (s.age < 1 || (this.triumph && this.triumph.path) || (this.exile && this.exile.path) || (this.march && this.march.path)) return;
     const key = mapVersion(s);
     if (this.lictKey !== key) {
       this.lictKey = key; const P = this.triumphPath(), seg = P ? P.slice(-Math.min(P.length, 14), -1) : null;
@@ -672,6 +672,31 @@ export class Renderer {
         g.fillStyle = '#d8b040'; g.fillRect(-3.3, -10.4, 2, 0.6);
         g.restore();
       } else this.warrior(g, x, y, ['#8a3a2a', '#7a5a3a', '#6a4a8a'][k % 3], false, tt, k, dir);
+    }
+  }
+  // A campaign begins: the legions march out from the Capitol to the city's edge behind their eagle.
+  drawMarch(g, dt, tt) {
+    const s = this.s, F = s.flags.march;
+    if (!F) { this.march = null; return; }
+    if (!this.march || this.march.from !== F.from) {
+      const P = s.t - F.from < 10 ? this.triumphPath() : null;
+      this.march = { from: F.from, path: P ? P.slice().reverse() : null, head: 1, n: Math.min(18, 4 + F.k * 4) };
+      if (this.march.path) (this.events = this.events || []).push({ type: 'march', to: F.to });
+    }
+    const M = this.march, P = M.path; if (!P) return;
+    const len = P.length - 1, ROW = 0.42; M.head += dt * 0.9;
+    if (M.head - (M.n / 2) * ROW > len + 1) { M.path = null; return; }
+    const at = d => { d = clamp(d, 0, len); const i = Math.min(len - 1, Math.floor(d)), f = d - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f, (P[i + 1][0] - P[i][0]) - (P[i + 1][1] - P[i][1])]; };
+    const hid = this.occluder();
+    for (let k = M.n; k >= 0; k--) {
+      const d = M.head - Math.ceil(k / 2) * ROW; if (d < 0 || d > len + 0.3) continue;
+      const [x0, y0, sd] = at(d), side = k === 0 ? 0 : (k % 2 ? 0.16 : -0.16), x = x0 + side, y = y0 - side; if (hid(x, y)) continue;
+      const dir = sd >= 0 ? 1 : -1;
+      if (k === 0) { // the aquilifer with the eagle standard
+        const p = this.gp(x, y); this.warrior(g, x, y, '#a83228', false, tt, 0, dir);
+        g.strokeStyle = '#5a4020'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(p[0] + 2 * dir, p[1] - 4); g.lineTo(p[0] + 2 * dir, p[1] - 20); g.stroke();
+        g.fillStyle = '#e0b840'; g.beginPath(); g.moveTo(p[0] + 2 * dir - 4, p[1] - 21); g.quadraticCurveTo(p[0] + 2 * dir, p[1] - 25, p[0] + 2 * dir + 4, p[1] - 21); g.lineTo(p[0] + 2 * dir, p[1] - 19); g.fill();
+      } else this.warrior(g, x, y, '#a83228', false, tt, k, dir);
     }
   }
   drawTriumph(g, dt, tt) {
@@ -808,6 +833,7 @@ export class Renderer {
     this.drawTriumph(g, dt, tt);
     if (n < 0.5) this.drawLictors(g, dt, tt);
     this.drawExile(g, dt, tt);
+    this.drawMarch(g, dt, tt);
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }

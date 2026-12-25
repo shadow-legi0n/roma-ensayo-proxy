@@ -91,6 +91,7 @@ export function attack(s, id, k) {
   k = Math.max(1, Math.min(k, W.legions));
   W.legions -= k;
   W.campaign = { id, k, t0: s.t, t1: s.t + CAMPAIGN_TIME, p: odds(s, id, k) };
+  s.flags = s.flags || {}; s.flags.march = { from: s.t, k, to: id }; // for the eye: the legions march out of the city
   return { ok: true };
 }
 

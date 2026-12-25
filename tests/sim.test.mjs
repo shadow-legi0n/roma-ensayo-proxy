@@ -492,3 +492,12 @@ test('Kingdom laurels: a triumph, the cut bridge, the drained Velabrum, two last
   for (const id of ['triumphe', 'cocles', 'mos']) assert.ok(got.includes(id) || s.ach[id] !== undefined, id);
   assert.ok(s.ach.velabrum !== undefined, 'the ready-made Kingdom has its Cloaca');
 });
+
+test('launching a campaign sends the legions marching out of the city (a flag for the eye)', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const s = planCity(3); W.worldState(s); s.world.legions = 2;
+  const target = W.neighbours('latium').find(id => W.canAttack(s, id).ok);
+  assert.ok(target, 'Etruria or Samnium can be attacked from Latium');
+  assert.ok(W.attack(s, target, 2).ok);
+  assert.equal(s.flags.march.to, target); assert.equal(s.flags.march.k, 2);
+});
