@@ -271,6 +271,12 @@ class Game {
     this.renderPalette();
   }
 
+  // the auspices goal waits on gold that is not coming fast: point to the market
+  needGold(s) {
+    if (s.age < 1 || s.res.gold >= 15 || s.b.some(b => b.k === 'market')) return false;
+    return reqProgress(s).list.some(q => !q.done && q.k === 'stat' && q.s === 'auspices');
+  }
+
   // First steps: while the city is young, mark the three best free spots for the chosen building
   suggestSpots(k) {
     const s = this.s, B = BUILDINGS[k];
@@ -350,7 +356,7 @@ class Game {
         g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
       }
       const hint = g.querySelector('.hint');
-      if (hint) hint.textContent = s.res.food <= 0 ? t('starving') : (e.staff < 0.6 && s.pop > 12 ? t('idle') : (s.pop >= e.housing - 0.5 ? t('homeless') : ''));
+      if (hint) hint.textContent = s.res.food <= 0 ? t('starving') : this.needGold(s) ? t('needGold') : (e.staff < 0.6 && s.pop > 12 ? t('idle') : (s.pop >= e.housing - 0.5 ? t('homeless') : ''));
     } else {
       if (g.dataset.legacy !== getLang()) {
         g.dataset.legacy = getLang();
@@ -378,6 +384,7 @@ class Game {
       else if (s.res.food < 25 && e.rate.food < 0.1) hintK = 'farm';
       else if (e.rate.stone <= 0.05 && s.res.stone < 15 && q && (BUILDINGS[q.b].cost.stone || 0) > s.res.stone && cnt('quarry') === 0) hintK = 'quarry';
       else if (q) hintK = q.b;
+      else if (this.needGold(s)) hintK = 'market';
       else if (p.list.some(q => !q.done && q.k === 'pop')) hintK = s.res.food < 20 || e.rate.food < 0.2 ? 'farm' : (s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut');
     }
     document.querySelectorAll('#tools .tool').forEach(b => { b.classList.toggle('poor', !canAfford(s, b.dataset.k)); b.classList.toggle('hint', b.dataset.k === hintK && this.tool !== hintK); });
