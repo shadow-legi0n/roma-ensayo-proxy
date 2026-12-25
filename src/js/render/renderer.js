@@ -87,8 +87,19 @@ export class Renderer {
     const H = this.H, n = N + 1, x0 = clamp(Math.floor(gx), 0, N - 1), y0 = clamp(Math.floor(gy), 0, N - 1), fx = gx - x0, fy = gy - y0;
     return lerp(lerp(H[y0 * n + x0], H[y0 * n + x0 + 1], fx), lerp(H[(y0 + 1) * n + x0], H[(y0 + 1) * n + x0 + 1], fx), fy);
   }
-  pan(dx, dy) { this.cam.x -= dx / this.cam.z; this.cam.y -= dy / this.cam.z; this.clampCam(); }
-  zoomAt(f, sx, sy) {
+  pan(dx, dy) { this.glide = null; this.cam.x -= dx / this.cam.z; this.cam.y -= dy / this.cam.z; this.clampCam(); }
+  // an eased flight of the camera to a spot, for "Watch" and finished wonders; any pan by the player cancels it
+  glideTo(gx, gy, z, dur = 1.6) { const p = iso(gx, gy, 1); this.glide = { x0: this.cam.x, y0: this.cam.y, z0: this.cam.z, x1: p.x, y1: p.y, z1: z || this.cam.z, t: 0, dur }; }
+  stepGlide(dt) {
+    const G = this.glide; if (!G) return;
+    G.t = Math.min(G.dur, G.t + dt); const u = G.t / G.dur, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+    // zoom out a little in the middle of a long flight, as a bird would rise and come down
+    const far = Math.hypot(G.x1 - G.x0, G.y1 - G.y0) * G.z0 > 600 ? 0.7 : 1, dip = 1 - (1 - far) * Math.sin(Math.PI * u);
+    this.cam.x = G.x0 + (G.x1 - G.x0) * e; this.cam.y = G.y0 + (G.y1 - G.y0) * e;
+    this.cam.z = (G.z0 + (G.z1 - G.z0) * e) * dip;
+    if (u >= 1) this.glide = null;
+  }
+  zoomAt(f, sx, sy) { this.glide = null;
     const a = this.toWorld(sx, sy);
     this.cam.z = clamp(this.cam.z * f, 0.3, 2.6);
     const b = this.toWorld(sx, sy);
@@ -717,6 +728,7 @@ export class Renderer {
     const s = this.s; if (!s) return;
     this.refresh();
     if (this.autoDay) this.tod = (this.tod + dt / this.dayLen) % 1;
+    this.stepGlide(dt);
     const L = this.light();
     this.stepWalkers(dt); this.stepSmoke(dt, L.night);
     const g = this.g, W = this.cv.width, Hh = this.cv.height;
@@ -1343,10 +1355,12 @@ export class Renderer {
     this.boats = this.boats || [];
     while (this.boats.length < want) this.boats.push({ y: Math.random() * N, dir: Math.random() < 0.5 ? 1 : -1, off: (Math.random() - 0.5) * 1.2, sp: 0.4 + Math.random() * 0.5, big: s.age >= 3 && (trade > 0 || Math.random() < 0.5), c: Math.floor(Math.random() * 4) });
     this.boats.length = want;
+    const hid = this.occluder();
     for (const b of this.boats) {
       b.y += b.dir * b.sp * dt;
       if (b.y > N + 1) b.y = -1; if (b.y < -1) b.y = N + 1;
       const x = riverX(b.y) + b.off * (Math.abs(b.y - 28.5) < 2.5 ? 0.15 : 0.8);
+      if (hid(x, b.y) || hid(x + 1, b.y) || hid(x, b.y + 1) || hid(x + 1, b.y + 1)) continue; // its sail would show through a riverside building in front
       const p = iso(x, b.y, -0.1 + Math.sin(tt * 2 + b.y) * 0.02);
       boat(g, p.x, p.y, b.dir, b.big, b.c, tt);
     }

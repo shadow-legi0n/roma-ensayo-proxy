@@ -52,5 +52,5 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 - III Republic: Punic wars on the map, consuls named each year
 - IV Expansion: legion banners in the city, siege engines
 - V Empire: emperor busts in the Forum (scorched ruins after fire: done early)
-- VI Golden: camera glide to a finished wonder, more laurels
+- VI Golden: more laurels (camera glide to a finished wonder: done early)
 - VII Legacy: (done early: a last triumph marches when a finished timelapse is closed)

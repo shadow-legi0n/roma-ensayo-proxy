@@ -970,25 +970,29 @@ class Game {
       for (const ev of this.r.events.splice(0)) if (ev.type === 'triumph' && this.mode === 'play') {
         this.audio.play('triumph'); this.toast(`<span class="wr">${WREATH}</span> ${t('triumph')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click'); // follow the chariot
-        el.onclick = () => { const T = this.r.triumph; if (!T || !T.path) return; const P = T.path, d = Math.max(0, Math.min(P.length - 1, Math.floor(T.head - 7 * 0.55))); this.r.centerOn(P[d][0], P[d][1], 2.6); el.remove(); };
+        el.onclick = () => { const T = this.r.triumph; if (!T || !T.path) return; const P = T.path, d = Math.max(0, Math.min(P.length - 1, Math.floor(T.head - 7 * 0.55))); this.r.glideTo(P[d][0], P[d][1], 2.6); el.remove(); };
       }
       else if (ev.type === 'siege' && this.mode === 'play') {
         this.audio.play(ev.held ? 'event' : 'omenBad'); this.toast(`${t(ev.held ? 'siegeHeld' : ev.open ? 'siegeOpen' : 'siegeLost', { e: t(ev.gaul ? 'theGauls' : 'theVeii') })} <u>${t('watch')}</u>`, true, 12000);
         const el = $('#toasts').lastChild; el.classList.add('click');
-        el.onclick = () => { const S = this.r.siege; if (S) this.r.centerOn(S.tgt.x - 2, S.tgt.y - 2, 2.2); el.remove(); };
+        el.onclick = () => { const S = this.r.siege; if (S) this.r.glideTo(S.tgt.x - 2, S.tgt.y - 2, 2.2); el.remove(); };
       }
       else if (ev.type === 'stones' && this.mode === 'play') this.audio.play('stones');
       else if (ev.type === 'eagle' && this.mode === 'play') {
         this.audio.play('eagle'); this.toast(`${t('eagleSeen')} <u>${t('watch')}</u>`, true, 11000);
         const el = $('#toasts').lastChild; el.classList.add('click');
-        el.onclick = () => { this.r.centerOn(ev.at.x, ev.at.y - 1, 2.6); el.remove(); };
+        el.onclick = () => { this.r.glideTo(ev.at.x, ev.at.y - 1, 2.6); el.remove(); };
       }
       else if (ev.type === 'ludi' && this.mode === 'play') {
         this.audio.play('games'); this.toast(`<span class="wr">${WREATH}</span> ${t('ludi')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click');
-        el.onclick = () => { const L = this.r.ludi; if (L && L.at) this.r.centerOn(L.at.x + 3.5, L.at.y + 1.5, 2.4); el.remove(); };
+        el.onclick = () => { const L = this.r.ludi; if (L && L.at) this.r.glideTo(L.at.x + 3.5, L.at.y + 1.5, 2.4); el.remove(); };
       }
-      else if (ev.type === 'monument' && this.mode === 'play') { this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })}`, true); }
+      else if (ev.type === 'monument' && this.mode === 'play') {
+        this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })} <u>${t('watch')}</u>`, true, 12000);
+        const el = $('#toasts').lastChild, sz = BUILDINGS[ev.b.k].size; el.classList.add('click');
+        el.onclick = () => { this.r.glideTo(ev.b.x + sz / 2, ev.b.y + sz / 2, 2.6, 2.4); el.remove(); };
+      }
     }
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
     if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); const s = this.s, live = s && this.mode !== 'title';
