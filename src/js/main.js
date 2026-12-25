@@ -279,7 +279,9 @@ class Game {
     const ru = rulerAt(s.year);
     const emp = s.age >= 4 ? emperorAt(s.year) : null;
     $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
-    const se = seasonOf(s).i;
+    const so = seasonOf(s), se = so.i;
+    const sk = se + ':' + Math.floor(so.f * 12);
+    if (this.seasonKey !== sk) { this.seasonKey = sk; $('#season').innerHTML = SEASON_ICON(se, so.f); }
     if (this.mode === 'play' && this.lastSeason !== undefined && this.lastSeason !== se) this.toast(`${t('seasons')[se]} — ${t('seasonFx')[se]}`);
     this.lastSeason = se;
     if (emp && this.lastEmp !== emp.n) { if (this.lastEmp) { this.toast(`<span class="wr">${coinSVG(emp.n, 30)}</span> ${t('newEmperor', { n: PN(emp.n), tr: L(TRAITS[emp.trait].name) })}`, true); this.audio.play('age'); } this.lastEmp = emp.n; }
@@ -812,6 +814,19 @@ function costStr(c) {
 const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="1.6" fill="none"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8"/>'}</svg>`;
 const PICK = '<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px"><path d="M3 8q9-7 18 0q-9-3-18 0z" fill="#c9c2b0"/><path d="M12 6l-1 16h2z" fill="#a07a4a"/></svg>';
 const BIRD = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path d="M2 12q5-6 10 0q5-6 10 0q-5-3-10 2q-5-5-10-2z" fill="currentColor"/></svg>';
+// season dial: the icon of the season inside a ring that fills as it passes
+const SEASON_ICON = (i, f) => {
+  const col = ['#8fc46a', '#f2c24a', '#d9823a', '#9fb6d6'][i];
+  const a = f * Math.PI * 2, x = 13 + 11 * Math.sin(a), y = 13 - 11 * Math.cos(a);
+  const ring = `<circle cx="13" cy="13" r="11" fill="none" stroke="#ffffff22" stroke-width="2"/><path d="M13,2 A11,11 0 ${f > 0.5 ? 1 : 0},1 ${x.toFixed(2)},${y.toFixed(2)}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+  const g = [
+    `<path d="M13,19 V12" stroke="${col}" stroke-width="1.6"/><path d="M13,13 C9,13 8,10 8,8 C11,8 13,10 13,13 Z M13,12 C13,9 15,7 18,7 C18,10 16,12 13,12 Z" fill="${col}"/>`,
+    `<circle cx="13" cy="13" r="3.6" fill="${col}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map(k => { const b = k * Math.PI / 4; return `<line x1="${13 + 5.5 * Math.cos(b)}" y1="${13 + 5.5 * Math.sin(b)}" x2="${13 + 7.5 * Math.cos(b)}" y2="${13 + 7.5 * Math.sin(b)}" stroke="${col}" stroke-width="1.4" stroke-linecap="round"/>`; }).join('')}`,
+    `${[[11, 11], [15, 11], [13, 14], [9, 14], [17, 14], [11, 17], [15, 17], [13, 20]].slice(0, 7).map(([x, y]) => `<circle cx="${x}" cy="${y - 1}" r="2" fill="#7a3a6a" stroke="${col}" stroke-width="0.5"/>`).join('')}<path d="M13,8 q2,-3 4,-2" stroke="${col}" stroke-width="1.3" fill="none"/>`,
+    `<path d="M7,13 a3,3 0 0,1 3,-4 a4,4 0 0,1 7,0 a3,3 0 0,1 2,5 z" fill="${col}"/>${[[9, 16], [13, 17], [17, 16]].map(([x, y]) => `<line x1="${x}" y1="${y}" x2="${x - 1}" y2="${y + 3}" stroke="${col}" stroke-width="1.2" stroke-linecap="round"/>`).join('')}`,
+  ][i];
+  return `<svg viewBox="0 0 26 26">${ring}${g}</svg>`;
+};
 const WREATH = '<svg viewBox="0 0 24 24" width="18" height="18"><g fill="currentColor"><path d="M12 21c-5-1-8-5-8-11" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M12 21c5-1 8-5 8-11" stroke="currentColor" stroke-width="1.4" fill="none"/><ellipse cx="5" cy="8" rx="1.3" ry="2.4" transform="rotate(-20 5 8)"/><ellipse cx="4.6" cy="12.5" rx="1.3" ry="2.4" transform="rotate(-50 4.6 12.5)"/><ellipse cx="6.5" cy="16.5" rx="1.3" ry="2.4" transform="rotate(-70 6.5 16.5)"/><ellipse cx="19" cy="8" rx="1.3" ry="2.4" transform="rotate(20 19 8)"/><ellipse cx="19.4" cy="12.5" rx="1.3" ry="2.4" transform="rotate(50 19.4 12.5)"/><ellipse cx="17.5" cy="16.5" rx="1.3" ry="2.4" transform="rotate(70 17.5 16.5)"/></g></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12"><rect x="5" y="10" width="14" height="11" rx="2" fill="#e8d6b0"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#e8d6b0" stroke-width="2" fill="none"/></svg>';
 

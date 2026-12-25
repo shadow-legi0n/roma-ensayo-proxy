@@ -250,3 +250,5 @@ button { font-family: var(--serif); cursor: pointer; }
 .coinrow { text-align: center; margin: 6px 0 2px; }
 .coin { filter: drop-shadow(0 2px 3px #0006); }
 .toast .wr .coin { vertical-align: -9px; }
+#season { width: 26px; height: 26px; margin-left: -2px; position: relative; }
+#season svg { width: 26px; height: 26px; display: block; }
