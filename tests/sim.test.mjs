@@ -338,3 +338,19 @@ test('walls: a closed circuit shelters the homes inside (more room, safer city)'
   assert.ok(homesInWalls(s) >= 1);
   assert.ok(enclosure(s).reduce((a, b) => a + b, 0) > 50);
 });
+
+test('interface strings: every English key has a Spanish twin, and every event/decree/region speaks both', async () => {
+  const I = await import('../src/js/ui/i18n.js');
+  const { EVENTS } = await import('../src/js/sim/events.js');
+  const { DECREES } = await import('../src/js/sim/senate.js');
+  const { REGIONS } = await import('../src/js/sim/world.js');
+  const { TRAITS } = await import('../src/js/sim/empire.js');
+  const keys = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? keys(v, p + k + '.') : [p + k]));
+  const en = keys(I.STR.en), es = new Set(keys(I.STR.es));
+  const missing = en.filter(k => !es.has(k));
+  assert.deepEqual(missing, []);
+  for (const e of EVENTS) { for (const l of ['en', 'es']) { assert.ok(e.title[l] && e.text[l], e.id); for (const c of e.choices) assert.ok(c.label[l], e.id); } }
+  for (const d of DECREES) for (const l of ['en', 'es']) assert.ok(d.title[l] && d.text[l], d.id);
+  for (const r of REGIONS) for (const l of ['en', 'es']) assert.ok(r.name[l] && r.hist[l], r.id);
+  for (const [k, tr] of Object.entries(TRAITS)) for (const l of ['en', 'es']) assert.ok(tr.name[l] && tr.desc[l] && tr.quote[l], k);
+});

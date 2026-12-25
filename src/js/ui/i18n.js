@@ -1,5 +1,5 @@
 // Spanish and English. The language follows the browser, and the player can switch it.
-const STR = {
+export const STR = {
   en: {
     title: 'ROMA', subtitle: 'Rome wasn\'t built in a day.', tag: 'Raise a village on the Seven Hills into an empire, in seven ages.',
     newGame: 'Found a new city', cont: 'Continue', tour: 'Tour of the ages', demos: 'Ready-made cities', back: 'Back',
