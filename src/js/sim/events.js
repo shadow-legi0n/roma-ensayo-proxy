@@ -75,7 +75,7 @@ export const EVENTS = [
       { label: { en: 'Dedicate the spoils', es: 'Consagrar los despojos' }, triumph: true, fx: { wood: -15, happy: 10 } },
       { label: { en: 'Melt the bronze for tools', es: 'Fundir el bronce para herramientas' }, fx: { stone: 15, happy: -3 } },
     ] },
-  { id: 'veii', age: [0, 2], minPop: 25, date: { en: 'wars of 8th–5th c. BC; Veii fell 396 BC', es: 'guerras de los siglos VIII–V a. C.; Veyes cayó en el 396 a. C.' },
+  { id: 'veii', age: [0, 2], until: -396, minPop: 25, date: { en: 'wars of 8th–5th c. BC; Veii fell 396 BC', es: 'guerras de los siglos VIII–V a. C.; Veyes cayó en el 396 a. C.' },
     title: { en: 'War with Veii', es: 'Guerra con Veyes' },
     text: { en: 'The Etruscan city of Veii, across the Tiber, raids the salt-beds at the river mouth.',
             es: 'La ciudad etrusca de Veyes, al otro lado del Tíber, asalta las salinas de la desembocadura.' },
@@ -127,6 +127,15 @@ export const EVENTS = [
     choices: [
       { label: { en: 'Pass under the yoke: shame, but the men come home', es: 'Pasar bajo el yugo: vergüenza, pero los hombres vuelven' }, fx: { happy: -10 } },
       { label: { en: 'Refuse and try to break out', es: 'Negarse e intentar romper el cerco' }, fx: { pop: -28, gold: -20, happy: 2 } },
+    ] },
+  { id: 'torquatus', y: -340, age: [2, 2], once: true, minPop: 120, date: { en: '340 BC', es: '340 a. C.' },
+    title: { en: 'The Son of Manlius Torquatus', es: 'El hijo de Manlio Torcuato' },
+    text: { en: 'Against the consul\'s order, young Titus Manlius rides out of the ranks, kills a Latin champion in single combat and brings his father the spoils. The consul is his father.',
+            es: 'Contra la orden del cónsul, el joven Tito Manlio sale de las filas, mata en combate singular a un campeón latino y lleva los despojos a su padre. El cónsul es su padre.' },
+    choices: [
+      { label: { en: 'Order is order: the lictors bind him (iron discipline)', es: 'La orden es la orden: los lictores lo atan (disciplina de hierro)' }, keep: 'torquatus', fx: { happy: -8 },
+        lasting: { en: 'for good: +5% stone', es: 'para siempre: +5% piedra' } },
+      { label: { en: 'Crown him for his courage and forgive', es: 'Coronarlo por su valor y perdonar' }, fx: { happy: 5, gold: -15 } },
     ] },
   { id: 'pyrrhus', y: -280, age: [2, 3], once: true, minPop: 150, date: { en: '280–275 BC', es: '280–275 a. C.' },
     title: { en: 'Pyrrhus and his Elephants', es: 'Pirro y sus elefantes' },
@@ -222,7 +231,7 @@ export const EVENTS = [
 
 // A dated deed comes in its own time (from 30 years before its date to 35 after): no Romulus under Servius, no Gauls in 485 BC.
 export function inItsTime(s, e) {
-  return (e.y === undefined || (s.year >= e.y - 30 && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after);
+  return (e.y === undefined || (s.year >= e.y - 30 && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after) && (e.until === undefined || s.year <= e.until);
 }
 export function stepEvents(s, dt) {
   if (s.flags.happyMod) {

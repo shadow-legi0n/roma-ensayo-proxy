@@ -322,7 +322,7 @@ export function economy(s) {
   const rate = {};
   const tr = traitOf(s) || {};
   const keep = s.flags.keep || {}; // lasting choices from the kings' events
-  const kept = { food: keep.calendar ? 1.05 : 1, gold: keep.census ? 1.05 : 1 };
+  const kept = { food: keep.calendar ? 1.05 : 1, gold: keep.census ? 1.05 : 1, stone: keep.torquatus ? 1.05 : 1 }; // Manlian discipline (340 BC) drives the quarry gangs
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1);
   rate.food -= s.pop * FOOD_PER_POP;
   const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;

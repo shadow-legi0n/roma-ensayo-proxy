@@ -581,3 +581,10 @@ test('Republic events: the Secession keeps tribunes (+4 happiness for good); Cin
   const by = id => EVENTS.find(e => e.id === id);
   s.year = -330; assert.ok(inItsTime(s, by('caudine'))); assert.ok(!inItsTime(s, by('secession')));
 });
+
+test('no war with Veii after Veii fell (396 BC); Torquatus in his time', () => {
+  const veii = EVENTS.find(e => e.id === 'veii'), tq = EVENTS.find(e => e.id === 'torquatus');
+  assert.ok(inItsTime({ year: -420 }, veii));
+  assert.ok(!inItsTime({ year: -300 }, veii));
+  assert.ok(inItsTime({ year: -340 }, tq) && !inItsTime({ year: -450 }, tq));
+});

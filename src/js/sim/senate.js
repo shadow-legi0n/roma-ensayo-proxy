@@ -113,7 +113,7 @@ export function vote(s) {
     s.stats.decrees = S.passed.length;
   } else S.failed.push(d.id);
   (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'decree', args: { id: d.id, passed } });
-  S.motion = null; S.next = s.t + 100;
+  S.motion = null; S.next = s.t + (passed ? 80 : 45); // a law that fails comes back soon, amended
   return { passed, ayes, votes };
 }
 export function withdraw(s) { const S = senateState(s); if (S.motion) { S.failed.push(S.motion); S.motion = null; S.next = s.t + 70; } }
