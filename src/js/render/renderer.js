@@ -35,7 +35,7 @@ export class Renderer {
   }
 
   setState(s) {
-    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
+    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
   }
 
   makeGlow() {
@@ -797,7 +797,13 @@ export class Renderer {
     const farms = this.works ? this.works.filter(b => b.k === 'farm') : [];
     const want = Math.min(40, farms.length * 3);
     this.sheep = this.sheep || [];
-    while (this.sheep.length < want && farms.length) { const f = farms[this.sheep.length % farms.length]; this.sheep.push({ fx: f.x, fy: f.y, x: f.x + 1.2 + Math.random() * 0.6, y: f.y + Math.random(), tx: 0, ty: 0, t: 0 }); }
+    while (this.sheep.length < want && farms.length) {
+      const f = farms[this.sheep.length % farms.length];
+      // graze on open ground beside the farm, never on a neighbouring field
+      const spots = [[1.4, 0.5], [0.5, 1.4], [-0.4, 0.5], [0.5, -0.4], [1.4, 1.4], [-0.4, -0.4]].map(([a, b]) => [f.x + a + (Math.random() - 0.5) * 0.4, f.y + b + (Math.random() - 0.5) * 0.4]);
+      const sp = spots.find(([x, y]) => inBounds(x | 0, y | 0) && !buildingAt(this.s, x | 0, y | 0)) || spots[0];
+      this.sheep.push({ fx: f.x, fy: f.y, x: sp[0], y: sp[1], tx: sp[0], ty: sp[1], t: 0 });
+    }
     this.sheep.length = Math.min(this.sheep.length, want);
     const m = mapOf(this.s);
     for (const q of this.sheep) {
@@ -810,6 +816,7 @@ export class Renderer {
         const nx = q.x + dx / d * 0.15 * dt, ny = q.y + dy / d * 0.15 * dt;
         if (buildingAt(this.s, nx | 0, ny | 0)) q.t = 0; else { q.x = nx; q.y = ny; } // never wander over a field or a roof
       }
+      if (buildingAt(this.s, q.x | 0, q.y | 0)) continue; // something was built where it stood
       const p = this.gp(q.x, q.y);
       g.fillStyle = 'rgba(40,30,10,0.25)'; g.beginPath(); g.ellipse(p[0] + 1, p[1] + 0.5, 3, 1.2, 0, 0, 7); g.fill();
       g.fillStyle = '#efe9da'; g.beginPath(); g.ellipse(p[0], p[1] - 2.2, 2.8, 1.9, 0, 0, 7); g.fill();
