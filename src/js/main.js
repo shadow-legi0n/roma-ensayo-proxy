@@ -488,6 +488,10 @@ class Game {
       const hint = g.querySelector('.hint');
       // with the citizens counted, point at the first goal still open
       const nextUp = () => { if (p.ready) return ''; const q = p.list.find(q => !q.done && q.k !== 'pop'); if (!q) return ''; if (q.k === 'stat' && q.s === 'auspices') return t('nextAuspice');
+        if (q.k === 'stat' && q.s === 'provinces') { // the wars are fought on the map: say which button, and what to do there
+          const W = s.world || { legions: 0, campaign: null };
+          return W.campaign ? t('warOn') : W.legions > 0 ? t('warMarch') : t('warRaise');
+        }
         if (q.k === 'stat' && q.s === 'decrees') { // the Senate sits on its own: say when, and what else to do meanwhile
           if (!s.b.some(b => b.k === 'curia')) return t('nextGoal', { n: L(BUILDINGS.curia.name) });
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
@@ -518,6 +522,8 @@ class Game {
     this.layoutPanels();
     this.updateOmen();
     $('#b-world').hidden = s.age < 3;
+    { const nq = s.age >= 3 ? reqProgress(s).list.find(q => !q.done && q.k !== 'pop') : null; // the next goal is a war: the globe glows
+      $('#b-world').classList.toggle('hint', !!(nq && nq.k === 'stat' && nq.s === 'provinces' && !(this.world && this.world.isOpen))); }
     if (s.world && s.world.result) {
       const r = s.world.result; s.world.result = null;
       const R = regionById(r.id);
