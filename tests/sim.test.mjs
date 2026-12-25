@@ -79,7 +79,7 @@ test('the planner raises a city through every age, meeting real requirements', (
   assert.equal(s.age, 6);
   assert.equal(s.year, AGES[6].start);
   for (let a = 0; a < 6; a++) {
-    for (const q of AGE_REQS[a]) if (q.k === 'count') assert.ok(count(s, q.b) >= q.n, `${q.b} for age ${a}`);
+    for (const q of AGE_REQS[a]) if (q.k === 'count') assert.ok(count(s, q.b) + (q.b === 'hut' ? count(s, 'domus') : 0) >= q.n, `${q.b} for age ${a}`); // huts are rebuilt as domus
   }
   assert.ok(economy(s).rate.food > 0);
 });

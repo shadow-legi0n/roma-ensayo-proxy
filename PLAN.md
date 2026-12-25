@@ -28,6 +28,8 @@ Visit 2 (WOOD, III Republic) · doing: works below · next: gate at hour 18 (Fri
 - [x] Republic events from history: Secession of the Plebs (494), Cincinnatus (458), Caudine Forks (321), Pyrrhus (280)
 - [x] Aqueduct water: glints flowing along the channel, a fountain where it ends, water-carriers
 - [x] Via Appia lined with tombs outside the walls; Rostra in the Forum
+- [x] Four more laws (11), newest-due first; decree hint with countdown; elections every 200 s; Republic laurels
+- [x] The plebs come back down the road after the Secession; DECISIONS for visit 2
 - [ ] Gate (hour 18): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 1 (done)

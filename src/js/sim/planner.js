@@ -82,10 +82,13 @@ const RECIPES = [
   },
   s => { // Republic
     place(s, 'curia', 21, 23);
+    // by 350 BC the thatch is gone but for the Hut of Romulus, kept on the Palatine
+    for (const h of s.b.filter(b => b.k === 'hut').slice(1)) { const { x, y } = h; demolish(s, x, y); s.t += 1; place(s, 'domus', x, y, null, 3); }
     line(s, 'aqueduct', [[47, 21], [37, 21], [37, 25], [33, 25]]);
     houses(s, 'insula', 7, 27, 25);
     place(s, 'baths', 30, 27);
     houses(s, 'domus', 4, 26, 18);
+    houses(s, 'domus', 6, 35, 17); place(s, 'well', 34, 19); // the Esquiline fills
   },
   s => { // Expansion
     place(s, 'port', riverX(33) + 2, 33);
