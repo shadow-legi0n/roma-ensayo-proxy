@@ -102,6 +102,7 @@ button { font-family: var(--serif); cursor: pointer; }
 #title .ages { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(520px, 92vw); }
 #title .ages button { padding: 10px 4px; font-size: 14px; border-radius: 10px; border: 1px solid #d8b45a; background: #2a180ccc; color: #f7e6b8; }
 #title .ages button b { display: block; font-size: 22px; color: #e8b85a; }
+#title .ages button small { display: block; font-size: 11px; opacity: 0.75; font-style: italic; margin-top: 2px; }
 #title .foot { position: absolute; bottom: 12px; font-size: 13px; opacity: 0.8; display: flex; gap: 10px; align-items: center; }
 #title .foot button { background: #0006; border: 1px solid #ffffff33; color: var(--parch); border-radius: 6px; padding: 4px 10px; }
 .laurel { --fs: clamp(64px, 13vw, 150px); width: calc(var(--fs) * 1.73); height: calc(var(--fs) * 0.58); margin-bottom: calc(var(--fs) * -0.27); filter: drop-shadow(0 2px 4px #000a); }

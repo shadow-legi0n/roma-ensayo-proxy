@@ -85,8 +85,17 @@ class Game {
     const el = $('#title'); el.hidden = false;
     const saved = loadFrom(STORE);
     if (sub === 'ages') {
-      el.innerHTML = `${LAUREL}<h1>ROMA</h1><div class="tag">${t('demos')}</div><div class="ages">${AGES.map((a, i) => `<button data-age="${i}"><b>${ROMAN[i]}</b>${L(a.name)}</button>`).join('')}<button data-back>${t('back')}</button></div>`;
-      el.querySelectorAll('[data-age]').forEach(b => b.onclick = () => this.playDemo(+b.dataset.age));
+      el.innerHTML = `${LAUREL}<h1>ROMA</h1><div class="tag">${t('demos')}</div><div class="ages">${AGES.map((a, i) => `<button data-age="${i}"><b>${ROMAN[i]}</b>${L(a.name)}<small>${fmtYear(a.start)}</small></button>`).join('')}<button data-back>${t('back')}</button></div>`;
+      // pointing at an age shows that city behind the menu
+      const cities = this.titleCities = this.titleCities || {}; let hov = 0;
+      el.querySelectorAll('[data-age]').forEach(b => {
+        b.onclick = () => this.playDemo(+b.dataset.age);
+        b.onpointerenter = () => { clearTimeout(hov); hov = setTimeout(() => {
+          if (this.mode !== 'title') return;
+          const a = +b.dataset.age, c = cities[a] = cities[a] || planCity(a);
+          if (this.s !== c) { this.s = c; this.r.setState(c); }
+        }, 150); };
+      });
       el.querySelector('[data-back]').onclick = () => this.showTitle();
     } else {
       el.innerHTML = `${LAUREL}<h1>ROMA</h1><div class="sub">${t('subtitle')}</div><div class="tag">${t('tag')}</div>
