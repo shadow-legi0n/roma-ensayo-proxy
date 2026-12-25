@@ -70,3 +70,6 @@ Event and age cards were text only. Pictures would break the no-external-assets 
 - **Rostra**: the Forum's platform carries the Antium rams and an orator from the Republic on (forum variant 2).
 - **Republic events** from Livy (Secession, Cincinnatus, Caudine Forks, Pyrrhus); after the Secession the plebs walk back down the road, so the choice has a picture.
 - **Decree hint** says when the Senate sits and what to build meanwhile; a player waiting for "Senate decrees 0/2" otherwise has no idea that time is the answer.
+- **Consuls sway the Senate**: seven consul traits now carry Senate support (Cicero +15, Sulla +12, Cato +8; Flaminius and Caesar −10, Publicola and Appius Claudius −5), shown under the support bar. The election and the Senate were two separate popups; now one choice leans on the other, as in Rome.
+- **Aqueducts ride over the walls** (marked `w`, still wall for the enclosure): a line drawn from the hills was cut at the wall, leaving a dry gap. The Porta Maggiore did exactly this.
+- **Leanest-moment feeding**: the planner measured the ready-made city's winter at its first day; harvests keep falling through the season, so a city could arrive at +0.3 food. It now samples eight points of the year and takes the worst.

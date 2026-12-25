@@ -1,6 +1,7 @@
 // The Senate: motions drawn from real Roman laws. Each passed decree changes the economy for good.
 // Support depends on the city's mood and on persuasion (gold). The vote itself is a roll of 60 senators.
 import { mulberry32 } from './util.js';
+import { consulTrait } from './comitia.js';
 
 export const DECREES = [
   { id: 'provocatio', y: -509, date: { en: '509 BC', es: '509 a. C.' }, support: 60,
@@ -87,7 +88,8 @@ export function stepSenate(s) {
 export function supportOf(s) {
   const S = senateState(s), d = decreeById(S.motion);
   if (!d) return 0;
-  return Math.max(5, Math.min(95, Math.round(d.support + (s.happy - 60) * 0.25 + S.persuade * 12)));
+  const ct = s.age >= 2 && s.age < 4 ? consulTrait(s) : null; // the consul carries the Senate with him, or sets it against him
+  return Math.max(5, Math.min(95, Math.round(d.support + (s.happy - 60) * 0.25 + S.persuade * 12 + ((ct && ct.senate) || 0))));
 }
 
 export function persuadeCost(s) { return 20 + 10 * senateState(s).persuade; }

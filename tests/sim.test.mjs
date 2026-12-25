@@ -600,3 +600,14 @@ test('an aqueduct may ride over the wall and the circuit stays closed', () => {
   const t = deserialize(serialize(s));
   assert.equal(homesInWalls(t), before);
 });
+
+test('the consul sways the Senate: Cicero carries it, Caesar sets it against him', async () => {
+  const S = await import('../src/js/sim/senate.js'), C = await import('../src/js/sim/comitia.js');
+  const s = planCity(2); S.senateState(s).motion = S.DECREES[0].id;
+  C.comitiaState(s);
+  const base = S.supportOf(s);
+  s.comitia.consul = C.CONSULS.findIndex(c => c.trait === 'c_cicero');
+  assert.equal(S.supportOf(s), Math.min(95, base + 15));
+  s.comitia.consul = C.CONSULS.findIndex(c => c.trait === 'c_caesar');
+  assert.equal(S.supportOf(s), Math.max(5, base - 10));
+});

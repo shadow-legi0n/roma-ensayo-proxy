@@ -25,21 +25,21 @@ export const CONSULS = [
 
 // Each trait helps and costs: rate multipliers, happiness, building costs, campaign odds.
 export const CONSUL_TRAITS = {
-  c_people: { happy: 8, rate: { gold: 0.9 }, name: { en: 'Friend of the people', es: 'Amigo del pueblo' }, desc: { en: '+8 happiness, −10% gold.', es: '+8 felicidad, −10% oro.' } },
+  c_people: { happy: 8, rate: { gold: 0.9 }, senate: -5, name: { en: 'Friend of the people', es: 'Amigo del pueblo' }, desc: { en: '+8 happiness, −10% gold, −5 Senate support.', es: '+8 felicidad, −10% oro, −5 de apoyo en el Senado.' } },
   c_plough: { rate: { food: 1.15, gold: 0.92 }, name: { en: 'Farmer', es: 'Labrador' }, desc: { en: '+15% food, −8% gold.', es: '+15% comida, −8% oro.' } },
   c_camillus: { odds: 0.15, rate: { stone: 1.1 }, happy: -4, name: { en: 'Proud general', es: 'General orgulloso' }, desc: { en: '+15% campaign odds, +10% stone, −4 happiness.', es: '+15% en campaña, +10% piedra, −4 felicidad.' } },
-  c_censor: { cost: 0.8, happy: -4, name: { en: 'Builder censor', es: 'Censor constructor' }, desc: { en: 'Buildings cost 20% less, −4 happiness.', es: 'Los edificios cuestan un 20% menos, −4 felicidad.' } },
+  c_censor: { cost: 0.8, happy: -4, senate: -5, name: { en: 'Builder censor', es: 'Censor constructor' }, desc: { en: 'Buildings cost 20% less, −4 happiness, −5 Senate support (he packed it with freedmen\'s sons).', es: 'Los edificios cuestan un 20% menos, −4 felicidad, −5 de apoyo en el Senado (lo llenó de hijos de libertos).' } },
   c_turnips: { rate: { gold: 1.2 }, happy: -3, name: { en: 'Incorruptible', es: 'Incorruptible' }, desc: { en: '+20% gold, −3 happiness.', es: '+20% oro, −3 felicidad.' } },
   c_fleet: { rate: { gold: 1.15, wood: 0.88 }, name: { en: 'Admiral', es: 'Almirante' }, desc: { en: '+15% gold from the sea, −12% wood for the ships.', es: '+15% oro del mar, −12% madera para las naves.' } },
   c_delayer: { happy: 3, odds: -0.1, rate: { food: 1.05 }, name: { en: 'The Delayer', es: 'El que retrasa' }, desc: { en: '+3 happiness, +5% food, −10% campaign odds.', es: '+3 felicidad, +5% comida, −10% en campaña.' } },
-  c_flaminius: { happy: 6, rate: { stone: 0.9 }, name: { en: 'Popular', es: 'Popular' }, desc: { en: '+6 happiness, −10% stone.', es: '+6 felicidad, −10% piedra.' } },
+  c_flaminius: { happy: 6, rate: { stone: 0.9 }, senate: -10, name: { en: 'Popular', es: 'Popular' }, desc: { en: '+6 happiness, −10% stone, −10 Senate support (he defied it).', es: '+6 felicidad, −10% piedra, −10 de apoyo en el Senado (lo desafió).' } },
   c_scipio: { odds: 0.2, rate: { gold: 0.9 }, name: { en: 'Conqueror', es: 'Conquistador' }, desc: { en: '+20% campaign odds, −10% gold.', es: '+20% en campaña, −10% oro.' } },
-  c_cato: { rate: { gold: 1.15 }, happy: -6, name: { en: 'Stern', es: 'Severo' }, desc: { en: '+15% gold, −6 happiness.', es: '+15% oro, −6 felicidad.' } },
+  c_cato: { rate: { gold: 1.15 }, happy: -6, senate: 8, name: { en: 'Stern', es: 'Severo' }, desc: { en: '+15% gold, −6 happiness, +8 Senate support.', es: '+15% oro, −6 felicidad, +8 de apoyo en el Senado.' } },
   c_marius: { odds: 0.15, happy: 2, rate: { gold: 0.9 }, name: { en: 'Reformer', es: 'Reformador' }, desc: { en: '+15% campaign odds, +2 happiness, −10% gold.', es: '+15% en campaña, +2 felicidad, −10% oro.' } },
-  c_sulla: { rate: { gold: 1.1, stone: 1.15 }, happy: -8, name: { en: 'Dictator', es: 'Dictador' }, desc: { en: '+10% gold, +15% stone, −8 happiness.', es: '+10% oro, +15% piedra, −8 felicidad.' } },
+  c_sulla: { rate: { gold: 1.1, stone: 1.15 }, happy: -8, senate: 12, name: { en: 'Dictator', es: 'Dictador' }, desc: { en: '+10% gold, +15% stone, −8 happiness, +12 Senate support (he restored its power).', es: '+10% oro, +15% piedra, −8 felicidad, +12 de apoyo en el Senado (le devolvió el poder).' } },
   c_pompey: { rate: { gold: 1.15 }, odds: 0.1, happy: -2, name: { en: 'The Great', es: 'El Grande' }, desc: { en: '+15% gold, +10% campaign odds, −2 happiness.', es: '+15% oro, +10% en campaña, −2 felicidad.' } },
-  c_cicero: { happy: 6, rate: { gold: 0.95 }, name: { en: 'Orator', es: 'Orador' }, desc: { en: '+6 happiness, −5% gold.', es: '+6 felicidad, −5% oro.' } },
-  c_caesar: { odds: 0.2, happy: 4, rate: { gold: 0.85 }, name: { en: 'Ambitious', es: 'Ambicioso' }, desc: { en: '+20% campaign odds, +4 happiness, −15% gold.', es: '+20% en campaña, +4 felicidad, −15% oro.' } },
+  c_cicero: { happy: 2, rate: { gold: 0.95 }, senate: 15, name: { en: 'Orator', es: 'Orador' }, desc: { en: '+15 Senate support, +2 happiness, −5% gold.', es: '+15 de apoyo en el Senado, +2 felicidad, −5% oro.' } },
+  c_caesar: { odds: 0.2, happy: 4, rate: { gold: 0.85 }, senate: -10, name: { en: 'Ambitious', es: 'Ambicioso' }, desc: { en: '+20% campaign odds, +4 happiness, −15% gold, −10 Senate support.', es: '+20% en campaña, +4 felicidad, −15% oro, −10 de apoyo en el Senado.' } },
 };
 
 export function comitiaState(s) {

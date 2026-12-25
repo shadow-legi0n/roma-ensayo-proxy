@@ -614,7 +614,7 @@ class Game {
       card.innerHTML = `<div class="date">${t('senateConvenes')} · ${L(d.date)}</div><h2>${L(d.title)}</h2><p>${L(d.text)}</p>
         <div class="fxline">${this.fxText(d)}${cost ? ` · <b>${t('cost')}:</b> ${cost}` : ''}</div>
         <div class="hemiwrap">${dots(null, 0)}</div>
-        <div class="support"><span>${t('support')}</span><div class="bar"><i style="width:${sup}%"></i><em></em></div><b>${sup}%</b></div>
+        <div class="support"><span>${t('support')}</span><div class="bar"><i style="width:${sup}%"></i><em></em></div><b>${sup}%</b></div>${(() => { const c = s.age < 4 && consulOf(s), ct = c && CONSUL_TRAITS[c.trait]; return ct && ct.senate ? `<div class="fx" style="text-align:right;margin-top:-4px">${t('consul')} ${PN(c.n)}: <b class="${ct.senate > 0 ? 'good' : 'bad'}">${ct.senate > 0 ? '+' : '−'}${Math.abs(ct.senate)}%</b></div>` : ''; })()}
         <div class="choices">
           <button data-a="vote" ${afford ? '' : 'disabled'}>${t('putToVote')}${afford ? '' : `<span class="fx">${t('why.cost')}: ${cost}</span>`}</button>
           <button data-a="persuade" ${S.persuade >= 3 || s.res.gold < persuadeCost(s) ? 'disabled' : ''}>${t('persuade')} <span class="fx">−${persuadeCost(s)} ${t('gold')}, +12% ${t('support')}</span></button>
