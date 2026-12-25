@@ -1828,6 +1828,17 @@ export class Renderer {
       g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath();
       g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke();
     };
+    if (this.suggestLine && !(gh && gh.tiles && gh.tiles.length > 1)) { // a suggested first aqueduct: dashed gold, the start marked
+      const pulse = 0.65 + 0.35 * Math.sin(performance.now() / 300), z = Math.max(1, 1 / this.cam.z);
+      g.save(); g.setLineDash([5 * z, 3 * z]); g.lineWidth = 2 * z; g.strokeStyle = `rgba(255,215,110,${pulse})`; g.fillStyle = 'rgba(255,215,110,0.22)';
+      for (const t of this.suggestLine) { const q = [this.gp(t.x + 0.12, t.y + 0.12), this.gp(t.x + 0.88, t.y + 0.12), this.gp(t.x + 0.88, t.y + 0.88), this.gp(t.x + 0.12, t.y + 0.88)]; g.beginPath(); g.moveTo(...q[0]); for (const p of q.slice(1)) g.lineTo(...p); g.closePath(); g.fill(); g.stroke(); }
+      g.setLineDash([]);
+      const a = this.suggestLine[0], p0 = this.gp(a.x + 0.5, a.y + 0.5), b = 6 * Math.sin(performance.now() / 250);
+      g.translate(p0[0], p0[1]); g.scale(z, z); const p = [0, 0];
+      g.fillStyle = '#ffd76e'; g.strokeStyle = 'rgba(60,40,10,0.8)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(p[0], p[1] - 8 + b); g.lineTo(p[0] - 7, p[1] - 20 + b); g.lineTo(p[0] - 2.5, p[1] - 20 + b); g.lineTo(p[0] - 2.5, p[1] - 30 + b); g.lineTo(p[0] + 2.5, p[1] - 30 + b); g.lineTo(p[0] + 2.5, p[1] - 20 + b); g.lineTo(p[0] + 7, p[1] - 20 + b); g.closePath(); g.fill(); g.stroke();
+      g.restore();
+    }
     if (gh && gh.k === 'aqueduct' && gh.tiles) { // what the water will reach: homes within 3 tiles (+4), fields beside it (+15%)
       const src = gh.tiles.filter(t => t.ok).concat(s.b.filter(b => b.k === 'aqueduct'));
       if (src.length) for (const b of s.b) {

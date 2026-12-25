@@ -341,6 +341,7 @@ class Game {
     this.canvas.classList.toggle('tool', !!k);
     if (k) { this.r.selected = null; $('#info').hidden = true; }
     this.r.suggest = k ? this.suggestSpots(k) : null;
+    this.r.suggestLine = k === 'aqueduct' ? this.aqueductRoute() : null;
     this.renderPalette();
   }
 
@@ -375,6 +376,16 @@ class Game {
     return this.r.tileAt(x, y);
   }
 
+  // A first aqueduct: a dashed gold route from the springs in the eastern hills, over the wall, to the baths quarter
+  aqueductRoute() {
+    const s = this.s; if (!s || s.b.filter(b => b.k === 'aqueduct').length >= 12) return null;
+    const pts = [[44, 21], [37, 21], [37, 25], [33, 25]], out = [];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
+      for (let k = (i ? 1 : 0); k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n); const c = canPlace(s, 'aqueduct', x, y); if (c.ok || c.why === 'cost') out.push({ x, y }); }
+    }
+    return out.length >= 6 ? out : null;
+  }
   suggestSpots(k) {
     const s = this.s, B = BUILDINGS[k];
     if (!s || !B || B.line || s.age > 0 || s.b.filter(b => b.k === k).length >= 3) return null;
@@ -827,6 +838,7 @@ class Game {
     let n = 0, why = null;
     for (const p of tiles) { const r = build(this.s, this.tool, p.x, p.y); if (r.ok) n++; else if (r.why !== 'occupied') why = why || r.why; }
     if (n) this.audio.play('build'); else { this.audio.play('error'); if (why) this.toast(t('why.' + why)); }
+    if (this.tool === 'aqueduct') this.r.suggestLine = this.aqueductRoute(); // the route fades once the water flows
     this.updateHUD();
   }
 
