@@ -172,7 +172,7 @@ class Game {
     // camera path: sweep from the Palatine across the city
     const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[32, 23, 2.0], [24.5, 24, 1.8]], [[22, 23, 1.2], [36, 21, 0.8]], [[12, 32, 1.1], [18, 15, 0.8]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[24, 24, 0.7], [24, 24, 0.5]]];
     this.tourPath = paths[i];
-    if (i === 1) this.s.flags.triumph = { from: this.s.t, head: 11 }; // the Kingdom's stop: a triumph marches in from the Esquiline gate
+    if (i === 1) { this.s.flags.triumph = { from: this.s.t, head: 11 }; this.audio.play('triumph'); } // the Kingdom's stop: a triumph marches in from the Esquiline gate
     this.r.tod = [0.05, 0.15, 0.25, 0.32, 0.42, 0.2, 0.47][i];
   }
   stepTour(dt) {
@@ -938,7 +938,7 @@ class Game {
     this.r.hideLabels = this.mode !== 'play';
     if (this.r.events && this.r.events.length) { // a monument finished rising
       for (const ev of this.r.events.splice(0)) if (ev.type === 'triumph' && this.mode === 'play') {
-        this.audio.play('age'); this.toast(`<span class="wr">${WREATH}</span> ${t('triumph')} <u>${t('watch')}</u>`, true, 14000);
+        this.audio.play('triumph'); this.toast(`<span class="wr">${WREATH}</span> ${t('triumph')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click'); // follow the chariot
         el.onclick = () => { const T = this.r.triumph; if (!T || !T.path) return; const P = T.path, d = Math.max(0, Math.min(P.length - 1, Math.floor(T.head - 7 * 0.55))); this.r.centerOn(P[d][0], P[d][1], 2.6); el.remove(); };
       }
