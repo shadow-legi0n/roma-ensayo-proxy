@@ -1,5 +1,5 @@
 // The Mare Nostrum map: coasts drawn in code, provinces, legions on the march, trade routes with ships.
-import { REGIONS, ADJ, regionById, worldState, canRecruit, recruit, canAttack, attack, odds, legionCap, hasPort, LEGION_COST, LEGION_MEN, worldIncome } from '../sim/world.js';
+import { REGIONS, ADJ, REALMS, realmOf, conquests, regionById, worldState, canRecruit, recruit, canAttack, attack, odds, legionCap, hasPort, LEGION_COST, LEGION_MEN, worldIncome } from '../sim/world.js';
 import { t, L, fmtYear } from './i18n.js';
 
 const LON0 = -10, LAT0 = 47, KX = 20, KY = 25, MW = 1000, MH = 500;
@@ -28,6 +28,32 @@ const ISLANDS = [
   [[32.3, 35.1], [33.0, 35.4], [34.5, 35.6], [33.9, 35.0], [33.0, 34.6], [32.4, 34.8]],
   [[2.4, 39.6], [3.1, 39.9], [3.4, 39.5], [2.8, 39.3]],
   [[24.4, 38.0], [23.2, 39.0], [22.8, 38.8], [24.0, 38.1]],
+];
+// Mountain chains and rivers (lon, lat), drawn into the parchment as a painter's relief
+const MOUNTAINS = [
+  [[5.8, 44.2], [6.6, 45.0], [7.0, 45.9], [8.5, 46.4], [10.0, 46.5], [11.5, 46.8], [13.0, 46.5], [14.5, 46.3]], // Alpes
+  [[8.6, 44.4], [10.0, 44.2], [11.5, 43.8], [12.8, 43.0], [13.6, 42.2], [14.6, 41.6], [15.6, 40.6], [16.1, 39.5]], // Appenninus
+  [[-1.8, 43.0], [0.0, 42.7], [1.5, 42.5], [2.8, 42.4]], // Pyrenaei
+  [[-6.2, 40.3], [-4.2, 40.6], [-2.2, 41.1]], [[-4.6, 37.4], [-2.8, 37.1]], // Hispania's sierras
+  [[-8.0, 31.5], [-5.5, 32.5], [-3.0, 33.6], [0.0, 34.6], [3.0, 35.5], [6.0, 35.6], [8.4, 35.3]], // Atlas
+  [[29.5, 37.2], [32.0, 37.0], [34.0, 37.2], [36.0, 37.6], [38.5, 38.2]], // Taurus
+  [[20.6, 40.6], [21.2, 39.6], [21.8, 38.8]], [[22.6, 42.6], [24.6, 42.7], [26.8, 42.7]], // Pindus, Haemus
+  [[35.9, 33.6], [36.4, 34.6]], [[3.0, 45.9], [3.0, 44.9]], [[9.0, 40.4], [9.3, 39.6]], [[14.6, 37.8], [15.0, 37.7]], // Libanus, Cevenna, Sardinia, Aetna
+];
+const RIVERS = [
+  [[7.2, 45.1], [9.0, 45.1], [10.6, 45.0], [12.0, 44.95], [12.4, 44.95]], // Padus
+  [[6.4, 46.4], [5.0, 45.8], [4.8, 44.9], [4.7, 43.6]], // Rhodanus
+  [[12.1, 43.6], [12.4, 42.6], [12.5, 41.9], [12.25, 41.75]], // Tiberis
+  [[-3.8, 43.0], [-1.6, 42.0], [0.3, 41.2], [0.8, 40.7]], // Hiberus
+  [[-2.6, 38.0], [-4.8, 37.9], [-6.2, 36.9]], // Baetis
+  [[31.4, 27.2], [31.2, 29.0], [31.2, 30.1], [30.4, 31.4]], [[31.2, 30.1], [31.8, 31.4]], // Nilus and its delta
+  [[38.6, 38.0], [38.4, 36.6], [39.6, 35.4], [40, 34.8]], [[1.0, 47.0], [1.6, 46.3], [3.0, 46.6]], // Euphrates, Liger
+];
+// Cities that crown the realms: drawn as towers, a ruin once Carthage falls
+const CITIES = [
+  { n: 'Carthago', lon: 10.3, lat: 36.85, realm: 'carthage', land: 'africa' }, { n: 'Carthago Nova', lon: -1.0, lat: 37.6, realm: 'carthage', land: 'hispania' },
+  { n: 'Syracusae', lon: 15.3, lat: 37.1, land: 'sicilia' }, { n: 'Athenae', lon: 23.7, lat: 37.98, land: 'graecia' }, { n: 'Pergamum', lon: 27.2, lat: 39.1, land: 'asia', left: true },
+  { n: 'Antiochia', lon: 36.2, lat: 36.2, land: 'syria', left: true }, { n: 'Alexandria', lon: 29.9, lat: 31.2, land: 'aegyptus' }, { n: 'Massilia', lon: 5.4, lat: 43.3, land: 'gallia' },
 ];
 // Sea lanes for overseas routes: a waypoint between Rome and each province.
 const LANE = { sicilia: [[12.0, 39.5]], sardinia: [[11.0, 41.0]], hispania: [[8.0, 39.5], [2.0, 38.5]], africa: [[12.0, 39.5], [11.0, 37.6]],
@@ -89,7 +115,7 @@ export class WorldMap {
       for (const sx of [-1, 1]) { g.fillStyle = '#c9a86a'; g.beginPath(); g.ellipse(cx + sx * (w / 2 + 10), y, 7, 24, 0, 0, 7); g.fill(); g.stroke(); }
       g.fillStyle = '#5a1a12'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = `600 ${Math.round(Math.min(24, w / 16))}px Georgia, serif`; g.fillText('IMPERIVM · ROMANVM', cx, y - 5);
-      g.font = `italic 13px Georgia, serif`; g.fillStyle = '#6a4a22'; g.fillText(`${fmtYear(Math.round(s.year))} · ${t('provinces')}: ${W.owned.length - 1}`, cx, y + 12);
+      g.font = `italic 13px Georgia, serif`; g.fillStyle = '#6a4a22'; g.fillText(`${fmtYear(Math.round(s.year))} · ${t('provinces')}: ${conquests(W)}`, cx, y + 12); // Italy was Roman land, not a province: Sicily was the first
     }
     if (this.g.r && innerHeight - bottom > 46 && innerWidth >= 760) {
       const y = bottom + Math.min(34, (innerHeight - bottom) / 2);
@@ -124,6 +150,30 @@ export class WorldMap {
     }
     // islands back on top
     for (const isl of ISLANDS) { path(isl); g.fillStyle = land; g.fill(); }
+    // deserts: a stipple of sand south of the Atlas and east of the Nile
+    g.save(); g.fillStyle = 'rgba(170,120,60,0.18)';
+    for (let i = 0; i < 1400; i++) { const lo = -10 + (i * 7.31) % 50, la = 27 + (i * 3.17) % 5.5; if (la > 31.2 - (lo > 28 && lo < 33 ? 2 : 0) || (lo > 30.6 && lo < 31.8)) continue; const [x, y] = proj(lo, la); g.fillRect(x, y, 1.5, 1.5); }
+    g.restore();
+    // rivers: a blue-grey ink that wanders
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const rv of RIVERS) {
+      g.beginPath(); rv.forEach(([lo, la], i) => { const [x, y] = proj(lo, la); if (!i) g.moveTo(x, y); else { const [px, py] = proj(...rv[i - 1]); g.quadraticCurveTo((px + x) / 2 + (y - py) * 0.18, (py + y) / 2 - (x - px) * 0.18, x, y); } });
+      g.strokeStyle = 'rgba(70,110,120,0.75)'; g.lineWidth = 1.6; g.stroke();
+    }
+    // mountains: little painted peaks, lit from the west, along each chain
+    for (const ch of MOUNTAINS) {
+      for (let i = 1; i < ch.length; i++) {
+        const [ax, ay] = proj(...ch[i - 1]), [bx, by] = proj(...ch[i]), L = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.round(L / 9));
+        for (let j = 0; j < n; j++) {
+          const f = (j + 0.5) / n, h = 6 + ((i * 7 + j * 3) % 4), w = h * 0.9, jy = ((j * 5 + i) % 3) - 1;
+          const x = ax + (bx - ax) * f + ((j % 2) ? 2 : -2), y = ay + (by - ay) * f + jy * 2;
+          g.fillStyle = '#9a7a4a'; g.beginPath(); g.moveTo(x - w, y + 2); g.lineTo(x, y - h); g.lineTo(x + w, y + 2); g.closePath(); g.fill(); // the shaded east face
+          g.fillStyle = '#e8d3a0'; g.beginPath(); g.moveTo(x - w, y + 2); g.lineTo(x, y - h); g.lineTo(x - w * 0.15, y + 2); g.closePath(); g.fill(); // the lit west face
+          if (h > 7) { g.fillStyle = 'rgba(250,250,245,0.85)'; g.beginPath(); g.moveTo(x - 2, y - h + 3); g.lineTo(x, y - h); g.lineTo(x + 2, y - h + 3); g.closePath(); g.fill(); } // snow
+          g.strokeStyle = 'rgba(91,66,36,0.7)'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x - w, y + 2); g.lineTo(x, y - h); g.lineTo(x + w, y + 2); g.stroke();
+        }
+      }
+    }
     // coast lines: a wash and a dark ink line
     g.lineJoin = 'round';
     for (const body of [MED, ATL, BLACK, ...ISLANDS]) {
@@ -166,7 +216,7 @@ export class WorldMap {
     if (this.terrKey === key && this.terr) return this.terr;
     const w = MW / 2, h = MH / 2, c = this.terr || document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data, M = this.mask;
-    const C = REGIONS.map(R => { const [x, y] = proj(R.lon, R.lat); return [x / 2, y / 2, owned.includes(R.id)]; });
+    const C = REGIONS.map(R => { const [x, y] = proj(R.lon, R.lat), rl = realmOf(R.id); return [x / 2, y / 2, owned.includes(R.id), rl && REALMS[rl].rgb]; });
     // a flood over land from every province's seat at once, so no realm leaps a sea; 8-way steps, a limited reach
     const own = new Int8Array(w * h).fill(-1), dist = new Uint8Array(w * h), REACH = 46;
     let q = [];
@@ -191,6 +241,7 @@ export class WorldMap {
       if ((edge && (rom || nRom) && rom !== nRom) || wild) { d.set([122, 31, 25, 200], i * 4); continue; }
       if (edge) { d.set([91, 66, 36, 90], i * 4); continue; }
       if (rom) d.set([168, 50, 42, 80], i * 4);
+      else if (C[k][3]) { const c = C[k][3]; d.set([c[0], c[1], c[2], edge ? 120 : 58], i * 4); } // a realm not yet Roman, in its own colour
     }
     g.putImageData(img, 0, 0);
     this.terr = c; this.terrKey = key; return c;
@@ -214,7 +265,7 @@ export class WorldMap {
     const inc = worldIncome(s);
     const incStr = Object.entries(inc).filter(([, v]) => v > 0).map(([k, v]) => `+${v.toFixed(1)} ${t(k)}`).join(' · ') || '—';
     const rc = canRecruit(s);
-    let html = `<h2>${t('world')}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${W.owned.length - 1}</b> · ${t('tribute')}: ${incStr}</div>
+    let html = `<h2>${t('world')}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${conquests(W)}</b> · ${t('tribute')}: ${incStr}</div>
       <button class="wb" data-a="recruit" ${rc.ok ? '' : 'disabled'}>${t('recruit')} <small>${LEGION_COST.gold} ${t('gold')}, ${LEGION_COST.food} ${t('food')}, ${LEGION_MEN} ${t('men')}</small></button>
       ${rc.ok ? '' : `<div class="why">${t('w.' + rc.why)}</div>`}`;
     if (R) {
@@ -260,6 +311,28 @@ export class WorldMap {
     g.drawImage(this.base, 0, 0, MW, MH);
     // provinces: territories with frontiers; Roman ones wash red
     if (this.mask) { g.imageSmoothingEnabled = true; g.drawImage(this.territory(W.owned), 0, 0, MW, MH); }
+    // the realms' names, spaced capitals across their lands, while any of their land stands free
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const k in REALMS) {
+      const RL = REALMS[k]; if (RL.lands.every(id => W.owned.includes(id))) continue;
+      const [x, y] = proj(...RL.at), c = RL.rgb;
+      const nm = L(RL.name); g.font = `italic 600 ${nm.length > 8 ? 13 : 15}px Georgia, serif`; if (g.letterSpacing !== undefined) g.letterSpacing = nm.length > 8 ? '2px' : '4px';
+      g.fillStyle = `rgba(${c[0] * 0.7 | 0},${c[1] * 0.7 | 0},${c[2] * 0.7 | 0},0.7)`; g.fillText(L(RL.name), x, y);
+      if (g.letterSpacing !== undefined) g.letterSpacing = '0px';
+    }
+    // the great cities: towers while free, a smoking ruin where Carthage was razed
+    for (const C of CITIES) {
+      const [x, y] = proj(C.lon, C.lat), rom = W.owned.includes(C.land);
+      if (C.n === 'Carthago' && rom) { // 146 BC: Carthago deleta
+        g.fillStyle = '#5b4224'; for (const [dx, h] of [[-4, 3], [-1, 5], [2, 2], [5, 4]]) g.fillRect(x + dx, y - h, 2, h);
+        for (let i = 0; i < 3; i++) { const ph = (this.time * 0.4 + i / 3) % 1; g.fillStyle = `rgba(80,70,60,${0.35 * (1 - ph)})`; g.beginPath(); g.arc(x + Math.sin(ph * 6 + i) * 3, y - 6 - ph * 16, 2.5 + ph * 4, 0, 7); g.fill(); }
+        g.font = 'italic 10px Georgia, serif'; g.fillStyle = '#5b4224'; g.textAlign = 'left'; g.fillText('Carthago deleta', x + 9, y - 2); g.textAlign = 'center';
+        continue;
+      }
+      g.fillStyle = rom ? '#a8322a' : '#5b4224';
+      g.fillRect(x - 4, y - 3, 8, 4); g.fillRect(x - 4, y - 6, 2, 3); g.fillRect(x + 2, y - 6, 2, 3); g.fillRect(x - 1, y - 8, 2, 5);
+      g.font = 'italic 10px Georgia, serif'; g.fillStyle = 'rgba(59,36,20,0.8)'; g.textAlign = C.left ? 'right' : 'left'; g.fillText(C.n, x + (C.left ? -7 : 7), y - 2); g.textAlign = 'center';
+    }
     // the next conquests, linked to Rome's frontier by a dotted line
     g.setLineDash([3, 5]); g.strokeStyle = 'rgba(91,66,36,0.5)'; g.lineWidth = 1;
     for (const [a, b] of ADJ) { if (W.owned.includes(a) === W.owned.includes(b)) continue; const A = regionById(a), B = regionById(b); g.beginPath(); g.moveTo(...proj(A.lon, A.lat)); g.lineTo(...proj(B.lon, B.lat)); g.stroke(); }

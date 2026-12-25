@@ -33,6 +33,17 @@ export const REGIONS = [
     name: { en: 'Egypt', es: 'Egipto' }, hist: { en: 'After Actium (31 BC) and Cleopatra\'s death, Egypt became Augustus\'s own province in 30 BC.', es: 'Tras Actium (31 a. C.) y la muerte de Cleopatra, Egipto fue provincia personal de Augusto en el 30 a. C.' } },
 ];
 
+// Who held each land when Rome came: the realms of 264 BC (the map tints and names them)
+export const REALMS = {
+  carthage: { lands: ['sicilia', 'sardinia', 'hispania', 'africa'], rgb: [106, 58, 122], at: [6.0, 34.4], name: { en: 'CARTHAGO', es: 'CARTAGO' } },
+  gauls: { lands: ['cisalpina', 'gallia'], rgb: [74, 110, 52], at: [1.4, 45.2], name: { en: 'GALLI', es: 'GALOS' } },
+  macedon: { lands: ['graecia'], rgb: [52, 88, 140], at: [22.6, 40.9], name: { en: 'MACEDONIA', es: 'MACEDONIA' } },
+  pergamon: { lands: ['asia'], rgb: [40, 112, 106], at: [29.6, 39.7], name: { en: 'PERGAMVM', es: 'PÉRGAMO' } },
+  seleucids: { lands: ['syria'], rgb: [150, 104, 36], at: [36.5, 33.3], name: { en: 'SELEVCIDAE', es: 'SELÉUCIDAS' } },
+  ptolemies: { lands: ['aegyptus'], rgb: [176, 132, 44], at: [28.6, 28.2], name: { en: 'AEGYPTVS', es: 'EGIPTO' } },
+};
+export function realmOf(id) { for (const k in REALMS) if (REALMS[k].lands.includes(id)) return k; return null; }
+
 export const ADJ = [
   ['latium', 'etruria'], ['latium', 'samnium'], ['samnium', 'magna'], ['magna', 'sicilia'], ['etruria', 'cisalpina'],
   ['etruria', 'sardinia'], ['sicilia', 'sardinia'], ['sicilia', 'africa'], ['cisalpina', 'gallia'], ['gallia', 'hispania'],
