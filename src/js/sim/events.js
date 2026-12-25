@@ -269,6 +269,7 @@ export function chooseEvent(s, i) {
   if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
+  if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
   if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;
   s.ev.last = e.id;

@@ -39,7 +39,7 @@ export class Renderer {
   setState(s) {
     this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
     // caches keyed on the map's version counter, which another city may share: forget them with the city
-    this.occKey = null; this.senKey = null; this.aqKey = null; this.tombKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.occKey = null; this.senKey = null; this.aqKey = null; this.tombKey = null; this.plebs = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
     this.invalidate();
   }
 
@@ -865,6 +865,34 @@ export class Renderer {
       } else this.warrior(g, x, y, '#a83228', false, tt, k, dir);
     }
   }
+  // After the Secession (494 BC) the plebs come back down from the Sacred Mount: a long column of families with bundles,
+  // in the triumph's path, back to the Forum.
+  drawPlebs(g, dt, tt) {
+    const F = this.s.flags && this.s.flags.plebs;
+    if (!F) { this.plebs = null; return; }
+    if (!this.plebs || this.plebs.from !== F.from) {
+      const path = this.s.t - F.from < 10 ? this.triumphPath() : null;
+      this.plebs = { from: F.from, path, head: 0 };
+      if (path) (this.events = this.events || []).push({ type: 'plebs' });
+    }
+    const P = this.plebs.path; if (!P) return;
+    const ROW = 0.38, n = 26, len = P.length - 1;
+    this.plebs.head += dt * 0.7;
+    const head = this.plebs.head;
+    if (head - n * ROW > len + 1) { this.plebs.path = null; return; }
+    const at = d => { d = clamp(d, 0, len); const i = Math.min(len - 1, Math.floor(d)), f = d - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]; };
+    const hid = this.occluder(), cols = ['#8a6a48', '#a0522d', '#6b7a8a', '#9a8a5a', '#7a5a7a', '#b08050'];
+    for (let k = n - 1; k >= 0; k--) {
+      const d = head - k * ROW; if (d < 0 || d > len + 0.3) continue;
+      const side = (k % 3 - 1) * 0.18, [x0, y0] = at(d), x = x0 + side, y = y0 - side; if (hid(x, y)) continue;
+      const p = this.gp(x, y), bob = Math.abs(Math.sin(tt * 7 + k)) * 1.2, small = k % 5 === 2; // some are children
+      const h = small ? 5 : 8, c = cols[(k * 7) % cols.length];
+      g.fillStyle = 'rgba(30,20,10,0.25)'; g.beginPath(); g.ellipse(p[0], p[1], 3, 1.3, 0, 0, 7); g.fill();
+      g.fillStyle = c; g.fillRect(p[0] - 1.8, p[1] - h - bob, 3.6, h);
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(p[0], p[1] - h - 1.6 - bob, small ? 1.2 : 1.6, 0, 7); g.fill();
+      if (!small && k % 2 === 0) { g.fillStyle = '#c8b088'; g.beginPath(); g.ellipse(p[0] + 2.4, p[1] - h - 1 - bob, 2.6, 2, 0, 0, 7); g.fill(); g.strokeStyle = '#6a5030'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(p[0] + 0.5, p[1] - h + 2 - bob); g.lineTo(p[0] + 3.4, p[1] - h - 2.4 - bob); g.stroke(); } // a bundle on a stick
+    }
+  }
   drawTriumph(g, dt, tt) {
     const T0 = this.s.flags && this.s.flags.triumph;
     if (!T0) { this.triumph = null; return; }
@@ -1005,6 +1033,7 @@ export class Renderer {
     this.drawTombs(g);
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
+    this.drawPlebs(g, dt, tt);
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
