@@ -144,19 +144,43 @@ const DRAW = {
   },
 
   quarry(g) {
-    // stepped pit
-    poly(g, [P(0.08, 0.08), P(0.92, 0.08), P(0.92, 0.92), P(0.08, 0.92)], sh(C.tuff, 0.8));
-    poly(g, [P(0.2, 0.2), P(0.8, 0.2), P(0.8, 0.8), P(0.2, 0.8)], sh(C.tuff, 0.62));
-    poly(g, [P(0.2, 0.2), P(0.8, 0.2), P(0.8, 0.26, -4), P(0.26, 0.26, -4), P(0.26, 0.8, -4), P(0.2, 0.8)], sh(C.tuff, 0.5));
-    box(g, 0.55, 0.62, 0.72, 0.78, 0, 5, C.tuff);
-    box(g, 0.3, 0.7, 0.45, 0.85, 0, 5, C.tuff);
-    box(g, 0.62, 0.1, 0.78, 0.22, 0, 6, C.tuff);
-    // wooden crane (tripod)
-    const a = P(0.3, 0.3), b = P(0.45, 0.25), c = P(0.38, 0.42), top = [a[0] + 8, a[1] - 26];
-    g.strokeStyle = C.wood; g.lineWidth = 1.6;
+    // an open pit cut in steps into the yellow tuff, blocks on the rim, a tripod crane
+    const D = 12, rim = [P(0.06, 0.06), P(0.94, 0.06), P(0.94, 0.94), P(0.06, 0.94)];
+    poly(g, rim, sh(C.tuff, 0.95), sh(C.tuff, 0.6, 0.7));
+    const o = [P(0.2, 0.18), P(0.84, 0.18), P(0.84, 0.82), P(0.2, 0.82)];
+    g.save(); g.beginPath(); o.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); g.clip();
+    poly(g, [P(0.2, 0.18, -D), P(0.84, 0.18, -D), P(0.84, 0.82, -D), P(0.2, 0.82, -D)], sh(C.tuff, 0.72));
+    // back walls with a ledge halfway down
+    poly(g, [P(0.2, 0.18), P(0.84, 0.18), P(0.84, 0.18, -D), P(0.2, 0.18, -D)], sh(C.tuff, 1.08));
+    poly(g, [P(0.2, 0.18), P(0.2, 0.82), P(0.2, 0.82, -D), P(0.2, 0.18, -D)], sh(C.tuff, 0.84));
+    poly(g, [P(0.2, 0.18, -D / 2), P(0.84, 0.18, -D / 2), P(0.84, 0.3, -D / 2), P(0.32, 0.3, -D / 2), P(0.32, 0.82, -D / 2), P(0.2, 0.82, -D / 2)], sh(C.tuff, 0.95));
+    poly(g, [P(0.32, 0.3, -D / 2), P(0.84, 0.3, -D / 2), P(0.84, 0.3, -D), P(0.32, 0.3, -D)], sh(C.tuff, 1.02));
+    poly(g, [P(0.32, 0.3, -D / 2), P(0.32, 0.82, -D / 2), P(0.32, 0.82, -D), P(0.32, 0.3, -D)], sh(C.tuff, 0.8));
+    // strata and chisel marks
+    g.strokeStyle = sh(C.tuff, 0.7, 0.6); g.lineWidth = 0.6;
+    for (let i = 1; i < 6; i++) { const a = P(0.22 + i * 0.1, 0.18, -2), b = P(0.22 + i * 0.1, 0.18, -D / 2 + 1); g.beginPath(); g.moveTo(...a); g.lineTo(b[0] + 1, b[1]); g.stroke(); }
+    // blocks being cut on the floor
+    box(g, 0.5, 0.5, 0.62, 0.62, -D, 4, '#d8bd88');
+    box(g, 0.66, 0.42, 0.78, 0.54, -D, 4, '#d0b27c');
+    g.restore();
+    // front lip of the pit
+    g.strokeStyle = sh(C.tuff, 0.55); g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(...P(0.84, 0.18)); g.lineTo(...P(0.84, 0.82)); g.lineTo(...P(0.2, 0.82)); g.stroke();
+    // squared blocks stacked on the rim, ready to haul
+    box(g, 0.66, 0.84, 0.8, 0.94, 0, 5, '#dcc28e');
+    box(g, 0.82, 0.84, 0.94, 0.94, 0, 5, '#d2b580');
+    box(g, 0.74, 0.86, 0.88, 0.94, 5, 4, '#e0c896');
+    box(g, 0.86, 0.6, 0.95, 0.72, 0, 5, '#d6ba86');
+    // tripod crane at the back corner, rope down into the pit
+    const a = P(0.12, 0.1), b = P(0.3, 0.08), c = P(0.18, 0.24), top = [a[0] + 9, a[1] - 28];
+    g.strokeStyle = C.wood; g.lineWidth = 1.8;
     for (const p of [a, b, c]) { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(top[0], top[1]); g.stroke(); }
-    g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] + 12, top[1] + 4); g.stroke();
-    g.strokeStyle = '#3a3020'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(top[0] + 12, top[1] + 4); g.lineTo(top[0] + 12, top[1] + 16); g.stroke();
+    g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(top[0] + 16, top[1] + 6); g.stroke();
+    g.strokeStyle = '#3a3020'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(top[0] + 16, top[1] + 6); g.lineTo(top[0] + 16, top[1] + 26); g.stroke();
+    g.fillStyle = '#d8bd88'; g.fillRect(top[0] + 13, top[1] + 26, 6, 4);
+    // two quarrymen
+    person(g, P(0.45, 0.7, -D)[0], P(0.45, 0.7, -D)[1], 4);
+    person(g, P(0.6, 0.88)[0], P(0.6, 0.88)[1], 0);
   },
 
   shrine(g) { // round temple of Vesta (tholos)

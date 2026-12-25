@@ -298,7 +298,12 @@ export class Renderer {
     this.drawBirths(g, now);
     this.drawFloaters(g, dt, view);
     // smoke
-    for (const q of this.smoke) { g.fillStyle = `rgba(${q.col || (q.dark ? '60,52,48' : '220,215,205')},${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); }
+    for (const q of this.smoke) {
+      if (q.col) { g.fillStyle = `rgba(${q.col},${q.a})`; g.beginPath(); g.arc(q.x, q.y, q.r, 0, 7); g.fill(); continue; }
+      const sp = q.dark ? this.puffDark : this.puff; // soft puffs, pre-rendered
+      g.globalAlpha = Math.min(1, q.a * 1.3); g.drawImage(sp, q.x - q.r * 1.6, q.y - q.r * 1.6, q.r * 3.2, q.r * 3.2);
+    }
+    g.globalAlpha = 1;
     this.drawFire(g, tt);
     this.drawGames(g, tt);
     // ghost / selection
@@ -376,6 +381,9 @@ export class Renderer {
     }
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
+
+  get puff() { return this._puff || (this._puff = softPuff('225,220,210')); }
+  get puffDark() { return this._puffD || (this._puffD = softPuff('60,52,48')); }
 
   drawFire(g, tt) {
     const F = this.s.fire; if (!F) return;
@@ -663,6 +671,14 @@ function resIcon(g, r, x, y) {
   else if (r === 'stone') { g.fillStyle = '#d0b483'; g.beginPath(); g.moveTo(-5, 3); g.lineTo(-3, -3); g.lineTo(3, -4); g.lineTo(5, 3); g.fill(); }
   else { g.fillStyle = '#f0c850'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill(); g.strokeStyle = '#9a7426'; g.stroke(); }
   g.restore();
+}
+
+function softPuff(rgb) {
+  const c = makeCanvas(64, 64), g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, `rgba(${rgb},0.9)`); r.addColorStop(0.5, `rgba(${rgb},0.45)`); r.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  return c;
 }
 
 function boat(g, x, y, dir, big, c, tt) {
