@@ -16,7 +16,7 @@ export const EVENTS = [
     text: { en: 'At the cave where the she-wolf nursed Romulus and Remus, the Luperci run the bounds of the Palatine.',
             es: 'En la cueva donde la loba amamantó a Rómulo y Remo, los lupercos recorren los límites del Palatino.' },
     choices: [
-      { label: { en: 'Hold a great feast (−25 food)', es: 'Celebrar un gran festín (−25 comida)' }, fx: { food: -25, happy: 14 } },
+      { label: { en: 'Hold a great feast', es: 'Celebrar un gran festín' }, fx: { food: -25, happy: 14 } },
       { label: { en: 'A modest rite', es: 'Un rito modesto' }, fx: { happy: 3 } },
     ] },
   { id: 'flood', age: [0, 6], minPop: 12, date: { en: 'recurring; great floods 414 BC, 54 BC', es: 'recurrente; grandes crecidas 414 a. C., 54 a. C.' },
@@ -40,7 +40,7 @@ export const EVENTS = [
     text: { en: 'Rust creeps over the young wheat. At the fifth milestone of the Via Claudia the flamen of Quirinus may offer a red dog to Robigus, that he spare the crop.',
             es: 'La roya avanza sobre el trigo joven. En el quinto miliario de la Vía Claudia el flamen de Quirino puede ofrecer un perro rojo a Robigo para que perdone la cosecha.' },
     choices: [
-      { label: { en: 'Make the offering (−10 food)', es: 'Hacer la ofrenda (−10 comida)' }, fx: { food: -10, happy: 3 } },
+      { label: { en: 'Make the offering', es: 'Hacer la ofrenda' }, fx: { food: -10, happy: 3 } },
       { label: { en: 'Trust to the weather (the rust takes its share)', es: 'Confiar en el tiempo (la roya se lleva su parte)' }, fx: { food: -35, happy: -2 } },
     ] },
   { id: 'parilia', age: [0, 6], minPop: 8, season: [0], date: { en: 'Parilia, 21 April', es: 'Parilia, 21 de abril' },
@@ -56,7 +56,7 @@ export const EVENTS = [
     text: { en: 'The peaceful king Numa Pompilius asks that six Vestal Virgins keep the hearth of Rome alight forever.',
             es: 'El pacífico rey Numa Pompilio pide que seis vírgenes vestales mantengan encendido para siempre el hogar de Roma.' },
     choices: [
-      { label: { en: 'Endow the order (−20 stone)', es: 'Dotar la orden (−20 piedra)' }, fx: { stone: -20, happy: 12 } },
+      { label: { en: 'Endow the order', es: 'Dotar la orden' }, fx: { stone: -20, happy: 12 } },
       { label: { en: 'Not yet', es: 'Todavía no' }, fx: { happy: -3 } },
     ] },
   { id: 'asylum', age: [0, 0], once: true, minPop: 8, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
@@ -72,7 +72,7 @@ export const EVENTS = [
     text: { en: 'Romulus has slain King Acron of Caenina in single combat. He may hang the armour on an oak for Jupiter Feretrius, the first temple of Rome.',
             es: 'Rómulo ha matado en combate singular al rey Acrón de Caenina. Puede colgar su armadura en un roble para Júpiter Feretrio: el primer templo de Roma.' },
     choices: [
-      { label: { en: 'Dedicate the spoils (−15 wood)', es: 'Consagrar los despojos (−15 madera)' }, fx: { wood: -15, happy: 10 } },
+      { label: { en: 'Dedicate the spoils', es: 'Consagrar los despojos' }, fx: { wood: -15, happy: 10 } },
       { label: { en: 'Melt the bronze for tools', es: 'Fundir el bronce para herramientas' }, fx: { stone: 15, happy: -3 } },
     ] },
   { id: 'veii', age: [0, 2], minPop: 25, date: { en: 'wars of 8th–5th c. BC; Veii fell 396 BC', es: 'guerras de los siglos VIII–V a. C.; Veyes cayó en el 396 a. C.' },
@@ -80,8 +80,8 @@ export const EVENTS = [
     text: { en: 'The Etruscan city of Veii, across the Tiber, raids the salt-beds at the river mouth.',
             es: 'La ciudad etrusca de Veyes, al otro lado del Tíber, asalta las salinas de la desembocadura.' },
     choices: [
-      { label: { en: 'March out (−5 citizens, +wood, +stone)', es: 'Salir a luchar (−5 ciudadanos, +madera, +piedra)' }, fx: { pop: -5, wood: 30, stone: 20 } },
-      { label: { en: 'Buy a truce (−30 food)', es: 'Comprar una tregua (−30 comida)' }, fx: { food: -30 } },
+      { label: { en: 'March out', es: 'Salir a luchar' }, fx: { pop: -5, wood: 30, stone: 20 } },
+      { label: { en: 'Buy a truce', es: 'Comprar una tregua' }, fx: { food: -30 } },
       { label: { en: 'Hold the walls (better with 10+ wall sections)', es: 'Defender las murallas (mejor con 10+ tramos)' }, fx: { food: -10, happy: -6 },
         fxFn: s => wallCount(s) >= 10 ? { happy: 4 } : { food: -10 - 2 * (10 - wallCount(s)), happy: -6 } },
     ] },
@@ -118,7 +118,7 @@ export const EVENTS = [
     text: { en: 'King Numa adds January and February to Romulus\'s ten-month year, so feasts and sowing fall in their right seasons.',
             es: 'El rey Numa añade enero y febrero al año de diez meses de Rómulo, para que fiestas y siembras caigan en su estación.' },
     choices: [
-      { label: { en: 'Adopt the twelve months (−20 gold)', es: 'Adoptar los doce meses (−20 oro)' }, fx: { gold: -20, food: 40, happy: 4 } },
+      { label: { en: 'Adopt the twelve months', es: 'Adoptar los doce meses' }, fx: { gold: -20, food: 40, happy: 4 } },
       { label: { en: 'Keep the old ways', es: 'Mantener las costumbres' }, fx: { happy: -2 } },
     ] },
   { id: 'horatii', age: [1, 1], once: true, minPop: 30, date: { en: 'c. 670 BC', es: 'c. 670 a. C.' },
