@@ -6,6 +6,7 @@ import { stepEvents } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
 import { stepWorld, worldIncome } from './world.js';
 import { traitOf, stepFire, fireRisk, ignite, gamesOn } from './empire.js';
+import { checkAchievements } from './achievements.js';
 
 export const SAVE_VERSION = 1;
 const derived = new WeakMap();
@@ -310,6 +311,7 @@ export function takeAuspices(s) {
   let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0);
   const good = !s.stats.auspices || rand(s) < p; // Romulus's twelve vultures: the first sign is always good
   s.flags.omen = { kind: good ? 'good' : 'bad', until: s.t + AUSPICE_LEN, birds: good ? 12 : 6 };
+  if (good) s.stats.goodOmens = (s.stats.goodOmens || 0) + 1;
   s.flags.omenReady = s.t + AUSPICE_COOLDOWN;
   if (!good) s.flags.happyMod = (s.flags.happyMod || 0) - 5;
   s.stats.auspices = (s.stats.auspices || 0) + 1;
@@ -343,6 +345,7 @@ export function step(s, dt) {
   stepEvents(s, dt);
   stepSenate(s);
   stepWorld(s);
+  if (Math.floor(s.t) !== Math.floor(s.t - dt)) for (const id of checkAchievements(s)) push(s, 'ach', { id });
   // fire: a spark now and then in the crowded imperial city; AD 64 brings the Great Fire
   if (s.age >= 4) {
     if (s.year >= 64 && !s.flags.greatFire && s.age === 4 && !s.flags.noEvents) {
@@ -380,6 +383,7 @@ export function reqProgress(s) {
 export function advanceAge(s) {
   if (!reqProgress(s).ready) return false;
   s.age++;
+  if (s.age === 1) s.stats.kingdomAt = Math.round(s.t);
   s.yearF = 0;
   s.year = AGES[s.age].start;
   s.log.push([Math.round(s.t), 'a', s.age, 0, 0, Math.round(s.year)]);

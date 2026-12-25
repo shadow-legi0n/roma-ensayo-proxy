@@ -166,6 +166,7 @@ export class Audio {
     else if (name === 'omenGood') { for (let i = 0; i < 6; i++) this.cry(t + 0.3 + i * 0.28); this.cornu(t + 2.2, [55, 59, 62, 67], 0.22); }
     else if (name === 'omenBad') { for (let i = 0; i < 3; i++) this.cry(t + 0.3 + i * 0.5); this.drone(t + 1.5, 38, 2.5); }
     else if (name === 'games') { this.cornu(t, [60, 64, 67, 72, 67, 72], 0.2); this.crowd(t + 0.4, 3.5); }
+    else if (name === 'laurel') { this.cornu(t, [67, 72, 76, 79], 0.14); }
     else if (name === 'coin') { this.bell(t, 2093, 0.04); this.bell(t + 0.07, 2637, 0.04); }
   }
   crowd(t, len) { // a roaring crowd: band-passed noise swelling and fading

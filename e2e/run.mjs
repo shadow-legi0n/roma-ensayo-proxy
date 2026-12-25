@@ -43,20 +43,30 @@ try {
   if (after <= before) await fail('clicking the map built nothing');
   step(`built ${after - before} buildings by clicking`);
   await page.keyboard.press('Escape');
+
+  // a modal (Senate vote, event) may open at any moment: answer it like a player, then click
+  async function settle() {
+    for (let i = 0; i < 8 && await page.$('#modal:not([hidden])'); i++) {
+      if (await page.$('#modal [data-a=vote]:not([disabled])')) { await page.click('#modal [data-a=vote]'); await page.waitForSelector('#modal .verdict'); step('senate voted: ' + await page.textContent('#modal .verdict')); await page.click('#modal .go'); }
+      else if (await page.$('#modal .choices button:not([disabled])')) await page.click('#modal .choices button:not([disabled])');
+      else if (await page.$('#modal .go')) await page.click('#modal .go');
+      await page.waitForTimeout(200);
+    }
+  }
+  async function press(sel) {
+    for (let i = 0; i < 4; i++) {
+      await settle();
+      try { await page.click(sel, { timeout: 4000 }); return; } catch (e) { if (i === 3) throw e; }
+    }
+  }
   for (let age = 1; age <= 6; age++) {
     await page.evaluate(() => window.roma.cheatGoals());
     await page.waitForSelector('#advance', { timeout: 5000 });
-    // answer whatever the city asks first (Senate votes, omens, events), as a player would
-    for (let i = 0; i < 6 && await page.$('#modal:not([hidden])'); i++) {
-      if (await page.$('#modal [data-a=vote]')) { await page.click('#modal [data-a=vote]'); await page.waitForSelector('#modal .verdict'); step('senate voted: ' + await page.textContent('#modal .verdict')); await page.click('#modal .go'); }
-      else if (await page.$('#modal .choices button:not([disabled])')) await page.click('#modal .choices button:not([disabled])');
-      else if (await page.$('#modal .go')) await page.click('#modal .go');
-      await page.waitForTimeout(150);
-    }
-    if (age === 5 && await page.$('#games:not([disabled])')) { await page.click('#games'); step('games held in the arena'); }
+    await settle();
+    if (age === 5 && await page.$('#games:not([disabled])') && !await page.$('#modal:not([hidden])')) { await press('#games'); step('games held in the arena'); }
     if (age === 4) {
       // Expansion: open Mare Nostrum, raise a legion, march on Etruria
-      await page.click('#b-world');
+      await press('#b-world');
       await page.waitForSelector('#world:not([hidden]) .wpanel [data-a=recruit]');
       await page.evaluate(() => { const s = window.roma.s; s.res.gold += 200; s.res.food += 200; s.pop += 30; });
       if (await page.$('#world [data-a=recruit]:not([disabled])')) await page.click('#world [data-a=recruit]');
@@ -66,9 +76,11 @@ try {
       await page.screenshot({ path: 'e2e/shots/world.png' });
       await page.click('#world [data-a=close]');
     }
-    await page.click('#advance');
+    await settle();
+    await press('#advance');
     await page.waitForSelector('#modal .go');
     await page.click('#modal .go');
+    await settle();
     const a = await page.evaluate(() => window.roma.s.age);
     if (a !== age) await fail(`expected age ${age}, got ${a}`);
     step(`reached age ${age + 1}: ${await page.textContent('#age-name')}`);
@@ -76,7 +88,7 @@ try {
   }
   await page.screenshot({ path: 'e2e/shots/age7.png' });
   // Legacy: the timelapse replays this very city, then returns to it
-  await page.click('.tl-btn');
+  await press('.tl-btn');
   await page.waitForTimeout(2500);
   const tl = await page.evaluate(() => ({ mode: window.roma.mode, i: window.roma.tl && window.roma.tl.i }));
   if (tl.mode !== 'timelapse' || !(tl.i > 0)) await fail('timelapse did not play: ' + JSON.stringify(tl));

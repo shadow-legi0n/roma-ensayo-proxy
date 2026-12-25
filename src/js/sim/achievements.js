@@ -1,0 +1,35 @@
+// Achievements: laurels for deeds, checked against the city. Pure and DOM-free.
+const n = (s, k) => s.b.reduce((c, b) => c + (b.k === k), 0);
+const seen = (s, id) => !!(s.ev && s.ev.seen && s.ev.seen[id]);
+
+export const ACHIEVEMENTS = [
+  { id: 'founder', test: s => n(s, 'hut') >= 2, name: { en: 'Ab Urbe Condita', es: 'Ab Urbe Condita' }, desc: { en: 'Build your first hut on the Palatine.', es: 'Construye tu primera choza en el Palatino.' } },
+  { id: 'swift', test: s => s.age >= 1 && s.stats.kingdomAt !== undefined && s.stats.kingdomAt <= 300, name: { en: 'Veni, Vidi', es: 'Veni, vidi' }, desc: { en: 'Proclaim the Kingdom within 5 minutes.', es: 'Proclama el Reino en menos de 5 minutos.' } },
+  { id: 'vultures', test: s => (s.stats.goodOmens || 0) >= 1, name: { en: 'Twelve Vultures', es: 'Doce buitres' }, desc: { en: 'Receive a favourable auspice.', es: 'Recibe un auspicio favorable.' } },
+  { id: 'sabines', test: s => seen(s, 'sabines'), name: { en: 'Peace with the Sabines', es: 'Paz con los sabinos' }, desc: { en: 'Resolve the Sabine war.', es: 'Resuelve la guerra sabina.' } },
+  { id: 'tiber', test: s => seen(s, 'flood'), name: { en: 'Pater Tiberinus', es: 'Padre Tíber' }, desc: { en: 'Weather a flood of the Tiber.', es: 'Resiste una crecida del Tíber.' } },
+  { id: 'kingdom', test: s => s.age >= 1, name: { en: 'Rex', es: 'Rex' }, desc: { en: 'Reach the Kingdom.', es: 'Llega al Reino.' } },
+  { id: 'republic', test: s => s.age >= 2, name: { en: 'Res Publica', es: 'Res publica' }, desc: { en: 'Expel the kings: reach the Republic.', es: 'Expulsa a los reyes: llega a la República.' } },
+  { id: 'senate', test: s => (s.stats.decrees || 0) >= 3, name: { en: 'Senatus Consultum', es: 'Senatus consultum' }, desc: { en: 'Pass three decrees in the Senate.', es: 'Aprueba tres decretos en el Senado.' } },
+  { id: 'walls', test: s => n(s, 'wall') >= 30, name: { en: 'Servian Circuit', es: 'Recinto serviano' }, desc: { en: 'Raise 30 sections of wall.', es: 'Levanta 30 tramos de muralla.' } },
+  { id: 'water', test: s => n(s, 'aqueduct') >= 20, name: { en: 'Aqua Appia', es: 'Aqua Appia' }, desc: { en: 'Build 20 arches of aqueduct.', es: 'Construye 20 arcos de acueducto.' } },
+  { id: 'granary', test: s => !!(s.world && s.world.owned.includes('sicilia')), name: { en: 'Granary of the Republic', es: 'Granero de la República' }, desc: { en: 'Make Sicily a province.', es: 'Haz de Sicilia una provincia.' } },
+  { id: 'carthage', test: s => !!(s.world && s.world.owned.includes('africa')), name: { en: 'Carthago Delenda Est', es: 'Carthago delenda est' }, desc: { en: 'Conquer Africa.', es: 'Conquista África.' } },
+  { id: 'mare', test: s => !!(s.world && s.world.owned.length >= 9), name: { en: 'Mare Nostrum', es: 'Mare Nostrum' }, desc: { en: 'Rule eight provinces.', es: 'Gobierna ocho provincias.' } },
+  { id: 'empire', test: s => s.age >= 4, name: { en: 'Imperator', es: 'Imperator' }, desc: { en: 'Reach the Empire.', es: 'Llega al Imperio.' } },
+  { id: 'vigiles', test: s => (s.stats.firesOut || 0) >= 3, name: { en: 'Vigiles Urbani', es: 'Vigiles urbani' }, desc: { en: 'Put out three fires.', es: 'Apaga tres incendios.' } },
+  { id: 'games', test: s => (s.stats.games || 0) >= 3, name: { en: 'Panem et Circenses', es: 'Pan y circo' }, desc: { en: 'Hold the games three times.', es: 'Celebra juegos tres veces.' } },
+  { id: 'marble', test: s => s.b.filter(b => ['pantheon', 'column', 'circus', 'colosseum'].includes(b.k)).length >= 3, name: { en: 'City of Marble', es: 'Ciudad de mármol' }, desc: { en: 'Raise three great monuments.', es: 'Levanta tres grandes monumentos.' } },
+  { id: 'crowd', test: s => s.pop >= 750, name: { en: 'Caput Mundi', es: 'Caput mundi' }, desc: { en: 'Reach 750 citizens.', es: 'Alcanza 750 ciudadanos.' } },
+  { id: 'joy', test: s => s.pop >= 300 && s.happy >= 95, name: { en: 'Felicitas', es: 'Felicitas' }, desc: { en: 'Keep 300 citizens perfectly happy.', es: 'Mantén a 300 ciudadanos plenamente felices.' } },
+  { id: 'legacy', test: s => s.age >= 6, name: { en: 'Roma Aeterna', es: 'Roma aeterna' }, desc: { en: 'Reach the Legacy.', es: 'Llega al Legado.' } },
+];
+
+// Returns the ids newly earned.
+export function checkAchievements(s) {
+  s.ach = s.ach || {};
+  const out = [];
+  for (const a of ACHIEVEMENTS) if (!s.ach[a.id] && a.test(s)) { s.ach[a.id] = Math.round(s.t); out.push(a.id); }
+  return out;
+}
+export function achById(id) { return ACHIEVEMENTS.find(a => a.id === id); }

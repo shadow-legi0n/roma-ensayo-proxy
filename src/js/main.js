@@ -14,6 +14,7 @@ import { t, L, getLang, setLang, fmtYear } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
 import { WorldMap } from './ui/worldmap.js';
 import { regionById } from './sim/world.js';
+import { ACHIEVEMENTS, achById } from './sim/achievements.js';
 import { emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
 
 const $ = s => document.querySelector(s);
@@ -219,7 +220,7 @@ class Game {
     document.documentElement.lang = getLang();
     $('#res').innerHTML = ['food', 'wood', 'stone', 'gold', 'pop', 'happy'].map(k => `<div class="chip" id="r-${k}" data-tip="res:${k}">${ICON[k]}<span class="v">0</span><span class="rate"></span></div>`).join('');
     $('#controls').innerHTML = `<button class="ib" data-sp="0" title="${t('paused')}">❚❚</button><button class="ib" data-sp="1">▶</button><button class="ib" data-sp="2">▶▶</button><button class="ib" data-sp="4">▶▶▶</button>
-      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-world" title="${t('world')}" hidden><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5q-4.5 8.5 0 17M12 3.5q4.5 8.5 0 17" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="b-annals" title="${t('annals')}"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="ib" id="b-help" title="?">?</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
+      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-world" title="${t('world')}" hidden><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5q-4.5 8.5 0 17M12 3.5q4.5 8.5 0 17" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="b-laurels" title="${t('laurels')}">${WREATH}</button><button class="ib" id="b-annals" title="${t('annals')}"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="ib" id="b-help" title="?">?</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
     $('#controls').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { this.speed = +b.dataset.sp; this.updateHUD(true); this.audio.play('click'); });
     $('#b-music').onclick = () => { this.audio.setMusic(!this.audio.musicOn); this.updateHUD(true); };
     $('#b-snd').onclick = () => { this.audio.setOn(!this.audio.on); this.updateHUD(true); };
@@ -228,6 +229,7 @@ class Game {
     $('#b-help').onclick = () => this.showHelp();
     $('#b-annals').onclick = () => this.showAnnals();
     $('#b-world').onclick = () => this.openWorld();
+    $('#b-laurels').onclick = () => this.showLaurels();
     $('#help').textContent = t('help');
     this.iconCache = this.iconCache || {};
   }
@@ -722,11 +724,12 @@ class Game {
     el.querySelector('[data-a=close]').onclick = () => { el.hidden = true; this.r.selected = null; };
   }
 
-  toast(msg) {
+  toast(msg, html) {
     if (!msg) return;
-    const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
+    const el = document.createElement('div'); el.className = 'toast' + (html ? ' gold' : '');
+    if (html) el.innerHTML = msg; else el.textContent = msg;
     $('#toasts').appendChild(el);
-    setTimeout(() => el.remove(), 4200);
+    setTimeout(() => el.remove(), html ? 6000 : 4200);
     while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
   }
 
@@ -735,10 +738,25 @@ class Game {
     while (s.feed.length) {
       const f = s.feed.shift();
       if (f.key === 'eventDone') continue;
+      if (f.key === 'ach') { this.laurel(f.args.id); continue; }
       const args = { ...f.args };
       if (f.key === 'newAge') args.age = L(AGES[args.age].name);
       this.toast(t('feed.' + f.key, args));
     }
+  }
+
+  laurels() { try { return JSON.parse(STORE.getItem('roma.laurels') || '{}'); } catch { return {}; } }
+  laurel(id) {
+    const a = achById(id); if (!a) return;
+    const all = this.laurels(); all[id] = all[id] || Date.now(); STORE.setItem('roma.laurels', JSON.stringify(all));
+    this.audio.play('laurel');
+    this.toast(`<span class="wr">${WREATH}</span> <b>${L(a.name)}</b> · ${L(a.desc)}`, true);
+  }
+  showLaurels() {
+    const mine = this.s.ach || {}, all = this.laurels();
+    const n = ACHIEVEMENTS.filter(a => mine[a.id] || all[a.id]).length;
+    this.modal(`<h2>${t('laurels')}</h2><div class="date">${n} / ${ACHIEVEMENTS.length}</div><div class="laurels">${ACHIEVEMENTS.map(a => `<div class="${mine[a.id] ? 'got' : all[a.id] ? 'once' : ''}">${WREATH}<b>${L(a.name)}</b><small>${L(a.desc)}</small></div>`).join('')}</div><p class="small">${t('laurelsNote')}</p><div style="text-align:center"><button class="go">${t('close')}</button></div>`,
+      card => card.querySelector('.go').onclick = () => this.closeModal());
   }
 
   // test & debug helpers
@@ -786,6 +804,7 @@ function costStr(c) {
 const SPEAKER = on => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${on ? '<path d="M16 8q3 4 0 8M18.5 5.5q5 6.5 0 13" stroke="currentColor" stroke-width="1.6" fill="none"/>' : '<path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="1.8"/>'}</svg>`;
 const PICK = '<svg viewBox="0 0 24 24" width="14" height="14" style="vertical-align:-2px"><path d="M3 8q9-7 18 0q-9-3-18 0z" fill="#c9c2b0"/><path d="M12 6l-1 16h2z" fill="#a07a4a"/></svg>';
 const BIRD = '<svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path d="M2 12q5-6 10 0q5-6 10 0q-5-3-10 2q-5-5-10-2z" fill="currentColor"/></svg>';
+const WREATH = '<svg viewBox="0 0 24 24" width="18" height="18"><g fill="currentColor"><path d="M12 21c-5-1-8-5-8-11" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M12 21c5-1 8-5 8-11" stroke="currentColor" stroke-width="1.4" fill="none"/><ellipse cx="5" cy="8" rx="1.3" ry="2.4" transform="rotate(-20 5 8)"/><ellipse cx="4.6" cy="12.5" rx="1.3" ry="2.4" transform="rotate(-50 4.6 12.5)"/><ellipse cx="6.5" cy="16.5" rx="1.3" ry="2.4" transform="rotate(-70 6.5 16.5)"/><ellipse cx="19" cy="8" rx="1.3" ry="2.4" transform="rotate(20 19 8)"/><ellipse cx="19.4" cy="12.5" rx="1.3" ry="2.4" transform="rotate(50 19.4 12.5)"/><ellipse cx="17.5" cy="16.5" rx="1.3" ry="2.4" transform="rotate(70 17.5 16.5)"/></g></svg>';
 const LOCK = '<svg viewBox="0 0 24 24" width="12" height="12"><rect x="5" y="10" width="14" height="11" rx="2" fill="#e8d6b0"/><path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="#e8d6b0" stroke-width="2" fill="none"/></svg>';
 
 window.addEventListener('error', e => { (window.__romaErrors = window.__romaErrors || []).push(String(e.message)); });

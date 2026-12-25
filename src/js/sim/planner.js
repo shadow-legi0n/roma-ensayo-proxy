@@ -3,6 +3,7 @@ import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, e
 import { AGE_REQS, BUILDINGS } from './data.js';
 import { senateState, DECREES } from './senate.js';
 import { worldState } from './world.js';
+import { checkAchievements } from './achievements.js';
 import { T, idx, inBounds, HILLS, riverX, riverW } from './map.js';
 
 const H = id => HILLS.find(h => h.id === id);
@@ -155,6 +156,7 @@ export function planCity(target, seed = 753) {
   const e = economy(s);
   s.res = { food: 400 + target * 200, wood: 300 + target * 150, stone: 250 + target * 200, gold: target * 250 };
   s.happy = e.happy;
+  checkAchievements(s); // a ready-made city keeps its laurels quietly
   s.feed = [];
   delete s.flags.noEvents;
   s.ev.next = 90; s.ev.pending = null;

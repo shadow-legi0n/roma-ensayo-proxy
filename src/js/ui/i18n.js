@@ -36,6 +36,7 @@ const STR = {
       won: '{p} is conquered! Its tribute flows to Rome.', lost: 'The legions are beaten back from {p}.' },
     emperor: 'Emperor', newEmperor: 'Hail, Emperor {n} ({tr})!', holdGames: 'Hold the games', gamesBegin: 'The games begin! Bread and circuses: +15 happiness.',
     gamesTip: 'Gladiators, beast hunts and chariot races in your arena: +15 happiness for 2 minutes.', gamesHist: '"Panem et circenses": Juvenal (c. AD 100) mocked a people who wanted only bread and games. Titus opened the Colosseum in AD 80 with 100 days of games.',
+    laurels: 'Laurels', laurelsNote: 'Bright laurels were won by this city; faded ones by your other cities.',
     begin: 'Begin', free: 'free', pomerium: 'The sacred boundary Romulus ploughed with a bronze share, 21 April 753 BC. Remus leapt over it in scorn, and died for it.', resume: 'Resume', newCityConfirm: 'Start over? Your current city will be replaced.',
   },
   es: {
@@ -74,6 +75,7 @@ const STR = {
       won: '¡{p} conquistada! Su tributo fluye a Roma.', lost: 'Las legiones son rechazadas en {p}.' },
     emperor: 'Emperador', newEmperor: '¡Salve, emperador {n} ({tr})!', holdGames: 'Celebrar juegos', gamesBegin: '¡Comienzan los juegos! Pan y circo: +15 felicidad.',
     gamesTip: 'Gladiadores, cacerías y carreras de carros en tu arena: +15 felicidad durante 2 minutos.', gamesHist: '«Panem et circenses»: Juvenal (c. 100 d. C.) se burlaba de un pueblo que solo quería pan y juegos. Tito inauguró el Coliseo en el 80 d. C. con 100 días de juegos.',
+    laurels: 'Laureles', laurelsNote: 'Los laureles brillantes los ganó esta ciudad; los tenues, tus otras ciudades.',
     begin: 'Comenzar', free: 'gratis', pomerium: 'El límite sagrado que Rómulo trazó con un arado de bronce el 21 de abril del 753 a. C. Remo lo saltó con desprecio, y murió por ello.', resume: 'Reanudar', newCityConfirm: '¿Empezar de nuevo? Tu ciudad actual será reemplazada.',
   },
 };

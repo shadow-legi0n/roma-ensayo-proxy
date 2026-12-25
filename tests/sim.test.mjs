@@ -287,3 +287,21 @@ test('empire: emperors by year with traits; fire spreads unless vigiles are near
   const on = economy(s2).happy; s2.flags.games = null; const off = economy(s2).happy;
   assert.ok(on > off, `${on} > ${off}`);
 });
+
+test('achievements: earned once, kept in saves, quiet in ready-made cities', async () => {
+  const A = await import('../src/js/sim/achievements.js');
+  const { planCity } = await import('../src/js/sim/planner.js');
+  const { serialize, deserialize } = await import('../src/js/sim/save.js');
+  const s = newGame();
+  s.res.wood = 100;
+  let ok = 0; for (let y = 26; y < 36 && ok < 2; y++) for (let x = 18; x < 30 && ok < 2; x++) if (build(s, 'hut', x, y).ok) ok++;
+  step(s, 1);
+  assert.ok(s.ach.founder);
+  assert.ok(s.feed.some(f => f.key === 'ach' && f.args.id === 'founder'));
+  assert.deepEqual(A.checkAchievements(s), []);
+  assert.ok(deserialize(serialize(s)).ach.founder);
+  const c = planCity(6);
+  assert.ok(c.ach.legacy && c.ach.republic);
+  assert.equal(c.feed.length, 0);
+  for (const a of A.ACHIEVEMENTS) for (const l of ['en', 'es']) assert.ok(a.name[l] && a.desc[l]);
+});

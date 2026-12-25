@@ -40,8 +40,9 @@ node serve.mjs dist 8080
 - **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs.
 - **Mare Nostrum** (Expansion): a hand-drawn map of the Mediterranean; raise legions at barracks, conquer 13 provinces in their historical order of adjacency (Etruria to Egypt), and watch tribute arrive along trade routes (overseas ones need a port).
 - **Empire**: emperors reign over their real years (Augustus the Builder, Nero the Artist, Trajan the Conqueror…) and their traits shape the economy; fires spread through crowded insulae unless vigiles are near; the Great Fire of AD 64; the Antonine Plague; hold games in the Colosseum.
+- **Laurels**: 20 achievements from *Ab Urbe Condita* to *Roma Aeterna*, remembered across your cities.
 - **Annals**: a dated chronicle of your city's deeds. **Legacy timelapse**: watch your own city rise again from its build log.
 - Keyboard: 1–9 tools, Tab tabs, X demolish, L annals, H help, Space pause, +/− speed. Works offline (tested).
 
 ## Not yet
-Wonders' spectacle and achievements are scheduled for the coming visits (see PLAN.md).
+Wonders' spectacle and a full balance pass are scheduled for the coming visits (see PLAN.md).

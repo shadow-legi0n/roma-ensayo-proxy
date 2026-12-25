@@ -190,7 +190,7 @@ button { font-family: var(--serif); cursor: pointer; }
 @media (max-width: 760px) {
   #controls { gap: 3px; flex-wrap: wrap; }
   .ib { min-width: 31px; height: 31px; padding: 0 4px; font-size: 13px; }
-  #controls [data-sp="4"] { display: none; }
+  #controls [data-sp="4"], #b-music { display: none; }
 }
 
 #tour.tl { background: linear-gradient(#0000, #1a0c04aa 50%); padding-bottom: 18px; }
@@ -227,3 +227,14 @@ button { font-family: var(--serif); cursor: pointer; }
 #games { margin-top: 5px; }
 #auspice small, #games small { float: right; opacity: 0.75; margin-top: 2px; }
 #games[disabled] { opacity: 0.6; }
+
+.toast.gold { border-color: #f0d080; background: linear-gradient(90deg, #5a3a10ee, #2b1a10ee); }
+.toast .wr svg { color: #f0d080; vertical-align: -4px; }
+.laurels { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 52vh; overflow: auto; margin: 8px 0; }
+.laurels div { border: 1px solid #b8943f66; border-radius: 8px; padding: 8px; text-align: center; opacity: 0.45; filter: grayscale(1); }
+.laurels div svg { width: 34px; height: 34px; color: #b8943f; display: block; margin: 0 auto 2px; }
+.laurels div b { display: block; color: #7a1f19; font-size: 14px; }
+.laurels div small { font-size: 12px; }
+.laurels div.got { opacity: 1; filter: none; background: #f0d08033; }
+.laurels div.once { opacity: 0.75; filter: grayscale(0.5); }
+#modal p.small { font-size: 12.5px; opacity: 0.75; }
