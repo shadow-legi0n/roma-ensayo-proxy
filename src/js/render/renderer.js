@@ -782,6 +782,7 @@ export class Renderer {
       g.globalCompositeOperation = 'source-over';
     }
     this.drawFlight(g, dt, W, Hh);
+    this.drawStoneRain(g, W, Hh);
     if (this.rain > 0.02) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.strokeStyle = `rgba(210,220,235,${0.35 * this.rain})`; g.lineWidth = 1 * this.dpr;
@@ -1040,6 +1041,22 @@ export class Renderer {
   omenFlight(good) {
     const n = good ? 12 : 6;
     this.flight = { t: 0, good, birds: Array.from({ length: n }, (_, i) => ({ dx: (i % 4) * 60 + Math.random() * 40, dy: Math.floor(i / 4) * 50 + Math.random() * 30, ph: Math.random() * 6 })) };
+  }
+  // The portent of Tullus's reign: for a few seconds pebbles fall like hail across the sky (screen space).
+  drawStoneRain(g, W, Hh) {
+    const t0 = this.s.flags && this.s.flags.stonerain; if (t0 === undefined) return;
+    const k = this.s.t - t0; if (k < 0 || k > 7) return;
+    if (this.stoneT !== t0) { this.stoneT = t0; if (k < 1) (this.events = this.events || []).push({ type: 'stones' }); }
+    const d = this.dpr, a = Math.min(1, k / 0.6, (7 - k) / 1.5);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < 90; i++) {
+      const sx = hash2(i, 3, 9) * W, sp = 0.5 + hash2(i, 5, 9) * 0.6, y = ((hash2(i, 7, 9) + k * sp) % 1) * Hh * 1.1 - 20 * d, x = sx - y * 0.12;
+      const r = (2.6 + hash2(i, 11, 9) * 3.4) * d;
+      g.strokeStyle = `rgba(60,52,44,${0.22 * a})`; g.lineWidth = r * 0.9; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3 * d, y - 22 * d); g.stroke();
+      g.fillStyle = `rgba(${70 + (i % 3) * 18},${64 + (i % 3) * 16},${58 + (i % 3) * 12},${0.95 * a})`;
+      g.beginPath(); g.ellipse(x, y, r, r * 0.8, i, 0, 7); g.fill();
+      g.fillStyle = `rgba(200,190,170,${0.5 * a})`; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.3, 0, 7); g.fill();
+    }
   }
   drawFlight(g, dt, W, Hh) {
     const f = this.flight; if (!f) return;

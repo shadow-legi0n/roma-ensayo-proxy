@@ -182,6 +182,7 @@ export class Audio {
       for (let i = 0; i < 8; i++) this.drum(t + i * 0.44, i % 2 ? 0.3 : 0.5);
       this.crowd(t + 1.2, 4);
     }
+    else if (name === 'stones') { for (let i = 0; i < 40; i++) this.noise(t + Math.random() * 5, 1800 + Math.random() * 2000, 0.05 + Math.random() * 0.05, 0.05); this.drone(t, 36, 4); }
     else if (name === 'laurel') { this.cornu(t, [67, 72, 76, 79], 0.14); }
     else if (name === 'coin') { this.bell(t, 2093, 0.04); this.bell(t + 0.07, 2637, 0.04); }
   }

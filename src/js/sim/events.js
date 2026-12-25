@@ -146,6 +146,14 @@ export const EVENTS = [
       { label: { en: 'Hold the census (taxes rise)', es: 'Hacer el censo (suben los impuestos)' }, fx: { gold: 50, happy: -4 } },
       { label: { en: 'Postpone it', es: 'Aplazarlo' }, fx: {} },
     ] },
+  { id: 'stones', age: [1, 1], once: true, minPop: 30, date: { en: 'c. 660 BC (Tullus Hostilius)', es: 'c. 660 a. C. (Tulo Hostilio)' },
+    title: { en: 'A Rain of Stones', es: 'Una lluvia de piedras' },
+    text: { en: 'Word comes from the Alban Mount: stones have fallen from the sky like hail. The pontiffs call it a portent that must be expiated.',
+            es: 'Llega la noticia del monte Albano: han caído piedras del cielo como granizo. Los pontífices lo llaman un prodigio que hay que expiar.' },
+    choices: [
+      { label: { en: 'Hold a nine-day rite (novendiale sacrum)', es: 'Celebrar un rito de nueve días (novendiale sacrum)' }, fx: { food: -20, happy: 6 } },
+      { label: { en: 'Gather the stones for building', es: 'Recoger las piedras para construir' }, portent: true, fx: { stone: 25, happy: -6 } },
+    ] },
   { id: 'ludi', age: [1, 2], minPop: 40, season: [2], date: { en: 'from c. 600 BC, every September', es: 'desde c. 600 a. C., cada septiembre' },
     title: { en: 'The Roman Games', es: 'Los Juegos Romanos' },
     text: { en: 'Tarquinius Priscus marked out a racecourse in the valley of the Murcia, between the Palatine and the Aventine. The people ask for the games.',
@@ -202,6 +210,7 @@ export function chooseEvent(s, i) {
   const fx = choiceFx(s, c);
   applyFx(s, fx);
   if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
+  if (c.portent || e.id === 'stones') s.flags.stonerain = s.t; // the portent seen, whichever answer
   if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol

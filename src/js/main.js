@@ -952,6 +952,7 @@ class Game {
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const S = this.r.siege; if (S) this.r.centerOn(S.tgt.x - 2, S.tgt.y - 2, 2.2); el.remove(); };
       }
+      else if (ev.type === 'stones' && this.mode === 'play') this.audio.play('stones');
       else if (ev.type === 'ludi' && this.mode === 'play') {
         this.audio.play('games'); this.toast(`<span class="wr">${WREATH}</span> ${t('ludi')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click');

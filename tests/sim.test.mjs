@@ -412,3 +412,10 @@ test('holding the walls against Veii: the siege is held with 10 sections, lost w
   k.ev.pending = 'veii'; chooseEvent(k, 2);
   assert.equal(k.flags.siege.held, true);
 });
+
+test('the rain of stones: gathering them gives stone and costs happiness; either answer marks the portent', () => {
+  const s = newGame(753); s.pop = 40; s.age = 1; s.res.stone = 0; s.happy = 60;
+  s.ev.pending = 'stones'; chooseEvent(s, 1);
+  assert.equal(s.res.stone, 25);
+  assert.equal(s.flags.stonerain, s.t);
+});
