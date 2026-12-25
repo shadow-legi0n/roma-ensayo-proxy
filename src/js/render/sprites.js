@@ -99,18 +99,33 @@ const DRAW = {
   },
 
   farm(g, sz, v) {
-    // field of spelt with furrows + a little shed
-    const gold = v % 2 ? '#d4b25c' : '#c7a64e';
-    poly(g, [P(0.05, 0.05), P(0.95, 0.05), P(0.95, 0.95), P(0.05, 0.95)], sh(gold, 1), sh(gold, 0.7, 0.6));
-    g.strokeStyle = sh(gold, 0.78, 0.8); g.lineWidth = 1.1;
-    for (let i = 1; i < 8; i++) { const a = P(0.05, i / 8), b = P(0.95, i / 8); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
-    g.fillStyle = sh(gold, 1.2, 0.8);
-    for (let i = 0; i < 14; i++) { const p = P(0.1 + hash2(i, v, 1) * 0.8, 0.1 + hash2(v, i, 2) * 0.8); g.fillRect(p[0], p[1] - 3, 1, 3); }
+    // a field of emmer or barley ploughed in strips, a thatched shed, a haystack and a wattle fence
+    const crop = [['#d4b25c', '#b8933f'], ['#c3b45a', '#97a046'], ['#d9b862', '#c2903c']][v % 3];
+    poly(g, [P(0.04, 0.04), P(0.96, 0.04), P(0.96, 0.96), P(0.04, 0.96)], sh('#8a6a3a', 0.9), sh('#6a4f2a', 0.8, 0.6));
+    const rows = 9;
+    for (let i = 0; i < rows; i++) {
+      const v0 = 0.06 + i * 0.88 / rows, v1 = v0 + 0.88 / rows * 0.72;
+      poly(g, [P(0.06, v0), P(0.94, v0), P(0.94, v1), P(0.06, v1)], sh(crop[i % 2], 1.0 + (i % 3) * 0.04));
+    }
+    // tufts of grain along the strips, ears catching the light
+    for (let i = 0; i < rows; i++) for (let j = 0; j < 9; j++) {
+      const u = 0.1 + j * 0.095 + hash2(i, j, v) * 0.03, vv = 0.09 + i * 0.88 / rows;
+      if (u < 0.44 && vv < 0.4) continue; // the shed's corner
+      const p = P(u, vv);
+      g.strokeStyle = sh(crop[1], 0.8); g.lineWidth = 0.9;
+      g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0] - 0.8, p[1] - 4); g.moveTo(p[0], p[1]); g.lineTo(p[0] + 1, p[1] - 3.5); g.stroke();
+      g.fillStyle = sh(crop[0], 1.25); g.fillRect(p[0] - 1.3, p[1] - 5.5, 1.6, 2); g.fillRect(p[0] + 0.6, p[1] - 5, 1.4, 1.8);
+    }
+    // wattle fence on the two far edges
+    g.strokeStyle = '#6a4a2a'; g.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) { for (const p of [P(0.03 + i * 0.094, 0.03), P(0.03, 0.03 + i * 0.094)]) { g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(p[0], p[1] - 4); g.stroke(); } }
+    g.beginPath(); { const a = P(0.03, 0.03), b = P(0.97, 0.03), c = P(0.03, 0.97); g.moveTo(b[0], b[1] - 2.5); g.lineTo(a[0], a[1] - 2.5); g.lineTo(c[0], c[1] - 2.5); } g.stroke();
     box(g, 0.08, 0.08, 0.34, 0.3, 0, 8, C.daub);
     gable(g, 0.08, 0.08, 0.34, 0.3, 8, 6, C.thatch, 'u');
     // haystack
-    const h = P(0.75, 0.25); g.fillStyle = sh('#d9b45a', 1); g.beginPath(); g.ellipse(h[0], h[1] - 4, 5, 6, 0, 0, 7); g.fill();
-    g.fillStyle = sh('#d9b45a', 0.75); g.beginPath(); g.ellipse(h[0] + 2, h[1] - 3, 3, 5, 0, -1, 1.5); g.fill();
+    const h = P(0.78, 0.22); g.fillStyle = sh('#d9b45a', 1); g.beginPath(); g.ellipse(h[0], h[1] - 5, 5.5, 7, 0, 0, 7); g.fill();
+    g.fillStyle = sh('#d9b45a', 0.75); g.beginPath(); g.ellipse(h[0] + 2, h[1] - 4, 3.2, 5.5, 0, -1, 1.5); g.fill();
+    g.strokeStyle = '#5a3a1a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(h[0], h[1] - 12); g.lineTo(h[0], h[1] - 15); g.stroke();
   },
 
   woodcutter(g) {
