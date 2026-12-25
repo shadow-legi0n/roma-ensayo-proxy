@@ -311,3 +311,5 @@ button { font-family: var(--serif); cursor: pointer; }
 #modal .centuries i.y { animation-name: centY; }
 @keyframes cent { to { background: #a8322a; } }
 @keyframes centY { to { background: #5a9a3a; } }
+
+#world .wyr { font-size: 0.6em; font-style: italic; color: #7a5a2a; margin-left: 0.4em; }

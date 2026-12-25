@@ -294,7 +294,7 @@ export class WorldMap {
     const incStr = Object.entries(inc).map(([k, v]) => [k, v + (up[k] || 0)]).filter(([, v]) => v > 0.05).map(([k, v]) => `+${v.toFixed(1)} ${t(k)}`).join(' · ') || '—';
     const upStr = army ? `<br>${t('upkeep')}: −${up.gold.toFixed(1)} ${t('gold')} · −${up.food.toFixed(1)} ${t('food')}` : '';
     const rc = canRecruit(s);
-    let html = `<h2>${t('world')}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${conquests(W)}</b> · ${t('tribute')}: ${incStr}${upStr}</div>
+    let html = `<h2>${t('world')}${this.wide ? ` <small class="wyr">${fmtYear(Math.round(s.year))}</small>` : ''}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${conquests(W)}</b> · ${t('tribute')}: ${incStr}${upStr}</div>
       <button class="wb" data-a="recruit" ${rc.ok ? '' : 'disabled'}>${t('recruit')} <small>${legionCost(s).gold} ${t('gold')}, ${legionCost(s).food} ${t('food')}, ${LEGION_MEN} ${t('men')}</small></button>
       ${rc.ok ? '' : `<div class="why">${t('w.' + rc.why)}</div>`}`;
     if (R) {
