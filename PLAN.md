@@ -28,6 +28,7 @@ Visit 3 (WOOD, IV Expansion) Â· doing: play the Expansion, fix faults, backlog Â
 - [x] Guidance: the globe is pointed out, conquerable provinces glow with their odds; the first war's steps told
 - [x] Legions drill by the barracks; Columna Rostrata after the first sea war; the map is dragged on phones
 - [x] Laurels of the wars, story events, Tour at war, odds on hover, siege engines, triumph elephants, campaign news on the map
+- [x] Laws of the Expansion, Fasti of the wars, realm histories on the map, spoils of Corinth, Escape/hasten on the map
 - [ ] Gate (hour 25): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 2 (done)
