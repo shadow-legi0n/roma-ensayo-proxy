@@ -2,7 +2,7 @@
 const K = '#1e1610', CLAY = '#c8703a';
 const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', tarquin: 'war', spolia: 'war',
   lupercalia: 'feast', harvest: 'feast', robigalia: 'feast', calendar: 'feast',
-  flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', census: 'omen', plague: 'sick' };
+  flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick' };
 
 const meander = y => { let d = ''; for (let x = 6; x < 460; x += 16) d += `M${x},${y + 8}v-6h10v6h-4v-3h-3`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6"/>`; };
 // a striding figure in profile: x foot position, dir 1 faces right
@@ -41,6 +41,8 @@ export function vaseSVG(id, forced) {
   else if (kind === 'rite') scene = temple(230, B) + flame(230, B - 6) + man(120, B, 1, 1) + man(340, B, -1, 1);
   else if (kind === 'omen') scene = man(150, B, 1, 1) + bird(250, 40) + bird(290, 30, 0.8) + bird(320, 46, 0.7) + bird(270, 56, 0.6) + `<rect x="340" y="${B - 36}" width="34" height="26" rx="3"/><path d="M340,${B - 30} h34" stroke="${CLAY}"/>`;
   else if (kind === 'plough') scene = man(110, B, 1, 1) + plough(120, B) + ox(270, B) + ox(330, B) + `<path d="M60,${B + 2} H400" stroke="${K}" stroke-width="1.4" stroke-dasharray="6 5"/>`;
+  else if (kind === 'bonfire') scene = `<g transform="translate(230,${B}) scale(1.5)"><path d="M-14,0 h28 l-4,-4 h-20 z"/><path d="M0,-6 q-12,-12 -2,-30 q3,10 7,12 q8,8 -5,18 z"/><path d="M-8,-5 q-6,-8 0,-16 q2,8 4,10 z"/></g>`
+    + `<g transform="translate(0,-26)">${man(206, B, 1, -1)}</g>` + man(120, B, 1, 1) + man(330, B, -1, 1) + ox(400, B);
   else if (kind === 'scribe') scene = toga(212, B, 1) + `<path d="M246,${B} h16 l-6,-4 v-30 h-4 v30 z"/><path d="M236,${B - 38} l34,-8 l2,8 l-34,8 z"/><path d="M240,${B - 36} l26,-6" stroke="${CLAY}" stroke-width="1.2"/><path d="M218,${B - 34} L238,${B - 40}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`
     + [100, 120, 140, 320, 340, 360].map((x, i) => `<rect x="${x - 6}" y="${B - 14 - (i % 3) * 13}" width="12" height="${14 + (i % 3) * 13}" rx="5"/>`).join('');
   else if (kind === 'king') scene = king(230, B) + man(130, B, 1, 1) + man(330, B, -1, 1);
