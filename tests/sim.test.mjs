@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { newGame, build, canPlace, step, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt, takeAuspices, canAuspice, omenFactor } from '../src/js/sim/sim.js';
+import { newGame, build, canPlace, step, costOf, economy, count, reqProgress, advanceAge, demolish, mapOf, buildingAt, takeAuspices, canAuspice, omenFactor } from '../src/js/sim/sim.js';
 import { serialize, deserialize } from '../src/js/sim/save.js';
 import { planCity } from '../src/js/sim/planner.js';
 import { chooseEvent, EVENTS } from '../src/js/sim/events.js';
@@ -432,8 +432,12 @@ test('the Cloaca drains the Velabrum into meadow, and the save keeps the new lan
 
 test('Tanaquil\'s eagle: the omen is shown whichever answer, and comes once', () => {
   const s = planCity(1); s.ev.pending = 'eagle';
-  const g0 = s.res.gold; chooseEvent(s, 0);
-  assert.equal(s.flags.eagle, s.t); assert.ok(s.res.gold > g0);
+  const before = costOf(s, 'temple').stone, house = costOf(s, 'domus').stone;
+  chooseEvent(s, 0);
+  assert.equal(s.flags.eagle, s.t);
+  assert.ok(costOf(s, 'temple').stone < before, 'Etruscan craftsmen make civic works cheaper for good');
+  assert.equal(costOf(s, 'domus').stone, house, 'but not homes');
+  assert.ok(deserialize(serialize(s)).flags.etruscanArts);
   assert.equal(s.ev.seen.eagle, 1);
   assert.equal(EVENTS.find(e => e.id === 'eagle').once, true);
 });

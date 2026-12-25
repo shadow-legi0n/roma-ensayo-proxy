@@ -92,6 +92,7 @@ export function costOf(s, k) {
   if (ch) for (const r in c) c[r] = Math.ceil(c[r] * ch);
   const tr = traitOf(s);
   if (tr && tr.cost) for (const r in c) c[r] = Math.ceil(c[r] * tr.cost);
+  if (s.flags.etruscanArts && BUILDINGS[k].cat === 'civic') for (const r in c) c[r] = Math.ceil(c[r] * 0.85); // the eagle's choice, kept for good
   return c;
 }
 export function canAfford(s, k) {

@@ -167,7 +167,8 @@ export const EVENTS = [
     text: { en: 'A rich Etruscan, Lucumo, comes up the road from Tarquinii with his wife Tanaquil. On the Janiculum an eagle swoops, lifts the cap from his head, and sets it back again. Tanaquil, skilled in omens, embraces him: he will rise high.',
             es: 'Un etrusco rico, Lucumón, sube por el camino desde Tarquinia con su esposa Tanaquil. En el Janículo un águila desciende, le quita el gorro de la cabeza y se lo vuelve a poner. Tanaquil, experta en presagios, lo abraza: llegará alto.' },
     choices: [
-      { label: { en: 'Welcome him and his Etruscan craftsmen', es: 'Acogerlo a él y a sus artesanos etruscos' }, fx: { gold: 25, stone: 20, happy: -3 } },
+      { label: { en: 'Welcome him and his Etruscan craftsmen', es: 'Acogerlo a él y a sus artesanos etruscos' }, arts: true, fx: { gold: -20, happy: -3 },
+        lasting: { en: 'for good: civic buildings cost 15% less', es: 'para siempre: los edificios cívicos cuestan un 15% menos' } },
       { label: { en: 'Let him settle quietly as a citizen', es: 'Dejarlo asentarse tranquilo como ciudadano' }, fx: { pop: 3, happy: 3 } },
     ] },
   { id: 'cocles', age: [1, 2], once: true, minPop: 55, minYear: -642, date: { en: '508 BC', es: '508 a. C.' },
@@ -219,6 +220,7 @@ export function chooseEvent(s, i) {
   applyFx(s, fx);
   if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
   if (c.portent || e.id === 'stones') s.flags.stonerain = s.t; // the portent seen, whichever answer
+  if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer
   if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
