@@ -387,3 +387,12 @@ test('a won war earns a triumph; a truce does not', async () => {
   s.ev.pending = 'veii'; chooseEvent(s, 0); // march out
   assert.ok(s.flags.triumph && s.flags.triumph.by === 'veii');
 });
+
+test('Horatius: cutting the bridge leaves it down for a while; the event waits for Ancus\'s bridge', () => {
+  const s = newGame(753); s.pop = 60; s.age = 1; s.year = -700;
+  const ok = e => e.id === 'cocles' && (!e.minYear || s.age > e.age[0] || s.year >= e.minYear);
+  assert.equal(EVENTS.filter(ok).length, 0);
+  s.year = -600; assert.equal(EVENTS.filter(ok).length, 1);
+  s.ev.pending = 'cocles'; chooseEvent(s, 0);
+  assert.ok(s.flags.bridgeCut > s.t);
+});

@@ -146,6 +146,15 @@ export const EVENTS = [
       { label: { en: 'Hold the census (taxes rise)', es: 'Hacer el censo (suben los impuestos)' }, fx: { gold: 50, happy: -4 } },
       { label: { en: 'Postpone it', es: 'Aplazarlo' }, fx: {} },
     ] },
+  { id: 'cocles', age: [1, 2], once: true, minPop: 55, minYear: -642, date: { en: '508 BC', es: '508 a. C.' },
+    title: { en: 'Horatius at the Bridge', es: 'Horacio en el puente' },
+    text: { en: 'Lars Porsenna\'s Etruscans storm the Janiculum and rush for the Pons Sublicius. One man, Horatius Cocles, stands at its far end.',
+            es: 'Los etruscos de Lars Porsena toman el Janículo y corren hacia el Pons Sublicius. Un solo hombre, Horacio Cocles, se planta en su extremo.' },
+    choices: [
+      { label: { en: 'Cut the bridge down behind him', es: 'Derribar el puente tras él' }, cut: true, fx: { wood: -25, happy: 10 } },
+      { label: { en: 'Send Mucius Scaevola into the Etruscan camp', es: 'Enviar a Mucio Escévola al campamento etrusco' }, fx: { pop: -1, happy: 6, gold: 10 } },
+      { label: { en: 'Give Porsenna hostages for peace', es: 'Dar rehenes a Porsena por la paz' }, fx: { gold: -30, happy: -4 } },
+    ] },
 ];
 
 export function stepEvents(s, dt) {
@@ -159,7 +168,7 @@ export function stepEvents(s, dt) {
   const r = mulberryLike(s);
   const pool = EVENTS.filter(e => s.age >= e.age[0] && s.age <= e.age[1]
     && (!e.once || !s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
-    && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id
+    && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id && (!e.minYear || s.age > e.age[0] || s.year >= e.minYear)
     && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4))); // festivals keep their season (see seasonOf)
   s.ev.next = 75 + r * 60;
   if (!pool.length) return;
@@ -183,6 +192,7 @@ export function chooseEvent(s, i) {
   if (!e) { s.ev.pending = null; return false; }
   const c = e.choices[i] || e.choices[0];
   applyFx(s, choiceFx(s, c));
+  if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;

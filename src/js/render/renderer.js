@@ -351,20 +351,28 @@ export class Renderer {
         g.strokeStyle = '#d8c8a0'; g.lineWidth = 1; g.beginPath(); g.ellipse(top[0], q[1] + 3 - (h - r), 10, r + 1, 0, Math.PI, 0); g.stroke();
       }
     }
-    // the deck
-    const A = pt(a, yc - w), B = pt(b, yc - w), C = pt(b, yc + w), D = pt(a, yc + w);
-    g.fillStyle = stone ? '#cdbd98' : '#8a5a33'; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineTo(...C); g.lineTo(...D); g.closePath(); g.fill();
-    g.fillStyle = stone ? '#a8986f' : '#5e3c20'; g.beginPath(); g.moveTo(...D); g.lineTo(...C); g.lineTo(C[0], C[1] + 3); g.lineTo(D[0], D[1] + 3); g.closePath(); g.fill();
-    if (!stone) { g.strokeStyle = 'rgba(50,30,15,0.5)'; g.lineWidth = 0.6; for (let x = a + 0.15; x < b; x += 0.15) { const p1 = pt(x, yc - w), p2 = pt(x, yc + w); g.beginPath(); g.moveTo(...p1); g.lineTo(...p2); g.stroke(); } }
+    // the deck; cut down (Horatius Cocles, 508 BC), only stubs stand on the banks and the span floats away
+    const cut = !stone && s.flags.bridgeCut > s.t, mid = (a + b) / 2;
+    const segs = cut ? [[a, x0 + 0.3], [x1 + 0.7, b]] : [[a, b]];
+    for (const [u0, u1] of segs) {
+      const A = pt(u0, yc - w), B = pt(u1, yc - w), C = pt(u1, yc + w), D = pt(u0, yc + w);
+      g.fillStyle = stone ? '#cdbd98' : '#8a5a33'; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineTo(...C); g.lineTo(...D); g.closePath(); g.fill();
+      g.fillStyle = stone ? '#a8986f' : '#5e3c20'; g.beginPath(); g.moveTo(...D); g.lineTo(...C); g.lineTo(C[0], C[1] + 3); g.lineTo(D[0], D[1] + 3); g.closePath(); g.fill();
+      if (!stone) { g.strokeStyle = 'rgba(50,30,15,0.5)'; g.lineWidth = 0.6; for (let x = u0 + 0.15; x < u1; x += 0.15) { const p1 = pt(x, yc - w), p2 = pt(x, yc + w); g.beginPath(); g.moveTo(...p1); g.lineTo(...p2); g.stroke(); } }
+    }
+    if (cut) { // timbers adrift downstream
+      const k = clamp(1 - (s.flags.bridgeCut - s.t) / 150, 0, 1);
+      for (let i = 0; i < 4; i++) { const q = this.gp(mid - 0.4 + i * 0.3, yc + 0.6 + k * 4 + i * 0.4); g.save(); g.translate(q[0], q[1] - 1); g.rotate(0.3 + i * 0.7 + Math.sin(tt + i) * 0.1); g.fillStyle = '#6a4426'; g.fillRect(-7, -1.2, 14, 2.4); g.restore(); }
+    }
     // folk crossing, and a cart now and then
-    if (night < 0.6) for (let i = 0; i < 3; i++) {
+    if (night < 0.6 && !cut) for (let i = 0; i < 3; i++) {
       const f = ((tt * 0.05 + i * 0.37) % 1), dir = i % 2 ? 1 : -1, x = dir > 0 ? a + f * (b - a) : b - f * (b - a), p = pt(x, yc + (i - 1) * 0.12);
       person(g, p[0], p[1] + 1, i + 2);
     }
     // railings
     g.strokeStyle = stone ? '#e0d2b0' : '#6a4426'; g.lineWidth = 1.2;
-    for (const yy of [yc - w, yc + w]) { const p1 = pt(a, yy), p2 = pt(b, yy); g.beginPath(); g.moveTo(p1[0], p1[1] - 3); g.lineTo(p2[0], p2[1] - 3); g.stroke();
-      for (let x = a; x <= b + 0.01; x += 0.5) { const q = pt(x, yy); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] - 3); g.stroke(); } }
+    for (const [u0, u1] of segs) for (const yy of [yc - w, yc + w]) { const p1 = pt(u0, yy), p2 = pt(u1, yy); g.beginPath(); g.moveTo(p1[0], p1[1] - 3); g.lineTo(p2[0], p2[1] - 3); g.stroke();
+      for (let x = u0; x <= u1 + 0.01; x += 0.5) { const q = pt(x, yy); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] - 3); g.stroke(); } }
   }
 
   // A triumph: the victors march in along the roads from the outermost gate to the Temple of Jupiter:
