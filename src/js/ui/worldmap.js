@@ -412,6 +412,16 @@ export class WorldMap {
         }
       }
     }
+    // the news of a campaign: a ring widens over the land, a laurel for a victory, a broken spear for a defeat
+    if (W.flash && s.t - W.flash.at < 6) {
+      const R = regionById(W.flash.id), [x, y] = proj(R.lon, R.lat), f = (s.t - W.flash.at) / 6, won = W.flash.won;
+      for (let i = 0; i < 2; i++) { const q = (f * 2 + i * 0.5) % 1; g.strokeStyle = won ? `rgba(168,50,42,${0.8 * (1 - q)})` : `rgba(60,50,40,${0.7 * (1 - q)})`; g.lineWidth = 3 * (1 - q) + 0.5; g.beginPath(); g.arc(x, y, 8 + q * 46, 0, 7); g.stroke(); }
+      g.save(); g.translate(x, y - 24 - Math.min(1, f * 4) * 6); g.globalAlpha = Math.min(1, (1 - f) * 3);
+      if (won) { g.strokeStyle = '#4a7a2a'; g.lineWidth = 2.4; for (const sd of [-1, 1]) { g.beginPath(); g.arc(0, 0, 9, Math.PI / 2 + sd * 0.25, Math.PI / 2 + sd * 2.7, sd < 0); g.stroke();
+          for (let k = 0; k < 5; k++) { const a = Math.PI / 2 + sd * (0.5 + k * 0.45); g.fillStyle = '#5a8a32'; g.beginPath(); g.ellipse(Math.cos(a) * 9, Math.sin(a) * 9, 3.2, 1.4, a + sd * 0.9, 0, 7); g.fill(); } } }
+      else { g.strokeStyle = '#3b2414'; g.lineWidth = 2; g.beginPath(); g.moveTo(-10, 6); g.lineTo(-1, -2); g.moveTo(1, 0); g.lineTo(10, -8); g.stroke(); g.fillStyle = '#7a7a80'; g.beginPath(); g.moveTo(10, -8); g.lineTo(14, -12); g.lineTo(12, -6); g.closePath(); g.fill(); }
+      g.restore();
+    }
     // markers
     for (const R of REGIONS) {
       const [x, y] = proj(R.lon, R.lat), owned = W.owned.includes(R.id), sel = this.sel === R.id, hov = this.hov === R.id;
