@@ -354,3 +354,12 @@ test('interface strings: every English key has a Spanish twin, and every event/d
   for (const r of REGIONS) for (const l of ['en', 'es']) assert.ok(r.name[l] && r.hist[l], r.id);
   for (const [k, tr] of Object.entries(TRAITS)) for (const l of ['en', 'es']) assert.ok(tr.name[l] && tr.desc[l] && tr.quote[l], k);
 });
+
+test('seasons: summer farms outyield winter farms; the year averages out', async () => {
+  const S = await import('../src/js/sim/sim.js');
+  const s = planCity(0);
+  const at = t => { s.t = t; return S.economy(s).rate.food; };
+  const spring = at(10), summer = at(S.SEASON_LEN + 10), winter = at(S.SEASON_LEN * 3 + 10);
+  assert.ok(summer > spring && spring > winter, `${summer} ${spring} ${winter}`);
+  assert.ok(Math.abs(S.SEASON_FARM.reduce((a, b) => a + b) / 4 - 1) < 1e-9);
+});
