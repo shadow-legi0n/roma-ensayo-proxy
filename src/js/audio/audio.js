@@ -195,6 +195,14 @@ export class Audio {
       for (let i = 0; i < 26; i++) { const d = Math.random() * 7.5; this.bell(t + d, 1800 + Math.random() * 1600, 0.025, 0.18); this.thunk(t + d + 0.02, 160 + Math.random() * 80); }
       this.noise(t, 600, 0.05, 8);
     }
+    else if (name === 'assembly') { // the murmur of an assembly rising and falling as the votes are counted
+      for (let i = 0; i < 6; i++) this.noise(t + i * 0.35, 380 + Math.random() * 260, 0.022, 0.7);
+      this.thunk(t, 90);
+    }
+    else if (name === 'cheer') { // the centuries acclaim the new consul: a shout, and the cornu
+      for (let i = 0; i < 3; i++) this.noise(t + i * 0.18, 900 + i * 200, 0.05, 1.0);
+      this.cornu(t + 0.2, [55, 62, 67], 0.28);
+    }
     else if (name === 'exile') { // a slow drum as the king's cart goes out, and the crowd's jeering swelling behind it
       for (let i = 0; i < 6; i++) this.thunk(t + i * 0.9, 60);
       for (let i = 0; i < 4; i++) this.noise(t + 0.4 + i * 1.1, 800 + i * 150, 0.05, 1.2);

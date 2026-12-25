@@ -626,6 +626,7 @@ class Game {
         const r = vote(s);
         if (!r || r.error) { this.audio.play('error'); this.toast(t('why.cost')); return; }
         card.querySelectorAll('.choices button').forEach(b => b.disabled = true);
+        this.audio.play('assembly');
         let n = 0;
         const tick = setInterval(() => {
           n = Math.min(60, n + 3);
@@ -663,9 +664,9 @@ class Game {
         const ayes = 97 + Math.floor(Math.random() * 60); // of the 193 centuries
         card.querySelector('.choices').classList.remove('two');
         card.querySelector('.choices').innerHTML = `<div class="centuries">${Array.from({ length: 193 }, (_, k) => `<i class="${k < ayes ? 'y' : ''}" style="animation-delay:${(k * 6)}ms"></i>`).join('')}</div>`;
-        this.audio.play('click');
+        this.audio.play('assembly');
         setTimeout(() => {
-          this.audio.play('age');
+          this.audio.play('cheer');
           card.querySelector('.choices').insertAdjacentHTML('beforeend', `<div class="verdict yes">${t('elected', { n: PN(c.n), a: ayes })}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`);
           card.querySelector('.go').onclick = () => { this.closeModal(); this.updateHUD(true); };
         }, 1300);
