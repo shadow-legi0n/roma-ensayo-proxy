@@ -1,6 +1,6 @@
-// Black-figure scenes on a terracotta band, drawn in SVG, to head the events: war, feast, river, rite, omen, sickness.
+// Black-figure scenes on a terracotta band, drawn in SVG, to head the events: war, feast, river, rite, omen, chariot race, eagle, sickness.
 const K = '#1e1610', CLAY = '#c8703a';
-const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'march', stones: 'omen', eagle: 'omen', tarquin: 'war', spolia: 'war',
+const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'chariot', stones: 'omen', eagle: 'eagle', tarquin: 'war', spolia: 'war',
   lupercalia: 'feast', harvest: 'feast', robigalia: 'feast', calendar: 'feast',
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick' };
 
@@ -29,6 +29,9 @@ const wreath = (x, y) => `<g transform="translate(${x},${y}) scale(1,-1)">${Arra
 // an ox in profile, facing right
 const ox = (x, y) => `<g transform="translate(${x},${y})"><ellipse cx="0" cy="-24" rx="22" ry="11"/><path d="M-16,-16 v16 h4 v-14 M-8,-16 v16 h4 v-14 M10,-16 v16 h4 v-14 M16,-18 v18 h4 v-16"/><path d="M18,-30 q10,-4 16,2 l2,10 q-6,4 -12,0 z"/><path d="M28,-30 q2,-8 8,-8 M24,-31 q-2,-7 -8,-8" fill="none" stroke="${K}" stroke-width="2"/><path d="M-22,-26 q-8,6 -6,16" fill="none" stroke="${K}" stroke-width="1.6"/></g>`;
 const plough = (x, y) => `<path d="M${x},${y - 30} L${x + 34},${y - 4} L${x + 44},${y - 2} L${x + 30},${y} Z"/><path d="M${x + 30},${y - 8} L${x + 120},${y - 30}" stroke="${K}" stroke-width="2.4"/><path d="M${x - 4},${y - 34} l8,-6" stroke="${K}" stroke-width="2.4"/>`;
+// a racing chariot: a galloping pair, the wheel, the charioteer leaning on the reins
+const horse = (x, y) => `<g transform="translate(${x},${y})"><ellipse cx="0" cy="-30" rx="20" ry="9"/><path d="M14,-34 q10,-14 18,-18 l6,4 q-4,4 -10,6 q-2,8 -8,12 z"/><path d="M-14,-24 l-14,14 l-2,-4 l12,-14 M-6,-24 l-6,22 h4 l6,-20 M10,-24 l14,16 l3,-3 l-12,-15 M16,-26 l20,4 l0,-4 l-18,-4"/><path d="M-20,-32 q-10,-2 -14,10" fill="none" stroke="${K}" stroke-width="2.4"/></g>`;
+const chariot = (x, y) => `${horse(x + 70, y)}${horse(x + 92, y - 4)}<g transform="translate(${x},${y})"><circle cx="0" cy="-14" r="14" fill="none" stroke="${K}" stroke-width="3"/><path d="M0,-28 V0 M-14,-14 H14 M-10,-24 L10,-4 M10,-24 L-10,-4" stroke="${K}" stroke-width="1.4"/><path d="M-8,-30 h22 l-4,-14 h-14 z"/><circle cx="4" cy="-58" r="5"/><path d="M0,-52 l10,0 l4,10 l-10,0 z"/><path d="M8,-50 L52,-36" stroke="${K}" stroke-width="1.4"/><path d="M8,-30 L60,-30" stroke="${K}" stroke-width="2.4"/></g>`;
 const AGE_SCENE = ['plough', 'king', 'senate', 'march', 'rite', 'feast', 'laurel'];
 export function vaseAge(age) { return vaseSVG(null, AGE_SCENE[age] || 'feast'); }
 
@@ -45,6 +48,9 @@ export function vaseSVG(id, forced) {
     + `<g transform="translate(0,-26)">${man(206, B, 1, -1)}</g>` + man(120, B, 1, 1) + man(330, B, -1, 1) + ox(400, B);
   else if (kind === 'scribe') scene = toga(212, B, 1) + `<path d="M246,${B} h16 l-6,-4 v-30 h-4 v30 z"/><path d="M236,${B - 38} l34,-8 l2,8 l-34,8 z"/><path d="M240,${B - 36} l26,-6" stroke="${CLAY}" stroke-width="1.2"/><path d="M218,${B - 34} L238,${B - 40}" stroke="${K}" stroke-width="3" stroke-linecap="round"/>`
     + [100, 120, 140, 320, 340, 360].map((x, i) => `<rect x="${x - 6}" y="${B - 14 - (i % 3) * 13}" width="12" height="${14 + (i % 3) * 13}" rx="5"/>`).join('');
+  else if (kind === 'chariot') scene = chariot(90, B) + `<path d="M300,${B - 2} h120" stroke="${K}" stroke-width="2"/><path d="M330,${B - 2} v-30 l4,-6 l4,6 v30 M380,${B - 2} v-30 l4,-6 l4,6 v30"/>` + `<path d="M20,${B + 2} H440" stroke="${K}" stroke-width="1.4" stroke-dasharray="6 5"/>`;
+  else if (kind === 'eagle') scene = man(150, B, 1, 1) + toga(110, B, 1) + `<g transform="translate(250,40)"><path d="M0,0 q-20,-18 -54,-12 q22,4 30,16 q-18,-2 -30,8 q22,-2 40,6 z"/><path d="M0,0 q20,-18 54,-12 q-22,4 -30,16 q18,-2 30,8 q-22,-2 -40,6 z"/><path d="M-6,14 l6,16 l6,-16 z"/><circle cx="0" cy="2" r="5"/><path d="M4,2 l6,2 l-6,2 z"/></g>`
+    + `<path d="M196,${B - 58} q8,-12 16,0 z"/><path d="M196,${B - 64} q8,-14 16,-2" fill="none" stroke="${K}" stroke-width="1" stroke-dasharray="2 3"/>` + `<rect x="340" y="${B - 30}" width="50" height="18" rx="3"/><circle cx="350" cy="${B - 8}" r="7" fill="none" stroke="${K}" stroke-width="3"/><circle cx="380" cy="${B - 8}" r="7" fill="none" stroke="${K}" stroke-width="3"/>`;
   else if (kind === 'king') scene = king(230, B) + man(130, B, 1, 1) + man(330, B, -1, 1);
   else if (kind === 'senate') scene = [120, 170, 220, 270, 320].map((x, i) => toga(x, B, i < 2 ? 1 : -1)).join('') + `<rect x="200" y="${B - 70}" width="40" height="8" rx="2"/>`;
   else if (kind === 'march') scene = warrior(110, B, 1) + warrior(200, B, 1) + warrior(290, B, 1) + `<path d="M380,${B} V${B - 66}" stroke="${K}" stroke-width="2"/><path d="M370,${B - 70} q10,-12 20,0 q-10,-4 -20,0 z"/><rect x="372" y="${B - 62}" width="16" height="12"/>`;
