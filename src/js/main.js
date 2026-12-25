@@ -887,6 +887,10 @@ class Game {
     }
     if (!this.tool) {
       const b = buildingAt(this.s, tile.x, tile.y);
+      const Lu = this.r.lustrum; // the suovetaurilia going round
+      if (Lu && Lu.at && Lu.path && performance.now() - Lu.at[2] < 400 && Math.hypot(tile.x + 0.5 - Lu.at[0], tile.y + 0.5 - Lu.at[1]) < 2) {
+        tip.innerHTML = `<h4>${t('lustrumT')}</h4>${t('lustrumH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
+      }
       const Lc = this.r.lict; // the ruler walking behind his lictors
       if (Lc && Lc.at && performance.now() - Lc.at[2] < 400 && Math.hypot(tile.x + 0.5 - Lc.at[0], tile.y + 0.5 - Lc.at[1]) < 1.3) {
         const y = this.s.year, kg = y < -509 ? rulerAt(y) : null;

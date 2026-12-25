@@ -928,6 +928,7 @@ export class Renderer {
     for (let k = order.length - 1; k >= 0; k--) {
       const d = head - k * ROW; if (d < 0 || d > len + 0.3) continue;
       const [x, y, sd] = at(d); if (hid(x, y)) continue;
+      if (order[k] === 'bull') this.lustrum.at = [x, y, performance.now()]; // for the tooltip
       const p = this.gp(x, y), dir = sd >= 0 ? 1 : -1, step = Math.abs(Math.sin(tt * 6 + k)) * 0.8, w = order[k];
       const sc = (w === 'pig' || w === 'ram' || w === 'bull') ? 1.65 : 1.3;
       g.save(); g.translate(p[0], p[1]); g.scale(sc * dir, sc);
