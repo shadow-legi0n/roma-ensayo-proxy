@@ -701,7 +701,7 @@ export class Renderer {
     if (!this.march || this.march.from !== F.from) {
       const P = s.t - F.from < 10 ? this.triumphPath() : null;
       this.march = { from: F.from, path: P ? P.slice().reverse() : null, head: 1, n: Math.min(18, 4 + F.k * 4) };
-      if (this.march.path) (this.events = this.events || []).push({ type: 'march', to: F.to });
+      if (s.t - F.from < 10) (this.events = this.events || []).push({ type: 'march', to: F.to, seen: !!this.march.path });
     }
     const M = this.march, P = M.path; if (!P) return;
     const len = P.length - 1, ROW = 0.42; M.head += dt * 0.9;

@@ -240,7 +240,7 @@ export class WorldMap {
     on('recruit', () => { if (recruit(s).ok) { this.g.audio.play('build'); this.panel(); } });
     on('minus', () => { this.k = Math.max(1, this.k - 1); this.panel(); });
     on('plus', () => { this.k = Math.min(W.legions, this.k + 1); this.panel(); });
-    on('attack', () => { if (attack(s, R.id, this.k).ok) { this.g.audio.play('age'); this.panel(); } });
+    on('attack', () => { if (attack(s, R.id, this.k).ok) this.panel(); }); // the march's own drums and horn sound when the legions set out
     on('close', () => this.close());
     this.panelKey = this.key();
   }
