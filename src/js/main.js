@@ -178,7 +178,9 @@ class Game {
     this.audio.setAge(0);
     $('#ui').hidden = true;
     const el = $('#tour'); el.hidden = false; el.classList.add('tl');
-    el.innerHTML = `<div class="num">${t('timelapse')}</div><h2 id="tl-year"></h2><div class="yr" id="tl-age"></div><div class="tlbar"><i id="tl-bar"></i></div><p id="tl-count"></p>
+    this.tlAnn = (this.tlHome.annals || []).filter(a => a.key !== 'pop' || a.args.n % 500 === 0);
+    this.tlAi = 0; this.tlCapT = -9; this.tlDone = false;
+    el.innerHTML = `<div class="num">${t('timelapse')}</div><h2 id="tl-year"></h2><div class="yr" id="tl-age"></div><div class="cap" id="tl-cap"></div><div class="tlbar"><i id="tl-bar"></i></div><p id="tl-count"></p>
       <div class="btns"><button data-a="again">${t('again')}</button><button data-a="exit">${t('backToCity')}</button></div>`;
     el.querySelector('[data-a=again]').onclick = () => this.startTimelapse();
     el.querySelector('[data-a=exit]').onclick = () => this.endTimelapse();
@@ -198,6 +200,16 @@ class Game {
     $('#tl-age').textContent = `${ROMAN[tl.s.age]} · ${L(AGES[tl.s.age].name)}`;
     $('#tl-bar').style.width = (100 * tl.i / Math.max(1, tl.total)).toFixed(1) + '%';
     $('#tl-count').textContent = t('tlCount', { n: tl.s.b.length });
+    // captions from the city's own annals, as the replay passes their year
+    const yr = tl.year(), cap = $('#tl-cap');
+    let next = null;
+    while (!this.tlDone && this.tlAi < this.tlAnn.length && this.tlAnn[this.tlAi].y <= yr) next = this.tlAnn[this.tlAi++];
+    if (next && this.tlT - this.tlCapT > 1.6) { const txt = this.annalText(next); if (txt) { cap.textContent = txt; cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on'); this.tlCapT = this.tlT; } }
+    else if (next) this.tlAi--; // keep it for the next free moment
+    if (f >= 1 && tl.done() && !this.tlDone && this.tlT - this.tlCapT > 2) { // the end: a fanfare and the city's epitaph
+      this.tlDone = true; this.audio.play('laurel');
+      cap.textContent = t('tlEnd', { n: tl.s.b.length, p: Math.round(this.tlHome.pop) }); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'end');
+    }
   }
   endTimelapse() {
     const el = $('#tour'); el.hidden = true; el.classList.remove('tl');

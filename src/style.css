@@ -260,3 +260,8 @@ button { font-family: var(--serif); cursor: pointer; }
 #info .trades { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 6px; }
 #info .trades button { font-size: 12px; padding: 6px 4px; margin: 0; }
 #info .trades button:disabled { opacity: 0.45; }
+#tour.tl .cap { min-height: 26px; font-size: 18px; font-style: italic; color: #f3e3bd; text-shadow: 0 1px 4px #000; opacity: 0; margin: 4px auto; max-width: 760px; }
+#tour.tl .cap.on { animation: capIn 2.4s ease forwards; }
+#tour.tl .cap.on.end { animation: capEnd 1.2s ease forwards; color: #f2c24a; font-size: 22px; }
+@keyframes capIn { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0.25; } }
+@keyframes capEnd { 0% { opacity: 0; transform: scale(0.96); } 100% { opacity: 1; transform: none; } }
