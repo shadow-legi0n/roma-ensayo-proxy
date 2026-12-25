@@ -31,6 +31,7 @@ node serve.mjs dist 8080
 - Painterly isometric Seven Hills with the Tiber, its island, the Janiculum and the Forum marsh (drained by the Cloaca Maxima).
 - 30 building types across seven ages, each with Spanish/English history notes and real dates.
 - Economy: food, wood, stone, gold, housing, workers, happiness; famine and growth.
+- **Seasons**: a six-minute year; summer harvests (+15%), winter rests and rains (−20%), and the land changes colour.
 - Day and night with lit windows, smoke, walking citizens, birds, drifting cloud shadows; 60 fps via chunked scene cache.
 - Generated music per age (lyre, aulos, frame drum, drone in a modal scale), ambient river and cicadas, sound effects.
 - Versioned saves with frozen fixtures: old saves keep loading.
@@ -42,6 +43,7 @@ node serve.mjs dist 8080
 - **Empire**: emperors reign over their real years (Augustus the Builder, Nero the Artist, Trajan the Conqueror…) and their traits shape the economy; fires spread through crowded insulae unless vigiles are near; the Great Fire of AD 64; the Antonine Plague; hold games in the Colosseum.
 - **Laurels**: 20 achievements from *Ab Urbe Condita* to *Roma Aeterna*, remembered across your cities.
 - **Annals**: a dated chronicle of your city's deeds. **Legacy timelapse**: watch your own city rise again from its build log.
+- Latin hill names on the map; each emperor's aureus drawn in SVG; water running along the aqueducts; merchant ships grow with trade.
 - Keyboard: 1–9 tools, Tab tabs, X demolish, L annals, H help, Space pause, +/− speed. Works offline (tested).
 
 ## Not yet
