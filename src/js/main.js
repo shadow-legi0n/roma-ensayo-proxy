@@ -348,7 +348,7 @@ class Game {
       const cp = canPlace(s, k, x, y); // a spot that only lacks the means is still a good spot to show
       if (!(cp.ok || cp.why === 'cost') || !seen(x, y)) continue;
       const f = B.prod ? bonusOf(s, { k, x, y, id: -1 }) : 1;
-      out.push({ x, y, score: f * 10 - d * (B.house ? 0.6 : 0.25) });
+      out.push({ x, y, score: f * (B.prod ? 25 : 10) - d * (B.house ? 0.6 : 0.25) }); // workshops go where their bonus is
     }
     out.sort((a, b) => b.score - a.score);
     const pick = [];

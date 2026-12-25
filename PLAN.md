@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 0 (WOOD, I Founding) · doing: polish from self-play · next: gate at hour 4 (03:05 UTC), fix 3 faults, CHRONICLE, rest
+Visit 0 (WOOD, I Founding) done: gate passed, 3 faults fixed, chronicle written · next: rest; visit 1 (WOOD, II Kingdom) opens at hour 7 (Fri 25 06:05 UTC)
 
 ## Visit 0 works (biggest first)
 - [x] Painterly isometric terrain: Seven Hills, Tiber, warm light, day/night
@@ -37,7 +37,7 @@ Visit 0 (WOOD, I Founding) · doing: polish from self-play · next: gate at hour
 - [x] Servian circuit + gates, aqueduct water, emperor coins, Latin hill names, bilingual test
 - [x] Seasons + dial, festivals in season, first-step arrows, market trade, laws panel, monuments rise, timelapse captions
 - [x] Moorings, history in resource tips, kings hailed, vase scenes, market shoppers, province borders, Latin dispatches, Parilia, embers
-- [ ] Gate (hour 4): fresh subagent plays live URL, 3 worst faults fixed
+- [x] Gate (hour 4): faults were wrong-tile picking on hills, cards toggling tools off, buried phone HUD. All fixed (41d8964)
 
 ## Backlog
 - I Founding: hut interiors at night, a cart on the road to the quarry
