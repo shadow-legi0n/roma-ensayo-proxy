@@ -326,7 +326,7 @@ export function economy(s) {
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1);
   rate.food -= s.pop * FOOD_PER_POP;
   const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;
-  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe;
+  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe + (keep.tribunes ? 4 : 0); // the tribunes, kept since the Secession
   const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy + fun - (s.res.food <= 0 ? 25 : 0), 0, 100);
   return { housing, jobs, workforce, staff, rate, amen, happy };
 }

@@ -2,7 +2,8 @@
 const K = '#1e1610', CLAY = '#c8703a';
 const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'chariot', stones: 'omen', eagle: 'eagle', tarquin: 'war', spolia: 'war',
   lupercalia: 'feast', harvest: 'feast', robigalia: 'feast', calendar: 'feast',
-  flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick' };
+  flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick',
+  secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march' };
 
 const meander = y => { let d = ''; for (let x = 6; x < 460; x += 16) d += `M${x},${y + 8}v-6h10v6h-4v-3h-3`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6"/>`; };
 // a striding figure in profile: x foot position, dir 1 faces right

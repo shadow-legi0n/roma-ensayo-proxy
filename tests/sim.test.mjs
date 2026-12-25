@@ -571,3 +571,13 @@ test('the Senate takes up laws in their own time', async () => {
   const s = planCity(2); s.year = -150; const S = senateState(s); S.passed = ['tables', 'licinian', 'appia', 'roads', 'hortensia', 'claudia']; S.motion = null; S.next = 0;
   stepSenate(s); assert.equal(S.motion, 'frumentaria');
 });
+
+test('Republic events: the Secession keeps tribunes (+4 happiness for good); Cincinnatus earns a triumph', async () => {
+  const { economy } = await import('../src/js/sim/sim.js');
+  const s = planCity(2); const h0 = economy(s).happy;
+  s.ev.pending = 'secession'; chooseEvent(s, 0);
+  assert.ok(s.flags.keep.tribunes); assert.ok(economy(s).happy >= Math.min(100, h0 + 4) - 0.01);
+  s.ev.pending = 'cincinnatus'; chooseEvent(s, 0); assert.ok(s.flags.triumph && s.flags.triumph.by === 'cincinnatus');
+  const by = id => EVENTS.find(e => e.id === id);
+  s.year = -330; assert.ok(inItsTime(s, by('caudine'))); assert.ok(!inItsTime(s, by('secession')));
+});

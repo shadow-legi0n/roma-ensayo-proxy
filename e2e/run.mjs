@@ -125,7 +125,7 @@ try {
   page.on('dialog', d => d.accept()); // "replace your saved city?"
   await page.goto(`http://localhost:${PORT}/?lang=en`);
   await page.waitForSelector('#title button');
-  for (const [age, id, i] of [[1, 'veii', 0], [1, 'ludi', 0], [1, 'veii', 2], [0, 'veii', 2], [1, 'stones', 1], [1, 'cocles', 0], [1, 'eagle', 1]]) {
+  for (const [age, id, i] of [[1, 'veii', 0], [1, 'ludi', 0], [1, 'veii', 2], [0, 'veii', 2], [1, 'stones', 1], [1, 'cocles', 0], [1, 'eagle', 1], [2, 'cincinnatus', 0], [2, 'secession', 0]]) {
     await page.evaluate(a => { window.roma.playDemo(a); window.roma.closeModal(); }, age);
     await page.waitForTimeout(3300); // past the moment of peace on arrival
     await page.evaluate(([id]) => { window.roma.s.ev.pending = id; }, [id]);
