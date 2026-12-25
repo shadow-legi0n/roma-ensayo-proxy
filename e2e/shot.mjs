@@ -3,7 +3,7 @@ import { chromium } from 'playwright';
 import { serve } from '../serve.mjs';
 const srv = await serve('dist', 8091);
 const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
+const page = await browser.newPage({ viewport: { width: +(process.env.W || 1366), height: +(process.env.H || 800) } });
 const errs = [];
 page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 page.on('pageerror', e => errs.push(String(e)));

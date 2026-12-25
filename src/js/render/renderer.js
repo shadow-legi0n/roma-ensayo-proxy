@@ -1814,6 +1814,14 @@ export class Renderer {
       g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath();
       g.fillStyle = fill; g.fill(); g.strokeStyle = stroke; g.lineWidth = 1.5; g.stroke();
     };
+    if (gh && gh.k === 'aqueduct' && gh.tiles) { // what the water will reach: homes within 3 tiles (+4), fields beside it (+15%)
+      const src = gh.tiles.filter(t => t.ok).concat(s.b.filter(b => b.k === 'aqueduct'));
+      if (src.length) for (const b of s.b) {
+        const r = b.k === 'farm' ? 1 : (b.k === 'hut' || b.k === 'domus' || b.k === 'insula') ? 3 : -1; if (r < 0) continue;
+        const sz = BUILDINGS[b.k].size;
+        if (src.some(t => t.x >= b.x - r && t.x < b.x + sz + r && t.y >= b.y - r && t.y < b.y + sz + r)) diamond(b.x, b.y, sz, 'rgba(90,170,255,0.28)', 'rgba(170,215,255,0.85)');
+      }
+    }
     if (gh && gh.tiles) {
       for (const t of gh.tiles) {
         const sz = BUILDINGS[gh.k] ? BUILDINGS[gh.k].size : 1;

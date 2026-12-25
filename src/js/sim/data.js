@@ -109,7 +109,7 @@ export const BUILDINGS = {
     hist: { en: 'The Curia Hostilia, attributed to King Tullus Hostilius, hosted the Senate until 52 BC.', es: 'La Curia Hostilia, atribuida al rey Tulo Hostilio, acogió al Senado hasta el 52 a. C.' } },
   aqueduct: { age: 2, size: 1, cost: { stone: 8 }, cat: 'infra', line: true, amen: 0.6,
     name: { en: 'Aqueduct', es: 'Acueducto' },
-    desc: { en: 'Arches of water. Homes nearby hold +4.', es: 'Arcos de agua. Las casas cercanas alojan +4.' },
+    desc: { en: 'Arches of water. Homes within 3 tiles hold +4; fields beside it yield +15%.', es: 'Arcos de agua. Las casas a 3 casillas alojan +4; los campos junto a él rinden +15%.' },
     hist: { en: 'The Aqua Appia (312 BC) ran 16 km, almost all underground; the Aqua Marcia (144 BC) rode high arches.', es: 'El Aqua Appia (312 a. C.) medía 16 km, casi todo subterráneo; el Aqua Marcia (144 a. C.) iba sobre arcos.' } },
   baths: { age: 2, size: 2, cost: { stone: 120, gold: 80 }, amen: 14, cat: 'civic',
     name: { en: 'Baths', es: 'Termas' },

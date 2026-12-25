@@ -174,9 +174,10 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   }
   // enough fields that the city, grown to its full housing, still eats through a winter (harvests −20%)
   for (let i = 0; i < 30; i++) {
-    const p0 = s.pop, t0 = s.t; s.pop = economy(s).housing; s.t = Math.floor(t0 / 360) * 360 + 270; // measured at full housing, in winter
-    const e0 = economy(s); s.pop = p0; s.t = t0;
-    if (e0.rate.food >= 1.5) break;
+    const p0 = s.pop, t0 = s.t; s.pop = economy(s).housing; let worst = Infinity; // measured at full housing, at the leanest moment of the year
+    for (let k = 0; k < 8; k++) { s.t = Math.floor(t0 / 360) * 360 + k * 45; worst = Math.min(worst, economy(s).rate.food); }
+    s.pop = p0; s.t = t0;
+    if (worst >= 1.5) break;
     if (!place(s, 'farm', 29 + (i % 3), 34 + (i >> 1), flatMeadow(s), 16) && !place(s, 'farm', 15, 33, flatMeadow(s), 18) && !place(s, 'farm', 24, 24, (x, y) => terr(s, x, y) === T.MEADOW, 24)) break;
   }
   s.pop = economy(s).housing * 0.96;
