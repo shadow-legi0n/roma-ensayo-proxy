@@ -94,8 +94,19 @@ const DRAW = {
     g.fillStyle = C.dark; g.beginPath(); g.ellipse(d[0], d[1] - 5, 2.6, 5, 0, Math.PI, 0); g.lineTo(d[0] + 2.6, d[1]); g.lineTo(d[0] - 2.6, d[1]); g.fill();
     cone(g, 0.5, 0.52, 0.38, 10, 21 + (v % 3) * 2, C.thatch);
     // thatch strokes
-    const e = ell(0.5, 0.52, 0.38); g.strokeStyle = 'rgba(110,80,35,0.5)'; g.lineWidth = 0.8;
+    const e = ell(0.5, 0.52, 0.38), top = 21 + (v % 3) * 2; g.strokeStyle = 'rgba(110,80,35,0.5)'; g.lineWidth = 0.8;
     for (let i = 0; i < 9; i++) { const t = -1 + i / 4; g.beginPath(); g.moveTo(e.x + t * e.rx * 0.9, e.y - 10 + Math.abs(t) * -2 + 2); g.lineTo(e.x + t * 3, e.y - 28); g.stroke(); }
+    // tied bands of the thatch, and a ragged eave
+    g.strokeStyle = 'rgba(90,62,25,0.55)'; g.lineWidth = 1;
+    for (const f of [0.38, 0.68]) { g.beginPath(); g.ellipse(e.x, e.y - 10 - top * f, e.rx * (1 - f) * 0.98, e.ry * (1 - f) * 0.98, 0, 0.1, Math.PI - 0.1); g.stroke(); }
+    g.strokeStyle = 'rgba(240,210,140,0.55)'; g.lineWidth = 0.7;
+    for (let i = 0; i < 12; i++) { const a = 0.15 + i / 11 * (Math.PI - 0.3), x = e.x + Math.cos(a) * e.rx, y = e.y - 10 + Math.sin(a) * e.ry; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 0.6, y + 2.2); g.stroke(); }
+    // wattle-and-daub: a few dark streaks on the wall, and the smoke-blackened tip
+    g.strokeStyle = 'rgba(80,55,30,0.28)'; g.lineWidth = 0.8;
+    for (let i = 0; i < 5; i++) { const q = P(0.32 + i * 0.09 + hash2(i, v, 5) * 0.03, 0.82 - i * 0.03 + 0.04, 0); if (Math.abs(i - 2) < 1) continue; g.beginPath(); g.moveTo(q[0], q[1] - 2); g.lineTo(q[0], q[1] - 8); g.stroke(); }
+    g.fillStyle = 'rgba(60,40,20,0.55)'; g.beginPath(); g.ellipse(e.x, e.y - 10 - top + 3, 2, 1.2, 0, 0, 7); g.fill();
+    // door frame of rough timber
+    g.strokeStyle = '#6e5238'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(d[0] - 3, d[1]); g.lineTo(d[0] - 3, d[1] - 6); g.moveTo(d[0] + 3, d[1]); g.lineTo(d[0] + 3, d[1] - 6); g.stroke();
   },
 
   farm(g, sz, v) {
