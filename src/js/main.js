@@ -734,7 +734,10 @@ class Game {
     if (this.tool && gt && gt.ok && BUILDINGS[this.tool].prod) {
       const B = BUILDINGS[this.tool], f = bonusOf(this.s, { k: this.tool, x: gt.x, y: gt.y, id: -1 });
       tip.innerHTML = Object.entries(B.prod).map(([r, v]) => `<b>+${(v * f).toFixed(2)}</b> ${t(r)}${t('perSec')}`).join(' · ') + (Math.abs(f - 1) > 0.01 ? ` <span class="${f > 1 ? 'good' : 'bad'}">(${f > 1 ? '+' : ''}${Math.round((f - 1) * 100)}%)</span>` : '')
-        + (this.tool === 'farm' && isFloodplain(this.s, gt.x, gt.y) ? `<br><small>${t(flooding(this.s) ? 'flooded' : 'alluvial')}</small>` : '');
+        + (() => { // the reasons, in the same words as the info panel; seasons and tools are the same everywhere, so left out
+          const ps = bonusParts(this.s, { k: this.tool, x: gt.x, y: gt.y, id: -1 }).filter(([k]) => !k.startsWith('season') && k !== 'ploughs');
+          return ps.length ? `<br><small>${ps.map(([k, m]) => `${t('bp.' + k)} ${m >= 1 ? '+' : '−'}${Math.abs(Math.round((m - 1) * 100))}%`).join(' · ')}</small>` : '';
+        })();
       this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
     }
     if (this.tool && gt && !gt.ok && gt.why) {
