@@ -34,7 +34,13 @@ node serve.mjs dist 8080
 - Day and night with lit windows, smoke, walking citizens, birds, drifting cloud shadows; 60 fps via chunked scene cache.
 - Generated music per age (lyre, aulos, frame drum, drone in a modal scale), ambient river and cicadas, sound effects.
 - Versioned saves with frozen fixtures: old saves keep loading.
+- **Augury** (Kingdom): take the auspices; a flight of birds from the left (+25% work) or an ill omen.
+- **Tiber floods**: riverside fields earn rich alluvial harvests but drown when the river rises.
+- **Walls matter**: raids from Veii and the Gauls of 390 BC hit harder without a real circuit.
+- **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs.
+- **Annals**: a dated chronicle of your city's deeds. **Legacy timelapse**: watch your own city rise again from its build log.
+- Keyboard: 1–9 tools, Tab tabs, X demolish, L annals, H help, Space pause, +/− speed. Works offline (tested).
 
 ## Not yet
-Senate votes, trade routes and the world map, legions, emperors, fire and plague, wonders' spectacle, achievements,
-and the Legacy timelapse are scheduled for the coming visits (see PLAN.md).
+Trade routes and the world map, legions, emperors with traits, fire and plague, games in the Colosseum, wonders' spectacle
+and achievements are scheduled for the coming visits (see PLAN.md).

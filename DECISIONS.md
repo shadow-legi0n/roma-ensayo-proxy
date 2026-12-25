@@ -16,3 +16,7 @@
 - Augury is a repeatable action, not a random event: the player chooses when to read the sky (cost, 90 s cooldown) and the result is a timed production modifier. The first sign is always favourable, echoing Romulus's twelve vultures, so a newcomer's first try teaches the reward. One auspice is a Kingdom goal.
 - The Senate uses real laws (Twelve Tables, Licinian-Sextian, Aqua Appia, Lex Hortensia, Lex Claudia, Gracchan grain law, roads). Each decree is a lasting tradeoff (happiness vs. gold, food vs. mood, cheaper building types). The vote is 60 visible senators rolled at the shown support; gold buys persuasion. Two passed decrees are a Republic goal; planner/topUp pass them directly.
 - The e2e answers modals (votes, events) the way a player does, instead of suppressing them.
+- Floods give the river a price: floodplain farms (low land within 2 tiles of water) get +25% but yield nothing while a flood lasts; the Cloaca Maxima protects them. The flood is drawn as water over those tiles, rising and receding.
+- Event choices may compute their effect from the city (`fxFn`): holding the walls against Veii or the Gauls depends on how many wall sections exist. This makes walls a decision, not a checkbox.
+- The Legacy timelapse replays `s.log` into a fresh state (build/demolish/age lines carry the year since this hour; older lines fall back to the age's start). A unit test proves the replay rebuilds the exact same city.
+- Loaded and ready-made cities get a moment of peace (no vote or event for ~45 s), so a visitor sees the city before a modal.
