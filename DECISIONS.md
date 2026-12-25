@@ -35,3 +35,6 @@ Late cities pile up food (14k in the fullbot) while stone runs dry. Four fixed l
 
 ## The laws of Rome in the Curia
 Passed decrees were invisible after their vote. Clicking the Curia now lists them with their dates and effects, plus the countdown to the next sitting.
+
+## Vase scenes instead of pictures
+Event and age cards were text only. Pictures would break the no-external-assets law, and full painted scenes in canvas are costly for 16 events. Attic black-figure painting suits the setting: flat silhouettes on terracotta, framed by a meander. A few SVG figures (man, warrior, ox, toga, king), recombined for each type of event, give every card an image for about 4 KB of code.
