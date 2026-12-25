@@ -37,7 +37,10 @@ export class Renderer {
   }
 
   setState(s) {
-    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
+    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
+    // caches keyed on the map's version counter, which another city may share: forget them with the city
+    this.occKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.invalidate();
   }
 
   makeGlow() {
