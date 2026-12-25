@@ -39,7 +39,7 @@ export class Renderer {
   setState(s) {
     this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.strollers = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null;
     // caches keyed on the map's version counter, which another city may share: forget them with the city
-    this.occKey = null; this.senKey = null; this.aqKey = null; this.tombKey = null; this.plebs = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
+    this.occKey = null; this.senKey = null; this.aqKey = null; this.tombKey = null; this.plebs = null; this.senRoutesKey = null; this.lictKey = null; this.lict = null; this.exile = null; this.march = null; this.triumph = null; this.glide = null; this.siege = null; this.ludi = null; this.heronVer = null;
     this.invalidate();
   }
 
@@ -744,9 +744,22 @@ export class Renderer {
     const cu = s.b.find(b => b.k === 'curia'); if (!cu) return;
     if (this.senKey !== S.next) { this.senKey = S.next; (this.events = this.events || []).push({ type: 'senate', x: cu.x, y: cu.y }); }
     const hid = this.occluder(), p01 = clamp(1 - left / 13, 0, 1), cx = cu.x + 0.5, cy = cu.y + 1.15; // the door faces the viewer
-    for (let k = 0; k < 12; k++) {
-      const a = -0.5 + k * 0.23, r0 = 3.2 + (k % 3) * 0.9, e = Math.min(1, p01 * (1.15 + (k % 4) * 0.12));
-      const r = r0 * (1 - e) + 0.35 + (k % 3) * 0.15, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.85;
+    if (this.senRoutesKey !== mapVersion(s) + ':' + cu.x + ',' + cu.y) { // routes over open ground, roads and the Forum only: never through a house
+      this.senRoutesKey = mapVersion(s) + ':' + cu.x + ',' + cu.y;
+      const open = (x, y) => { const o = buildingAt(s, Math.floor(x), Math.floor(y)); return !o || o.k === 'road' || o.k === 'forum' || o === cu; };
+      const R = [];
+      for (let i = 0; i < 48 && R.length < 12; i++) {
+        const a = -1.2 + (i % 24) * 0.2 + (i >= 24 ? 0.1 : 0), r0 = i >= 24 ? 2.6 : 3.6;
+        let ok = true; for (let u = 0.15; u <= 1; u += 0.12) { const r = 0.4 + (r0 - 0.4) * u; if (!open(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85) || hid(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85)) { ok = false; break; } }
+        if (ok) R.push([a, r0]);
+      }
+      this.senRoutes = R;
+    }
+    const nR = this.senRoutes.length;
+    for (let k = 0; nR && k < 12; k++) { // twelve senators; where routes are few, the later ones follow a little behind
+      const [a0, r0] = this.senRoutes[k % nR], j = Math.floor(k / nR), a = a0 + (j % 2 ? 0.09 : -0.09) * Math.min(j, 1);
+      const e = clamp(p01 * (1.25 + (k % 4) * 0.1) - j * 0.22, 0, 1);
+      const r = r0 * (1 - e) + 0.4 + (k % 3) * 0.15, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.85;
       if (hid(x, y)) continue;
       const p = this.gp(x, y), dir = Math.cos(a) > 0 ? -1 : 1, bob = e < 1 ? Math.abs(Math.sin(tt * 6 + k)) * 0.5 : 0;
       g.save(); g.translate(p[0], p[1] - bob); g.scale(1.3 * dir, 1.3);
