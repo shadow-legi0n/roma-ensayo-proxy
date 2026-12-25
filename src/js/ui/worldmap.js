@@ -150,6 +150,50 @@ export class WorldMap {
     g.beginPath(); g.moveTo(cx - 34, cy); g.lineTo(cx, cy + 6); g.lineTo(cx + 34, cy); g.lineTo(cx, cy - 6); g.closePath(); g.fill();
     g.font = '12px Georgia, serif'; g.fillText('SEPTENTRIO', cx, cy - 40);
     this.base = c;
+    // a land mask at half resolution, for the province borders
+    const mk = document.createElement('canvas'); mk.width = MW / 2; mk.height = MH / 2;
+    const mg = mk.getContext('2d'); mg.scale(0.5, 0.5); mg.fillStyle = '#fff'; mg.fillRect(0, 0, MW, MH);
+    const mpath = pts => { mg.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = proj(lo, la); i ? mg.lineTo(x, y) : mg.moveTo(x, y); }); mg.closePath(); };
+    mg.fillStyle = '#000'; for (const body of [MED, ATL, BLACK]) { mpath(body); mg.fill(); }
+    mg.fillStyle = '#fff'; for (const isl of ISLANDS) { mpath(isl); mg.fill(); }
+    this.mask = mg.getImageData(0, 0, MW / 2, MH / 2).data; this.terrKey = null;
+  }
+
+  // provinces as territories: every land pixel belongs to the nearest province within reach;
+  // Roman ones wash red behind a crisp frontier, the rest are parted by faint borders
+  territory(owned) {
+    const key = owned.join(',');
+    if (this.terrKey === key && this.terr) return this.terr;
+    const w = MW / 2, h = MH / 2, c = this.terr || document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data, M = this.mask;
+    const C = REGIONS.map(R => { const [x, y] = proj(R.lon, R.lat); return [x / 2, y / 2, owned.includes(R.id)]; });
+    // a flood over land from every province's seat at once, so no realm leaps a sea; 8-way steps, a limited reach
+    const own = new Int8Array(w * h).fill(-1), dist = new Uint8Array(w * h), REACH = 46;
+    let q = [];
+    C.forEach(([cx, cy], k) => { const i = Math.round(cy) * w + Math.round(cx); if (own[i] < 0) { own[i] = k; q.push(i); } });
+    const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], N8 = [...N4, [1, 1], [-1, 1], [1, -1], [-1, -1]];
+    const inReach = (k, x, y) => { const dx = x - C[k][0], dy = y - C[k][1], a = Math.atan2(dy, dx); return Math.hypot(dx, dy) < REACH * (0.82 + 0.1 * Math.sin(a * 5 + k * 1.7) + 0.05 * Math.sin(a * 13 + k)); };
+    for (let step = 1; step <= REACH * 1.3 && q.length; step++) {
+      const next = [];
+      for (const i of q) { const x = i % w, y = (i / w) | 0;
+        for (const [dx, dy] of (step % 3 ? N8 : N4)) { // mixed steps: octagons, not squares
+          const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const j = ny * w + nx; if (own[j] >= 0 || M[j * 4] < 128 || !inReach(own[i], nx, ny)) continue;
+          own[j] = own[i]; dist[j] = step; next.push(j);
+        } }
+      q = next;
+    }
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, k = own[i]; if (k < 0) continue;
+      const r = x + 1 < w ? own[i + 1] : k, b = y + 1 < h ? own[i + w] : k;
+      const edge = (r !== k && r >= 0) || (b !== k && b >= 0), rom = C[k][2], nRom = (r >= 0 && C[r][2]) || (b >= 0 && C[b][2]);
+      const wild = rom && ((x + 1 < w && r < 0 && M[(i + 1) * 4] > 127) || (y + 1 < h && b < 0 && M[(i + w) * 4] > 127) || (x > 0 && own[i - 1] < 0 && M[(i - 1) * 4] > 127) || (y > 0 && own[i - w] < 0 && M[(i - w) * 4] > 127));
+      if ((edge && (rom || nRom) && rom !== nRom) || wild) { d.set([122, 31, 25, 200], i * 4); continue; }
+      if (edge) { d.set([91, 66, 36, 90], i * 4); continue; }
+      if (rom) d.set([168, 50, 42, 80], i * 4);
+    }
+    g.putImageData(img, 0, 0);
+    this.terr = c; this.terrKey = key; return c;
   }
   toMap(e) {
     const r = this.cv.getBoundingClientRect();
@@ -214,16 +258,11 @@ export class WorldMap {
     g.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, this.ox * this.dpr, this.oy * this.dpr);
     g.shadowColor = 'rgba(0,0,0,0.6)'; g.shadowBlur = 24 * this.dpr; g.fillStyle = '#d9b98a'; g.fillRect(0, 0, MW, MH); g.shadowBlur = 0; g.shadowColor = 'transparent';
     g.drawImage(this.base, 0, 0, MW, MH);
-    // provinces: owned ones wash red
-    for (const R of REGIONS) {
-      const [x, y] = proj(R.lon, R.lat), owned = W.owned.includes(R.id);
-      const rad = g.createRadialGradient(x, y, 0, x, y, 56);
-      rad.addColorStop(0, owned ? 'rgba(168,50,42,0.45)' : 'rgba(90,70,40,0.12)'); rad.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = rad; g.beginPath(); g.arc(x, y, 56, 0, 7); g.fill();
-    }
-    // frontier links
+    // provinces: territories with frontiers; Roman ones wash red
+    if (this.mask) { g.imageSmoothingEnabled = true; g.drawImage(this.territory(W.owned), 0, 0, MW, MH); }
+    // the next conquests, linked to Rome's frontier by a dotted line
     g.setLineDash([3, 5]); g.strokeStyle = 'rgba(91,66,36,0.5)'; g.lineWidth = 1;
-    for (const [a, b] of ADJ) { const A = regionById(a), B = regionById(b); g.beginPath(); g.moveTo(...proj(A.lon, A.lat)); g.lineTo(...proj(B.lon, B.lat)); g.stroke(); }
+    for (const [a, b] of ADJ) { if (W.owned.includes(a) === W.owned.includes(b)) continue; const A = regionById(a), B = regionById(b); g.beginPath(); g.moveTo(...proj(A.lon, A.lat)); g.lineTo(...proj(B.lon, B.lat)); g.stroke(); }
     g.setLineDash([]);
     // trade routes with ships or carts
     const rome = proj(12.5, 41.9), port = hasPort(s);
