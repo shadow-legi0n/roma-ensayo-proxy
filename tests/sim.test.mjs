@@ -192,3 +192,13 @@ test('Tiber floods: riverside farms earn +25% but yield nothing under water', as
   s.t += 31;
   assert.equal(bonusOf(s, b), dry);
 });
+
+test('every history tooltip carries a real date, in both languages', async () => {
+  const { BUILDINGS, AGES } = await import('../src/js/sim/data.js');
+  const { EVENTS } = await import('../src/js/sim/events.js');
+  const { DECREES } = await import('../src/js/sim/senate.js');
+  for (const [k, B] of Object.entries(BUILDINGS)) for (const l of ['en', 'es']) assert.match(B.hist[l], /\d|siglo [IVX]+/, `${k} ${l}`);
+  for (const A of AGES) for (const l of ['en', 'es']) assert.match(A.hist[l], /\d|siglo [IVX]+/, `${A.id} ${l}`);
+  for (const e of EVENTS) for (const l of ['en', 'es']) assert.match(e.date[l], /\d/, `${e.id} ${l}`);
+  for (const d of DECREES) for (const l of ['en', 'es']) assert.match(d.date[l], /\d/, `${d.id} ${l}`);
+});
