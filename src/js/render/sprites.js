@@ -646,6 +646,22 @@ const DRAW = {
     for (let i = 0; i < 14; i++) faceL(g, 0.1 + i * 0.2, 0.2 + i * 0.2, 2.9, 2, 10, 'rgba(60,45,30,0.6)');
   },
 
+  saturn(g) { // the Temple of Saturn: a high podium holding the treasury, a deep Ionic porch of grey granite, gilded acroteria
+    shadow(g, 1);
+    box(g, 0.08, 0.08, 0.92, 0.92, 0, 11, C.tuff); // the podium: the aerarium inside
+    g.strokeStyle = 'rgba(80,55,30,0.35)'; g.lineWidth = 0.7;
+    { const a = P(0.08, 0.92, 5.5), b = P(0.92, 0.92, 5.5), c = P(0.92, 0.08, 5.5); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.stroke(); }
+    { const d = P(0.62, 0.92, 0); g.fillStyle = '#2e2014'; g.fillRect(d[0] - 2, d[1] - 6, 4, 6); g.fillStyle = '#b8902a'; g.fillRect(d[0] - 0.5, d[1] - 3.5, 1, 1); } // the treasury door
+    for (let i = 0; i < 4; i++) box(g, 0.2, 0.92, 0.42, 0.92 + 0.035 * (4 - i), 0, 2.7 * (i + 1), '#d2b682', { edge: null }); // the stair at the side, as in the Forum
+    box(g, 0.2, 0.14, 0.8, 0.52, 11, 15, '#e6d8bc'); // the cella
+    columnsL(g, 0.14, 0.86, 0.86, 11, 15, 6, '#a8a49a'); // the grey granite columns
+    columnsR(g, 0.86, 0.5, 0.86, 11, 15, 2, '#a8a49a');
+    box(g, 0.1, 0.1, 0.9, 0.9, 26, 3, C.marble); // the entablature, with its inscription
+    for (let i = 0; i < 7; i++) { const a = P(0.18 + i * 0.1, 0.9, 27); g.fillStyle = '#6a5a40'; g.fillRect(a[0], a[1] - 1.2, 2.2, 0.7); }
+    gable(g, 0.08, 0.08, 0.92, 0.92, 29, 7, C.terra, 'v');
+    { const a = P(0.06, 0.94, 29), b = P(0.94, 0.94, 29), c = P(0.5, 0.94, 36); poly(g, [a, b, c], '#e8dcc4', sh('#e8dcc4', 0.6)); g.fillStyle = '#d8b040'; for (const q of [a, b, c]) { g.beginPath(); g.arc(q[0], q[1] - 1.5, 1.4, 0, 7); g.fill(); } } // the pediment, gilded at its corners
+  },
+
   library(g) {
     shadow(g, 1);
     box(g, 0.1, 0.1, 0.9, 0.9, 0, 5, C.trav);

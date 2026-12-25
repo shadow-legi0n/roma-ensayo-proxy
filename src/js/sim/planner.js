@@ -91,6 +91,7 @@ const RECIPES = [
     houses(s, 'domus', 6, 35, 17); place(s, 'well', 34, 19); // the Esquiline fills
   },
   s => { // Expansion
+    place(s, 'saturn', 18, 23, null, 4); // the treasury at the Forum's Capitol end (the Republic's player builds it; later cities have it)
     place(s, 'port', riverX(33) + 2, 33);
     place(s, 'barracks', 15, 14);
     place(s, 'warehouse', 14, 31);
