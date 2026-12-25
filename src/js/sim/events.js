@@ -146,6 +146,14 @@ export const EVENTS = [
       { label: { en: 'Hold the census (taxes rise)', es: 'Hacer el censo (suben los impuestos)' }, fx: { gold: 50, happy: -4 } },
       { label: { en: 'Postpone it', es: 'Aplazarlo' }, fx: {} },
     ] },
+  { id: 'ludi', age: [1, 2], minPop: 40, season: [2], date: { en: 'from c. 600 BC, every September', es: 'desde c. 600 a. C., cada septiembre' },
+    title: { en: 'The Roman Games', es: 'Los Juegos Romanos' },
+    text: { en: 'Tarquinius Priscus marked out a racecourse in the valley of the Murcia, between the Palatine and the Aventine. The people ask for the games.',
+            es: 'Tarquinio Prisco trazó una pista en el valle de la Murcia, entre el Palatino y el Aventino. El pueblo pide los juegos.' },
+    choices: [
+      { label: { en: 'Hold the chariot races', es: 'Celebrar las carreras de carros' }, ludi: true, fx: { food: -25, gold: -15, happy: 10 } },
+      { label: { en: 'Keep the grain for winter', es: 'Guardar el grano para el invierno' }, fx: { happy: -3 } },
+    ] },
   { id: 'cocles', age: [1, 2], once: true, minPop: 55, minYear: -642, date: { en: '508 BC', es: '508 a. C.' },
     title: { en: 'Horatius at the Bridge', es: 'Horacio en el puente' },
     text: { en: 'Lars Porsenna\'s Etruscans storm the Janiculum and rush for the Pons Sublicius. One man, Horatius Cocles, stands at its far end.',
@@ -192,6 +200,7 @@ export function chooseEvent(s, i) {
   if (!e) { s.ev.pending = null; return false; }
   const c = e.choices[i] || e.choices[0];
   applyFx(s, choiceFx(s, c));
+  if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets

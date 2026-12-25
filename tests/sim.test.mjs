@@ -396,3 +396,10 @@ test('Horatius: cutting the bridge leaves it down for a while; the event waits f
   s.ev.pending = 'cocles'; chooseEvent(s, 0);
   assert.ok(s.flags.bridgeCut > s.t);
 });
+
+test('the Roman Games: holding them sets the races going for 45 s and costs grain', () => {
+  const s = newGame(753); s.pop = 50; s.age = 1; s.res.food = 100; s.res.gold = 50;
+  s.ev.pending = 'ludi'; chooseEvent(s, 0);
+  assert.ok(s.flags.ludi && s.flags.ludi.until - s.t === 45);
+  assert.equal(s.res.food, 75);
+});

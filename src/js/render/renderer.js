@@ -375,6 +375,77 @@ export class Renderer {
       for (let x = u0; x <= u1 + 0.01; x += 0.5) { const q = pt(x, yy); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] - 3); g.stroke(); } }
   }
 
+  // The Ludi Romani: a racecourse marked out in the valley of the Murcia, four chariots, a cheering crowd.
+  // The track takes the free ground nearest the valley, so a city that has built there still gets its races.
+  drawLudi(g, dt, tt) {
+    const s = this.s, F = s.flags && s.flags.ludi;
+    if (!F || F.until <= s.t) { this.ludi = null; return; }
+    if (!this.ludi || this.ludi.from !== F.from) {
+      const m = mapOf(s), free = (x0, y0) => { // empty, dry and level enough that the course lies flat
+        let lo = 99, hi = -99;
+        for (let y = y0 - 1; y < y0 + 4; y++) for (let x = x0 - 1; x < x0 + 8; x++) {
+          const core = y >= y0 && y < y0 + 3 && x >= x0 && x < x0 + 7; // the course itself; the crowd stands on the rim
+          if (!inBounds(x, y) || buildingAt(s, x, y) || m.terr[idx(x, y)] === T.WATER || (core && m.terr[idx(x, y)] === T.FOREST)) return false;
+          const e = m.elev[idx(x, y)]; lo = Math.min(lo, e); hi = Math.max(hi, e);
+        }
+        return hi - lo < 0.8;
+      };
+      let best = null;
+      for (let r = 0; r < 16 && !best; r++) for (let dy = -r; dy <= r && !best; dy++) for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (free(15 + dx, 30 + dy)) { best = { x: 15 + dx, y: 30 + dy }; break; }
+      }
+      this.ludi = { from: F.from, at: best, th: [0, 0.4, 0.8, 1.2], sp: [1.0, 0.96, 1.04, 0.92] };
+      if (best) (this.events = this.events || []).push({ type: 'ludi' });
+    }
+    const L = this.ludi; if (!L.at) return;
+    const cx = L.at.x + 3.5, cy = L.at.y + 1.5, A = 3.0, B = 0.95;
+    const fade = clamp(Math.min((s.t - F.from) / 2, (F.until - s.t) / 3), 0, 1);
+    g.globalAlpha = fade;
+    // the sand of the course: a stadium, two straights joined by round turns
+    const stadium = (h, r) => { g.beginPath(); let first = true;
+      const add = (x, y) => { const p = this.gp(x, y); first ? g.moveTo(...p) : g.lineTo(...p); first = false; };
+      for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i / 16 * Math.PI; add(cx + h + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      for (let i = 0; i <= 16; i++) { const a = Math.PI / 2 + i / 16 * Math.PI; add(cx - h + Math.cos(a) * r, cy + Math.sin(a) * r); }
+      g.closePath(); };
+    stadium(A - B, B + 0.3); g.fillStyle = '#d8bf8a'; g.fill(); g.strokeStyle = '#a88a5a'; g.lineWidth = 1.5; g.stroke();
+    stadium(A - B, B - 0.45); g.fillStyle = 'rgba(120,90,50,0.22)'; g.fill();
+    // the spina down the middle, with its turning posts (metae) at either end
+    const s0 = this.gp(cx - A + 0.7, cy), s1 = this.gp(cx + A - 0.7, cy);
+    g.strokeStyle = '#a89068'; g.lineWidth = 3; g.beginPath(); g.moveTo(s0[0], s0[1] - 1); g.lineTo(s1[0], s1[1] - 1); g.stroke();
+    for (const q of [s0, s1]) { g.fillStyle = '#c9a24a'; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(q[0] + k * 2.5 - 1.5, q[1]); g.lineTo(q[0] + k * 2.5, q[1] - 7); g.lineTo(q[0] + k * 2.5 + 1.5, q[1]); g.fill(); } }
+    // the chariots, the colours of the four factions
+    const COL = ['#c0392b', '#f4f0e6', '#3d8a4a', '#3a64a8'], order = [0, 1, 2, 3].map(i => {
+      L.th[i] += dt * 0.55 * L.sp[i] * (1 + 0.08 * Math.sin(tt * 0.7 + i * 2));
+      // position on the stadium by arc length: straight, turn, straight, turn
+      const h = A - B, per = 4 * h + 2 * Math.PI * B, u = ((L.th[i] / (Math.PI * 2)) % 1) * per;
+      let gx, gy, tx, ty;
+      if (u < 2 * h) { gx = cx - h + u; gy = cy + B; tx = 1; ty = 0; }
+      else if (u < 2 * h + Math.PI * B) { const a = Math.PI / 2 - (u - 2 * h) / B; gx = cx + h + Math.cos(a) * B; gy = cy + Math.sin(a) * B; tx = Math.sin(a); ty = -Math.cos(a); }
+      else if (u < 4 * h + Math.PI * B) { gx = cx + h - (u - 2 * h - Math.PI * B); gy = cy - B; tx = -1; ty = 0; }
+      else { const a = -Math.PI / 2 - (u - 4 * h - Math.PI * B) / B; gx = cx - h + Math.cos(a) * B; gy = cy + Math.sin(a) * B; tx = Math.sin(a); ty = -Math.cos(a); }
+      return { i, gx, gy, tx, ty, d: gx + gy };
+    }).sort((u, v) => u.d - v.d);
+    for (const c of order) {
+      const p = this.gp(c.gx, c.gy), dir = (c.tx - c.ty) >= 0 ? 1 : -1, gal = Math.sin(tt * 14 + c.i) * 0.8;
+      g.save(); g.translate(p[0], p[1]); g.scale(dir * 1.2, 1.2);
+      g.fillStyle = 'rgba(80,60,30,0.3)'; g.beginPath(); g.ellipse(2, 1, 9, 2, 0, 0, 7); g.fill();
+      g.fillStyle = c.i === 1 ? '#7a5a3a' : '#e8e0d0';
+      for (let h = 0; h < 2; h++) { g.beginPath(); g.ellipse(6 + h, -4 + h * 0.8 + gal * 0.4, 3, 1.6, 0, 0, 7); g.fill(); g.fillRect(4 + h, -3 + h * 0.8, 0.7, 3 - gal * 0.5); g.fillRect(7.5 + h, -3 + h * 0.8, 0.7, 3 + gal * 0.5); g.beginPath(); g.ellipse(9.6 + h, -5.8 + h * 0.8, 1.1, 1.4, 0.5, 0, 7); g.fill(); }
+      g.fillStyle = '#7a4a10'; g.beginPath(); g.arc(-2, -1.5, 1.6, 0, 7); g.fill();
+      g.fillStyle = COL[c.i]; g.fillRect(-3.5, -6, 3, 4.5); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(-2, -7.4, 1.3, 0, 7); g.fill();
+      g.restore();
+      if (Math.random() < 0.5) this.smoke.push({ x: p[0] - dir * 6, y: p[1], a: 0.35, r: 2, vx: -dir * 8, col: '210,185,140' });
+    }
+    // the crowd on the slopes, cheering
+    for (let i = 0; i < 46; i++) {
+      const a = i / 46 * Math.PI * 2, k = 0.5 + (i % 3) * 0.22, p = this.gp(cx + Math.cos(a) * (A + k), cy + Math.sin(a) * (B + k));
+      const jump = Math.max(0, Math.sin(tt * 6 + i * 1.7)) * 2;
+      person(g, p[0], p[1] - jump, i % 6);
+    }
+    g.globalAlpha = 1;
+  }
+
   // A triumph: the victors march in along the roads from the outermost gate to the Temple of Jupiter:
   // trumpeters, standards, legionaries, captives, the general in his four-horse chariot, then more troops
   triumphPath() {
@@ -515,6 +586,7 @@ export class Renderer {
     this.drawBridge(g, tt, n);
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);
+    this.drawLudi(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     this.drawBoats(g, dt, tt);
     this.drawSheep(g, dt, tt);

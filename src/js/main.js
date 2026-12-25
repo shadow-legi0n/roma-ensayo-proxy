@@ -946,6 +946,11 @@ class Game {
         const el = $('#toasts').lastChild; el.classList.add('click'); // follow the chariot
         el.onclick = () => { const T = this.r.triumph; if (!T || !T.path) return; const P = T.path, d = Math.max(0, Math.min(P.length - 1, Math.floor(T.head - 7 * 0.55))); this.r.centerOn(P[d][0], P[d][1], 2.6); el.remove(); };
       }
+      else if (ev.type === 'ludi' && this.mode === 'play') {
+        this.audio.play('games'); this.toast(`<span class="wr">${WREATH}</span> ${t('ludi')} <u>${t('watch')}</u>`, true, 14000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { const L = this.r.ludi; if (L && L.at) this.r.centerOn(L.at.x + 3.5, L.at.y + 1.5, 2.4); el.remove(); };
+      }
       else if (ev.type === 'monument' && this.mode === 'play') { this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })}`, true); }
     }
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
