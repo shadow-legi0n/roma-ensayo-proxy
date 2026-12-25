@@ -365,6 +365,9 @@ class Game {
     const ru = rulerAt(s.year);
     const emp = s.age >= 4 ? emperorAt(s.year) : null;
     $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
+    // a different city (a demo, a load): forget the last reign and season, so nothing is announced on arrival
+    if (this.trackS !== s) { this.trackS = s; this.trackT = performance.now(); }
+    if (performance.now() - this.trackT < 3000) this.lastKing = this.lastEmp = this.lastSeason = undefined; // the calendar settles in the first moments
     // a new king takes the throne: a toast with his epithet
     const king = ru && ru.from ? ru.n : null;
     if (king && this.lastKing && this.lastKing !== king && this.mode === 'play') { this.toast(`<span class="wr">${WREATH}</span> ${t('newKing', { n: PN(king), e: L(ru.epi), a: fmtYear(ru.from), b: fmtYear(ru.to) })}`, true); this.audio.play('laurel'); }
