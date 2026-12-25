@@ -436,7 +436,15 @@ class Game {
       const hint = g.querySelector('.hint');
       // with the citizens counted, point at the first goal still open
       const nextUp = () => { if (p.ready) return ''; const q = p.list.find(q => !q.done && q.k !== 'pop'); if (!q) return ''; return t('nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
-      if (hint) hint.textContent = s.res.food <= 0 ? t('starving') : this.needGold(s) ? t('needGold') : (e.staff < 0.6 && s.pop > 12 ? t('idle') : (s.pop >= e.housing - 0.5 && !(p.list.find(q => q.k === 'pop') || {}).done ? t('homeless') : (this.shortage(s, e) ? t('shortOf', { r: t(this.shortage(s, e).r), b: L(BUILDINGS[this.shortage(s, e).k].name) }) : nextUp())));
+      // the same order as the glowing card below, so the words and the glow never point two ways
+      const qb = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), sh = this.shortage(s, e);
+      if (hint) hint.textContent = s.res.food <= 0 ? t('starving')
+        : e.staff < 0.6 && s.pop > 12 ? t('idle')
+        : sh ? t('shortOf', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
+        : qb ? nextUp()
+        : this.needGold(s) ? t('needGold')
+        : s.pop >= e.housing - 0.5 && !(p.list.find(q => q.k === 'pop') || {}).done ? t('homeless')
+        : nextUp();
     } else {
       if (g.dataset.legacy !== getLang()) {
         g.dataset.legacy = getLang();
