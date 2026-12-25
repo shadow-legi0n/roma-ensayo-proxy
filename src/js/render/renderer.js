@@ -710,6 +710,22 @@ export class Renderer {
       const p = iso(x, b.y, -0.1 + Math.sin(tt * 2 + b.y) * 0.02);
       boat(g, p.x, p.y, b.dir, b.big, b.c, tt);
     }
+    // ships moored at each port, rocking at the quay on the nearest water
+    const m = mapOf(s);
+    for (const pb of s.b) {
+      if (pb.k !== 'port') continue;
+      if (!pb._berths) { // find up to two water tiles next to the port, once
+        const cand = [], out = [];
+        for (let dy = -3; dy <= 4; dy++) for (let dx = -3; dx <= 4; dx++) {
+          const x = pb.x + dx, y = pb.y + dy; if (x < 0 || y < 0 || x >= N || y >= N) continue;
+          if (m.terr[idx(x, y)] === T.WATER) cand.push([x, y, Math.hypot(x + 0.5 - pb.x - 1, y + 0.5 - pb.y - 1)]);
+        }
+        cand.sort((a, b) => a[2] - b[2]);
+        for (const c of cand) if (out.length < 2 && out.every(o => Math.abs(o[0] - c[0]) + Math.abs(o[1] - c[1]) > 1)) out.push(c);
+        Object.defineProperty(pb, '_berths', { value: out, enumerable: false, writable: true });
+      }
+      pb._berths.forEach(([x, y], i) => { const p = iso(x + 0.5, y + 0.5, -0.1 + Math.sin(tt * 1.6 + i * 2) * 0.03); boat(g, p.x, p.y, i ? -1 : 1, true, (pb.id + i) % 4, tt); });
+    }
   }
   drawSheep(g, dt, tt) {
     const farms = this.works ? this.works.filter(b => b.k === 'farm') : [];
