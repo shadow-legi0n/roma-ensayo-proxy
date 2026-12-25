@@ -564,7 +564,7 @@ test('the Comitia: two candidates of their own time stand, the city elects one, 
 
 test('the Senate takes up laws in their own time', async () => {
   const { stepSenate, senateState } = await import('../src/js/sim/senate.js');
-  for (const [year, ok] of [[-500, ['provocatio']], [-450, ['canuleia', 'tables']], [-300, ['roads', 'appia', 'ogulnia', 'hortensia']]]) {
+  for (const [year, ok] of [[-500, ['provocatio']], [-450, ['tables', 'provocatio']], [-300, ['roads', 'appia', 'ogulnia', 'hortensia']]]) {
     const s = planCity(2); s.year = year; const S = senateState(s); S.motion = null; S.next = 0; S.passed = []; S.failed = [];
     stepSenate(s); assert.ok(ok.includes(S.motion), year + ': ' + S.motion);
   }
