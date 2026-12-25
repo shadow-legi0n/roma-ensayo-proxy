@@ -797,6 +797,45 @@ export class Renderer {
     }
     g.restore();
   }
+  // The legions raised drill beside the barracks by day: a century in ranks for each legion, red shields, a centurion with a crest pacing the line.
+  drawDrill(g, tt, n) {
+    const s = this.s, W = s.world; if (!W || s.age < 3 || n >= 0.5) return;
+    const L = Math.min(4, W.legions); if (L < 1) return;
+    const bk = s.b.find(b => b.k === 'barracks'); if (!bk) return;
+    if (this.drillKey !== mapVersion(s) + ':' + bk.id) { // the nearest open ground, a 2×2 field of meadow or dirt
+      this.drillKey = mapVersion(s) + ':' + bk.id; this.drillAt = null;
+      const m = mapOf(s), free = (x, y) => inBounds(x, y) && !buildingAt(s, x, y) && (m.terr[idx(x, y)] === T.MEADOW || m.terr[idx(x, y)] === T.FOREST && false);
+      let best = null;
+      for (let r = 2; r <= 5 && !best; r++) for (let dy = -r; dy <= r && !best; dy++) for (let dx = -r; dx <= r; dx++) {
+        const x = bk.x + dx, y = bk.y + dy; if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        if (free(x, y) && free(x + 1, y) && free(x, y + 1) && free(x + 1, y + 1)) { best = [x, y]; break; }
+      }
+      this.drillAt = best;
+    }
+    if (!this.drillAt) return;
+    const hid = this.occluder(), [fx, fy] = this.drillAt, sway = Math.sin(tt * 0.45) * 0.35, step = Math.floor(tt * 3) % 2;
+    const men = [];
+    for (let row = 0; row < L; row++) for (let col = 0; col < 5; col++) men.push([fx + 0.35 + col * 0.3 + sway, fy + 0.3 + row * 0.38, row, col]);
+    men.push([fx + 0.2 + sway + Math.sin(tt * 0.9) * 0.5, fy + 0.15 + L * 0.38, -1, 0]); // the centurion walks before the ranks
+    men.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+    for (const [x, y, row, col] of men) {
+      if (hid(x, y)) continue;
+      const p = this.gp(x, y), cen = row < 0, bob = (step + col + row) % 2 ? 0.5 : 0;
+      g.save(); g.translate(p[0], p[1] - bob); g.scale(1.3, 1.3);
+      g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(0.4, bob, 2, 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = '#4a3a2a'; g.fillRect(-1, -1.4, 0.8, 1.4); g.fillRect(0.3, -1.4, 0.8, 1.4); // legs
+      g.fillStyle = cen ? '#8a2a20' : '#a8322a'; g.fillRect(-1.4, -5, 2.8, 3.8); // tunic
+      g.fillStyle = '#9a9aa0'; g.fillRect(-1.4, -5, 2.8, 1.6); // mail
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0, -6.1, 1.1, 0, 7); g.fill();
+      g.fillStyle = '#b08a3a'; g.beginPath(); g.arc(0, -6.6, 1.2, Math.PI, 0); g.fill(); // bronze helmet
+      if (cen) { g.fillStyle = '#c03a2a'; g.fillRect(-2, -8.4, 4, 1.1); g.strokeStyle = '#6a4a2a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(2, -4); g.lineTo(3.2, 0); g.stroke(); } // the transverse crest, the vine staff
+      else {
+        g.fillStyle = '#a8322a'; g.fillRect(-2.6, -5.2, 1.6, 4.2); g.fillStyle = '#e0b850'; g.fillRect(-2.1, -3.4, 0.7, 0.7); // the scutum and its boss
+        g.strokeStyle = '#5a4a3a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(1.3, -2); g.lineTo(1.9, -9); g.stroke(); // the pilum
+      }
+      g.restore();
+    }
+  }
   // Two Vestals in white, veiled, walk slowly round each shrine of Vesta; at night one keeps watch by the door, for the fire must not go out.
   drawVestals(g, tt, n) {
     const s = this.s, hid = this.occluder(); let c = 0;
@@ -1088,6 +1127,7 @@ export class Renderer {
     if (n < 0.5) this.drawLictors(g, dt, tt);
     this.drawVestals(g, tt, n);
     this.drawComitia(g, tt);
+    this.drawDrill(g, tt, n);
     this.drawSenators(g, tt);
     this.drawAqueductWater(g, tt);
     this.drawTombs(g);

@@ -896,6 +896,10 @@ class Game {
     }
     if (!this.tool) {
       const b = buildingAt(this.s, tile.x, tile.y);
+      const Dr = this.r.drillAt; // the legions at drill by the barracks
+      if (Dr && this.s.world && this.s.world.legions > 0 && this.r.light().night < 0.5 && tile.x >= Dr[0] && tile.x <= Dr[0] + 1 && tile.y >= Dr[1] && tile.y <= Dr[1] + 2) {
+        tip.innerHTML = `<h4>${t('drillT')}</h4>${t('drillH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
+      }
       const Lu = this.r.lustrum; // the suovetaurilia going round
       if (Lu && Lu.at && Lu.path && performance.now() - Lu.at[2] < 400 && Math.hypot(tile.x + 0.5 - Lu.at[0], tile.y + 0.5 - Lu.at[1]) < 2) {
         tip.innerHTML = `<h4>${t('lustrumT')}</h4>${t('lustrumH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
