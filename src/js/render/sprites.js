@@ -315,6 +315,16 @@ const DRAW = {
     for (let z = 4; z < h; z += 4.5) { const a = P(t0, t1, z), b = P(t1, t1, z); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
   },
 
+  regia(g) { // the king's house: an irregular tuff hall with a shrine court and two laurels at the door
+    shadow(g, 1);
+    box(g, 0.1, 0.18, 0.92, 0.86, 0, 12, '#d9c39a');
+    smallDoor(g, 0.5, 0.86, 0, 9);
+    faceR(g, 0.92, 0.32, 0.44, 5, 9, sh(C.dark, 1, 0.8));
+    gable(g, 0.06, 0.14, 0.96, 0.9, 12, 9, C.terra);
+    // the sacred shields (ancilia) on the front, bronze
+    for (const x of [0.28, 0.72]) { const q = P(x, 0.86, 7); g.fillStyle = '#b88a3a'; g.beginPath(); g.ellipse(q[0], q[1], 1.6, 2.4, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,230,160,0.6)'; g.fillRect(q[0] - 0.4, q[1] - 1.8, 0.8, 1.2); }
+    for (const x of [0.04, 0.9]) { const q = P(x, 0.98); blob(g, q[0], q[1] - 9, 3.6, '#557030'); g.fillStyle = '#5a4020'; g.fillRect(q[0] - 0.6, q[1] - 6, 1.2, 6); }
+  },
   domus(g, sz, v) {
     shadow(g, 1);
     const wall = v % 2 ? C.plaster : C.ochre;

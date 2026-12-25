@@ -347,7 +347,7 @@ export function takeAuspices(s) {
   const good = !s.stats.auspices || rand(s) < p; // Romulus's twelve vultures: the first sign is always good
   s.flags.omen = { kind: good ? 'good' : 'bad', until: s.t + AUSPICE_LEN, birds: good ? 12 : 6 };
   if (good) s.stats.goodOmens = (s.stats.goodOmens || 0) + 1;
-  s.flags.omenReady = s.t + AUSPICE_COOLDOWN;
+  s.flags.omenReady = s.t + (s.b.some(b => b.k === 'regia') ? 60 : AUSPICE_COOLDOWN); // the pontifex in the Regia keeps the calendar of signs
   if (!good) s.flags.happyMod = (s.flags.happyMod || 0) - 5;
   s.stats.auspices = (s.stats.auspices || 0) + 1;
   annal(s, 'omen', { good });
