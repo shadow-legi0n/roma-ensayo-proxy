@@ -3,7 +3,8 @@ const K = '#1e1610', CLAY = '#c8703a';
 const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'chariot', stones: 'omen', eagle: 'eagle', tarquin: 'war', spolia: 'war',
   lupercalia: 'feast', harvest: 'feast', robigalia: 'feast', calendar: 'feast',
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick',
-  secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war' };
+  secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war',
+  hannibal: 'elephant', cannae: 'war', zama: 'elephant', delenda: 'senate', gracchi: 'senate', marius: 'march', pirates: 'galley', spartacus: 'war' };
 
 const meander = y => { let d = ''; for (let x = 6; x < 460; x += 16) d += `M${x},${y + 8}v-6h10v6h-4v-3h-3`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6"/>`; };
 // a striding figure in profile: x foot position, dir 1 faces right
@@ -52,6 +53,9 @@ export function vaseSVG(id, forced) {
   else if (kind === 'chariot') scene = chariot(90, B) + `<path d="M300,${B - 2} h120" stroke="${K}" stroke-width="2"/><path d="M330,${B - 2} v-30 l4,-6 l4,6 v30 M380,${B - 2} v-30 l4,-6 l4,6 v30"/>` + `<path d="M20,${B + 2} H440" stroke="${K}" stroke-width="1.4" stroke-dasharray="6 5"/>`;
   else if (kind === 'eagle') scene = man(150, B, 1, 1) + toga(110, B, 1) + `<g transform="translate(250,40)"><path d="M0,0 q-20,-18 -54,-12 q22,4 30,16 q-18,-2 -30,8 q22,-2 40,6 z"/><path d="M0,0 q20,-18 54,-12 q-22,4 -30,16 q18,-2 30,8 q-22,-2 -40,6 z"/><path d="M-6,14 l6,16 l6,-16 z"/><circle cx="0" cy="2" r="5"/><path d="M4,2 l6,2 l-6,2 z"/></g>`
     + `<path d="M196,${B - 58} q8,-12 16,0 z"/><path d="M196,${B - 64} q8,-14 16,-2" fill="none" stroke="${K}" stroke-width="1" stroke-dasharray="2 3"/>` + `<rect x="340" y="${B - 30}" width="50" height="18" rx="3"/><circle cx="350" cy="${B - 8}" r="7" fill="none" stroke="${K}" stroke-width="3"/><circle cx="380" cy="${B - 8}" r="7" fill="none" stroke="${K}" stroke-width="3"/>`;
+  else if (kind === 'elephant') scene = `<g transform="translate(230,${B})"><path d="M-44,0 v-20 q-4,-24 22,-30 q30,-6 50,4 q14,6 14,20 q8,-2 10,8 q2,10 -4,18 l-6,0 q4,-8 2,-14 q-4,0 -6,4 v10 h-10 v-12 h-34 v12 h-10 v-12 q-6,4 -8,12 z"/><path d="M44,-24 q10,10 6,26" fill="none" stroke="${K}" stroke-width="4"/><path d="M38,-30 l16,4" stroke="${CLAY}" stroke-width="1.5"/><circle cx="30" cy="-32" r="2" fill="${CLAY}"/><path d="M-14,-50 q0,-14 8,-14 q8,0 8,14 z"/><rect x="-12" y="-36" width="18" height="8" rx="2" fill="${CLAY}"/><path d="M-2,-64 l14,-16" stroke="${K}" stroke-width="2"/></g>`
+    + `<path d="M40,${B - 20} l26,-34 l26,34 z M70,${B - 30} l20,-26 l20,26 z" fill="none" stroke="${K}" stroke-width="1.6"/><path d="M58,${B - 44} l8,-10 l8,10" fill="${K}"/>` + warrior(380, B, -1);
+  else if (kind === 'galley') scene = `<g transform="translate(230,${B - 18})"><path d="M-80,0 h150 l20,-6 l-6,10 q-10,12 -40,12 h-110 q-20,0 -24,-16 z"/><path d="M-70,10 l-10,18 M-50,10 l-10,18 M-30,10 l-10,18 M-10,10 l-10,18 M10,10 l-10,18 M30,10 l-10,18 M50,10 l-10,18" stroke="${K}" stroke-width="2"/><path d="M0,0 v-58" stroke="${K}" stroke-width="3"/><path d="M-30,-54 h60 q4,20 0,40 h-60 q-4,-20 0,-40 z"/><circle cx="74" cy="0" r="3" fill="${CLAY}"/></g>` + wave(B - 2);
   else if (kind === 'king') scene = king(230, B) + man(130, B, 1, 1) + man(330, B, -1, 1);
   else if (kind === 'senate') scene = [120, 170, 220, 270, 320].map((x, i) => toga(x, B, i < 2 ? 1 : -1)).join('') + `<rect x="200" y="${B - 70}" width="40" height="8" rx="2"/>`;
   else if (kind === 'march') scene = warrior(110, B, 1) + warrior(200, B, 1) + warrior(290, B, 1) + `<path d="M380,${B} V${B - 66}" stroke="${K}" stroke-width="2"/><path d="M370,${B - 70} q10,-12 20,0 q-10,-4 -20,0 z"/><rect x="372" y="${B - 62}" width="16" height="12"/>`;

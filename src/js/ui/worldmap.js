@@ -1,5 +1,5 @@
 // The Mare Nostrum map: coasts drawn in code, provinces, legions on the march, trade routes with ships.
-import { REGIONS, ADJ, REALMS, realmOf, conquests, regionById, worldState, canRecruit, recruit, canAttack, attack, odds, legionCap, hasPort, LEGION_COST, LEGION_MEN, worldIncome } from '../sim/world.js';
+import { REGIONS, ADJ, REALMS, realmOf, conquests, regionById, worldState, canRecruit, recruit, canAttack, attack, odds, legionCap, hasPort, LEGION_COST, LEGION_MEN, worldIncome, legionCost } from '../sim/world.js';
 import { t, L, fmtYear } from './i18n.js';
 
 const LON0 = -10, LAT0 = 47, KX = 20, KY = 25, MW = 1000, MH = 500;
@@ -55,6 +55,9 @@ const CITIES = [
   { n: 'Syracusae', lon: 15.3, lat: 37.1, land: 'sicilia' }, { n: 'Athenae', lon: 23.7, lat: 37.98, land: 'graecia' }, { n: 'Pergamum', lon: 27.2, lat: 39.1, land: 'asia', left: true },
   { n: 'Antiochia', lon: 36.2, lat: 36.2, land: 'syria', left: true }, { n: 'Alexandria', lon: 29.9, lat: 31.2, land: 'aegyptus' }, { n: 'Massilia', lon: 5.4, lat: 43.3, land: 'gallia' },
 ];
+// Hannibal's road (lon, lat), and his victories with their place along it (0–1)
+const HANNIBAL = [[-1.0, 37.6], [-0.9, 38.6], [-0.6, 39.6], [0.4, 40.6], [2.4, 42.3], [4.0, 43.5], [4.8, 44.2], [6.2, 44.9], [7.0, 45.3], [7.7, 45.1], [9.4, 45.0], [11.0, 44.3], [12.1, 43.2], [13.6, 42.2], [15.4, 41.5], [16.1, 41.3]];
+const HBATTLES = [{ n: 'Trebia 218', lon: 9.5, lat: 45.0, at: 0.6 }, { n: 'Trasimenus 217', lon: 12.1, lat: 43.15, at: 0.8 }, { n: 'Cannae 216', lon: 16.1, lat: 41.3, at: 0.99 }];
 // Sea lanes for overseas routes: a waypoint between Rome and each province.
 const LANE = { sicilia: [[12.0, 39.5]], sardinia: [[11.0, 41.0]], hispania: [[8.0, 39.5], [2.0, 38.5]], africa: [[12.0, 39.5], [11.0, 37.6]],
   graecia: [[12.0, 39.5], [15.5, 37.7], [19.0, 38.0]], asia: [[12.0, 39.5], [15.5, 37.7], [21.0, 36.0], [26.0, 36.8]],
@@ -266,7 +269,7 @@ export class WorldMap {
     const incStr = Object.entries(inc).filter(([, v]) => v > 0).map(([k, v]) => `+${v.toFixed(1)} ${t(k)}`).join(' · ') || '—';
     const rc = canRecruit(s);
     let html = `<h2>${t('world')}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${conquests(W)}</b> · ${t('tribute')}: ${incStr}</div>
-      <button class="wb" data-a="recruit" ${rc.ok ? '' : 'disabled'}>${t('recruit')} <small>${LEGION_COST.gold} ${t('gold')}, ${LEGION_COST.food} ${t('food')}, ${LEGION_MEN} ${t('men')}</small></button>
+      <button class="wb" data-a="recruit" ${rc.ok ? '' : 'disabled'}>${t('recruit')} <small>${legionCost(s).gold} ${t('gold')}, ${legionCost(s).food} ${t('food')}, ${LEGION_MEN} ${t('men')}</small></button>
       ${rc.ok ? '' : `<div class="why">${t('w.' + rc.why)}</div>`}`;
     if (R) {
       const owned = W.owned.includes(R.id), ca = canAttack(s, R.id);
@@ -355,6 +358,26 @@ export class WorldMap {
         else { g.fillStyle = '#5b3a1a'; g.fillRect(x - 3, y - 2, 6, 4); }
       }
     }
+    // Hannibal's march, 218–216 BC: from New Carthage over the Pyrenees, the Rhône and the Alps, to his three great victories
+    const H = s.flags && s.flags.hannibal;
+    if (H && !(s.ev && s.ev.seen && s.ev.seen.zama) && !W.owned.includes('africa')) {
+      const route = HANNIBAL.map(p => proj(p[0], p[1])), f = Math.min(1, (s.t - H.from) / 50);
+      const lens = []; let tot = 0; for (let i = 1; i < route.length; i++) { const l = Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); lens.push(l); tot += l; }
+      let d = f * tot, i = 0; g.strokeStyle = 'rgba(106,58,122,0.85)'; g.lineWidth = 2.2; g.setLineDash([6, 4]); g.lineDashOffset = -this.time * 8;
+      g.beginPath(); g.moveTo(...route[0]);
+      for (i = 0; i < lens.length && d > lens[i]; i++) { g.lineTo(...route[i + 1]); d -= lens[i]; }
+      let hx = route[route.length - 1][0], hy = route[route.length - 1][1];
+      if (i < lens.length) { const k = d / lens[i]; hx = route[i][0] + (route[i + 1][0] - route[i][0]) * k; hy = route[i][1] + (route[i + 1][1] - route[i][1]) * k; g.lineTo(hx, hy); }
+      g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+      g.font = 'italic 10px Georgia, serif'; g.textAlign = 'left';
+      for (const B of HBATTLES) { // a battle is marked once the march has passed it
+        const [bx, by] = proj(B.lon, B.lat); if (f * tot < B.at * tot) continue;
+        g.strokeStyle = '#6a3a7a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(bx - 4, by - 4); g.lineTo(bx + 4, by + 4); g.moveTo(bx + 4, by - 4); g.lineTo(bx - 4, by + 4); g.stroke();
+        g.lineWidth = 3; g.strokeStyle = 'rgba(240,225,190,0.85)'; g.strokeText(B.n, bx + 7, by + 3); g.fillStyle = '#4a2456'; g.fillText(B.n, bx + 7, by + 3);
+      }
+      g.textAlign = 'center';
+      elephant(g, hx, hy - 3, this.time, f < 1);
+    }
     // a campaign on the march
     if (W.campaign) {
       const R = regionById(W.campaign.id), f = Math.min(1, (s.t - W.campaign.t0) / (W.campaign.t1 - W.campaign.t0));
@@ -413,5 +436,20 @@ function eagle(g, x, y, tt) {
   g.beginPath(); g.arc(0, -6, 2.5, 0, 7); g.fill();
   g.fillStyle = '#a8322a'; g.fillRect(-5, 2, 10, 7);
   g.fillStyle = '#e8b85a'; g.font = 'bold 5px serif'; g.textAlign = 'center'; g.fillText('SPQR', 0, 7.5);
+  g.restore();
+}
+
+// Hannibal's elephant in black figure, with a rider: it sways as it walks
+function elephant(g, x, y, tt, walking) {
+  g.save(); g.translate(x, y + (walking ? Math.abs(Math.sin(tt * 5)) * -1 : 0)); g.scale(1.5, 1.5);
+  g.fillStyle = '#3a2440';
+  g.beginPath(); g.ellipse(0, 0, 9, 6, 0, 0, 7); g.fill(); // body
+  g.beginPath(); g.arc(8, -3, 4.5, 0, 7); g.fill(); // head
+  g.strokeStyle = '#3a2440'; g.lineWidth = 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(11, -1); g.quadraticCurveTo(14, 4, 12, 8); g.stroke(); // trunk
+  const sw = walking ? Math.sin(tt * 5) * 1.5 : 0;
+  for (const [lx, ph] of [[-6, 1], [-3, -1], [3, 1], [6, -1]]) g.fillRect(lx - 1 + sw * ph, 3, 2.4, 6);
+  g.strokeStyle = '#f4ead0'; g.lineWidth = 1; g.beginPath(); g.moveTo(10, 0); g.lineTo(13, 1); g.stroke(); // tusk
+  g.fillStyle = '#a8322a'; g.fillRect(-4, -9, 7, 3); // the howdah's cloth
+  g.fillStyle = '#3a2440'; g.beginPath(); g.arc(0, -12, 1.8, 0, 7); g.fill(); g.fillRect(-1, -11, 2, 3); // the rider
   g.restore();
 }

@@ -59,6 +59,7 @@ export const conquests = W => W.owned.filter(id => id !== 'latium' && !ITALY.inc
 export function conquestYear(s) { const W = s.world; if (!W) return null; let y = null; for (const id of W.owned) { if (id === 'latium' || ITALY.includes(id)) continue; const R = regionById(id); if (R && (y === null || R.date > y)) y = R.date; } return y; }
 
 export const LEGION_COST = { gold: 40, food: 40 };
+export function legionCost(s) { const m = s.flags && s.flags.keep && s.flags.keep.marius ? 0.75 : 1; return { gold: Math.round(LEGION_COST.gold * m), food: Math.round(LEGION_COST.food * m) }; } // Marius's head-count legions
 export const LEGION_MEN = 8; // citizens enlisted per legion
 export const CAMPAIGN_TIME = 30; // seconds of game time
 
@@ -77,13 +78,13 @@ export function canRecruit(s) {
   const W = worldState(s);
   if (!count(s, 'barracks')) return { ok: false, why: 'needBarracks' };
   if (W.legions + (W.campaign ? W.campaign.k : 0) >= legionCap(s)) return { ok: false, why: 'legionCap' };
-  for (const r in LEGION_COST) if ((s.res[r] || 0) < LEGION_COST[r]) return { ok: false, why: 'cost' };
+  const lc = legionCost(s); for (const r in lc) if ((s.res[r] || 0) < lc[r]) return { ok: false, why: 'cost' };
   if (s.pop < LEGION_MEN + 10) return { ok: false, why: 'fewMen' };
   return { ok: true };
 }
 export function recruit(s) {
   const c = canRecruit(s); if (!c.ok) return c;
-  for (const r in LEGION_COST) s.res[r] -= LEGION_COST[r];
+  const lc = legionCost(s); for (const r in lc) s.res[r] -= lc[r];
   s.pop -= LEGION_MEN;
   worldState(s).legions++;
   return { ok: true };
@@ -101,7 +102,8 @@ export function canAttack(s, id) {
 export function odds(s, id, k) {
   const R = regionById(id); const power = 2 * k + (worldState(s).won * 0.25);
   const tr = traitOf(s);
-  return Math.max(0.1, Math.min(0.95, power / (power + R.str) + ((tr && tr.odds) || 0)));
+  const resolve = s.flags && s.flags.keep && s.flags.keep.resolve ? 0.08 : 0; // after Cannae: no ransom, no peace
+  return Math.max(0.1, Math.min(0.95, power / (power + R.str) + ((tr && tr.odds) || 0) + resolve));
 }
 export function attack(s, id, k) {
   const c = canAttack(s, id); if (!c.ok) return c;
@@ -137,7 +139,8 @@ export function worldIncome(s) {
   for (const id of W.owned) {
     const R = regionById(id); if (!R) continue;
     if (R.sea && !port) continue;
-    for (const r in R.yield) out[r] += R.yield[r];
+    const gab = s.flags && s.flags.keep && s.flags.keep.gabinia ? 1.15 : 1; // the seas cleared of pirates (Lex Gabinia)
+    for (const r in R.yield) out[r] += R.yield[r] * gab;
   }
   return out;
 }

@@ -1076,6 +1076,11 @@ class Game {
         const held = (busy || drawing || aiming) && pn - this.heraldAt < 20000; // but no one may hold the city's business back for long
         if (!held && pn - this.heraldAt > 3000) { const k = want.slice(0, want.indexOf(':')); if (k === 'ev') this.showEvent(); else if (k === 'sen') this.showSenate(); else this.showComitia(); }
       }
+      const Hf = S0.flags.hannibal; // Hannibal's road is drawn on the map: say so, and open it on a click
+      if (Hf && this.hanSeen !== Hf.from && S0.t - Hf.from < 10 && !this.modalOpen) {
+        this.hanSeen = Hf.from; this.audio.play('march'); this.toast(`${t('hannibalMap')} <u>${t('seeMap')}</u>`, true, 14000);
+        const el = $('#toasts').lastChild; el.classList.add('click'); el.onclick = () => { $('#b-world').click(); el.remove(); };
+      }
       this.drainFeed();
       this.hudT = (this.hudT || 0) + dt;
       if (this.hudT > 0.25) { this.hudT = 0; this.updateHUD(); }

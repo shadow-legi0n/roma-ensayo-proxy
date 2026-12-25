@@ -146,6 +146,75 @@ export const EVENTS = [
       { label: { en: 'Accept Cineas\'s terms', es: 'Aceptar las condiciones de Cineas' }, fx: { gold: -30, happy: -5 } },
     ] },
 
+  // The Expansion (264–27 BC): the wars with Carthage, then the Republic's long crisis
+  { id: 'hannibal', y: -218, age: [3, 3], once: true, minPop: 150, date: { en: '218 BC', es: '218 a. C.' },
+    title: { en: 'Hannibal Crosses the Alps', es: 'Aníbal cruza los Alpes' },
+    text: { en: 'From New Carthage in Spain, Hannibal marches over the Pyrenees, across the Rhône and through the snows of the Alps with some 26,000 men and his elephants, and comes down into the Po valley. The Senate must answer.',
+            es: 'Desde Cartago Nova, en Hispania, Aníbal cruza los Pirineos, el Ródano y las nieves de los Alpes con unos 26 000 hombres y sus elefantes, y baja al valle del Po. El Senado debe responder.' },
+    choices: [
+      { label: { en: 'Levy a new legion at once', es: 'Reclutar de inmediato una nueva legión' }, legion: 1, fx: { gold: -40, food: -30, pop: -8 } },
+      { label: { en: 'Trust the allies and the walls', es: 'Confiar en los aliados y en las murallas' }, fx: { happy: -6 } },
+    ] },
+  { id: 'cannae', y: -216, after: -232, seen: 'hannibal', age: [3, 3], once: true, minPop: 150, date: { en: '2 August 216 BC', es: '2 de agosto del 216 a. C.' },
+    title: { en: 'Cannae', es: 'Cannas' },
+    text: { en: 'The consul Varro gives battle at Cannae. Hannibal\'s centre gives way, his wings close, and some 50,000 Romans fall in a single afternoon. Maharbal urges him to march on Rome; Hannibal waits. In the city, the Senate meets.',
+            es: 'El cónsul Varrón presenta batalla en Cannas. El centro de Aníbal cede, sus alas se cierran y unos 50 000 romanos caen en una sola tarde. Maharbal le insta a marchar sobre Roma; Aníbal espera. En la ciudad, se reúne el Senado.' },
+    choices: [
+      { label: { en: 'No ransom, no talk of peace: the war goes on', es: 'Ni rescate ni paz: la guerra continúa' }, keep: 'resolve', fx: { pop: -20, happy: -8 },
+        lasting: { en: 'for good: +8% odds in every campaign', es: 'para siempre: +8% de probabilidad en cada campaña' } },
+      { label: { en: 'Ransom the prisoners and seek terms', es: 'Rescatar a los prisioneros y pedir la paz' }, fx: { gold: -60, happy: -3 } },
+    ] },
+  { id: 'zama', y: -202, seen: 'cannae', age: [3, 3], once: true, minPop: 150, date: { en: '202 BC', es: '202 a. C.' },
+    title: { en: 'Scipio at Zama', es: 'Escipión en Zama' },
+    text: { en: 'Young Publius Cornelius Scipio has taken New Carthage and carried the war to Africa. Recalled to defend his city, Hannibal meets him at Zama; Scipio opens lanes in his lines and the elephants run harmlessly through.',
+            es: 'El joven Publio Cornelio Escipión ha tomado Cartago Nova y ha llevado la guerra a África. Llamado a defender su ciudad, Aníbal se enfrenta a él en Zama; Escipión abre pasillos en sus filas y los elefantes los cruzan sin daño.' },
+    choices: [
+      { label: { en: 'A triumph for Scipio Africanus', es: 'Un triunfo para Escipión el Africano' }, triumph: true, fx: { gold: 90, happy: 8 } },
+      { label: { en: 'Demand a crushing indemnity', es: 'Exigir una indemnización aplastante' }, fx: { gold: 160, happy: -2 } },
+    ] },
+  { id: 'delenda', y: -150, age: [3, 3], once: true, minPop: 180, date: { en: '150 BC', es: '150 a. C.' },
+    title: { en: 'Carthago Delenda Est', es: 'Carthago delenda est' },
+    text: { en: 'Old Cato drops fresh figs from Carthage on the Senate floor: they were picked three days ago, so close is the enemy. Every speech he makes, on any subject, ends the same way: "Carthage must be destroyed."',
+            es: 'El viejo Catón deja caer en el Senado higos frescos de Cartago: fueron cogidos hace tres días, tan cerca está el enemigo. Cada discurso suyo, sobre cualquier asunto, termina igual: «Cartago debe ser destruida».' },
+    choices: [
+      { label: { en: 'Agree with Cato: a third war', es: 'Dar la razón a Catón: una tercera guerra' }, triumph: true, fx: { gold: 70, pop: -12, happy: 4 } },
+      { label: { en: 'Side with Scipio Nasica: a rival keeps Rome sharp', es: 'Ponerse de parte de Escipión Nasica: un rival mantiene alerta a Roma' }, fx: { gold: 30, happy: -3 } },
+    ] },
+  { id: 'gracchi', y: -133, age: [3, 3], once: true, minPop: 200, date: { en: '133 BC', es: '133 a. C.' },
+    title: { en: 'The Law of Tiberius Gracchus', es: 'La ley de Tiberio Graco' },
+    text: { en: 'The tribune Tiberius Gracchus would give the public land, grabbed by the rich, back to landless farmers who once filled the legions. Senators with clubs are already gathering on the Capitol.',
+            es: 'El tribuno Tiberio Graco quiere devolver la tierra pública, acaparada por los ricos, a los campesinos sin tierra que antes llenaban las legiones. Senadores armados con garrotes se reúnen ya en el Capitolio.' },
+    choices: [
+      { label: { en: 'Pass the land law', es: 'Aprobar la ley agraria' }, fx: { happy: 9, gold: -40, food: 30 } },
+      { label: { en: 'Stand with the Senate', es: 'Ponerse del lado del Senado' }, fx: { happy: -8, gold: 30 } },
+    ] },
+  { id: 'marius', y: -107, age: [3, 3], once: true, minPop: 200, date: { en: '107 BC', es: '107 a. C.' },
+    title: { en: 'Marius Opens the Legions', es: 'Mario abre las legiones' },
+    text: { en: 'Gaius Marius, consul and a new man, enlists the head-count: citizens with no property, armed and paid by the state, each carrying his own kit on a forked pole. "Marius\'s mules", the soldiers call themselves.',
+            es: 'Cayo Mario, cónsul y hombre nuevo, recluta a los proletarios: ciudadanos sin propiedad, armados y pagados por el Estado, cada uno con su equipo a cuestas en una pértiga. «Mulas de Mario», se llaman a sí mismos.' },
+    choices: [
+      { label: { en: 'Enlist the landless', es: 'Alistar a los que no tienen tierra' }, keep: 'marius', fx: { happy: 4 },
+        lasting: { en: 'for good: legions cost a quarter less', es: 'para siempre: las legiones cuestan un cuarto menos' } },
+      { label: { en: 'Keep the old property rule', es: 'Mantener el requisito de propiedad' }, fx: { gold: 20, happy: -3 } },
+    ] },
+  { id: 'pirates', y: -67, age: [3, 3], once: true, minPop: 220, date: { en: '67 BC', es: '67 a. C.' },
+    title: { en: 'Pompey and the Pirates', es: 'Pompeyo y los piratas' },
+    text: { en: 'Cilician pirates seize grain ships and kidnap senators; young Caesar himself was once held for ransom. The Lex Gabinia would give Pompey command of every sea and coast for three years. He needs three months.',
+            es: 'Los piratas cilicios capturan barcos de grano y secuestran a senadores; el propio joven César fue retenido por rescate. La ley Gabinia daría a Pompeyo el mando de todos los mares y costas durante tres años. Le bastan tres meses.' },
+    choices: [
+      { label: { en: 'Pass the Lex Gabinia', es: 'Aprobar la ley Gabinia' }, keep: 'gabinia', fx: { gold: -50 },
+        lasting: { en: 'for good: +15% tribute from the provinces', es: 'para siempre: +15% de tributo de las provincias' } },
+      { label: { en: 'One man must not hold so much power', es: 'Un solo hombre no debe tener tanto poder' }, fx: { food: -50, happy: -4 } },
+    ] },
+  { id: 'spartacus', y: -73, age: [3, 3], once: true, minPop: 220, date: { en: '73–71 BC', es: '73–71 a. C.' },
+    title: { en: 'Spartacus', es: 'Espartaco' },
+    text: { en: 'Seventy gladiators break out of a school at Capua, led by the Thracian Spartacus. Two years later 70,000 runaway slaves have beaten consular armies the length of Italy.',
+            es: 'Setenta gladiadores escapan de una escuela de Capua, guiados por el tracio Espartaco. Dos años después, 70 000 esclavos fugitivos han vencido a ejércitos consulares a lo largo de Italia.' },
+    choices: [
+      { label: { en: 'Give Crassus eight legions', es: 'Dar a Craso ocho legiones' }, fx: { gold: -60, pop: -10, happy: 3 } },
+      { label: { en: 'Recall Pompey from Spain', es: 'Llamar a Pompeyo desde Hispania' }, fx: { gold: -30, happy: -6 } },
+    ] },
+
   { id: 'plague', age: [5, 6], once: true, minPop: 250, date: { en: 'AD 165–180', es: '165–180 d. C.' },
     title: { en: 'The Antonine Plague', es: 'La peste antonina' },
     text: { en: 'Legions returning from Parthia carry a pestilence. Galen describes fever, pustules and death; millions perish across the empire.',
@@ -231,7 +300,8 @@ export const EVENTS = [
 
 // A dated deed comes in its own time (from 30 years before its date to 35 after): no Romulus under Servius, no Gauls in 485 BC.
 export function inItsTime(s, e) {
-  return (e.y === undefined || (s.year >= e.y - 30 && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after) && (e.until === undefined || s.year <= e.until);
+  return (e.y === undefined || (s.year >= e.y - 30 && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after) && (e.until === undefined || s.year <= e.until)
+    && (!e.seen || !!(s.ev && s.ev.seen && s.ev.seen[e.seen])); // one chapter after another: no Cannae before Hannibal
 }
 export function stepEvents(s, dt) {
   if (s.flags.happyMod) {
@@ -280,6 +350,8 @@ export function chooseEvent(s, i) {
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
   if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
+  if (c.legion && s.world) s.world.legions += c.legion; // a legion levied at once
+  if (e.id === 'hannibal') s.flags.hannibal = { from: s.t }; // his march is drawn on the map of Mare Nostrum
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;
   s.ev.last = e.id;
   s.ev.pending = null;

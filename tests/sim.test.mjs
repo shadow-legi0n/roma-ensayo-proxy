@@ -648,3 +648,17 @@ test('the Expansion opens with Italy Roman and is dated by its wars; an old save
   const reg = { sicilia: 1 }; o.world.campaign = { id: 'sicilia', k: 2, t0: o.t, t1: o.t, p: 1 }; W.stepWorld(o);
   assert.equal(o.stats.provinces, 3, 'old progress is never taken back');
 });
+
+test('the Punic Wars come in order (Hannibal, then Cannae, then Zama) and their choices last', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const s = planCity(3); s.year = -216;
+  const by = id => EVENTS.find(e => e.id === id);
+  assert.ok(inItsTime(s, by('hannibal'))); assert.ok(!inItsTime(s, by('cannae')), 'no Cannae before Hannibal');
+  s.ev.pending = 'hannibal'; const l0 = s.world.legions; chooseEvent(s, 0);
+  assert.equal(s.world.legions, l0 + 1, 'a legion levied at once'); assert.ok(s.flags.hannibal, 'his march is drawn on the map');
+  assert.ok(inItsTime(s, by('cannae'))); s.year = -205; assert.ok(!inItsTime(s, by('zama')), 'no Zama before Cannae');
+  const o0 = W.odds(s, 'sicilia', 1); s.ev.pending = 'cannae'; chooseEvent(s, 0);
+  assert.ok(W.odds(s, 'sicilia', 1) > o0, 'after Cannae the Senate\'s resolve raises the odds'); assert.ok(inItsTime(s, by('zama')));
+  const c0 = W.legionCost(s).gold; s.flags.keep.marius = true; assert.ok(W.legionCost(s).gold < c0, 'Marius makes legions cheaper');
+  s.world.owned.push('sicilia'); const t0 = W.worldIncome(s).food; s.flags.keep.gabinia = true; assert.ok(W.worldIncome(s).food > t0, 'the Lex Gabinia raises tribute');
+});
