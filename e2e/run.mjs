@@ -49,6 +49,7 @@ try {
   async function settle() {
     for (let i = 0; i < 8 && await page.$('#modal:not([hidden])'); i++) {
       if (await page.$('#modal [data-a=vote]:not([disabled])')) {
+        if (await page.$('#modal [data-a=persuade]:not([disabled])')) { await page.click('#modal [data-a=persuade]'); await page.waitForTimeout(150); } // buy a few votes, as a player would
         await page.click('#modal [data-a=vote]');
         const v = await page.waitForSelector('#modal .verdict', { timeout: 4000 }).catch(() => null);
         if (v) { step('senate voted: ' + await v.textContent()); await page.click('#modal .go'); }
