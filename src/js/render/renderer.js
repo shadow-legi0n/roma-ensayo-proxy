@@ -35,7 +35,7 @@ export class Renderer {
   }
 
   setState(s) {
-    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.cartKey = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
+    this.s = s; this.mapVer = -1; this.fishers = null; this.herons = null; this.sheep = null; this.carts = null; this.cartKey = null; this.bridge = null; this.terrKey = null; this.walkers = []; this.smoke = []; this.prevB = null; this.invalidate();
   }
 
   makeGlow() {
@@ -314,6 +314,59 @@ export class Renderer {
     }
   }
 
+  // The Pons Sublicius: Rome's first bridge, of timber on piles without one iron nail (King Ancus Marcius,
+  // c. 642 BC), just below the Tiber island. From the Expansion it is rebuilt in stone, like the Pons Aemilius (179 BC).
+  drawBridge(g, tt, night) {
+    const s = this.s; if (s.age < 1 || (s.age === 1 && s.year < -642)) return;
+    const m = mapOf(s), y = 31;
+    if (!this.bridge || this.bridge.ver !== mapVersion(s)) {
+      let x0 = -1, x1 = -1; // the run of water across row y; the bridge rests on the land at each end
+      for (let x = 0; x < 20; x++) if (m.terr[idx(x, y)] === T.WATER) { if (x0 < 0) x0 = x; x1 = x; } else if (x0 >= 0) break;
+      this.bridge = { ver: mapVersion(s), x0, x1 };
+    }
+    const { x0, x1 } = this.bridge; if (x0 < 0 || x1 - x0 > 6) return;
+    const stone = s.age >= 3, L = 7, a = x0 - 0.4, b = x1 + 1.4, yc = y + 0.5, w = 0.28;
+    const pt = (x, yy) => { // along the deck: lifted, straight from bank to bank (screen x does not depend on height)
+      const f = (x - a) / (b - a), pa = this.gp(a, yy), pb = this.gp(b, yy);
+      return [pa[0] + (pb[0] - pa[0]) * f, pa[1] + (pb[1] - pa[1]) * f - L];
+    };
+    // piers or piles, from the deck down into the water
+    if (!stone) for (let x = x0 + 0.5; x <= x1 + 0.6; x += 0.5) {
+      for (const dy of stone ? [0] : [-w + 0.05, w - 0.05]) {
+        const top = pt(x, yc + dy), bot = this.gp(x, yc + dy);
+        if (stone) {
+          g.fillStyle = '#b8a888'; g.fillRect(top[0] - 4, top[1], 8, bot[1] - top[1] + 3);
+          g.fillStyle = '#9a8a6a'; g.fillRect(top[0] + 1, top[1], 3, bot[1] - top[1] + 3);
+        } else { g.strokeStyle = '#4a3220'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(top[0], top[1]); g.lineTo(bot[0], bot[1] + 3); g.stroke(); }
+      }
+    }
+    if (stone) { // the downstream face: dressed stone down to the water, pierced by round arches
+      g.fillStyle = '#bcaa84'; g.beginPath();
+      const steps = 12; for (let i = 0; i <= steps; i++) { const x = a + (b - a) * i / steps, p1 = pt(x, yc + w); i ? g.lineTo(...p1) : g.moveTo(...p1); }
+      for (let i = steps; i >= 0; i--) { const x = a + (b - a) * i / steps, q = this.gp(x, yc + w); g.lineTo(q[0], q[1] + 3); }
+      g.closePath(); g.fill();
+      for (let x = x0 + 1; x <= x1 + 0.1; x += 1) {
+        const top = pt(x, yc + w), q = this.gp(x, yc + w), h = q[1] + 3 - top[1] - 3, r = Math.min(9, h);
+        g.fillStyle = '#3e6470'; g.beginPath(); g.moveTo(top[0] - 9, q[1] + 3); g.lineTo(top[0] - 9, q[1] + 3 - (h - r)); g.ellipse(top[0], q[1] + 3 - (h - r), 9, r, 0, Math.PI, 0); g.lineTo(top[0] + 9, q[1] + 3); g.closePath(); g.fill();
+        g.strokeStyle = '#d8c8a0'; g.lineWidth = 1; g.beginPath(); g.ellipse(top[0], q[1] + 3 - (h - r), 10, r + 1, 0, Math.PI, 0); g.stroke();
+      }
+    }
+    // the deck
+    const A = pt(a, yc - w), B = pt(b, yc - w), C = pt(b, yc + w), D = pt(a, yc + w);
+    g.fillStyle = stone ? '#cdbd98' : '#8a5a33'; g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineTo(...C); g.lineTo(...D); g.closePath(); g.fill();
+    g.fillStyle = stone ? '#a8986f' : '#5e3c20'; g.beginPath(); g.moveTo(...D); g.lineTo(...C); g.lineTo(C[0], C[1] + 3); g.lineTo(D[0], D[1] + 3); g.closePath(); g.fill();
+    if (!stone) { g.strokeStyle = 'rgba(50,30,15,0.5)'; g.lineWidth = 0.6; for (let x = a + 0.15; x < b; x += 0.15) { const p1 = pt(x, yc - w), p2 = pt(x, yc + w); g.beginPath(); g.moveTo(...p1); g.lineTo(...p2); g.stroke(); } }
+    // folk crossing, and a cart now and then
+    if (night < 0.6) for (let i = 0; i < 3; i++) {
+      const f = ((tt * 0.05 + i * 0.37) % 1), dir = i % 2 ? 1 : -1, x = dir > 0 ? a + f * (b - a) : b - f * (b - a), p = pt(x, yc + (i - 1) * 0.12);
+      person(g, p[0], p[1] + 1, i + 2);
+    }
+    // railings
+    g.strokeStyle = stone ? '#e0d2b0' : '#6a4426'; g.lineWidth = 1.2;
+    for (const yy of [yc - w, yc + w]) { const p1 = pt(a, yy), p2 = pt(b, yy); g.beginPath(); g.moveTo(p1[0], p1[1] - 3); g.lineTo(p2[0], p2[1] - 3); g.stroke();
+      for (let x = a; x <= b + 0.01; x += 0.5) { const q = pt(x, yy); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] - 3); g.stroke(); } }
+  }
+
   // A triumph: the victors march in along the roads from the outermost gate to the Temple of Jupiter:
   // trumpeters, standards, legionaries, captives, the general in his four-horse chariot, then more troops
   triumphPath() {
@@ -451,6 +504,7 @@ export class Renderer {
     const tt = now / 1000;
     this.drawWater(g, tt);
     for (const w of this.walkers) { const p = this.gp(w.x, w.y); if (p[0] > view.x0 - 20 && p[0] < view.x1 + 20 && p[1] > view.y0 - 20 && p[1] < view.y1 + 20) person(g, p[0], p[1], w.c); }
+    this.drawBridge(g, tt, n);
     this.drawCarts(g, dt, tt, view, n);
     this.drawTriumph(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
