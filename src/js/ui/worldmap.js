@@ -273,15 +273,28 @@ export class WorldMap {
     return best;
   }
   hover(e) { const R = this.pick(e); this.hov = R && R.id; this.cv.style.cursor = R ? 'pointer' : 'default'; }
+  // a tag beside the hovered land: its odds with the legions at hand, or why it cannot be attacked yet
+  tag(g, s, W) {
+    if (!this.hov || this.hov === this.sel) return;
+    const R = regionById(this.hov), [x, y] = proj(R.lon, R.lat); let txt;
+    if (W.owned.includes(R.id)) txt = t('isRoman');
+    else if (W.campaign && W.campaign.id === R.id) txt = t('marching');
+    else { const ca = canAttack(s, R.id); txt = ca.ok ? `${t('odds')}: ${Math.round(odds(s, R.id, W.legions) * 100)}% · ${W.legions} ${t('legionsShort')}` : t('w.' + ca.why); }
+    g.font = 'italic 12px Georgia, serif'; const w = g.measureText(txt).width + 14, tx = Math.min(MW - w - 6, x + 12), ty = y + 6;
+    g.fillStyle = 'rgba(245,232,200,0.95)'; g.strokeStyle = '#7a5a2a'; g.lineWidth = 1; g.beginPath(); g.rect(tx, ty, w, 20); g.fill(); g.stroke();
+    g.fillStyle = '#3b2414'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, tx + 7, ty + 10.5); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  }
   click(e) { const R = this.pick(e); if (R) { this.sel = R.id; this.k = 1; this.g.audio.play('click'); this.panel(); } }
 
   panel() {
     const s = this.g.s, W = worldState(s), p = this.el.querySelector('.wpanel');
     const R = this.sel && regionById(this.sel);
     const inc = worldIncome(s);
-    const incStr = Object.entries(inc).filter(([, v]) => v > 0).map(([k, v]) => `+${v.toFixed(1)} ${t(k)}`).join(' · ') || '—';
+    const army = W.legions + (W.campaign ? W.campaign.k : 0), up = { gold: 0.25 * army, food: 0.3 * army }; // the legions' pay and bread, shown apart from the tribute
+    const incStr = Object.entries(inc).map(([k, v]) => [k, v + (up[k] || 0)]).filter(([, v]) => v > 0.05).map(([k, v]) => `+${v.toFixed(1)} ${t(k)}`).join(' · ') || '—';
+    const upStr = army ? `<br>${t('upkeep')}: −${up.gold.toFixed(1)} ${t('gold')} · −${up.food.toFixed(1)} ${t('food')}` : '';
     const rc = canRecruit(s);
-    let html = `<h2>${t('world')}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${conquests(W)}</b> · ${t('tribute')}: ${incStr}</div>
+    let html = `<h2>${t('world')}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${conquests(W)}</b> · ${t('tribute')}: ${incStr}${upStr}</div>
       <button class="wb" data-a="recruit" ${rc.ok ? '' : 'disabled'}>${t('recruit')} <small>${legionCost(s).gold} ${t('gold')}, ${legionCost(s).food} ${t('food')}, ${LEGION_MEN} ${t('men')}</small></button>
       ${rc.ok ? '' : `<div class="why">${t('w.' + rc.why)}</div>`}`;
     if (R) {
@@ -434,6 +447,7 @@ export class WorldMap {
       g.lineWidth = 3; g.strokeStyle = 'rgba(240,225,190,0.85)'; g.strokeText(L(R.name), x, y - 13);
       g.fillStyle = owned ? '#7a1f19' : '#3b2414'; g.fillText(L(R.name), x, y - 13);
     }
+    this.tag(g, s, W);
   }
 }
 
