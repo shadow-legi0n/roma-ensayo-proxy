@@ -179,7 +179,7 @@ export const AGE_REQS = [
   [ { k: 'pop', n: 30 }, { k: 'count', b: 'hut', n: 5 }, { k: 'count', b: 'farm', n: 3 }, { k: 'count', b: 'quarry', n: 1 }, { k: 'count', b: 'shrine', n: 1 } ],
   [ { k: 'pop', n: 90 }, { k: 'count', b: 'road', n: 12 }, { k: 'count', b: 'wall', n: 10 }, { k: 'count', b: 'forum', n: 1 }, { k: 'count', b: 'temple', n: 1 }, { k: 'stat', s: 'auspices', n: 1 } ],
   [ { k: 'pop', n: 180 }, { k: 'count', b: 'curia', n: 1 }, { k: 'stat', s: 'decrees', n: 2 }, { k: 'count', b: 'aqueduct', n: 8 }, { k: 'count', b: 'insula', n: 3 }, { k: 'count', b: 'baths', n: 1 } ],
-  [ { k: 'pop', n: 300 }, { k: 'count', b: 'port', n: 1 }, { k: 'count', b: 'barracks', n: 1 }, { k: 'count', b: 'warehouse', n: 1 } ],
+  [ { k: 'pop', n: 300 }, { k: 'count', b: 'port', n: 1 }, { k: 'count', b: 'barracks', n: 1 }, { k: 'count', b: 'warehouse', n: 1 }, { k: 'stat', s: 'provinces', n: 2 } ],
   [ { k: 'pop', n: 450 }, { k: 'count', b: 'colosseum', n: 1 }, { k: 'count', b: 'palace', n: 1 }, { k: 'count', b: 'vigiles', n: 1 } ],
   [ { k: 'pop', n: 600 }, { k: 'wonders', n: 2 }, { k: 'count', b: 'library', n: 1 } ],
 ];

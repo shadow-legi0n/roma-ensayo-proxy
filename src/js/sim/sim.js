@@ -4,6 +4,7 @@ import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
 import { clamp, mulberry32 } from './util.js';
 import { stepEvents } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
+import { stepWorld, worldIncome } from './world.js';
 
 export const SAVE_VERSION = 1;
 const derived = new WeakMap();
@@ -270,6 +271,7 @@ export function economy(s) {
     for (const [r, v] of Object.entries(B.prod)) prod[r] += v * f;
   }
   if (s.age >= 1) prod.gold += s.pop * 0.004; // taxes
+  const wi = worldIncome(s); for (const r of RES) prod[r] += wi[r]; // provinces
   const dfx = decreeEffects(s), om = omenFactor(s);
   const rate = {};
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om;
@@ -326,6 +328,7 @@ export function step(s, dt) {
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   stepEvents(s, dt);
   stepSenate(s);
+  stepWorld(s);
   return e;
 }
 

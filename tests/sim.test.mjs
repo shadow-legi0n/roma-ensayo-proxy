@@ -227,3 +227,25 @@ test('replay: the build log rebuilds the very same city (Legacy timelapse)', asy
   assert.equal(r.s.age, city.age);
   assert.ok(r.year() > 0);
 });
+
+test('world: legions need barracks, campaigns resolve, provinces pay tribute (overseas needs a port)', async () => {
+  const Wd = await import('../src/js/sim/world.js');
+  const s = newGame();
+  s.res = { food: 999, wood: 999, stone: 999, gold: 999 }; s.pop = 100;
+  assert.equal(Wd.canRecruit(s).why, 'needBarracks');
+  s.b.push({ id: 990, k: 'barracks', x: 2, y: 2 });
+  assert.ok(Wd.recruit(s).ok && Wd.recruit(s).ok);
+  assert.equal(Wd.canRecruit(s).why, 'legionCap');
+  assert.equal(s.pop, 84);
+  assert.equal(Wd.canAttack(s, 'sicilia').why, 'notAdjacent');
+  assert.ok(Wd.attack(s, 'etruria', 2).ok);
+  assert.equal(s.world.legions, 0);
+  for (let i = 0; i < 130; i++) step(s, 0.25);
+  assert.equal(s.world.campaign, null);
+  assert.ok(s.world.result);
+  if (s.world.result.won) assert.ok(Wd.worldIncome(s).wood > 0);
+  s.world.owned.push('samnium', 'magna', 'sicilia');
+  assert.equal(Wd.worldIncome(s).food, 0.8); // Sicily's grain waits for a port
+  s.b.push({ id: 991, k: 'port', x: 4, y: 4 });
+  assert.ok(Math.abs(Wd.worldIncome(s).food - 2.4) < 1e-9);
+});

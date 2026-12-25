@@ -38,9 +38,10 @@ node serve.mjs dist 8080
 - **Tiber floods**: riverside fields earn rich alluvial harvests but drown when the river rises.
 - **Walls matter**: raids from Veii and the Gauls of 390 BC hit harder without a real circuit.
 - **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs.
+- **Mare Nostrum** (Expansion): a hand-drawn map of the Mediterranean; raise legions at barracks, conquer 13 provinces in their historical order of adjacency (Etruria to Egypt), and watch tribute arrive along trade routes (overseas ones need a port).
 - **Annals**: a dated chronicle of your city's deeds. **Legacy timelapse**: watch your own city rise again from its build log.
 - Keyboard: 1–9 tools, Tab tabs, X demolish, L annals, H help, Space pause, +/− speed. Works offline (tested).
 
 ## Not yet
-Trade routes and the world map, legions, emperors with traits, fire and plague, games in the Colosseum, wonders' spectacle
+Emperors with traits, fire and plague, games in the Colosseum, wonders' spectacle
 and achievements are scheduled for the coming visits (see PLAN.md).

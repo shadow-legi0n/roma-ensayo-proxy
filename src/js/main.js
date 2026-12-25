@@ -12,6 +12,8 @@ import { buildIcon } from './render/sprites.js';
 import { Audio } from './audio/audio.js';
 import { t, L, getLang, setLang, fmtYear } from './ui/i18n.js';
 import { playPrologue } from './ui/prologue.js';
+import { WorldMap } from './ui/worldmap.js';
+import { regionById } from './sim/world.js';
 
 const $ = s => document.querySelector(s);
 // Storage that survives private mode and sandboxed frames.
@@ -205,12 +207,18 @@ class Game {
     this.updateHUD(true);
   }
 
+  openWorld() {
+    if (!this.world) this.world = new WorldMap(this);
+    this.audio.play('click');
+    this.world.open();
+  }
+
   // ---------------------------------------------------------------- static UI
   buildStaticUI() {
     document.documentElement.lang = getLang();
     $('#res').innerHTML = ['food', 'wood', 'stone', 'gold', 'pop', 'happy'].map(k => `<div class="chip" id="r-${k}" data-tip="res:${k}">${ICON[k]}<span class="v">0</span><span class="rate"></span></div>`).join('');
     $('#controls').innerHTML = `<button class="ib" data-sp="0" title="${t('paused')}">❚❚</button><button class="ib" data-sp="1">▶</button><button class="ib" data-sp="2">▶▶</button><button class="ib" data-sp="4">▶▶▶</button>
-      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-annals" title="${t('annals')}"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="ib" id="b-help" title="?">?</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
+      <button class="ib" id="b-music" title="${t('music')}">♪</button><button class="ib" id="b-snd" title="${t('sound')}"></button><button class="ib" id="b-lang">${getLang() === 'es' ? 'EN' : 'ES'}</button><button class="ib" id="b-world" title="${t('world')}" hidden><svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 12h17M12 3.5q-4.5 8.5 0 17M12 3.5q4.5 8.5 0 17" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button><button class="ib" id="b-annals" title="${t('annals')}"><svg viewBox="0 0 24 24" width="18" height="18"><rect x="5" y="3" width="14" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.4"/></svg></button><button class="ib" id="b-help" title="?">?</button><button class="ib" id="b-menu" title="${t('saveQuit')}">⌂</button>`;
     $('#controls').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { this.speed = +b.dataset.sp; this.updateHUD(true); this.audio.play('click'); });
     $('#b-music').onclick = () => { this.audio.setMusic(!this.audio.musicOn); this.updateHUD(true); };
     $('#b-snd').onclick = () => { this.audio.setOn(!this.audio.on); this.updateHUD(true); };
@@ -218,6 +226,7 @@ class Game {
     $('#b-menu').onclick = () => { this.save(); this.toast(t('saved')); this.showTitle(); };
     $('#b-help').onclick = () => this.showHelp();
     $('#b-annals').onclick = () => this.showAnnals();
+    $('#b-world').onclick = () => this.openWorld();
     $('#help').textContent = t('help');
     this.iconCache = this.iconCache || {};
   }
@@ -299,11 +308,13 @@ class Game {
         const next = AGES[s.age + 1];
         g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
           const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k);
-          return `<div class="goal ${q.done ? 'done' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+          return `<div class="goal ${q.done ? 'done' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('advance')} ${L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
         g.dataset.legacy = '';
         g.querySelector('h3').onclick = () => g.classList.toggle('mini');
+        g.querySelectorAll('.goal[data-s=provinces]').forEach(el => el.onclick = () => this.openWorld());
+        g.querySelectorAll('.goal[data-s=auspices]').forEach(el => el.onclick = () => { const b = $('#auspice'); if (b && !b.disabled) b.click(); });
         g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
       }
       const hint = g.querySelector('.hint');
@@ -317,6 +328,14 @@ class Game {
     }
     this.layoutPanels();
     this.updateOmen();
+    $('#b-world').hidden = s.age < 3;
+    if (s.world && s.world.result) {
+      const r = s.world.result; s.world.result = null;
+      const R = regionById(r.id);
+      this.audio.play(r.won ? 'age' : 'omenBad');
+      this.toast(t(r.won ? 'w.won' : 'w.lost', { p: L(R.name) }));
+      if (this.world && this.world.isOpen) this.world.panel();
+    }
     // palette affordability, and a glow on what the next goal needs
     let hintK = null;
     if (s.age < AGE_REQS.length) {
@@ -339,6 +358,7 @@ class Game {
     if (a.key === 'first') return t('an.first', { b: L(BUILDINGS[a.args.k].name) });
     if (a.key === 'pop') return t('an.pop', { n: a.args.n });
     if (a.key === 'omen') return t(a.args.good ? 'an.omenG' : 'an.omenB');
+    if (a.key === 'campaign') { const R = regionById(a.args.id); return R ? t(a.args.won ? 'w.won' : 'w.lost', { p: L(R.name) }) : ''; }
     if (a.key === 'decree') { const d = decreeById(a.args.id); return d ? `${L(d.title)}: ${t(a.args.passed ? 'passed' : 'rejected')}` : ''; }
     if (a.key === 'event') { const e = eventById(a.args.id); return e ? `${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}` : ''; }
     return '';
@@ -741,6 +761,7 @@ class Game {
     } else if (this.mode === 'tour') this.stepTour(dt);
     else if (this.mode === 'timelapse') this.stepTimelapse(dt);
     else if (this.mode === 'title') { this.r.cam.x += dt * 6; if (this.r.cam.x > 2600) this.r.cam.x = 600; }
+    if (this.world && this.world.isOpen) { if (this.mode !== 'play') this.world.close(); else this.world.frame(dt); }
     this.r.frame(now, dt);
     if (this.audio.ctx) { this.audio.setNight(this.r.light().night); this.audio.setRain(this.r.rain); }
   }

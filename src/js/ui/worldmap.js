@@ -1,0 +1,230 @@
+// The Mare Nostrum map: coasts drawn in code, provinces, legions on the march, trade routes with ships.
+import { REGIONS, ADJ, regionById, worldState, canRecruit, recruit, canAttack, attack, odds, legionCap, hasPort, LEGION_COST, LEGION_MEN, worldIncome } from '../sim/world.js';
+import { t, L, fmtYear } from './i18n.js';
+
+const LON0 = -10, LAT0 = 47, KX = 20, KY = 25, MW = 1000, MH = 500;
+export const proj = (lon, lat) => [(lon - LON0) * KX, (LAT0 - lat) * KY];
+
+// Simplified coasts (lon, lat). Sea bodies are cut out of a land-coloured rectangle.
+const MED = [[-5.6, 36.0], [-4.4, 36.7], [-2.4, 36.8], [-1.0, 37.6], [-0.3, 39.4], [0.8, 40.7], [2.2, 41.4], [3.3, 42.3], [3.1, 43.1], [5.4, 43.3], [7.3, 43.7], [8.9, 44.4],
+  [9.8, 44.1], [10.3, 43.7], [10.5, 42.9], [11.2, 42.4], [12.3, 41.7], [13.5, 41.2], [14.2, 40.8], [14.8, 40.6], [15.6, 40.0], [15.8, 39.2], [15.6, 38.0], [16.1, 37.9],
+  [16.6, 38.4], [17.1, 39.0], [16.6, 39.6], [17.2, 40.5], [18.0, 40.0], [18.4, 39.8], [18.5, 40.1], [17.9, 40.6], [16.9, 41.1], [16.0, 41.5], [16.1, 41.9], [15.1, 42.0],
+  [14.2, 42.5], [13.5, 43.6], [12.6, 44.1], [12.4, 44.9], [12.3, 45.4], [13.8, 45.6], [13.9, 44.8], [14.5, 45.3], [15.2, 44.1], [16.4, 43.5], [18.1, 42.6], [19.4, 41.8],
+  [19.4, 41.3], [19.5, 40.4], [20.0, 39.7], [20.7, 38.8], [21.3, 38.3], [21.3, 37.6], [21.7, 36.8], [22.4, 36.4], [23.0, 36.5], [23.2, 37.2], [23.0, 37.6], [23.5, 37.9],
+  [24.0, 38.2], [23.2, 38.9], [22.9, 39.4], [22.6, 40.2], [22.9, 40.6], [23.8, 40.0], [24.4, 40.9], [26.0, 40.8], [26.6, 40.3], [26.2, 39.5], [26.8, 38.6], [27.1, 38.4],
+  [26.6, 38.1], [27.3, 37.5], [27.5, 36.9], [28.2, 36.7], [29.3, 36.3], [30.6, 36.8], [32.0, 36.3], [34.0, 36.3], [35.0, 36.8], [36.2, 36.6], [35.8, 35.8], [35.9, 34.5],
+  [35.5, 33.8], [35.0, 32.8], [34.6, 31.6], [34.2, 31.2], [32.3, 31.2], [31.0, 31.5], [29.9, 31.2], [27.2, 31.4], [25.1, 31.6], [23.0, 32.6], [21.5, 32.9], [20.0, 32.0],
+  [19.0, 30.3], [17.0, 31.0], [15.2, 32.3], [13.2, 32.9], [11.1, 33.2], [10.2, 34.3], [11.0, 35.5], [10.6, 36.5], [11.1, 37.0], [10.3, 36.9], [9.8, 37.3], [8.6, 36.9],
+  [6.6, 37.0], [5.0, 36.7], [3.0, 36.8], [1.0, 36.5], [-0.6, 35.8], [-2.0, 35.1], [-5.3, 35.9]];
+const ATL = [[-10, 47], [-4.5, 47.6], [-2.5, 47.3], [-1.2, 46.2], [-1.2, 44.6], [-1.5, 43.4], [-3.8, 43.4], [-8.0, 43.7], [-9.3, 43.0], [-8.8, 42.0], [-9.0, 40.5],
+  [-9.5, 38.8], [-8.9, 37.0], [-7.4, 37.2], [-6.3, 36.6], [-5.6, 36.0], [-5.3, 35.9], [-5.9, 35.8], [-6.2, 35.0], [-6.8, 34.0], [-8.5, 33.3], [-9.3, 32.3], [-9.8, 31.0], [-10, 30]];
+const BLACK = [[29.0, 41.2], [28.0, 42.0], [27.9, 43.2], [28.7, 44.3], [29.8, 45.4], [31.0, 46.6], [32.6, 46.0], [33.4, 44.5], [34.8, 44.8], [36.6, 45.3], [38.3, 47.0],
+  [40, 47], [40, 41.0], [37.5, 41.1], [35.5, 42.0], [34.0, 42.0], [32.0, 41.6], [30.0, 41.2]];
+const ISLANDS = [
+  [[12.4, 38.1], [13.3, 38.2], [15.6, 38.3], [15.1, 37.3], [15.1, 36.7], [14.3, 37.0], [12.6, 37.6]],
+  [[8.2, 40.9], [9.2, 41.2], [9.8, 40.6], [9.6, 39.2], [9.0, 39.1], [8.5, 39.0], [8.4, 39.9]],
+  [[8.6, 42.8], [9.4, 43.0], [9.5, 42.0], [9.2, 41.4], [8.6, 41.8], [8.7, 42.6]],
+  [[23.5, 35.6], [24.3, 35.4], [26.3, 35.3], [26.0, 35.0], [24.7, 35.1], [23.5, 35.3]],
+  [[32.3, 35.1], [33.0, 35.4], [34.5, 35.6], [33.9, 35.0], [33.0, 34.6], [32.4, 34.8]],
+  [[2.4, 39.6], [3.1, 39.9], [3.4, 39.5], [2.8, 39.3]],
+  [[24.4, 38.0], [23.2, 39.0], [22.8, 38.8], [24.0, 38.1]],
+];
+// Sea lanes for overseas routes: a waypoint between Rome and each province.
+const LANE = { sicilia: [[12.0, 39.5]], sardinia: [[11.0, 41.0]], hispania: [[8.0, 39.5], [2.0, 38.5]], africa: [[12.0, 39.5], [11.0, 37.6]],
+  graecia: [[12.0, 39.5], [15.5, 37.7], [19.0, 38.0]], asia: [[12.0, 39.5], [15.5, 37.7], [21.0, 36.0], [26.0, 36.8]],
+  syria: [[12.0, 39.5], [15.5, 37.7], [24.0, 34.6], [33.5, 34.2]], aegyptus: [[12.0, 39.5], [15.5, 37.7], [24.0, 34.0], [29.9, 31.9]] };
+
+export class WorldMap {
+  constructor(game) {
+    this.g = game;
+    this.el = document.getElementById('world');
+    this.cv = this.el.querySelector('canvas');
+    this.ctx = this.cv.getContext('2d');
+    this.sel = null; this.k = 1; this.time = 0;
+    this.cv.addEventListener('pointerdown', e => this.click(e));
+    this.cv.addEventListener('pointermove', e => this.hover(e));
+    addEventListener('resize', () => { if (this.isOpen) this.layout(); });
+  }
+  open() {
+    this.el.hidden = false; this.isOpen = true;
+    this.bake();
+    this.sel = this.sel || null;
+    this.panel();
+  }
+  close() { this.el.hidden = true; this.isOpen = false; }
+  layout() {
+    const dpr = Math.min(2, devicePixelRatio || 1), narrow = innerWidth < 760;
+    const w = Math.max(300, narrow ? innerWidth : innerWidth - 320), h = Math.max(200, narrow ? innerHeight * 0.45 : innerHeight);
+    this.scale = Math.min(w / MW, (h - 10) / MH);
+    this.ox = (w - MW * this.scale) / 2; this.oy = Math.max(0, (h - MH * this.scale) / 2);
+    this.cv.width = w * dpr; this.cv.height = h * dpr; this.cv.style.width = w + 'px'; this.cv.style.height = h + 'px';
+    this.dpr = dpr;
+  }
+  // The parchment map is painted once into an offscreen canvas.
+  bake() {
+    this.layout();
+    const c = document.createElement('canvas'); c.width = MW * 2; c.height = MH * 2;
+    const g = c.getContext('2d'); g.scale(2, 2);
+    // land
+    const land = g.createLinearGradient(0, 0, 0, MH); land.addColorStop(0, '#d9c08a'); land.addColorStop(1, '#cfa86a');
+    g.fillStyle = land; g.fillRect(0, 0, MW, MH);
+    // texture
+    for (let i = 0; i < 2600; i++) { const x = (i * 97.3) % MW, y = (i * 61.7 + (i % 13) * 37) % MH; g.fillStyle = `rgba(120,80,30,${0.03 + (i % 5) * 0.01})`; g.fillRect(x, y, 2 + (i % 3), 1); }
+    const path = pts => { g.beginPath(); pts.forEach(([lo, la], i) => { const [x, y] = proj(lo, la); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); };
+    const sea = g.createLinearGradient(0, 0, 0, MH); sea.addColorStop(0, '#7fa6a8'); sea.addColorStop(1, '#5e8d97');
+    // coastal shallows then the sea
+    for (const body of [MED, ATL, BLACK]) {
+      path(body); g.save(); g.clip();
+      g.fillStyle = sea; g.fillRect(0, 0, MW, MH);
+      g.restore();
+    }
+    // islands back on top
+    for (const isl of ISLANDS) { path(isl); g.fillStyle = land; g.fill(); }
+    // coast lines: a wash and a dark ink line
+    g.lineJoin = 'round';
+    for (const body of [MED, ATL, BLACK, ...ISLANDS]) {
+      path(body); g.strokeStyle = 'rgba(230,240,230,0.35)'; g.lineWidth = 7; g.stroke();
+      path(body); g.strokeStyle = '#5b4224'; g.lineWidth = 1.3; g.stroke();
+    }
+    // sea hatching
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 1;
+    path(MED); g.save(); g.clip();
+    for (let y = 6; y < MH; y += 9) { g.beginPath(); for (let x = 0; x < MW; x += 16) { g.moveTo(x + (y % 18), y); g.lineTo(x + 6 + (y % 18), y); } g.stroke(); }
+    g.restore();
+    // labels of the seas
+    g.fillStyle = 'rgba(30,50,60,0.55)'; g.font = 'italic 20px Georgia, serif'; g.textAlign = 'center';
+    g.fillText('MARE NOSTRUM', ...proj(18.5, 34.6));
+    g.font = 'italic 13px Georgia, serif';
+    g.fillText('Oceanus Atlanticus', ...proj(-8.3, 45.5)); g.fillText('Pontus Euxinus', ...proj(34.5, 43.4));
+    g.fillText('Mare Tyrrhenum', ...proj(11.6, 39.9)); g.fillText('Mare Adriaticum', ...proj(15.4, 43.0));
+    // border
+    g.strokeStyle = '#5b4224'; g.lineWidth = 6; g.strokeRect(3, 3, MW - 6, MH - 6);
+    g.strokeStyle = '#a8322a'; g.lineWidth = 1.5; g.strokeRect(10, 10, MW - 20, MH - 20);
+    // compass rose
+    const [cx, cy] = [MW - 70, MH - 70];
+    g.fillStyle = '#5b4224'; g.beginPath(); g.moveTo(cx, cy - 34); g.lineTo(cx + 7, cy); g.lineTo(cx, cy + 34); g.lineTo(cx - 7, cy); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(cx - 34, cy); g.lineTo(cx, cy + 6); g.lineTo(cx + 34, cy); g.lineTo(cx, cy - 6); g.closePath(); g.fill();
+    g.font = '12px Georgia, serif'; g.fillText('SEPTENTRIO', cx, cy - 40);
+    this.base = c;
+  }
+  toMap(e) {
+    const r = this.cv.getBoundingClientRect();
+    return [(e.clientX - r.left - this.ox) / this.scale, (e.clientY - r.top - this.oy) / this.scale];
+  }
+  pick(e) {
+    const [x, y] = this.toMap(e);
+    let best = null, bd = 30;
+    for (const R of REGIONS) { const [px, py] = proj(R.lon, R.lat); const d = Math.hypot(px - x, py - y); if (d < bd) { bd = d; best = R; } }
+    return best;
+  }
+  hover(e) { const R = this.pick(e); this.hov = R && R.id; this.cv.style.cursor = R ? 'pointer' : 'default'; }
+  click(e) { const R = this.pick(e); if (R) { this.sel = R.id; this.k = 1; this.g.audio.play('click'); this.panel(); } }
+
+  panel() {
+    const s = this.g.s, W = worldState(s), p = this.el.querySelector('.wpanel');
+    const R = this.sel && regionById(this.sel);
+    const inc = worldIncome(s);
+    const incStr = Object.entries(inc).filter(([, v]) => v > 0).map(([k, v]) => `+${v.toFixed(1)} ${t(k)}`).join(' · ') || '—';
+    const rc = canRecruit(s);
+    let html = `<h2>${t('world')}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${W.owned.length - 1}</b> · ${t('tribute')}: ${incStr}</div>
+      <button class="wb" data-a="recruit" ${rc.ok ? '' : 'disabled'}>${t('recruit')} <small>${LEGION_COST.gold} ${t('gold')}, ${LEGION_COST.food} ${t('food')}, ${LEGION_MEN} ${t('men')}</small></button>
+      ${rc.ok ? '' : `<div class="why">${t('w.' + rc.why)}</div>`}`;
+    if (R) {
+      const owned = W.owned.includes(R.id), ca = canAttack(s, R.id);
+      const y = Object.entries(R.yield).map(([k, v]) => `+${v} ${t(k)}${t('perSec')}`).join(' · ');
+      html += `<div class="wreg"><h3>${L(R.name)}</h3><div class="date">${t('histDate')}: ${fmtYear(R.date)}</div><p>${L(R.hist)}</p>
+        ${y ? `<div>${t('yields')}: <b>${y}</b>${R.sea ? ` <small>(${t('bySea')})</small>` : ''}</div>` : ''}`;
+      if (owned) html += `<div class="ok">✔ ${t('isRoman')}</div>`;
+      else if (W.campaign && W.campaign.id === R.id) html += `<div class="ok">${t('marching')} · ${Math.max(0, Math.ceil(W.campaign.t1 - s.t))}s</div>`;
+      else {
+        html += `<div>${t('strength')}: <b>${'⚔'.repeat(Math.ceil(R.str / 2))}</b> (${R.str})</div>`;
+        if (ca.ok) {
+          this.k = Math.min(Math.max(1, this.k), W.legions);
+          html += `<div class="send">${t('send')} <button data-a="minus">−</button> <b>${this.k}</b> <button data-a="plus">+</button> ${t('legionsShort')} · ${t('odds')}: <b>${Math.round(odds(s, R.id, this.k) * 100)}%</b></div>
+            <button class="wb go2" data-a="attack">${t('march')}</button>`;
+        } else html += `<div class="why">${t('w.' + ca.why)}</div>`;
+      }
+      html += '</div>';
+    } else html += `<p class="hintw">${t('worldHint')}</p>`;
+    html += `<button class="wb close" data-a="close">${t('backToCity')}</button>`;
+    p.innerHTML = html;
+    const on = (a, f) => { const b = p.querySelector(`[data-a=${a}]`); if (b) b.onclick = f; };
+    on('recruit', () => { if (recruit(s).ok) { this.g.audio.play('build'); this.panel(); } });
+    on('minus', () => { this.k = Math.max(1, this.k - 1); this.panel(); });
+    on('plus', () => { this.k = Math.min(W.legions, this.k + 1); this.panel(); });
+    on('attack', () => { if (attack(s, R.id, this.k).ok) { this.g.audio.play('age'); this.panel(); } });
+    on('close', () => this.close());
+    this.panelKey = this.key();
+  }
+  key() { const s = this.g.s, W = worldState(s); return [W.legions, W.owned.length, !!W.campaign, W.campaign && Math.ceil(W.campaign.t1 - s.t), canRecruit(s).ok, Math.floor(s.res.gold / 10), hasPort(s)].join('|'); }
+
+  frame(dt) {
+    if (!this.isOpen) return;
+    this.time += dt;
+    if (this.key() !== this.panelKey) this.panel();
+    const g = this.ctx, s = this.g.s, W = worldState(s);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = '#2b1a10'; g.fillRect(0, 0, this.cv.width, this.cv.height);
+    g.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, this.ox * this.dpr, this.oy * this.dpr);
+    g.drawImage(this.base, 0, 0, MW, MH);
+    // provinces: owned ones wash red
+    for (const R of REGIONS) {
+      const [x, y] = proj(R.lon, R.lat), owned = W.owned.includes(R.id);
+      const rad = g.createRadialGradient(x, y, 0, x, y, 56);
+      rad.addColorStop(0, owned ? 'rgba(168,50,42,0.45)' : 'rgba(90,70,40,0.12)'); rad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rad; g.beginPath(); g.arc(x, y, 56, 0, 7); g.fill();
+    }
+    // frontier links
+    g.setLineDash([3, 5]); g.strokeStyle = 'rgba(91,66,36,0.5)'; g.lineWidth = 1;
+    for (const [a, b] of ADJ) { const A = regionById(a), B = regionById(b); g.beginPath(); g.moveTo(...proj(A.lon, A.lat)); g.lineTo(...proj(B.lon, B.lat)); g.stroke(); }
+    g.setLineDash([]);
+    // trade routes with ships or carts
+    const rome = proj(12.5, 41.9), port = hasPort(s);
+    for (const id of W.owned) {
+      if (id === 'latium') continue;
+      const R = regionById(id); const active = !R.sea || port;
+      const pts = [rome, ...(R.sea ? (LANE[id] || []).map(p => proj(...p)) : []), proj(R.lon, R.lat)];
+      g.strokeStyle = active ? 'rgba(201,162,74,0.9)' : 'rgba(120,100,80,0.4)'; g.lineWidth = 2; g.setLineDash(active ? [] : [4, 4]);
+      g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.stroke(); g.setLineDash([]);
+      if (!active) continue;
+      const lens = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); lens.push(l); tot += l; }
+      for (let j = 0; j < 2; j++) {
+        let d = ((this.time * 26 + j * tot / 2 + id.length * 40) % (2 * tot)); if (d > tot) d = 2 * tot - d; // there and back
+        let i = 0; while (i < lens.length - 1 && d > lens[i]) { d -= lens[i]; i++; }
+        const f = d / lens[i], x = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, y = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f;
+        if (R.sea) { g.fillStyle = '#5b3a1a'; g.beginPath(); g.ellipse(x, y + 2, 6, 2.2, 0, 0, 7); g.fill(); g.fillStyle = '#f4ead0'; g.beginPath(); g.moveTo(x - 1, y + 1); g.lineTo(x - 1, y - 8); g.lineTo(x + 5, y); g.closePath(); g.fill(); }
+        else { g.fillStyle = '#5b3a1a'; g.fillRect(x - 3, y - 2, 6, 4); }
+      }
+    }
+    // a campaign on the march
+    if (W.campaign) {
+      const R = regionById(W.campaign.id), f = Math.min(1, (s.t - W.campaign.t0) / (W.campaign.t1 - W.campaign.t0));
+      const [x1, y1] = proj(R.lon, R.lat), x = rome[0] + (x1 - rome[0]) * f, y = rome[1] + (y1 - rome[1]) * f;
+      eagle(g, x, y - 6, this.time);
+    }
+    // markers
+    for (const R of REGIONS) {
+      const [x, y] = proj(R.lon, R.lat), owned = W.owned.includes(R.id), sel = this.sel === R.id, hov = this.hov === R.id;
+      const can = !owned && canAttack(s, R.id).ok;
+      g.beginPath(); g.arc(x, y, sel ? 9 : 7, 0, 7);
+      g.fillStyle = owned ? '#a8322a' : '#f1e4c2'; g.fill();
+      g.lineWidth = sel || hov ? 2.5 : 1.5; g.strokeStyle = can ? `rgba(240,200,90,${0.6 + 0.4 * Math.sin(this.time * 4)})` : '#5b4224'; g.stroke();
+      if (R.id === 'latium') { g.fillStyle = '#f7e6b8'; g.font = 'bold 9px Georgia, serif'; g.textAlign = 'center'; g.fillText('R', x, y + 3); }
+      g.font = `${sel ? 'bold ' : ''}13px Georgia, serif`; g.textAlign = 'center';
+      g.lineWidth = 3; g.strokeStyle = 'rgba(240,225,190,0.85)'; g.strokeText(L(R.name), x, y - 13);
+      g.fillStyle = owned ? '#7a1f19' : '#3b2414'; g.fillText(L(R.name), x, y - 13);
+    }
+  }
+}
+
+function eagle(g, x, y, tt) {
+  g.save(); g.translate(x, y);
+  g.fillStyle = '#7a1f19'; g.fillRect(-1, -2, 2, 18);
+  g.fillStyle = '#e8b85a';
+  const f = Math.sin(tt * 6) * 2;
+  g.beginPath(); g.moveTo(0, -4); g.quadraticCurveTo(-8, -10 - f, -14, -4); g.quadraticCurveTo(-7, -5, 0, 0); g.quadraticCurveTo(7, -5, 14, -4); g.quadraticCurveTo(8, -10 - f, 0, -4); g.fill();
+  g.beginPath(); g.arc(0, -6, 2.5, 0, 7); g.fill();
+  g.fillStyle = '#a8322a'; g.fillRect(-5, 2, 10, 7);
+  g.fillStyle = '#e8b85a'; g.font = 'bold 5px serif'; g.textAlign = 'center'; g.fillText('SPQR', 0, 7.5);
+  g.restore();
+}

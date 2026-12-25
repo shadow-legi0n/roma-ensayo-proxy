@@ -20,3 +20,4 @@
 - Event choices may compute their effect from the city (`fxFn`): holding the walls against Veii or the Gauls depends on how many wall sections exist. This makes walls a decision, not a checkbox.
 - The Legacy timelapse replays `s.log` into a fresh state (build/demolish/age lines carry the year since this hour; older lines fall back to the age's start). A unit test proves the replay rebuilds the exact same city.
 - Loaded and ready-made cities get a moment of peace (no vote or event for ~45 s), so a visitor sees the city before a modal.
+- The world map is a separate full-screen canvas (not a second isometric map): one parchment map of the Mediterranean, coasts as simplified lon/lat polygons cut out as seas. Provinces are nodes with adjacency; a campaign is a timed march with visible odds (2 per legion vs. defenders). Two provinces are an Expansion goal. Sim time keeps running while the map is open so campaigns resolve.

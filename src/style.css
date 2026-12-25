@@ -200,3 +200,27 @@ button { font-family: var(--serif); cursor: pointer; }
 #tour.tl p { margin: 4px auto 8px; color: #e8d6b0; }
 #goals .lg { font-size: 13px; line-height: 1.4; margin: 6px 0 10px; opacity: 0.9; }
 .go.alt { background: #5a3a18; }
+
+#world { position: fixed; inset: 0; z-index: 25; background: #2b1a10; display: grid; grid-template-columns: 1fr 320px; }
+#world canvas { width: 100%; height: 100%; display: block; min-width: 0; }
+#world .wpanel { background: var(--parch); color: #3b2414; padding: 16px 18px; overflow: auto; border-left: 3px solid #b8943f; font-size: 14.5px; }
+#world h2 { margin: 0 0 6px; color: #7a1f19; font-weight: normal; letter-spacing: 1px; }
+#world h3 { margin: 0; color: #7a1f19; font-size: 20px; }
+#world .wstat { background: #ead6a866; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; line-height: 1.5; }
+#world .wb { display: block; width: 100%; margin: 6px 0; padding: 8px; border-radius: 8px; border: 1px solid #7a1f19; background: #fbf3df; color: #5a160f; font-size: 15px; text-align: left; }
+#world .wb small { display: block; opacity: 0.7; font-size: 12px; }
+#world .wb:not([disabled]):hover { background: #7a1f19; color: #fff3cf; }
+#world .wb[disabled] { opacity: 0.5; }
+#world .wb.go2 { background: linear-gradient(#c4463a, #8a2420); color: #fff3cf; text-align: center; font-size: 17px; }
+#world .wb.close { margin-top: 14px; text-align: center; background: #3b2414; color: #f7e6b8; }
+#world .wreg { border-top: 1px solid #b8943f88; margin-top: 10px; padding-top: 8px; }
+#world .wreg p { margin: 6px 0; line-height: 1.4; }
+#world .date { color: #8a5a20; font-style: italic; font-size: 13px; }
+#world .why { color: #a8322a; font-size: 13px; }
+#world .ok { color: #3a6a1a; margin-top: 6px; }
+#world .send { margin: 8px 0 2px; }
+#world .send button { width: 28px; height: 26px; border-radius: 6px; border: 1px solid #7a1f19; background: #fbf3df; }
+#world .hintw { font-style: italic; opacity: 0.85; }
+@media (max-width: 760px) { #world { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; } #world .wpanel { border-left: 0; border-top: 3px solid #b8943f; } }
+.goal[data-s=provinces], .goal[data-s=auspices] { cursor: pointer; }
+.goal[data-s=provinces]:hover span:nth-child(2), .goal[data-s=auspices]:hover span:nth-child(2) { text-decoration: underline; }

@@ -1,0 +1,119 @@
+// The world beyond the walls (Age IV Expansion): provinces, legions, campaigns and trade routes.
+// Pure and DOM-free. Coordinates are longitude/latitude, projected by the renderer.
+
+export const REGIONS = [
+  { id: 'latium', lon: 12.6, lat: 41.9, str: 0, date: -753, sea: false, yield: {},
+    name: { en: 'Latium', es: 'Lacio' }, hist: { en: 'Rome\'s own plain between the Tiber and the Alban Hills.', es: 'La llanura de Roma entre el Tíber y los montes Albanos.' } },
+  { id: 'etruria', lon: 11.3, lat: 43.1, str: 2, date: -396, sea: false, yield: { wood: 0.8 },
+    name: { en: 'Etruria', es: 'Etruria' }, hist: { en: 'Camillus took Veii in 396 BC after a ten-year siege; Etruria was Roman by 264 BC.', es: 'Camilo tomó Veyes en el 396 a. C. tras diez años de asedio; Etruria era romana hacia el 264 a. C.' } },
+  { id: 'samnium', lon: 14.7, lat: 41.4, str: 3, date: -290, sea: false, yield: { food: 0.8 },
+    name: { en: 'Samnium', es: 'Samnio' }, hist: { en: 'Three Samnite Wars (343–290 BC); the legions passed under the yoke at the Caudine Forks in 321 BC.', es: 'Tres guerras samnitas (343–290 a. C.); las legiones pasaron bajo el yugo en las Horcas Caudinas en el 321 a. C.' } },
+  { id: 'magna', lon: 16.6, lat: 40.2, str: 3, date: -272, sea: false, yield: { gold: 0.8 },
+    name: { en: 'Magna Graecia', es: 'Magna Grecia' }, hist: { en: 'Tarentum fell in 272 BC, after Pyrrhus\'s costly victories.', es: 'Tarento cayó en el 272 a. C., tras las costosas victorias de Pirro.' } },
+  { id: 'sicilia', lon: 14.2, lat: 37.5, str: 4, date: -241, sea: true, yield: { food: 1.6 },
+    name: { en: 'Sicily', es: 'Sicilia' }, hist: { en: 'Rome\'s first province, won from Carthage in 241 BC: "the granary of the Republic" (Cato).', es: 'La primera provincia de Roma, ganada a Cartago en el 241 a. C.: «el granero de la República» (Catón).' } },
+  { id: 'sardinia', lon: 9.0, lat: 40.1, str: 3, date: -238, sea: true, yield: { food: 0.9 },
+    name: { en: 'Sardinia', es: 'Cerdeña' }, hist: { en: 'Seized from Carthage in 238 BC; a province with Corsica from 227 BC.', es: 'Arrebatada a Cartago en el 238 a. C.; provincia con Córcega desde el 227 a. C.' } },
+  { id: 'cisalpina', lon: 10.4, lat: 45.2, str: 4, date: -222, sea: false, yield: { wood: 1.2, food: 0.4 },
+    name: { en: 'Cisalpine Gaul', es: 'Galia Cisalpina' }, hist: { en: 'The Po valley, taken from the Gauls after Clastidium in 222 BC.', es: 'El valle del Po, tomado a los galos tras Clastidio en el 222 a. C.' } },
+  { id: 'hispania', lon: -4.0, lat: 39.6, str: 6, date: -206, sea: true, yield: { gold: 2.0 },
+    name: { en: 'Hispania', es: 'Hispania' }, hist: { en: 'Scipio drove Carthage out at Ilipa in 206 BC; the silver mines of Carthago Nova paid for legions.', es: 'Escipión expulsó a Cartago en Ilipa en el 206 a. C.; las minas de plata de Cartago Nova pagaban legiones.' } },
+  { id: 'africa', lon: 9.9, lat: 35.6, str: 7, date: -146, sea: true, yield: { food: 2.2 },
+    name: { en: 'Africa', es: 'África' }, hist: { en: 'Carthage was razed in 146 BC. "Carthago delenda est."', es: 'Cartago fue arrasada en el 146 a. C. «Carthago delenda est».' } },
+  { id: 'graecia', lon: 22.2, lat: 39.0, str: 6, date: -146, sea: true, yield: { stone: 1.8, gold: 0.4 },
+    name: { en: 'Greece', es: 'Grecia' }, hist: { en: 'Corinth was sacked the same year as Carthage, 146 BC; Greek marble and art flowed to Rome.', es: 'Corinto fue saqueada el mismo año que Cartago, 146 a. C.; el mármol y el arte griegos llegaron a Roma.' } },
+  { id: 'asia', lon: 28.6, lat: 38.6, str: 5, date: -133, sea: true, yield: { gold: 1.8 },
+    name: { en: 'Asia', es: 'Asia' }, hist: { en: 'Attalus III of Pergamon bequeathed his kingdom to Rome in 133 BC.', es: 'Átalo III de Pérgamo legó su reino a Roma en el 133 a. C.' } },
+  { id: 'gallia', lon: 3.2, lat: 45.6, str: 8, date: -50, sea: false, yield: { wood: 1.4, food: 1.0 },
+    name: { en: 'Gaul', es: 'Galia' }, hist: { en: 'Caesar\'s Gallic Wars (58–50 BC) ended with Vercingetorix\'s surrender at Alesia, 52 BC.', es: 'Las guerras de las Galias de César (58–50 a. C.) acabaron con la rendición de Vercingétorix en Alesia, 52 a. C.' } },
+  { id: 'syria', lon: 36.6, lat: 34.8, str: 6, date: -64, sea: true, yield: { gold: 1.6 },
+    name: { en: 'Syria', es: 'Siria' }, hist: { en: 'Pompey ended the Seleucid kingdom in 64 BC.', es: 'Pompeyo puso fin al reino seléucida en el 64 a. C.' } },
+  { id: 'aegyptus', lon: 30.6, lat: 29.6, str: 7, date: -30, sea: true, yield: { food: 3.0 },
+    name: { en: 'Egypt', es: 'Egipto' }, hist: { en: 'After Actium (31 BC) and Cleopatra\'s death, Egypt became Augustus\'s own province in 30 BC.', es: 'Tras Actium (31 a. C.) y la muerte de Cleopatra, Egipto fue provincia personal de Augusto en el 30 a. C.' } },
+];
+
+export const ADJ = [
+  ['latium', 'etruria'], ['latium', 'samnium'], ['samnium', 'magna'], ['magna', 'sicilia'], ['etruria', 'cisalpina'],
+  ['etruria', 'sardinia'], ['sicilia', 'sardinia'], ['sicilia', 'africa'], ['cisalpina', 'gallia'], ['gallia', 'hispania'],
+  ['sardinia', 'hispania'], ['africa', 'hispania'], ['magna', 'graecia'], ['graecia', 'asia'], ['asia', 'syria'],
+  ['syria', 'aegyptus'], ['africa', 'aegyptus'],
+];
+
+export const LEGION_COST = { gold: 40, food: 40 };
+export const LEGION_MEN = 8; // citizens enlisted per legion
+export const CAMPAIGN_TIME = 30; // seconds of game time
+
+export function regionById(id) { return REGIONS.find(r => r.id === id); }
+export function neighbours(id) { return ADJ.filter(e => e.includes(id)).map(e => (e[0] === id ? e[1] : e[0])); }
+
+export function worldState(s) {
+  if (!s.world) s.world = { owned: ['latium'], legions: 0, campaign: null, lost: 0, won: 0 };
+  return s.world;
+}
+const count = (s, k) => s.b.reduce((n, b) => n + (b.k === k), 0);
+export function legionCap(s) { return 2 * count(s, 'barracks'); }
+export function hasPort(s) { return count(s, 'port') > 0; }
+
+export function canRecruit(s) {
+  const W = worldState(s);
+  if (!count(s, 'barracks')) return { ok: false, why: 'needBarracks' };
+  if (W.legions + (W.campaign ? W.campaign.k : 0) >= legionCap(s)) return { ok: false, why: 'legionCap' };
+  for (const r in LEGION_COST) if ((s.res[r] || 0) < LEGION_COST[r]) return { ok: false, why: 'cost' };
+  if (s.pop < LEGION_MEN + 10) return { ok: false, why: 'fewMen' };
+  return { ok: true };
+}
+export function recruit(s) {
+  const c = canRecruit(s); if (!c.ok) return c;
+  for (const r in LEGION_COST) s.res[r] -= LEGION_COST[r];
+  s.pop -= LEGION_MEN;
+  worldState(s).legions++;
+  return { ok: true };
+}
+
+export function canAttack(s, id) {
+  const W = worldState(s), R = regionById(id);
+  if (!R || W.owned.includes(id)) return { ok: false, why: 'owned' };
+  if (W.campaign) return { ok: false, why: 'busy' };
+  if (!neighbours(id).some(n => W.owned.includes(n))) return { ok: false, why: 'notAdjacent' };
+  if (R.sea && !hasPort(s)) return { ok: false, why: 'needPort' };
+  if (W.legions < 1) return { ok: false, why: 'noLegions' };
+  return { ok: true };
+}
+export function odds(s, id, k) {
+  const R = regionById(id); const power = 2 * k + (worldState(s).won * 0.25);
+  return Math.max(0.1, Math.min(0.95, power / (power + R.str)));
+}
+export function attack(s, id, k) {
+  const c = canAttack(s, id); if (!c.ok) return c;
+  const W = worldState(s);
+  k = Math.max(1, Math.min(k, W.legions));
+  W.legions -= k;
+  W.campaign = { id, k, t0: s.t, t1: s.t + CAMPAIGN_TIME, p: odds(s, id, k) };
+  return { ok: true };
+}
+
+// Resolves a finished campaign; returns the result once, for the UI.
+export function stepWorld(s) {
+  const W = s.world; if (!W || !W.campaign || s.t < W.campaign.t1) return null;
+  const c = W.campaign; W.campaign = null;
+  s.rng = (s.rng * 1664525 + 1013904223) >>> 0;
+  const won = s.rng / 4294967296 < c.p;
+  if (won) { W.owned.push(c.id); W.legions += c.k; W.won++; s.stats.provinces = W.owned.length - 1; }
+  else { const lost = Math.ceil(c.k / 2); W.legions += c.k - lost; W.lost += lost; }
+  (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'campaign', args: { id: c.id, won } });
+  W.result = { id: c.id, won, k: c.k };
+  return W.result;
+}
+
+// Tribute and trade from the provinces. Overseas provinces need a port for their goods to reach Rome.
+export function worldIncome(s) {
+  const out = { food: 0, wood: 0, stone: 0, gold: 0 };
+  const W = s.world; if (!W) return out;
+  const port = hasPort(s);
+  for (const id of W.owned) {
+    const R = regionById(id); if (!R) continue;
+    if (R.sea && !port) continue;
+    for (const r in R.yield) out[r] += R.yield[r];
+  }
+  return out;
+}

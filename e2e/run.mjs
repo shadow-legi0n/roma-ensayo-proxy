@@ -53,6 +53,18 @@ try {
       else if (await page.$('#modal .go')) await page.click('#modal .go');
       await page.waitForTimeout(150);
     }
+    if (age === 4) {
+      // Expansion: open Mare Nostrum, raise a legion, march on Etruria
+      await page.click('#b-world');
+      await page.waitForSelector('#world:not([hidden]) .wpanel [data-a=recruit]');
+      await page.evaluate(() => { const s = window.roma.s; s.res.gold += 200; s.res.food += 200; s.pop += 30; });
+      if (await page.$('#world [data-a=recruit]:not([disabled])')) await page.click('#world [data-a=recruit]');
+      const target = await page.evaluate(() => { const W = window.roma.s.world; const id = ['etruria', 'samnium', 'magna', 'cisalpina', 'sicilia', 'sardinia'].find(r => !W.owned.includes(r)); window.roma.world.sel = id; window.roma.world.panel(); return id; });
+      const sent = await page.$('#world [data-a=attack]');
+      if (sent) { await sent.click(); step('legions march on ' + target); } else await fail('no campaign possible on ' + target + ': ' + await page.textContent('#world .wpanel'));
+      await page.screenshot({ path: 'e2e/shots/world.png' });
+      await page.click('#world [data-a=close]');
+    }
     await page.click('#advance');
     await page.waitForSelector('#modal .go');
     await page.click('#modal .go');
