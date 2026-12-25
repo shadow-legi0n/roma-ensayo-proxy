@@ -299,7 +299,8 @@ class Game {
     const seen = (x, y) => { const p = this.tileToScreen(x, y); return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
     for (let y = 6; y < 44; y++) for (let x = 6; x < 44; x++) {
       const d = Math.hypot(x - P.x, y - P.y); if (d > 11) continue;
-      if (!canPlace(s, k, x, y).ok || !seen(x, y)) continue;
+      const cp = canPlace(s, k, x, y); // a spot that only lacks the means is still a good spot to show
+      if (!(cp.ok || cp.why === 'cost') || !seen(x, y)) continue;
       const f = B.prod ? bonusOf(s, { k, x, y, id: -1 }) : 1;
       out.push({ x, y, score: f * 10 - d * (B.house ? 0.6 : 0.25) });
     }

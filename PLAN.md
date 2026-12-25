@@ -42,7 +42,7 @@ Visit 0 (WOOD, I Founding) · doing: Age I polish & juice · next: gate at hour 
 - I Founding: first-minute guidance arrows, seasons (harvest festival)
 - II Kingdom: Cloaca drains marsh visibly, king portraits, Forum life
 - III Republic: decree list panel, Punic wars on the map, consuls
-- IV Expansion: map polish (cartouche, province borders), naval battles, port quays
-- V Empire: fire spreading drawn per tile, plague visual, games crowd sound loop
+- IV Expansion: port quays with docked ships, province borders on the map
+- V Empire: fire spreading drawn per tile, emperor busts
 - VI Golden: camera glide to a finished wonder, more laurels, trade laurel
 - VII Legacy: shareable end card (image export), a final triumph procession
