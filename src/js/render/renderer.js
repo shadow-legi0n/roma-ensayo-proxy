@@ -806,9 +806,12 @@ export class Renderer {
       this.rostKey = mapVersion(s); this.rostrataAt = null; const fs = BUILDINGS.forum.size || 2, m = mapOf(s), cand = [];
       for (let dy = -1; dy <= fs; dy++) for (let dx = -1; dx <= fs; dx++) if (dx < 0 || dy < 0 || dx >= fs || dy >= fs) cand.push([f.x + dx, f.y + dy]);
       cand.sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
-      const c = cand.find(([cx, cy]) => inBounds(cx, cy) && !buildingAt(s, cx, cy) && m.terr[idx(cx, cy)] !== T.WATER);
-      if (c) this.rostrataAt = [c[0] + 0.5, c[1] + 0.5];
+      const free = cand.filter(([cx, cy]) => inBounds(cx, cy) && !buildingAt(s, cx, cy) && m.terr[idx(cx, cy)] !== T.WATER);
+      if (free[0]) this.rostrataAt = [free[0][0] + 0.5, free[0][1] + 0.5];
+      this.spoilsTiles = free.slice(1, 4).map(([cx, cy]) => [cx + 0.5, cy + 0.5]);
     }
+    this.spoilsAt = W.owned.includes('graecia') ? this.spoilsTiles || [] : [];
+    this.drawSpoils(g);
     if (!this.rostrataAt) return;
     const [x, y] = this.rostrataAt; if (this.occluder()(x, y)) return;
     const p = this.gp(x, y);
@@ -825,6 +828,26 @@ export class Renderer {
     g.fillStyle = '#e6dcc4'; g.fillRect(-2.4, -27.2, 4.8, 1.4); // capital
     g.fillStyle = '#b08a3a'; g.fillRect(-0.8, -31.5, 1.6, 4.3); g.beginPath(); g.arc(0, -32.4, 1, 0, 7); g.fill(); // Duilius in bronze
     g.restore();
+  }
+  // The spoils of Corinth (146 BC): Greek statues Mummius brought to Rome stand on their bases around the Forum, marble and bronze.
+  drawSpoils(g) {
+    const hid = this.occluder();
+    this.spoilsAt.forEach(([x, y], i) => {
+      if (hid(x, y)) return;
+      const p = this.gp(x, y), bronze = i === 1;
+      g.save(); g.translate(p[0], p[1]); g.scale(1.25, 1.25);
+      g.fillStyle = 'rgba(40,30,15,0.3)'; g.beginPath(); g.ellipse(2, 0, 5, 1.6, 0, 0, 7); g.fill();
+      g.fillStyle = '#cfc2a4'; g.fillRect(-3, -5, 6, 5); g.fillStyle = '#e8dec6'; g.fillRect(-3.4, -5.8, 6.8, 1.2); // the base
+      const c1 = bronze ? '#8a6a3a' : '#f2ead8', c2 = bronze ? '#5a4220' : '#c9bc9e';
+      const gr = g.createLinearGradient(-2, 0, 2, 0); gr.addColorStop(0, c1); gr.addColorStop(1, c2); g.fillStyle = gr;
+      g.beginPath(); g.moveTo(-1.6, -5.8); g.lineTo(-1.2, -11); g.lineTo(-1.8, -15); g.lineTo(1.8, -15); g.lineTo(1.2, -11); g.lineTo(1.6, -5.8); g.closePath(); g.fill(); // body in contrapposto
+      g.beginPath(); g.arc(0, -16.6, 1.5, 0, 7); g.fill(); // head
+      g.strokeStyle = c2; g.lineWidth = 1; g.beginPath();
+      if (i === 0) { g.moveTo(1.6, -14); g.lineTo(3.6, -17.5); } // an arm raised, an athlete's
+      else if (i === 1) { g.moveTo(-1.6, -14); g.lineTo(-3.4, -10); g.moveTo(1.6, -14); g.lineTo(3.4, -12); g.lineTo(5.5, -12.8); } // a spear-bearer
+      else { g.moveTo(1.6, -14); g.lineTo(2.6, -10.5); } // a goddess at rest
+      g.stroke(); g.restore();
+    });
   }
   // The legions raised drill beside the barracks by day: a century in ranks for each legion, red shields, a centurion with a crest pacing the line.
   drawDrill(g, tt, n) {

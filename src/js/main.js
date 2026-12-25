@@ -900,6 +900,7 @@ class Game {
       const b = buildingAt(this.s, tile.x, tile.y);
       const Ro = this.r.rostrataAt; // Duilius's column
       if (Ro && Math.floor(Ro[0]) === tile.x && Math.floor(Ro[1]) === tile.y) { tip.innerHTML = `<h4>${t('rostrataT')}</h4>${t('rostrataH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+      if ((this.r.spoilsAt || []).some(([sx, sy]) => Math.floor(sx) === tile.x && Math.floor(sy) === tile.y)) { tip.innerHTML = `<h4>${t('spoilsT')}</h4>${t('spoilsH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const Dr = this.r.drillAt; // the legions at drill by the barracks
       if (Dr && this.s.world && this.s.world.legions > 0 && this.r.light().night < 0.5 && tile.x >= Dr[0] && tile.x <= Dr[0] + 1 && tile.y >= Dr[1] && tile.y <= Dr[1] + 2) {
         tip.innerHTML = `<h4>${t('drillT')}</h4>${t('drillH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
