@@ -174,6 +174,10 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   if (target === 2 && !opts.show) { // the ready-made Republic waits for Appius Claudius: its first aqueduct (312 BC) is the player's to draw
     for (const a of s.b.filter(b => b.k === 'aqueduct')) demolish(s, a.x, a.y);
   }
+  if (target === 3 && opts.show) { // the Tour's Expansion is at war: Sicily and Sardinia won from Carthage, two legions at drill, a triumph on the way
+    const W = grantItaly(s); for (const id of ['sicilia', 'sardinia']) if (!W.owned.includes(id)) { W.owned.push(id); W.won++; }
+    s.stats.provinces = conquests(W); W.legions = Math.max(W.legions, 2);
+  }
   // enough fields that the city, grown to its full housing, still eats through a winter (harvests −20%)
   for (let i = 0; i < 30; i++) {
     const p0 = s.pop, t0 = s.t; s.pop = economy(s).housing; let worst = Infinity; // measured at full housing, at the leanest moment of the year
@@ -202,6 +206,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     else s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97);
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   }
+  if (target === 3 && opts.show) s.flags.triumph = { from: s.t, by: 'sicilia' }; // set last, so the Tour finds it fresh and marches it
   return s;
 }
 
