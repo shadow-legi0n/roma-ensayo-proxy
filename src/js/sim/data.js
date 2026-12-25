@@ -72,7 +72,7 @@ export const BUILDINGS = {
     hist: { en: 'The Via Sacra wound through the Forum from the days of the kings; the Via Appia, first great paved road, was begun in 312 BC.', es: 'La Vía Sacra cruzaba el Foro desde los reyes; la Vía Apia, primera gran calzada pavimentada, se empezó en el 312 a. C.' } },
   wall: { age: 1, size: 1, cost: { stone: 4 }, cat: 'infra', line: true, amen: 0.3,
     name: { en: 'Servian Wall', es: 'Muralla Serviana' },
-    desc: { en: 'Stone wall. Each section adds safety.', es: 'Muralla de piedra. Cada tramo aporta seguridad.' },
+    desc: { en: 'Drag to draw. Close a circuit (the Tiber can be one side) and the homes inside gain room and safety; raids hit softer.', es: 'Arrastra para trazar. Cierra un recinto (el Tíber puede ser un lado) y las casas de dentro ganan espacio y seguridad; los asaltos golpean menos.' },
     hist: { en: 'Named for King Servius Tullius (578–535 BC); the surviving tuff wall dates from 378 BC.', es: 'Lleva el nombre del rey Servio Tulio (578–535 a. C.); el muro de toba conservado es del 378 a. C.' } },
   domus: { age: 1, size: 1, cost: { wood: 12, stone: 10 }, house: 12, cat: 'house',
     name: { en: 'Domus', es: 'Domus' },

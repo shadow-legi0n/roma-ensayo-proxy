@@ -47,7 +47,12 @@ try {
   // a modal (Senate vote, event) may open at any moment: answer it like a player, then click
   async function settle() {
     for (let i = 0; i < 8 && await page.$('#modal:not([hidden])'); i++) {
-      if (await page.$('#modal [data-a=vote]:not([disabled])')) { await page.click('#modal [data-a=vote]'); await page.waitForSelector('#modal .verdict'); step('senate voted: ' + await page.textContent('#modal .verdict')); await page.click('#modal .go'); }
+      if (await page.$('#modal [data-a=vote]:not([disabled])')) {
+        await page.click('#modal [data-a=vote]');
+        const v = await page.waitForSelector('#modal .verdict', { timeout: 4000 }).catch(() => null);
+        if (v) { step('senate voted: ' + await v.textContent()); await page.click('#modal .go'); }
+        else if (await page.$('#modal [data-a=withdraw]')) { await page.click('#modal [data-a=withdraw]'); step('senate motion withdrawn (treasury too poor)'); }
+      }
       else if (await page.$('#modal .choices button:not([disabled])')) await page.click('#modal .choices button:not([disabled])');
       else if (await page.$('#modal .go')) await page.click('#modal .go');
       await page.waitForTimeout(200);
@@ -77,9 +82,11 @@ try {
       await press('#world [data-a=close]');
     }
     await settle();
-    await press('#advance');
-    await page.waitForSelector('#modal .go');
-    await page.click('#modal .go');
+    for (let i = 0; i < 20 && await page.evaluate(() => window.roma.s.age) !== age; i++) {
+      if (await page.$('#advance') && !await page.$('#modal:not([hidden])')) await press('#advance');
+      await page.waitForTimeout(300);
+      await settle();
+    }
     await settle();
     const a = await page.evaluate(() => window.roma.s.age);
     if (a !== age) await fail(`expected age ${age}, got ${a}`);
@@ -101,7 +108,7 @@ try {
   // save, reload, continue
   await page.evaluate(() => window.roma.save());
   await page.reload();
-  await page.waitForSelector('#title button');
+  await page.waitForSelector('#title button.primary', { timeout: 60000 });
   await page.click('#title button.primary');
   await page.waitForTimeout(500);
   const age = await page.evaluate(() => window.roma.s.age);

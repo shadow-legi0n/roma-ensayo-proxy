@@ -7,6 +7,7 @@ import { checkAchievements } from './achievements.js';
 import { T, idx, inBounds, HILLS, riverX, riverW } from './map.js';
 
 const H = id => HILLS.find(h => h.id === id);
+export const SERVIAN = [[12, 9], [24, 8], [34, 13], [37, 22], [35, 32], [27, 39], [18, 39], [12, 37], [9, 34]];
 
 function place(s, k, cx, cy, pred, r = 22) {
   const p = nearestFree(s, k, Math.round(cx), Math.round(cy), r, pred);
@@ -62,10 +63,8 @@ const RECIPES = [
     line(s, 'road', [[21, 24], [26, 24], [31, 22], [36, 22]]);
     line(s, 'road', [[20, 26], [21, 30], [26, 34]]);
     line(s, 'road', [[18, 23], [20, 16], [22, 10]]);
-    const cx = 23.5, cy = 24, R = 13.5;
-    const ring = [];
-    for (let a = 0; a <= 64; a++) { const t = a / 64 * Math.PI * 2; ring.push([Math.round(cx + Math.cos(t) * R), Math.round(cy + Math.sin(t) * R * 0.95)]); }
-    line(s, 'wall', ring);
+    // the Servian circuit: from the Tiber's bank north of the Capitoline round the hills to the bank below the Aventine
+    line(s, 'wall', SERVIAN);
     place(s, 'market', 17, 28);
     houses(s, 'domus', 9, 25, 22);
   },

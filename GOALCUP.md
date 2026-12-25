@@ -36,7 +36,7 @@ node serve.mjs dist 8080
 - Versioned saves with frozen fixtures: old saves keep loading.
 - **Augury** (Kingdom): take the auspices; a flight of birds from the left (+25% work) or an ill omen.
 - **Tiber floods**: riverside fields earn rich alluvial harvests but drown when the river rises.
-- **Walls matter**: raids from Veii and the Gauls of 390 BC hit harder without a real circuit.
+- **Walls matter**: close a circuit of walls (the Tiber can be one side; roads through it become gates) and the homes inside gain room and happiness; raids from Veii and the Gauls of 390 BC hit harder without walls.
 - **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs.
 - **Mare Nostrum** (Expansion): a hand-drawn map of the Mediterranean; raise legions at barracks, conquer 13 provinces in their historical order of adjacency (Etruria to Egypt), and watch tribute arrive along trade routes (overseas ones need a port).
 - **Empire**: emperors reign over their real years (Augustus the Builder, Nero the Artist, Trajan the Conqueror…) and their traits shape the economy; fires spread through crowded insulae unless vigiles are near; the Great Fire of AD 64; the Antonine Plague; hold games in the Colosseum.

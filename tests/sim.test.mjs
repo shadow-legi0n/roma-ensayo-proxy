@@ -317,3 +317,22 @@ test('balance: a competent player reaches the Legacy with the real economy, and 
   assert.ok(total > 12 * 60 && total < 40 * 60, 'total ' + total);
   for (const o of out.slice(2)) assert.ok(o.took >= 90, `age ${o.age} took only ${o.took}s`);
 });
+
+test('walls: a closed circuit shelters the homes inside (more room, safer city)', async () => {
+  const { enclosure, inWalls, homesInWalls, houseCap } = await import('../src/js/sim/sim.js');
+  const s = newGame();
+  const casa = s.b.find(b => b.k === 'hut');
+  const cap0 = houseCap(s, casa);
+  assert.equal(inWalls(s, casa), false);
+  // an open arc does not shelter
+  const ring = [];
+  for (let x = 16; x <= 27; x++) ring.push([x, 22], [x, 36]);
+  for (let y = 23; y <= 35; y++) ring.push([16, y], [27, y]);
+  for (const [x, y] of ring.slice(0, -3)) build(s, 'wall', x, y, { free: true });
+  assert.equal(inWalls(s, casa), false);
+  for (const [x, y] of ring.slice(-3)) build(s, 'wall', x, y, { free: true });
+  assert.equal(inWalls(s, casa), true);
+  assert.equal(houseCap(s, casa), cap0 + 1);
+  assert.ok(homesInWalls(s) >= 1);
+  assert.ok(enclosure(s).reduce((a, b) => a + b, 0) > 50);
+});

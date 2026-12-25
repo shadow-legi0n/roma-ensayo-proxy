@@ -2,7 +2,7 @@
 import { TW, TH, EH, OX, OY, WORLD_W, WORLD_H, iso, tileElev, screenToTile, cornerHeights } from './iso.js';
 import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain.js';
 import { sprite, treeSprite, S, person } from './sprites.js';
-import { isFloodplain, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
+import { isFloodplain, enclosure, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
@@ -635,6 +635,12 @@ export class Renderer {
   drawOverlay(g) {
     const s = this.s, m = mapOf(s);
     const gh = this.ghost;
+    if (gh && gh.k === 'wall') { // the land the walls already shelter
+      const e = enclosure(s);
+      g.fillStyle = 'rgba(255,225,140,0.16)'; g.beginPath();
+      for (let i = 0; i < N * N; i++) if (e[i]) { const x = i % N, y = (i - x) / N; const p0 = this.gp(x, y), p1 = this.gp(x + 1, y), p2 = this.gp(x + 1, y + 1), p3 = this.gp(x, y + 1); g.moveTo(...p0); g.lineTo(...p1); g.lineTo(...p2); g.lineTo(...p3); g.closePath(); }
+      g.fill();
+    }
     const diamond = (x, y, sz, fill, stroke) => {
       const pts = [this.gp(x, y), this.gp(x + sz, y), this.gp(x + sz, y + sz), this.gp(x, y + sz)];
       g.beginPath(); g.moveTo(...pts[0]); for (const p of pts.slice(1)) g.lineTo(...p); g.closePath();

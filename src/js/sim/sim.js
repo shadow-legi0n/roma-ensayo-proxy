@@ -230,10 +230,33 @@ function nearB(s, b, r, k) {
   return false;
 }
 
+// Tiles sheltered by a closed circuit of walls (the Tiber may close one side), as a Uint8Array.
+export function enclosure(s) {
+  const d = D(s);
+  if (d.encVer === d.ver && d.enc) return d.enc;
+  const m = d.map, out = new Uint8Array(N * N).fill(1);
+  const wall = new Uint8Array(N * N);
+  for (const b of s.b) if (b.k === 'wall') wall[idx(b.x, b.y)] = 1;
+  // a road through the wall is a gate (porta): it closes the circuit
+  const W = (x, y) => inBounds(x, y) && wall[idx(x, y)] === 1;
+  for (const b of s.b) if (b.k === 'road' && ((W(b.x - 1, b.y) && W(b.x + 1, b.y)) || (W(b.x, b.y - 1) && W(b.x, b.y + 1)))) wall[idx(b.x, b.y)] = 2;
+  const q = [];
+  const push = (x, y) => { const i = idx(x, y); if (!out[i] || wall[i] || m.terr[i] === T.WATER) return; out[i] = 0; q.push(i); };
+  for (let i = 0; i < N; i++) { push(i, 0); push(i, N - 1); push(0, i); push(N - 1, i); }
+  while (q.length) { const i = q.pop(), x = i % N, y = (i - x) / N; if (x > 0) push(x - 1, y); if (x < N - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < N - 1) push(x, y + 1); }
+  for (let i = 0; i < N * N; i++) if (wall[i] === 1 || m.terr[i] === T.WATER) out[i] = 0;
+  d.enc = out; d.encVer = d.ver; d.gates = wall;
+  return out;
+}
+export function isGate(s, x, y) { enclosure(s); return D(s).gates[idx(x, y)] === 2; }
+export function inWalls(s, b) { return !!enclosure(s)[idx(b.x, b.y)]; }
+export function homesInWalls(s) { const e = enclosure(s); return s.b.filter(b => BUILDINGS[b.k].house && e[idx(b.x, b.y)]).length; }
+
 export function houseCap(s, b) {
   const B = BUILDINGS[b.k];
   let cap = B.house || 0;
   if (!cap) return 0;
+  if (inWalls(s, b)) cap += 1; // families settle where the walls keep them safe
   if (nearB(s, b, 1, 'road')) cap += 2;
   if (nearB(s, b, 3, 'aqueduct')) cap += 4;
   return cap;
@@ -290,7 +313,8 @@ export function economy(s) {
   const tr = traitOf(s) || {};
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1);
   rate.food -= s.pop * FOOD_PER_POP;
-  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0);
+  const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;
+  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe;
   const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy + fun - (s.res.food <= 0 ? 25 : 0), 0, 100);
   return { housing, jobs, workforce, staff, rate, amen, happy };
 }
@@ -345,7 +369,10 @@ export function step(s, dt) {
   stepEvents(s, dt);
   stepSenate(s);
   stepWorld(s);
-  if (Math.floor(s.t) !== Math.floor(s.t - dt)) for (const id of checkAchievements(s)) push(s, 'ach', { id });
+  if (Math.floor(s.t) !== Math.floor(s.t - dt)) {
+    for (const id of checkAchievements(s)) push(s, 'ach', { id });
+    if (!s.flags.circuit && s.b.some(b => b.k === 'wall')) { const n = homesInWalls(s); if (n >= 3) { s.flags.circuit = true; push(s, 'circuit', { n }); annal(s, 'circuit', { n }); } }
+  }
   // fire: a spark now and then in the crowded imperial city; AD 64 brings the Great Fire
   if (s.age >= 4) {
     if (s.year >= 64 && !s.flags.greatFire && s.age === 4 && !s.flags.noEvents) {
