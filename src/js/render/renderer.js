@@ -797,6 +797,35 @@ export class Renderer {
     }
     g.restore();
   }
+  // The Columna Rostrata of Duilius (260 BC): once the city has won a land across the sea, a column studded with Carthaginian rams stands at the Forum's corner.
+  drawRostrata(g) {
+    const s = this.s, W = s.world; if (!W || s.age < 3 || s.age > 5) return;
+    if (!W.owned.some(id => ['sicilia', 'sardinia', 'hispania', 'africa', 'graecia', 'asia', 'syria', 'aegyptus'].includes(id))) return;
+    const f = s.b.find(b => b.k === 'forum'); if (!f) return;
+    if (this.rostKey !== mapVersion(s)) { // the first open tile around the Forum, nearest its front
+      this.rostKey = mapVersion(s); this.rostrataAt = null; const fs = BUILDINGS.forum.size || 2, m = mapOf(s), cand = [];
+      for (let dy = -1; dy <= fs; dy++) for (let dx = -1; dx <= fs; dx++) if (dx < 0 || dy < 0 || dx >= fs || dy >= fs) cand.push([f.x + dx, f.y + dy]);
+      cand.sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+      const c = cand.find(([cx, cy]) => inBounds(cx, cy) && !buildingAt(s, cx, cy) && m.terr[idx(cx, cy)] !== T.WATER);
+      if (c) this.rostrataAt = [c[0] + 0.5, c[1] + 0.5];
+    }
+    if (!this.rostrataAt) return;
+    const [x, y] = this.rostrataAt; if (this.occluder()(x, y)) return;
+    const p = this.gp(x, y);
+    g.save(); g.translate(p[0], p[1]); g.scale(1.3, 1.3);
+    g.fillStyle = 'rgba(40,30,15,0.3)'; g.beginPath(); g.ellipse(3, 0, 6, 2, 0, 0, 7); g.fill();
+    g.fillStyle = '#d8ccb0'; g.fillRect(-3.5, -3, 7, 3); // plinth
+    const cg = g.createLinearGradient(-2, 0, 2, 0); cg.addColorStop(0, '#f2ead6'); cg.addColorStop(1, '#bfb092');
+    g.fillStyle = cg; g.fillRect(-1.8, -26, 3.6, 23); // shaft
+    for (let k = 0; k < 4; k++) { // the prows of captured ships, in pairs, their rams of bronze
+      const yy = -7 - k * 5, d = k % 2 ? 1 : -1;
+      g.fillStyle = '#6a4a2a'; g.beginPath(); g.moveTo(d * 1.8, yy - 1.6); g.lineTo(d * 4.6, yy - 0.6); g.lineTo(d * 1.8, yy + 1.2); g.closePath(); g.fill();
+      g.fillStyle = '#b08a3a'; g.beginPath(); g.moveTo(d * 4.2, yy - 0.9); g.lineTo(d * 6, yy - 0.3); g.lineTo(d * 4.2, yy + 0.3); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#e6dcc4'; g.fillRect(-2.4, -27.2, 4.8, 1.4); // capital
+    g.fillStyle = '#b08a3a'; g.fillRect(-0.8, -31.5, 1.6, 4.3); g.beginPath(); g.arc(0, -32.4, 1, 0, 7); g.fill(); // Duilius in bronze
+    g.restore();
+  }
   // The legions raised drill beside the barracks by day: a century in ranks for each legion, red shields, a centurion with a crest pacing the line.
   drawDrill(g, tt, n) {
     const s = this.s, W = s.world; if (!W || s.age < 3 || n >= 0.5) return;
@@ -1128,6 +1157,7 @@ export class Renderer {
     this.drawVestals(g, tt, n);
     this.drawComitia(g, tt);
     this.drawDrill(g, tt, n);
+    this.drawRostrata(g);
     this.drawSenators(g, tt);
     this.drawAqueductWater(g, tt);
     this.drawTombs(g);
