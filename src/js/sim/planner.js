@@ -2,7 +2,7 @@
 import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices, homesInWalls, demolish } from './sim.js';
 import { AGE_REQS, BUILDINGS, AGES } from './data.js';
 import { senateState, DECREES } from './senate.js';
-import { worldState } from './world.js';
+import { worldState, grantItaly, conquests, conquestYear } from './world.js';
 import { checkAchievements } from './achievements.js';
 import { T, idx, inBounds, HILLS, riverX, riverW } from './map.js';
 
@@ -144,7 +144,8 @@ export function topUp(s) {
     }
     if (q.k === 'stat' && q.s === 'provinces') {
       const W = worldState(s);
-      for (const id of ['etruria', 'samnium', 'magna', 'sicilia']) { if ((s.stats.provinces || 0) >= q.n) break; if (!W.owned.includes(id)) { W.owned.push(id); W.won++; s.stats.provinces = W.owned.length - 1; } }
+      grantItaly(s);
+      for (const id of ['sicilia', 'sardinia', 'cisalpina', 'hispania']) { if ((s.stats.provinces || 0) >= q.n) break; if (!W.owned.includes(id)) { W.owned.push(id); W.won++; s.stats.provinces = conquests(W); } }
       W.legions = Math.max(W.legions, 2);
     }
     if (q.k === 'stat' && q.s === 'games') { s.stats.games = Math.max(s.stats.games || 0, q.n); }
@@ -196,7 +197,9 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   { const m = [50, 100, 250, 500, 1000].filter(n => s.pop >= n).pop(); // the census it has passed, dated with the age's works, not once each on arrival
     if (m && !(s.stats.popM >= m)) { s.stats.popM = m; (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'pop', args: { n: m } }); } }
   if (s.age < AGE_REQS.length) { // a ready-made city stands at the date its works have reached (in play the years run there gradually)
-    s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97); const A = AGES[s.age];
+    const A = AGES[s.age];
+    if (s.age === 3) { grantItaly(s); const cy = conquestYear(s); s.yearF = cy === null ? 0.01 : Math.max(0, (cy - A.start) / (A.end - A.start)); } // the Expansion is dated by its wars
+    else s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97);
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   }
   return s;

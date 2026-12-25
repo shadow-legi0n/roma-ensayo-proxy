@@ -497,8 +497,8 @@ test('Kingdom laurels: a triumph, the cut bridge, the drained Velabrum, two last
 test('launching a campaign sends the legions marching out of the city (a flag for the eye)', async () => {
   const W = await import('../src/js/sim/world.js');
   const s = planCity(3); W.worldState(s); s.world.legions = 2;
-  const target = W.neighbours('latium').find(id => W.canAttack(s, id).ok);
-  assert.ok(target, 'Etruria or Samnium can be attacked from Latium');
+  const target = W.REGIONS.map(R => R.id).find(id => W.canAttack(s, id).ok);
+  assert.ok(target, 'a land beyond Italy can be attacked (Cisalpine Gaul by land)');
   assert.ok(W.attack(s, target, 2).ok);
   assert.equal(s.flags.march.to, target); assert.equal(s.flags.march.k, 2);
 });
@@ -631,4 +631,20 @@ test('the lustrum is held in the Republic every five minutes', async () => {
   const first = s.flags.lustrum.from;
   for (let i = 0; i < 4 * (C.LUSTRUM_EVERY + 5); i++) step(s, 0.25);
   assert.ok(s.flags.lustrum.from > first, 'and again five minutes later');
+});
+
+test('the Expansion opens with Italy Roman and is dated by its wars; an old save keeps its conquests', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const { step } = await import('../src/js/sim/sim.js');
+  const s = planCity(3);
+  for (const id of W.ITALY) assert.ok(s.world.owned.includes(id), id + ' is Roman by 264 BC');
+  assert.ok(s.year <= -255, 'the ready-made Expansion stands at the start of the Punic Wars: ' + s.year);
+  assert.equal(W.conquests(s.world), 0);
+  s.world.owned.push('hispania'); // Ilipa, 206 BC
+  for (let i = 0; i < 200; i++) step(s, 1);
+  assert.ok(s.year >= -212 && s.year <= -190, 'the year follows the latest conquest: ' + s.year);
+  // a save from before: Italy conquered as its three provinces, stats.provinces = 3
+  const o = planCity(3); o.world.owned = ['latium', 'etruria', 'samnium', 'magna']; o.stats.provinces = 3; o.world.legions = 2;
+  const reg = { sicilia: 1 }; o.world.campaign = { id: 'sicilia', k: 2, t0: o.t, t1: o.t, p: 1 }; W.stepWorld(o);
+  assert.equal(o.stats.provinces, 3, 'old progress is never taken back');
 });

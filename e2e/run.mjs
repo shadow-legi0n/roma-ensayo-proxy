@@ -80,7 +80,7 @@ try {
       await page.waitForSelector('#world:not([hidden]) .wpanel [data-a=recruit]');
       await page.evaluate(() => { const s = window.roma.s; s.res.gold += 200; s.res.food += 200; s.pop += 30; });
       await settle(); if (await page.$('#world [data-a=recruit]:not([disabled])')) await press('#world [data-a=recruit]');
-      const target = await page.evaluate(() => { const W = window.roma.s.world; const id = ['etruria', 'samnium', 'magna', 'cisalpina', 'sicilia', 'sardinia'].find(r => !W.owned.includes(r)); window.roma.world.sel = id; window.roma.world.panel(); return id; });
+      const target = await page.evaluate(() => { const W = window.roma.s.world; const id = ['etruria', 'samnium', 'magna', 'cisalpina', 'sicilia', 'sardinia', 'gallia', 'hispania', 'africa', 'graecia'].find(r => !W.owned.includes(r)); window.roma.world.sel = id; window.roma.world.panel(); return id; });
       const sent = await page.$('#world [data-a=attack]');
       if (sent) { await press('#world [data-a=attack]'); step('legions march on ' + target); } else await fail('no campaign possible on ' + target + ': ' + await page.textContent('#world .wpanel'));
       await page.screenshot({ path: 'e2e/shots/world.png' });

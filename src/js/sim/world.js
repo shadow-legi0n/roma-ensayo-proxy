@@ -40,6 +40,13 @@ export const ADJ = [
   ['syria', 'aegyptus'], ['africa', 'aegyptus'],
 ];
 
+// By 264 BC Italy south of the Po was Roman: the Expansion opens with it held, and its wars are fought beyond
+export const ITALY = ['etruria', 'samnium', 'magna'];
+export function grantItaly(s) { const W = worldState(s); for (const id of ITALY) if (!W.owned.includes(id)) W.owned.push(id); return W; }
+export const conquests = W => W.owned.filter(id => id !== 'latium' && !ITALY.includes(id)).length; // the provinces won beyond Italy
+// The Expansion's calendar follows its wars: the year of the latest province won, as history dated it
+export function conquestYear(s) { const W = s.world; if (!W) return null; let y = null; for (const id of W.owned) { if (id === 'latium' || ITALY.includes(id)) continue; const R = regionById(id); if (R && (y === null || R.date > y)) y = R.date; } return y; }
+
 export const LEGION_COST = { gold: 40, food: 40 };
 export const LEGION_MEN = 8; // citizens enlisted per legion
 export const CAMPAIGN_TIME = 30; // seconds of game time
@@ -48,7 +55,7 @@ export function regionById(id) { return REGIONS.find(r => r.id === id); }
 export function neighbours(id) { return ADJ.filter(e => e.includes(id)).map(e => (e[0] === id ? e[1] : e[0])); }
 
 export function worldState(s) {
-  if (!s.world) s.world = { owned: ['latium'], legions: 0, campaign: null, lost: 0, won: 0 };
+  if (!s.world) { s.world = { owned: ['latium'], legions: 0, campaign: null, lost: 0, won: 0 }; if (s.age >= 3) for (const id of ITALY) s.world.owned.push(id); }
   return s.world;
 }
 const count = (s, k) => s.b.reduce((n, b) => n + (b.k === k), 0);
@@ -101,7 +108,7 @@ export function stepWorld(s) {
   const c = W.campaign; W.campaign = null;
   s.rng = (s.rng * 1664525 + 1013904223) >>> 0;
   const won = s.rng / 4294967296 < c.p;
-  if (won) { W.owned.push(c.id); W.legions += c.k; W.won++; s.stats.provinces = W.owned.length - 1; }
+  if (won) { W.owned.push(c.id); W.legions += c.k; W.won++; s.stats.provinces = Math.max(s.stats.provinces || 0, conquests(W)); } // an old save's Italian conquests are not taken back
   else { const lost = Math.ceil(c.k / 2); W.legions += c.k - lost; W.lost += lost; }
   (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'campaign', args: { id: c.id, won } });
   W.result = { id: c.id, won, k: c.k };

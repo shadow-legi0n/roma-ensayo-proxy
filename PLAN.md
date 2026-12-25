@@ -19,23 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 2 done (gate fixed, e4c8ba7) · resting to 20:05 UTC · next: visit 3 (WOOD, IV Expansion)
+Visit 3 (WOOD, IV Expansion) · doing: the map's rival powers and relief · next: Punic Wars events; gate at hour 25 = Sat 26 00:05 UTC
 
-## Visit 2 works (biggest first)
-- [x] Ready-made Republic leaves the Aqua Appia to build (not 5/6 goals met); the Senate sits within seconds; fed
-- [x] Elections in the Comitia: choose the year's consul from two candidates with traits (a real tradeoff); crowd in the Forum
-- [x] Senators in togas walk to the Curia when the Senate convenes; decrees come in their own time
-- [x] Republic events from history: Secession of the Plebs (494), Cincinnatus (458), Caudine Forks (321), Pyrrhus (280)
-- [x] Aqueduct water: glints flowing along the channel, a fountain where it ends, water-carriers
-- [x] Via Appia lined with tombs outside the walls; Rostra in the Forum
-- [x] Four more laws (11), newest-due first; decree hint with countdown; elections every 200 s; Republic laurels
-- [x] The plebs come back down the road after the Secession; DECISIONS for visit 2
-- [x] Republic city without thatch, Esquiline filled; Tour shows each age crowned; vote sounds; aqueduct coverage preview
-- [x] Aqueducts cross the walls; no Veii after 396; failed laws return in 45 s; Torquatus (340); fed at the leanest moment
-- [x] Consuls sway the Senate; Temple of Saturn (treasury, laurel); wall regression fixed + guarded; v2 save fixture
-- [x] Senators and election crowd only on open ground; gold route suggests the first aqueduct; timelapse pools fixed
-- [x] The lustrum procession (suovetaurilia) every five minutes, in the e2e spectacles
-- [x] Gate (hour 18): hidden tool after a tab change; racing calendar and dates; cards heralded and held off the hand
+## Visit 3 works (biggest first)
+- [ ] The map painted: relief (Alps, Apennines, Pyrenees, Atlas, Taurus), rivers, the rival powers' lands and names (Carthage, Greeks, Gauls, Seleucids, Ptolemies)
+- [ ] The Punic Wars from history: Hannibal over the Alps (218, drawn on the map), Cannae (216), Zama (202), Carthage razed (146); Marius, Spartacus, pirates
+- [x] Italy is Roman when the Expansion opens (264 BC); the years follow the wars (latest conquest dates the calendar); ready-made in 262 BC
+- [ ] Guidance: the globe is pointed out, conquerable provinces glow with their odds; the first war's steps told
+- [ ] Gate (hour 25): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 2 (done)
 Republic whole: Comitia, 11 laws in time, aqueduct route and water, tombs, Rostra, Saturn, lustrum, gate fixed

@@ -4,7 +4,7 @@ import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
 import { clamp, mulberry32 } from './util.js';
 import { stepEvents } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
-import { stepWorld, worldIncome } from './world.js';
+import { stepWorld, worldIncome, grantItaly, conquestYear, ITALY } from './world.js';
 import { stepComitia } from './comitia.js';
 import { traitOf, stepFire, fireRisk, ignite, gamesOn } from './empire.js';
 import { checkAchievements } from './achievements.js';
@@ -385,7 +385,9 @@ export function step(s, dt) {
   for (const m of [50, 100, 250, 500, 1000]) if (s.pop >= m && !(s.stats.popM >= m)) { s.stats.popM = m; annal(s, 'pop', { n: m }); }
   // Year advances with progress toward the next age.
   const A = AGES[s.age];
-  const p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
+  if (s.age >= 3 && s.world && !ITALY.every(id => s.world.owned.includes(id))) grantItaly(s); // a save from before the Expansion opened with Italy held
+  let p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
+  if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
   if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, 1.5 / Math.max(1, Math.abs(A.end - A.start)))); // the years run forward, a year and a half each second at most, never in a rush
   if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * 0.025 / 60); // and time passes on its own, so reigns change even while the goals wait
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
@@ -445,6 +447,7 @@ export function advanceAge(s) {
   s.log.push([Math.round(s.t), 'a', s.age, 0, 0, Math.round(s.year)]);
   if (s.age === 6) s.flags.legacyAt = s.t;
   if (s.age === 2) s.flags.exile = s.t; // 509 BC: the Tarquins are driven out of the city (for the eye)
+  if (s.age === 3) grantItaly(s); // 264 BC: Italy is Roman; the wars now are beyond it
   push(s, 'newAge', { age: s.age });
   annal(s, 'age', { age: s.age });
   return true;
