@@ -787,7 +787,7 @@ class Game {
         const eat = k === 'food' ? s.pop * 0.045 : 0;
         html += `${t('tipProd')}: <b>+${(prod + tax).toFixed(2)}</b>${t('perSec')}` + (eat ? `<br>${t('tipEat')}: <b>−${eat.toFixed(2)}</b>${t('perSec')}` : '') + `<div class="hist">${t('tipRes.' + k)}</div><div class="hist">${t('tipHist.' + k)}</div>`;
       } else if (k === 'pop' && e) html += `${Math.floor(s.pop)} / ${e.housing} ${t('housing')}<br>${t('jobs')}: ${Math.round(e.workforce)} / ${e.jobs}<div class="hist">${t('tipRes.pop')}</div><div class="hist">${t('tipHist.pop')}</div>`;
-      else if (k === 'happy' && e) html += `${t('amen')}: +${Math.round(e.amen)}<div class="hist">${t('tipRes.happy')}</div><div class="hist">${t('tipHist.happy')}</div>`;
+      else if (k === 'happy' && e) html += `${t('amenFrom')}: <b>+${Math.round(e.amen)}</b><div class="hist">${t('tipRes.happy')}</div><div class="hist">${t('tipHist.happy')}</div>`;
     } else if (key === 'games') {
       html = `<h4>${t('holdGames')}</h4>${t('gamesTip')}<div class="hist">${t('gamesHist')}</div>`;
     } else if (key === 'omen') {
