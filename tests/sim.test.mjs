@@ -671,3 +671,9 @@ test('the story chapters of the late Republic come in the order of their years',
   stepEvents(s, 0.1);
   assert.equal(s.ev.pending, 'spartacus');
 });
+
+test('a law whose moment passed two generations ago is not raised again', async () => {
+  const { stepSenate, senateState } = await import('../src/js/sim/senate.js');
+  const s = planCity(3); s.year = -125; const S = senateState(s); S.motion = null; S.next = 0; S.passed = []; S.failed = [];
+  for (let i = 0; i < 6; i++) { S.motion = null; S.next = 0; s.t += 13; stepSenate(s); assert.ok(!['oppia', 'tables', 'provocatio', 'canuleia'].includes(S.motion), S.motion); }
+});

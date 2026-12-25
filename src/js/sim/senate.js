@@ -96,7 +96,8 @@ export function stepSenate(s) {
   if (S.motion || s.t < S.next) return;
   const aq = s.b.filter(b => b.k === 'aqueduct').length;
   const open = DECREES.filter(d => !S.passed.includes(d.id) && S.failed.filter(f => f === d.id).length < 2
-    && !(d.id === 'appia' && aq >= 12)); // no vote to fund an aqueduct that already stands
+    && !(d.id === 'appia' && aq >= 12) // no vote to fund an aqueduct that already stands
+    && !(d.id !== 'roads' && s.year > d.y + 60)); // and a law whose moment passed two generations ago is not raised again (no Lex Oppia in 125 BC)
   if (!open.length) return;
   // laws come in their own time (no grain law of the Gracchi in 450 BC); if none is due yet, the earliest waiting one
   const due = open.filter(d => s.year >= d.y - 40).sort((a, b) => (a.y > s.year) - (b.y > s.year) || (a.y > s.year ? a.y - b.y : b.y - a.y)); // laws whose year has come first, newest first; then the nearest still to come
