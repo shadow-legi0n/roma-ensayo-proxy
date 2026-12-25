@@ -27,7 +27,8 @@ Visit 1 (WOOD, II Kingdom) · doing: works below · next: gate at hour 11 (Fri 2
 - [x] Triumph after a won war: procession to the Temple of Jupiter; "Watch" follows it; the Tour shows one
 - [x] Temple of Jupiter in Etruscan form (podium, porch, terracotta) until the Empire
 - [x] Drag label: length and price of a road/wall line; shortage hint glows the quarry/woodcutter
-- [ ] Night in the Kingdom: torches at gates and the Forum, lit windows
+- [x] Pons Sublicius over the Tiber (stone from Age IV); Horatius at the Bridge event; triumph music
+- [x] Phones open ready-made cities closer in
 - [ ] Play Age II from the Founding as a newcomer; fix what hurts
 - [ ] Gate (hour 11): fresh subagent plays live URL, 3 worst faults fixed
 

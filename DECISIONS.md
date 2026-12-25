@@ -38,3 +38,10 @@ Passed decrees were invisible after their vote. Clicking the Curia now lists the
 
 ## Vase scenes instead of pictures
 Event and age cards were text only. Pictures would break the no-external-assets law, and full painted scenes in canvas are costly for 16 events. Attic black-figure painting suits the setting: flat silhouettes on terracotta, framed by a meander. A few SVG figures (man, warrior, ox, toga, king), recombined for each type of event, give every card an image for about 4 KB of code.
+
+## Visit 1 — the Kingdom made visible (Fri 25 Dec, 06:00–)
+- **Triumphs follow victories, not a button.** A won event war (Sabines, Veii, the Horatii, the spoils) or a won campaign sets a flag; the renderer walks a procession along the player's own road network (Forum paving counts, as the Via Sacra did) to the Temple of Jupiter. A victory older than 10 s (an old save) is not replayed. The toast offers "Watch" because the march is small at default zoom.
+- **The temple changes form with history.** Etruscan (podium, front porch, terracotta, Vulca's quadriga) until Age V; the marble peripteral form after, as Sulla and Catulus rebuilt it. The sprite variant is keyed on age, and an age flip repaints the whole scene cache.
+- **The bridge is a landmark, not a building.** It appears with Ancus Marcius (642 BC) at row 31, below the island, where the Sublicius stood; it can't be placed by the player because the sim has no building on water, and adding one would ripple through canPlace, saves and the planner for little play value.
+- **Horatius's event needs the bridge.** Events gained an optional `minYear` so the bridge exists before anyone defends it.
+- **Shortage hint.** When the next goal waits more than a minute on stone or wood, the goals line names the shortage and the producer glows — a newcomer stuck at "Servian Wall 3/10" learns that a second quarry, not patience, is the answer.

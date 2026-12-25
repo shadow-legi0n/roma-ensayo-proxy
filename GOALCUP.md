@@ -13,7 +13,7 @@ No external assets, accounts or services. Works offline (service worker), Spanis
 ## How to play
 - **Found a new city**: build Huts (homes), Farms (food, flat meadow), a Woodcutter (beside forest), a Tuff Quarry (on a hill), a Shrine of Vesta.
 - Meet the goals on the left panel, then **Proclaim** the next age. A newcomer reaches the Kingdom in a few minutes.
-- Drag to pan, wheel/pinch to zoom, click a building for its history; right-click or Esc cancels a tool. Walls, roads and aqueducts are drawn by dragging.
+- Drag to pan, wheel/pinch to zoom, click a building for its history; right-click or Esc cancels a tool. Walls, roads and aqueducts are drawn by dragging; the line shows its length and price.
 - Events from Roman history (the Sabine War, Lupercalia, Tiber floods, Numa and the Vestals) offer choices with tradeoffs.
 - The title offers **Ready-made cities** of every age and a **Tour** (`?demo`). Autosaves every 10 s; *Continue* resumes.
 
@@ -37,6 +37,7 @@ node serve.mjs dist 8080
 - Generated music per age (lyre, aulos, frame drum, drone in a modal scale), ambient river and cicadas, sound effects.
 - Versioned saves with frozen fixtures: old saves keep loading.
 - **Augury** (Kingdom): take the auspices; a flight of birds from the left (+25% work) or an ill omen.
+- **The Kingdom**: win a war and the victors hold a **triumph**, marching along your roads to the Temple of Jupiter (built Etruscan-style, on a tuff podium, until the Empire rebuilds it in marble); ox carts haul goods along the roads; from Ancus Marcius's reign the timber Pons Sublicius spans the Tiber, and when Lars Porsenna comes (508 BC) you may cut it down behind Horatius Cocles.
 - **Tiber floods**: riverside fields earn rich alluvial harvests but drown when the river rises.
 - **Walls matter**: close a circuit of walls (the Tiber can be one side; roads through it become gates) and the homes inside gain room and happiness; raids from Veii and the Gauls of 390 BC hit harder without walls.
 - **The Senate** (Republic): real Roman laws (Twelve Tables, Lex Hortensia, Aqua Appia…) put to a vote of 60 senators; persuade with gold; decrees are lasting tradeoffs, listed in the Curia.
@@ -51,7 +52,7 @@ node serve.mjs dist 8080
 
 ## Not yet
 - Sheep and other small figures are drawn over the sprites rather than depth-sorted; one can stand in front of a building it should be behind.
-- The Punic Wars on the map, Circus Maximus races, emperor busts and a final triumph procession are still in the backlog (see PLAN.md).
+- The Punic Wars on the map, Circus Maximus races and emperor busts are still in the backlog (see PLAN.md).
 
 ## Records
 - [PLAN.md](PLAN.md): calendar, this visit's works, backlog per age.
