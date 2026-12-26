@@ -1938,7 +1938,8 @@ export class Renderer {
     const hid = this.occluder();
     for (const b of this.boats) {
       b.y += b.dir * b.sp * dt;
-      if (b.y > N + 1) b.y = -1; if (b.y < -1) b.y = N + 1;
+      if (b.y > N + 1) b.y = -1; if (b.y < -1 && b.dir < 0) b.y = N + 1; // (a convoy waiting upstream of the map keeps its place in line)
+      if (b.y < -0.5) continue;
       const x = riverX(b.y) + b.off * (Math.abs(b.y - 28.5) < 2.5 ? 0.15 : 0.8);
       if (hid(x, b.y) || hid(x + 1, b.y) || hid(x, b.y + 1) || hid(x + 1, b.y + 1)) continue; // its sail would show through a riverside building in front
       const p = iso(x, b.y, -0.1 + Math.sin(tt * 2 + b.y) * 0.02);
