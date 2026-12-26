@@ -137,6 +137,7 @@ export function openDecrees(s) {
 export function stepSenate(s) {
   if (!hasCuria(s)) return;
   const S = senateState(s);
+  if (S.motion && decreeById(S.motion) && decreeById(S.motion).minAge && !openDecrees(s).some(d => d.id === S.motion)) { S.motion = null; S.next = s.t + 20; } // an emperor's decree still waiting when his reign ends is dropped (no Optimus for Trajan in 118)
   if (S.motion || s.t < S.next) return;
   const open = openDecrees(s);
   if (!open.length) return;

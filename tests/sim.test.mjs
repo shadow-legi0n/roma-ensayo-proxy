@@ -852,3 +852,13 @@ test('each imperial decree is debated only within the reign of the emperor it na
     assert.equal(emperorAt(Math.max(a, -27)).n, emperorAt(b).n, d.id + ': from ' + a + ' to ' + b + ' spans two reigns');
   }
 });
+
+test("an emperor's decree still waiting when his reign ends is dropped, not debated under his heir", async () => {
+  const { senateState } = await import('../src/js/sim/senate.js');
+  const s = planCity(5); s.flags.noEvents = true;
+  const S = senateState(s); S.motion = 'optimus'; S.next = s.t;
+  s.yearF = (118 - 96) / 84; s.year = 118;
+  step(s, 0.25);
+  assert.notEqual(S.motion, 'optimus', 'Trajan is dead: no title Optimus for him in 118');
+  assert.ok(!S.failed.includes('optimus'), 'dropped, not counted as a defeat');
+});
