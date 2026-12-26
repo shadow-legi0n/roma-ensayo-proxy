@@ -331,7 +331,60 @@ export const EVENTS = [
       { label: { en: 'Open the games', es: 'Abrir los juegos' }, games: true, fx: { gold: -100, food: -100, happy: 12 } },
       { label: { en: 'Keep the dedication modest', es: 'Una inauguración modesta' }, fx: { happy: -3 } },
     ] },
-  { id: 'plague', age: [5, 6], once: true, minPop: 250, date: { en: 'AD 165–180', es: '165–180 d. C.' },
+  // the Golden Age's story, from Nerva's adoption to the Marcomanni: the calendar waits at each chapter (see sim.js)
+  { id: 'nerva', story: true, early: 0, y: 97, age: [5, 5], once: true, minPop: 200, date: { en: 'AD 97', es: '97 d. C.' },
+    title: { en: 'Nerva Adopts Trajan', es: 'Nerva adopta a Trajano' },
+    text: { en: "The Praetorian Guard has besieged the palace and forced old Nerva to hand over Domitian's murderers. To steady his throne he climbs the Capitol and, before Jupiter, adopts not a son but the best man he can find: Trajan, governor of Upper Germany.",
+            es: 'La guardia pretoriana ha asediado el palacio y obligado al viejo Nerva a entregar a los asesinos de Domiciano. Para afianzar su trono sube al Capitolio y, ante Júpiter, adopta no a un hijo sino al mejor hombre que encuentra: Trajano, gobernador de la Germania Superior.' },
+    choices: [
+      { label: { en: 'Adopt the best man', es: 'Adoptar al mejor' }, keep: 'adoptio', fx: { happy: 6 },
+        lasting: { en: 'emperors chosen for merit: +3 happiness', es: 'emperadores elegidos por su valía: +3 de felicidad' } },
+      { label: { en: 'Pay the guard to keep quiet', es: 'Pagar a la guardia para que calle' }, fx: { gold: -150, happy: -2 } },
+    ] },
+  { id: 'dacia', story: true, early: 0, y: 101, age: [5, 5], once: true, minPop: 200, date: { en: 'AD 101–106', es: '101–106 d. C.' },
+    title: { en: 'The Dacian Wars', es: 'Las guerras dacias' },
+    text: { en: "Decebalus, king of the Dacians, has taken Domitian's yearly payments and still raids across the Danube. Trajan's architect, Apollodorus of Damascus, can bridge the river on twenty stone piers. Beyond the mountains lie the gold mines of Transylvania.",
+            es: 'Decébalo, rey de los dacios, ha cobrado los pagos anuales de Domiciano y aún saquea al otro lado del Danubio. El arquitecto de Trajano, Apolodoro de Damasco, puede tender un puente sobre el río con veinte pilares de piedra. Tras las montañas están las minas de oro de Transilvania.' },
+    choices: [
+      { label: { en: 'Cross the Danube: Dacia and its gold', es: 'Cruzar el Danubio: Dacia y su oro' }, gainLand: 'dacia', keep: 'dacica', triumph: true, fx: { gold: 300, happy: 4 },
+        lasting: { en: "Trajan's Column costs half", es: 'la Columna de Trajano cuesta la mitad' } },
+      { label: { en: 'Keep paying Decebalus', es: 'Seguir pagando a Decébalo' }, fx: { gold: -150, happy: -5 } },
+    ] },
+  { id: 'parthia', story: true, early: 0, y: 116, age: [5, 5], once: true, minPop: 200, date: { en: 'AD 114–117', es: '114–117 d. C.' },
+    title: { en: 'To the Persian Gulf', es: 'Hasta el golfo Pérsico' },
+    text: { en: 'Trajan has taken Armenia and Mesopotamia and stood on the shore of the Persian Gulf, wishing he were young enough to follow Alexander to India. Behind him the new provinces rise in revolt. In 117 he dies on the way home, and his heir Hadrian must choose.',
+            es: 'Trajano ha tomado Armenia y Mesopotamia y ha llegado a la orilla del golfo Pérsico, lamentando no ser joven para seguir a Alejandro hasta la India. A sus espaldas las nuevas provincias se sublevan. En el 117 muere de regreso, y su heredero Adriano debe decidir.' },
+    choices: [
+      { label: { en: 'Give them back and hold the old frontier', es: 'Devolverlas y guardar la vieja frontera' }, keep: 'limes', fx: { happy: 3 },
+        lasting: { en: 'legions cost a third less to keep', es: 'las legiones cuestan un tercio menos' } },
+      { label: { en: 'Hold Mesopotamia by force', es: 'Retener Mesopotamia por la fuerza' }, fx: { gold: 200, happy: -8 } },
+    ] },
+  { id: 'vallum', story: true, early: 0, y: 122, land: 'britannia', age: [5, 5], once: true, minPop: 200, date: { en: 'AD 122', es: '122 d. C.' },
+    title: { en: "Hadrian's Wall", es: 'El muro de Adriano' },
+    text: { en: 'Hadrian travels the empire on foot at the head of his legions. In Britain he orders a wall of stone from sea to sea, eighty Roman miles long, with a fort at every mile, "to separate the Romans from the barbarians".',
+            es: 'Adriano recorre el imperio a pie al frente de sus legiones. En Britania ordena un muro de piedra de mar a mar, de ochenta millas romanas, con un fortín en cada milla, «para separar a los romanos de los bárbaros».' },
+    choices: [
+      { label: { en: 'Build the wall', es: 'Construir el muro' }, keep: 'vallum', fx: { stone: -200 },
+        lasting: { en: "Britannia's tribute +50%", es: 'el tributo de Britania +50 %' } },
+      { label: { en: 'Leave the north open', es: 'Dejar abierto el norte' }, fx: { happy: -2 } },
+    ] },
+  { id: 'roma900', story: true, early: 0, y: 148, age: [5, 5], once: true, minPop: 200, date: { en: 'AD 148', es: '148 d. C.' },
+    title: { en: "Rome's Nine Hundredth Birthday", es: 'Los novecientos años de Roma' },
+    text: { en: 'On the Parilia of AD 148, Antoninus Pius celebrates nine hundred years since Romulus ploughed his furrow round the Palatine. His coins show the she-wolf and the twins, and Aeneas carrying his father out of Troy. His reign is so peaceful that its historians find little to write.',
+            es: 'En las Parilia del 148 d. C., Antonino Pío celebra novecientos años desde que Rómulo trazó su surco alrededor del Palatino. Sus monedas muestran a la loba y los gemelos, y a Eneas sacando a su padre de Troya. Su reinado es tan pacífico que sus historiadores apenas hallan qué escribir.' },
+    choices: [
+      { label: { en: 'Games for the nine hundredth year', es: 'Juegos por los novecientos años' }, fx: { gold: -200, food: -100, happy: 10 } },
+      { label: { en: 'Coins and a quiet sacrifice', es: 'Monedas y un sacrificio sencillo' }, fx: { gold: -40, happy: 4 } },
+    ] },
+  { id: 'marcomanni', story: true, early: 0, y: 169, age: [5, 5], once: true, minPop: 200, date: { en: 'AD 166–180', es: '166–180 d. C.' },
+    title: { en: 'The Marcomanni at Aquileia', es: 'Los marcomanos en Aquilea' },
+    text: { en: "While the plague empties the camps, Germanic tribes cross the Danube and besiege Aquileia, the first enemy in Italy for nearly three centuries. Rather than tax the provinces again, Marcus Aurelius sells the palace's treasures in Trajan's Forum for two months: gold cups, silk robes, the empress's jewels.",
+            es: 'Mientras la peste vacía los campamentos, tribus germanas cruzan el Danubio y asedian Aquilea, el primer enemigo en Italia en casi tres siglos. En vez de volver a gravar a las provincias, Marco Aurelio vende durante dos meses los tesoros de palacio en el Foro de Trajano: copas de oro, túnicas de seda, las joyas de la emperatriz.' },
+    choices: [
+      { label: { en: "Auction the palace's treasures", es: 'Subastar los tesoros de palacio' }, fx: { gold: 150, happy: 3 } },
+      { label: { en: 'A new war tax', es: 'Un nuevo impuesto de guerra' }, fx: { gold: 300, happy: -8 } },
+    ] },
+  { id: 'plague', story: true, early: 0, y: 165, age: [5, 6], once: true, minPop: 250, date: { en: 'AD 165–180', es: '165–180 d. C.' },
     title: { en: 'The Antonine Plague', es: 'La peste antonina' },
     text: { en: 'Legions returning from Parthia carry a pestilence. Galen describes fever, pustules and death; millions perish across the empire.',
             es: 'Las legiones que vuelven de Partia traen una pestilencia. Galeno describe fiebre, pústulas y muerte; mueren millones en el imperio.' },
@@ -481,6 +534,7 @@ export function chooseEvent(s, i) {
   if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
   if (e.id === 'plague' || e.id === 'plague80') { s.flags.plague = { from: s.t, until: s.t + 60 }; (s.feed = s.feed || []).push({ t: s.t, key: 'plagueOn', args: {} }); } // the sickness lingers in the streets
   if (c.loseLand && s.world) s.world.owned = s.world.owned.filter(id => id !== c.loseLand); // a province given up
+  if (c.gainLand && s.world && !s.world.owned.includes(c.gainLand)) { s.world.owned.push(c.gainLand); s.world.won = (s.world.won || 0) + 1; } // a province won in the telling (Dacia, 106)
   if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out
   if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome
   if (c.games) s.flags.games = { from: s.t, until: s.t + 120, naval: e.id === 'hundreddays' }; // the arena is full (not counted as the city's own games)

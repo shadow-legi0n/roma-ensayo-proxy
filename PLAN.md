@@ -19,19 +19,19 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 4 (WOOD, V Empire) · gate done, faults fixed · next: rest to 10:05, then visit 5 (WOOD, VI Golden Age)
+Visit 5 (WOOD, VI Golden Age) · doing: Golden Age chapters and wonders in their years · next: gate at hour 39 = Sat 26 14:05 UTC
 
-## Visit 4 works (biggest first)
-- [x] The Empire's history as story chapters: Teutoburg (AD 9), Britain (43, triumph with elephants), the Great Fire as a choice (64), the Four Emperors (69), Jerusalem (70), Vesuvius (79, ash over the city), the plague of 80, the Colosseum's hundred days (80)
-- [x] The ready-made Empire leaves the Colosseum to the player (Vespasian begins it, AD 72): the age's crowning work, pointed out
-- [x] Each new emperor is proclaimed: his aureus, his trait and what it does, a line of history
-- [x] Games on the arena sand: gladiators and beasts, the emperor's box
-- [x] Tour's Empire stop holds the games; the Hundred Days' sea fight on the flooded arena
-- [x] Calendar waits at each unread chapter; fire alarms throttled
-- [x] Britannia on the map (inset), crossed to from Gaul in the Empire
-- [x] Vigiles' bucket chain; the Great Fire's orange sky, night flames; monuments' suggested site (and its 3×3 click fix)
-- [x] More chapters and fortune: Boudica, Vespasian's tax, insula collapse (rubble, dust, sound), grain fleet, Saturnalia; plague slows work; Golden House payoff; Claudius hailed; map button to Britannia
-- [x] Gate (hour 32): history out of order, Empire over in 20 s, Esc/H in windows: all fixed (Colosseum from AD 70, Empire opens AD 62)
+## Visit 5 works (biggest first)
+- [ ] The Golden Age's history as chapters, calendar waiting: Nerva adopts Trajan (97), the Dacian Wars (101–106), Trajan's Column (113), Mesopotamia (116) given up by Hadrian (117), Hadrian's Wall (122), the Pantheon (c. 126), Antinous (130), Antoninus' peace (138), the Antonine Plague (165), the Marcomanni (167), Marcus' Meditations (c. 170)
+- [ ] Wonders in their years: Circus rebuilt in stone by Trajan (103), Column (113), Pantheon (from 118); the ready-made Golden Age opens under Trajan (AD 98) with its wonders still to raise
+- [ ] Dacia on the map (minAge 5): Trajan's province, its gold; a laurel (Dacicus)
+- [ ] Laurels for the age's deeds (Optimus Princeps, the Pantheon, a library)
+- [ ] Balance: play the ready-made Golden Age through; prices, pace, fps
+- [ ] Help section for the Golden Age
+- [ ] Gate (hour 39 = Sat 26 14:05): fresh subagent plays live URL, 3 worst faults fixed
+
+## Visit 4 (done)
+Empire whole: chapters AD 9–80 in order, emperors proclaimed, arena games and sea fight, vigiles, Great Fire, insula collapse, Britannia, Colosseum from AD 70, gate fixed
 
 ## Visit 3 (done)
 Expansion whole: painted map, Punic chapters in order, Italy and the war calendar, drill, Rostrata, spoils, laws, gate fixed

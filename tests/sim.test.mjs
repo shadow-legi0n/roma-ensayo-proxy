@@ -771,3 +771,29 @@ test('the ready-made Empire opens under Nero; the Colosseum waits for AD 70; the
   for (let i = 0; i < 120; i++) step(s, 0.5);
   assert.ok(n0 - s.b.length >= 5, `the Great Fire took ${n0 - s.b.length} buildings despite the vigiles`);
 });
+
+test('the ready-made Golden Age opens with Nerva in AD 97; its chapters come in order and its wonders in their years', async () => {
+  const { emperorAt } = await import('../src/js/sim/empire.js');
+  const { nearestFree, yearLocked } = await import('../src/js/sim/sim.js');
+  const { worldIncome } = await import('../src/js/sim/world.js');
+  const s = planCity(5);
+  assert.equal(s.year, 97); assert.equal(emperorAt(s.year).n, 'Nerva');
+  for (const k of ['circus', 'column', 'pantheon']) { assert.equal(count(s, k), 0, k + ' is left to raise'); assert.ok(yearLocked(s, k), k + ' waits for its year'); }
+  assert.ok(s.world.owned.includes('britannia') && !s.world.owned.includes('dacia'));
+  const order = [], built = {};
+  const col0 = costOf(s, 'column').gold;
+  const GA = ['nerva', 'dacia', 'parthia', 'vallum', 'roma900', 'plague', 'marcomanni'];
+  for (let t = 0; t < 900 && order.filter(o => GA.includes(o.split('@')[0])).length < 7; t += 0.5) {
+    step(s, 0.5);
+    if (s.ev.pending) { order.push(s.ev.pending + '@' + s.year); chooseEvent(s, 0); }
+    for (const k of ['circus', 'column', 'pantheon']) if (!built[k] && !yearLocked(s, k)) built[k] = s.year;
+  }
+  const ids = order.map(o => o.split('@')[0]).filter(id => GA.includes(id));
+  assert.deepEqual(ids, GA, 'chapters in order: ' + order.join(' '));
+  assert.ok(built.circus >= 103 && built.column >= 113 && built.pantheon >= 118, JSON.stringify(built));
+  assert.ok(s.world.owned.includes('dacia'), 'Dacia won with the first choice');
+  assert.ok(costOf(s, 'column').gold <= Math.ceil(col0 / 2) + 1, 'the Dacian gold halves the Column');
+  assert.ok(s.flags.keep.limes && s.flags.keep.vallum && s.flags.keep.adoptio);
+  const before = worldIncome(s).gold; delete s.flags.keep.vallum; assert.ok(worldIncome(s).gold < before, "Hadrian's Wall raises Britain's tribute");
+  const pl = planCity(4); pl.year = 100; assert.ok(!yearLocked(pl, 'circus'), 'a wonder waits only in its own age');
+});

@@ -30,6 +30,8 @@ export const REGIONS = [
   // Britain lies north of the map's edge: it is drawn in an inset over the Atlantic corner, its seat placed there (see worldmap.js)
   { id: 'britannia', lon: -4.95, lat: 44.52, str: 7, date: 43, minAge: 4, sea: true, yield: { gold: 0.8, stone: 0.8 },
     name: { en: 'Britannia', es: 'Britania' }, hist: { en: 'Claudius\' four legions landed in AD 43; Boudica burned Londinium in AD 60–61 before she was beaten.', es: 'Las cuatro legiones de Claudio desembarcaron en el 43 d. C.; Boudica quemó Londinium en el 60–61 antes de ser vencida.' } },
+  { id: 'dacia', lon: 24.8, lat: 45.3, str: 8, date: 106, minAge: 5, sea: false, yield: { gold: 2.2 },
+    name: { en: 'Dacia', es: 'Dacia' }, hist: { en: 'Trajan crossed the Danube on Apollodorus\' bridge and took Dacia in AD 106; Decebalus killed himself rather than walk in a triumph. Its gold mines paid for Trajan\'s Forum.', es: 'Trajano cruzó el Danubio por el puente de Apolodoro y tomó Dacia en el 106 d. C.; Decébalo se quitó la vida antes que desfilar en un triunfo. Sus minas de oro pagaron el Foro de Trajano.' } },
   { id: 'syria', lon: 36.6, lat: 34.8, str: 6, date: -64, sea: true, yield: { gold: 1.6 },
     name: { en: 'Syria', es: 'Siria' }, hist: { en: 'Pompey ended the Seleucid kingdom in 64 BC.', es: 'Pompeyo puso fin al reino seléucida en el 64 a. C.' } },
   { id: 'aegyptus', lon: 30.6, lat: 29.6, str: 7, date: -30, sea: true, yield: { food: 3.0 },
@@ -43,6 +45,7 @@ export const REALMS = {
   macedon: { lands: ['graecia'], rgb: [52, 88, 140], at: [22.6, 40.9], name: { en: 'MACEDONIA', es: 'MACEDONIA' }, hist: { en: 'The kingdom of Philip and Alexander; a Roman province from 146 BC.', es: 'El reino de Filipo y Alejandro; provincia romana desde el 146 a. C.' } },
   pergamon: { lands: ['asia'], rgb: [40, 112, 106], at: [29.6, 39.7], name: { en: 'PERGAMVM', es: 'PÉRGAMO' }, hist: { en: 'The Attalid kingdom, left to Rome by Attalus III in 133 BC.', es: 'El reino atálida, legado a Roma por Átalo III en el 133 a. C.' } },
   seleucids: { lands: ['syria'], rgb: [150, 104, 36], at: [36.5, 33.3], name: { en: 'SELEVCIDAE', es: 'SELÉUCIDAS' }, hist: { en: 'Heirs of Alexander in Asia; Pompey made Syria a province in 64 BC.', es: 'Herederos de Alejandro en Asia; Pompeyo hizo de Siria una provincia en el 64 a. C.' } },
+  dacians: { lands: ['dacia'], rgb: [120, 84, 60], at: [27.0, 44.6], name: { en: 'DACIA', es: 'DACIA' }, hist: { en: 'The kingdom of Burebista and Decebalus, beyond the Danube; its capital Sarmizegetusa stood in the gold-bearing mountains.', es: 'El reino de Burebista y Decébalo, más allá del Danubio; su capital, Sarmizegetusa, estaba en los montes del oro.' } },
   ptolemies: { lands: ['aegyptus'], rgb: [176, 132, 44], at: [28.6, 28.2], name: { en: 'AEGYPTVS', es: 'EGIPTO' }, hist: { en: 'The kings of Alexandria; Egypt became Roman when Cleopatra died, 30 BC.', es: 'Los reyes de Alejandría; Egipto fue romano al morir Cleopatra, 30 a. C.' } },
 };
 export function realmOf(id) { for (const k in REALMS) if (REALMS[k].lands.includes(id)) return k; return null; }
@@ -51,7 +54,7 @@ export const ADJ = [
   ['latium', 'etruria'], ['latium', 'samnium'], ['samnium', 'magna'], ['magna', 'sicilia'], ['etruria', 'cisalpina'],
   ['etruria', 'sardinia'], ['sicilia', 'sardinia'], ['sicilia', 'africa'], ['cisalpina', 'gallia'], ['gallia', 'hispania'],
   ['sardinia', 'hispania'], ['africa', 'hispania'], ['magna', 'graecia'], ['graecia', 'asia'], ['asia', 'syria'],
-  ['syria', 'aegyptus'], ['africa', 'aegyptus'], ['gallia', 'britannia'],
+  ['syria', 'aegyptus'], ['africa', 'aegyptus'], ['gallia', 'britannia'], ['graecia', 'dacia'],
 ];
 
 // By 264 BC Italy south of the Po was Roman: the Expansion opens with it held, and its wars are fought beyond
@@ -98,7 +101,7 @@ export function canAttack(s, id) {
   const W = worldState(s), R = regionById(id);
   if (!R || W.owned.includes(id)) return { ok: false, why: 'owned' };
   if (W.campaign) return { ok: false, why: 'busy' };
-  if (R.minAge && s.age < R.minAge) return { ok: false, why: 'notYet' }; // Britain waits for Claudius
+  if (R.minAge && s.age < R.minAge) return { ok: false, why: R.id === 'dacia' ? 'notYetDacia' : 'notYet' }; // Britain waits for Claudius, Dacia for Trajan
   if (!neighbours(id).some(n => W.owned.includes(n))) return { ok: false, why: 'notAdjacent' };
   if (R.sea && !hasPort(s)) return { ok: false, why: 'needPort' };
   if (W.legions < 1) return { ok: false, why: 'noLegions' };
@@ -143,13 +146,15 @@ export function worldIncome(s) {
   const W = s.world; if (!W) return out;
   const port = hasPort(s);
   const army = W.legions + (W.campaign ? W.campaign.k : 0); // upkeep of the legions
-  out.gold -= 0.25 * army; out.food -= 0.3 * army;
+  const lim = s.flags && s.flags.keep && s.flags.keep.limes ? 0.67 : 1; // Hadrian's frontier, held instead of widened (117)
+  out.gold -= 0.25 * army * lim; out.food -= 0.3 * army * lim;
   for (const id of W.owned) {
     const R = regionById(id); if (!R) continue;
     if (R.sea && !port) continue;
     const gab = s.flags && s.flags.keep && s.flags.keep.gabinia ? 1.15 : 1; // the seas cleared of pirates (Lex Gabinia)
     const given = W.given && W.given.includes(id) ? 0 : 1; // lands history handed over in 27 BC pay into the emperor's own fiscus, not the city's treasury: the Empire's wealth must still be built at home
-    for (const r in R.yield) out[r] += R.yield[r] * gab * given;
+    const wall = id === 'britannia' && s.flags && s.flags.keep && s.flags.keep.vallum ? 1.5 : 1; // Hadrian's Wall (122) keeps the north quiet
+    for (const r in R.yield) out[r] += R.yield[r] * gab * given * wall;
   }
   return out;
 }

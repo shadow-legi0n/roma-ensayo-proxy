@@ -177,6 +177,13 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     if (s.stats.first) delete s.stats.first.colosseum; s.annals = (s.annals || []).filter(a => !(a.key === 'first' && a.args && a.args.k === 'colosseum')); s.log = s.log.filter(e => e[2] !== 'colosseum'); // the annals and the timelapse keep its first raising for the player
     s.res.stone = Math.max(s.res.stone, 800); s.res.gold = Math.max(s.res.gold, 1000);
   }
+  if (target >= 5) { const W = worldState(s); if (!W.owned.includes('britannia')) { W.owned.push('britannia'); W.won++; } } // Britain, Roman since Claudius (AD 43)
+  if (target === 5 && !opts.show) { // the ready-made Golden Age opens with Nerva in AD 97: the Circus (103), the Column (113) and the Pantheon (118) wait to be raised in their years
+    for (const k of ['circus', 'column', 'pantheon']) for (const a of s.b.filter(b => b.k === k)) {
+      demolish(s, a.x, a.y);
+      if (s.stats.first) delete s.stats.first[k]; s.annals = (s.annals || []).filter(z => !(z.key === 'first' && z.args && z.args.k === k)); s.log = s.log.filter(e => e[2] !== k);
+    }
+  }
   if (target === 2 && !opts.show) { // the ready-made Republic waits for Appius Claudius: its first aqueduct (312 BC) is the player's to draw
     for (const a of s.b.filter(b => b.k === 'aqueduct')) demolish(s, a.x, a.y);
   }
@@ -210,6 +217,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     const A = AGES[s.age];
     if (s.age === 3) { grantItaly(s); const cy = conquestYear(s); s.yearF = cy === null ? 0.01 : Math.max(0, (cy - A.start) / (A.end - A.start)); } // the Expansion is dated by its wars
     else s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97);
+    if (target === 5 && s.age === 5 && !opts.show) s.yearF = (97 - A.start) / (A.end - A.start); // Nerva's last year: the adoption of Trajan is the first chapter
     if (target === 4 && s.age === 4 && !opts.show) s.yearF = Math.max(s.yearF, (62 - A.start) / (A.end - A.start)); // the ready-made Empire opens under Nero in AD 62: the Fire, the Four Emperors and Jerusalem lie ahead, and the Colosseum after them
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   }

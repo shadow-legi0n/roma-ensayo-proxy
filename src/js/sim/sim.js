@@ -95,6 +95,7 @@ export function costOf(s, k) {
   if (tr && tr.cost) for (const r in c) c[r] = Math.ceil(c[r] * tr.cost);
   if (k === 'colosseum' && s.flags.keep && s.flags.keep.spoils) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // paid for with the treasure of Jerusalem (AD 71)
   if (k === 'colosseum' && s.flags.keep && s.flags.keep.aurea) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // Vespasian drains Nero's lake and raises the amphitheatre in its bed
+  if (k === 'column' && s.flags.keep && s.flags.keep.dacica) for (const r in c) c[r] = Math.ceil(c[r] * 0.5); // the gold of Dacia (106) pays for Trajan's Forum and its Column
   if (s.flags.etruscanArts && BUILDINGS[k].cat === 'civic') for (const r in c) c[r] = Math.ceil(c[r] * 0.85); // the eagle's choice, kept for good
   return c;
 }
@@ -103,7 +104,7 @@ export function canAfford(s, k) {
   return RES.every(r => (s.res[r] || 0) >= (c[r] || 0));
 }
 
-export function yearLocked(s, k) { const B = BUILDINGS[k]; return !!(B && B.yearFrom && s.age === 4 && s.year < B.yearFrom); }
+export function yearLocked(s, k) { const B = BUILDINGS[k]; return !!(B && B.yearFrom && s.age === B.age && s.year < B.yearFrom); } // a work waits for its year in its own age
 export function canPlace(s, k, x, y) {
   const B = BUILDINGS[k];
   if (!B) return { ok: false, why: 'unknown' };
@@ -333,7 +334,7 @@ export function economy(s) {
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick;
   rate.food -= s.pop * FOOD_PER_POP;
   const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;
-  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe + (keep.tribunes ? 4 : 0); // the tribunes, kept since the Secession
+  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe + (keep.tribunes ? 4 : 0) + (keep.adoptio ? 3 : 0); // the tribunes, kept since the Secession
   const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy + fun - (s.res.food <= 0 ? 25 : 0), 0, 100);
   return { housing, jobs, workforce, staff, rate, amen, happy };
 }
@@ -395,9 +396,9 @@ export function step(s, dt) {
   const yf0 = s.yearF;
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
-  if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, (s.age === 4 ? 0.4 : 1.5) / Math.max(1, Math.abs(A.end - A.start)))); // (the Empire's years walk, between its chapters) // the years run forward, a year and a half each second at most, never in a rush
-  if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * (s.age === 4 ? 0.05 : 0.025) / 60); // (in the Empire about ten seconds a year, so Vespasian's Colosseum comes within minutes) // and time passes on its own, so reigns change even while the goals wait
-  if (s.age === 4 && !s.flags.noEvents) { // the Empire's calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
+  if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, (s.age === 4 || s.age === 5 ? 0.4 : 1.5) / Math.max(1, Math.abs(A.end - A.start)))); // (the Empire's years walk, between its chapters) // the years run forward, a year and a half each second at most, never in a rush
+  if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * (s.age === 4 ? 0.05 : s.age === 5 ? 0.08 : 0.025) / 60); // (in the Empire about ten seconds a year, so Vespasian's Colosseum comes within minutes) // and time passes on its own, so reigns change even while the goals wait
+  if ((s.age === 4 || s.age === 5) && !s.flags.noEvents) { // the Empire's (and the Golden Age's) calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
     const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e) && s.year <= e.y + 35 && (e.until === undefined || s.year <= e.until)) // a lapsed chapter never holds the calendar
       .reduce((m, e) => Math.min(m, e.y), Infinity);
     if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start))); // never backwards

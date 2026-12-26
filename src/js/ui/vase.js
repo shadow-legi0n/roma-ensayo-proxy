@@ -5,7 +5,8 @@ const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick',
   secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war',
   hannibal: 'elephant', adportas: 'elephant', cannae: 'war', zama: 'elephant', delenda: 'senate', gracchi: 'senate', marius: 'march', pirates: 'galley', spartacus: 'war',
-  teutoburg: 'war', boudica: 'war', insula: 'blaze', annona: 'galley', saturnalia: 'feast', pecunia: 'scribe', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley' };
+  teutoburg: 'war', boudica: 'war', insula: 'blaze', annona: 'galley', saturnalia: 'feast', pecunia: 'scribe', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley',
+  nerva: 'senate', dacia: 'bridge', parthia: 'march', vallum: 'wall', roma900: 'bonfire', marcomanni: 'war' };
 
 const meander = y => { let d = ''; for (let x = 6; x < 460; x += 16) d += `M${x},${y + 8}v-6h10v6h-4v-3h-3`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6"/>`; };
 // a striding figure in profile: x foot position, dir 1 faces right
@@ -49,6 +50,12 @@ export function vaseSVG(id, forced) {
     + `<path d="M270,${B - 40} q-14,-18 -26,-10" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="3 3"/>`;
   else if (kind === 'volcano') scene = `<path d="M120,${B} L205,${B - 52} h50 L340,${B} Z"/><path d="M215,${B - 54} q-30,-20 -10,-40 q10,-14 25,-6 q15,-14 30,0 q20,8 6,30 q-6,14 -26,16 z"/>`
     + [[180, 30], [290, 24], [250, 12], [200, 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join('') + man(70, B, 1, 1) + man(400, B, -1, 1);
+  else if (kind === 'bridge') scene = wave(B - 8) + `<path d="M40,${B - 40} H420 v8 H40 z"/>` // Apollodorus' bridge over the Danube: a deck on stone piers, a legionary crossing
+    + [70, 150, 230, 310, 390].map(x => `<path d="M${x - 9},${B - 2} v-30 h18 v30 z"/><path d="M${x + 9},${B - 8} q31,-48 62,0" fill="none" stroke="${K}" stroke-width="3"/>`).join('')
+    + `<g transform="translate(0,-40)">${warrior(200, B, 1)}${man(260, B, 1, 1)}</g>`;
+  else if (kind === 'wall') scene = `<path d="M20,${B} q60,-30 120,-14 q70,18 130,-16 q60,-30 170,6 V${B} Z" fill="${CLAY}" opacity="0.5"/>` // Hadrian's Wall over the hills of the north, a milecastle on it
+    + `<path d="M20,${B - 14} q60,-30 120,-14 q70,18 130,-16 q60,-30 170,6" fill="none" stroke="${K}" stroke-width="9"/>`
+    + `<path d="M205,${B - 30} v-30 h8 v6 h8 v-6 h8 v6 h8 v-6 h8 v30 z"/>` + man(90, B - 26, 1, 1) + warrior(360, B - 22, -1);
   else if (kind === 'river') scene = wave(B - 30) + wave(B - 14) + reed(60, B - 34) + reed(400, B - 34) + `<path d="M190,${B - 40} h80 l-10,10 h-60 z"/>`;
   else if (kind === 'rite') scene = temple(230, B) + flame(230, B - 6) + man(120, B, 1, 1) + man(340, B, -1, 1);
   else if (kind === 'omen') scene = man(150, B, 1, 1) + bird(250, 40) + bird(290, 30, 0.8) + bird(320, 46, 0.7) + bird(270, 56, 0.6) + `<rect x="340" y="${B - 36}" width="34" height="26" rx="3"/><path d="M340,${B - 30} h34" stroke="${CLAY}"/>`;

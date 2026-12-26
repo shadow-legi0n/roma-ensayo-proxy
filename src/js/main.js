@@ -20,6 +20,7 @@ import { regionById } from './sim/world.js';
 import { CONSULS, CONSUL_TRAITS, elect, consulOf } from './sim/comitia.js';
 import { ACHIEVEMENTS, achById } from './sim/achievements.js';
 import { emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
+const YEARLOCK = Object.keys(BUILDINGS).filter(k => BUILDINGS[k].yearFrom); // works that wait for their year in their own age (the Colosseum, the Golden Age's wonders)
 
 const $ = s => document.querySelector(s);
 // Storage that survives private mode and sandboxed frames.
@@ -452,7 +453,7 @@ class Game {
     this.lastSeason = se;
     // the first emperor is hailed after the opening chapter, if one is on its way
     if (emp && this.firstEmp && this.mode === 'play' && !(s.ev && s.ev.pending)) { this.firstEmp = false; this.proclaim(emp); this.lastEmp = emp.n; }
-    const waits = emp && emp.after && s.age === 4 && !(s.flags && s.flags.noEvents) && !(s.ev && s.ev.seen && s.ev.seen[emp.after]); // Vespasian is hailed after the year of four emperors is told
+    const waits = emp && emp.after && (s.age === 4 || s.age === 5) && !(s.flags && s.flags.noEvents) && !(s.ev && s.ev.seen && s.ev.seen[emp.after]); // Vespasian is hailed after the year of four emperors is told
     if (emp && this.lastEmp !== emp.n && !waits) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
@@ -476,7 +477,7 @@ class Game {
     if (s.age < AGE_REQS.length) {
       const p = reqProgress(s);
       const key = JSON.stringify(p.list.map(q => [q.have, q.done, q.b && yearLocked(s, q.b)])) + p.ready + getLang(); // (a work unlocked by its year refreshes the panel)
-      const yl = yearLocked(s, 'colosseum'); if (yl !== this.palYL) { this.palYL = yl; if (this.palYL !== undefined || !yl) this.renderPalette(); } // AD 70: the Colosseum's lock comes off the palette
+      const yl = YEARLOCK.filter(k => yearLocked(s, k)).join(); if (yl !== this.palYL) { const was = this.palYL; this.palYL = yl; if (was !== undefined) this.renderPalette(); } // AD 70: the Colosseum's lock comes off the palette (and the wonders' in their years)
       if (force || key !== this.goalKey) {
         this.goalKey = key;
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
@@ -509,6 +510,10 @@ class Game {
           if (!s.b.some(b => b.k === 'curia')) return t('nextGoal', { n: L(BUILDINGS.curia.name) });
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
           return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
+        }
+        if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
+          const left = ['circus', 'column', 'pantheon'].filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
+          if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
         }
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) + (yearLocked(s, q.b) ? ` (${fmtYear(BUILDINGS[q.b].yearFrom)})` : '') : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways

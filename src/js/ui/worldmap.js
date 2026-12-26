@@ -54,6 +54,7 @@ const CITIES = [
   { n: 'Carthago', lon: 10.3, lat: 36.85, realm: 'carthage', land: 'africa' }, { n: 'Carthago Nova', lon: -1.0, lat: 37.6, realm: 'carthage', land: 'hispania' },
   { n: 'Syracusae', lon: 15.3, lat: 37.1, land: 'sicilia' }, { n: 'Athenae', lon: 23.7, lat: 37.98, land: 'graecia' }, { n: 'Pergamum', lon: 27.2, lat: 39.1, land: 'asia', left: true },
   { n: 'Antiochia', lon: 36.2, lat: 36.2, land: 'syria', left: true }, { n: 'Alexandria', lon: 29.9, lat: 31.2, land: 'aegyptus' }, { n: 'Massilia', lon: 5.4, lat: 43.3, land: 'gallia' },
+  { n: 'Sarmizegetusa', lon: 23.3, lat: 45.6, realm: 'dacians', land: 'dacia', left: true },
 ];
 // Hannibal's road (lon, lat), and his victories with their place along it (0–1)
 const HANNIBAL = [[-1.0, 37.6], [-0.9, 38.6], [-0.6, 39.6], [0.4, 40.6], [2.4, 42.3], [4.0, 43.5], [4.8, 44.2], [6.2, 44.9], [7.0, 45.3], [7.7, 45.1], [9.4, 45.0], [11.0, 44.3], [12.1, 43.2], [13.6, 42.2], [15.4, 41.5], [16.1, 41.3]];
