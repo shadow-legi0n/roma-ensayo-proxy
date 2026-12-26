@@ -412,7 +412,8 @@ export function step(s, dt) {
     if (s.flags.greatFire && s.ev && s.ev.seen && !s.ev.seen.greatfire) s.ev.seen.greatfire = 1; // a save that burned before AD 64 was a chapter
     if (s.flags.blaze && !s.flags.greatFire) { // the Great Fire's chapter was read: now the city burns
       s.flags.greatFire = true; s.flags.blaze = false;
-      const fuel = s.b.filter(b => b.k === 'insula' || b.k === 'domus').slice(0, 4);
+      const homes = s.b.filter(b => b.k === 'insula' || b.k === 'domus'), C = s.b.find(b => b.k === 'circus' || b.k === 'forum') || homes[0]; // it began in the shops by the Circus Maximus
+      const fuel = C ? homes.sort((a, b) => Math.hypot(a.x - C.x, a.y - C.y) - Math.hypot(b.x - C.x, b.y - C.y)).slice(0, 7) : [];
       for (const b of fuel) ignite(s, b);
       if (fuel.length) { annal(s, 'greatFire'); push(s, 'greatFire'); }
     } else if (rand(s) < fireRisk(s) * dt) {

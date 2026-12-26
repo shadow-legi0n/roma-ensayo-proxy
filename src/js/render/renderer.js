@@ -1139,11 +1139,11 @@ export class Renderer {
       this.smoke.push({ x: p.x, y: p.y - top, a: 0.5, r: 2, vx: 4 + Math.random() * 3 });
     }
     if (this.s.fire) {
-      const m = mapOf(this.s);
+      const m = mapOf(this.s), nf = Object.keys(this.s.fire).length;
       for (const id of Object.keys(this.s.fire)) {
         const b = this.s.b.find(b => b.id === +id); if (!b) continue;
         const sz = BUILDINGS[b.k].size;
-        if (Math.random() < dt * 14) {
+        if (Math.random() < dt * 14 * Math.min(1, 3 / nf)) { // a great blaze: one pall of smoke, not a puff per house
           const p = iso(b.x + sz / 2 + (Math.random() - 0.5) * sz * 0.6, b.y + sz / 2 + (Math.random() - 0.5) * sz * 0.6, tileElev(m, b.x, b.y));
           this.smoke.push({ x: p.x, y: p.y - 30 - Math.random() * 15, a: 0.75, r: 4 + Math.random() * 3, vx: 8 + Math.random() * 6, dark: true });
         }
@@ -1151,6 +1151,7 @@ export class Renderer {
     }
     for (const q of this.smoke) { q.y -= (q.col ? 4 : 9) * dt; q.x += q.vx * dt; q.r += 3 * dt; q.a -= (q.col ? 0.6 : 0.12) * dt; if (q.col) q.vx *= 0.95; }
     this.smoke = this.smoke.filter(q => q.a > 0);
+    if (this.smoke.length > 220) this.smoke.splice(0, this.smoke.length - 220); // the oldest, faintest puffs go first
     void night;
   }
 
@@ -1291,10 +1292,11 @@ export class Renderer {
       const SC = [[228, 255, 214], [255, 238, 196], [255, 214, 176], [200, 214, 238]];
       const { i, f } = seasonOf(this.s), k = clamp((f - 0.85) / 0.15, 0, 1), a = SC[i], b = SC[(i + 1) % 4];
       const sa = this.hideLabels ? 0.25 : 0.5;
+      const nf = this.s.fire ? Object.keys(this.s.fire).length : 0; this.fireGlow = lerp(this.fireGlow || 0, clamp((nf - 2) / 5, 0, 1), 0.03); const fg = this.fireGlow; // three or more houses burning: the sky goes orange
       const V = this.s.flags && this.s.flags.vesuvius, va = V && this.s.t <= V.until ? clamp(Math.min((this.s.t - V.from) / 4, (V.until - this.s.t) / 8), 0, 1) : 0;
       const col = a.map((v, j) => {
         const sc = lerp(v, b[j], k) / 255, lc = L.col[j] / 255;
-        return Math.round(255 * (1 - sa + sa * sc) * (1 - L.amt + L.amt * lc) * (1 - va * [0.42, 0.45, 0.48][j])); // Vesuvius' ash dims the sun
+        return Math.round(255 * (1 - sa + sa * sc) * (1 - L.amt + L.amt * lc) * (1 - va * [0.42, 0.45, 0.48][j]) * (1 - fg * [0, 0.22, 0.42][j])); // Vesuvius' ash dims the sun; a great blaze reddens the air
       });
       g.globalCompositeOperation = 'multiply';
       g.fillStyle = `rgb(${col.join(',')})`;
@@ -1319,6 +1321,7 @@ export class Renderer {
       }
       g.globalAlpha = 1;
       g.globalCompositeOperation = 'source-over';
+      if (this.s.fire && Object.keys(this.s.fire).length) { g.globalAlpha = Math.min(1, n * 1.2); this.drawFire(g, tt, true); g.globalAlpha = 1; } // a fire is its own light: night must not swallow it
     }
     this.drawFlight(g, dt, W, Hh);
     this.drawStoneRain(g, W, Hh);
@@ -1605,20 +1608,20 @@ export class Renderer {
     g.stroke();
   }
 
-  drawFire(g, tt) {
+  drawFire(g, tt, night) {
     const F = this.s.fire; if (!F) return;
+    const nF = Object.keys(F).length;
     const m = mapOf(this.s);
     for (const id of Object.keys(F)) {
       const b = this.s.b.find(b => b.id === +id); if (!b) continue;
       const sz = BUILDINGS[b.k].size, p = iso(b.x + sz / 2, b.y + sz / 2, tileElev(m, b.x, b.y));
       const k = Math.min(1, F[id] / 2.5);
       // glow
-      const gl = g.createRadialGradient(p.x, p.y - 16, 0, p.x, p.y - 16, 46 * sz);
-      gl.addColorStop(0, `rgba(255,150,40,${0.45 * k})`); gl.addColorStop(1, 'rgba(255,90,20,0)');
-      g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y - 16, 46 * sz, 0, 7); g.fill();
+      if (!night && nF <= 8) { const a0 = g.globalAlpha; g.globalAlpha = a0 * 0.55 * k; g.drawImage(this.glow, p.x - 46 * sz, p.y - 16 - 36 * sz, 92 * sz, 72 * sz); g.globalAlpha = a0; } // the warm glow, pre-drawn
+      if (night) { const a0 = g.globalAlpha; g.globalCompositeOperation = 'lighter'; g.globalAlpha = a0 * 0.8 * k; g.drawImage(this.glow, p.x - 40 * sz, p.y - 52 * sz, 80 * sz, 64 * sz); g.globalCompositeOperation = 'source-over'; g.globalAlpha = a0; } // the blaze lights the street around it
       // the vigiles: from the nearest post within reach, a squad runs to the blaze and passes buckets hand to hand
       let v = null, vd = 8; for (const o of this.s.b) if (o.k === 'vigiles') { const dd = Math.max(Math.abs(o.x - b.x), Math.abs(o.y - b.y)); if (dd <= 7 && dd < vd) { vd = dd; v = o; } }
-      if (v) {
+      if (v && !night) {
         const run = clamp(F[id] / 1.2, 0, 1), fx = b.x + sz / 2, fy = b.y + sz + 0.15, vx = v.x + 0.5, vy = v.y + 1.1;
         for (let k2 = 0; k2 < 4; k2++) {
           const L0 = Math.hypot(fx - vx, fy - vy) || 1, back = 0.25 + (3 - k2) * 0.38, at = run * Math.max(0, 1 - back / L0); // a chain of four, the last at the fire's edge
@@ -1632,19 +1635,21 @@ export class Renderer {
           }
         }
       }
-      // tongues of flame
-      for (let i = 0; i < 6 * sz; i++) {
+      // tongues of flame (fewer each when half the quarter burns)
+      const nT = Math.ceil(6 * sz * (nF > 6 ? 0.6 : 1));
+      for (let i = 0; i < nT; i++) {
         const ox = ((i * 37) % 23 - 11) * sz * 0.9, ph = tt * 9 + i * 1.7;
         const h = (24 + 14 * Math.sin(ph) + (i % 3) * 8) * (0.5 + 0.5 * k) * (0.8 + sz * 0.2);
         const x = p.x + ox, y = p.y - 8 - ((i * 13) % 7) * sz;
-        const fg = g.createLinearGradient(x, y, x, y - h); // white-hot at the root, red at the tip
-        fg.addColorStop(0, i % 2 ? 'rgba(255,245,190,0.95)' : 'rgba(255,210,90,0.95)'); fg.addColorStop(0.45, 'rgba(255,150,40,0.9)'); fg.addColorStop(1, 'rgba(200,50,20,0.15)');
-        g.fillStyle = fg;
+        if (night) g.fillStyle = i % 2 ? 'rgba(255,200,90,0.9)' : 'rgba(255,150,50,0.85)'; // by night, flat bright tongues over the darkened city
+        else { const fg = g.createLinearGradient(x, y, x, y - h); // white-hot at the root, red at the tip
+          fg.addColorStop(0, i % 2 ? 'rgba(255,245,190,0.95)' : 'rgba(255,210,90,0.95)'); fg.addColorStop(0.45, 'rgba(255,150,40,0.9)'); fg.addColorStop(1, 'rgba(200,50,20,0.15)');
+          g.fillStyle = fg; }
         const tx = x + Math.sin(ph * 1.3) * 4; // a rounded tongue: full belly, licking tip
         g.beginPath(); g.moveTo(x - 6, y); g.bezierCurveTo(x - 10, y - h * 0.35, x - 3 + Math.sin(ph) * 3, y - h * 0.7, tx, y - h); g.bezierCurveTo(x + 4 + Math.sin(ph) * 2, y - h * 0.65, x + 10, y - h * 0.3, x + 6, y); g.closePath(); g.fill();
       }
       // embers ride the heat upward, drifting on the wind and dimming as they cool
-      for (let i = 0; i < 10 * sz; i++) {
+      if (!night) for (let i = 0; i < 10 * sz; i++) {
         const life = (tt * 0.6 + i * 0.137 + b.id * 0.31) % 1, ox = ((i * 53) % 29 - 14) * sz;
         const x = p.x + ox + life * 22 + Math.sin(tt * 3 + i) * 3, y = p.y - 20 - life * (70 + (i % 4) * 12) * k;
         g.fillStyle = `rgba(255,${180 - life * 120 | 0},60,${(1 - life) * 0.95 * k})`; g.beginPath(); g.arc(x, y, 1.4, 0, 7); g.fill();
