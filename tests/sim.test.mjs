@@ -729,3 +729,14 @@ test('Britain can be crossed to only in the days of the emperors, from Gaul', as
   const s = planCity(4, 753); s.world.legions = 2;
   const c = W.canAttack(s, 'britannia'); assert.ok(c.ok || c.why === 'needPort', c.why);
 });
+
+test('Boudica rises only where Rome holds Britain, and giving up the island loses it', async () => {
+  const { stepEvents, chapterReady } = await import('../src/js/sim/events.js');
+  const s = planCity(4, 753); s.flags.noEvents = false; s.year = 61; s.ev.pending = null;
+  for (const e of EVENTS) if (e.story && e.y < 61) s.ev.seen[e.id] = 1;
+  delete s.ev.seen.boudica;
+  assert.ok(!chapterReady(s, EVENTS.find(e => e.id === 'boudica')), 'no revolt in a Britain never won');
+  s.world.owned.push('britannia'); s.ev.lastAt = -1e9;
+  stepEvents(s, 0.1); assert.equal(s.ev.pending, 'boudica');
+  chooseEvent(s, 1); assert.ok(!s.world.owned.includes('britannia'), 'the island given up');
+});

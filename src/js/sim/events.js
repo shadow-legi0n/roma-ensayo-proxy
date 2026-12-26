@@ -249,6 +249,14 @@ export const EVENTS = [
         lasting: { en: 'for good: fires break out half as often', es: 'para siempre: la mitad de incendios' } },
       { label: { en: 'Build Nero a Golden House on the ashes', es: 'Construir a Nerón una Casa Dorada sobre las cenizas' }, fx: { gold: -120, happy: -8 } },
     ] },
+  { id: 'boudica', story: true, early: 0, y: 60, land: 'britannia', age: [4, 4], once: true, minPop: 200, date: { en: 'AD 60–61', es: '60–61 d. C.' },
+    title: { en: 'Boudica\'s Revolt', es: 'La rebelión de Boudica' },
+    text: { en: 'Flogged by Roman officials, her daughters outraged, Boudica, queen of the Iceni, raises the tribes of Britain. Camulodunum, Londinium and Verulamium burn while the governor Suetonius Paulinus is away in the far west, on the island of Mona.',
+            es: 'Azotada por funcionarios romanos y ultrajadas sus hijas, Boudica, reina de los icenos, levanta a las tribus de Britania. Camuloduno, Londinium y Verulamio arden mientras el gobernador Suetonio Paulino está lejos, al oeste, en la isla de Mona.' },
+    choices: [
+      { label: { en: 'Paulinus marches back and gives battle', es: 'Paulino vuelve y presenta batalla' }, fx: { gold: -80, happy: 4 } },
+      { label: { en: 'Give up the island', es: 'Abandonar la isla' }, fx: { happy: -8 }, loseLand: 'britannia' },
+    ] },
   { id: 'fouremperors', story: true, early: 0, y: 69, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 69', es: '69 d. C.' },
     title: { en: 'The Year of the Four Emperors', es: 'El año de los cuatro emperadores' },
     text: { en: 'Nero is dead and the armies make emperors. Galba is cut down in the Forum, Otho stabs himself after Bedriacum, Vitellius is dragged through the streets. In the East the legions hail Vespasian, a muleteer\'s grandson.',
@@ -374,6 +382,12 @@ export const EVENTS = [
 ];
 
 // A dated deed comes in its own time (from 30 years before its date to 35 after): no Romulus under Servius, no Gauls in 485 BC.
+// may this story chapter come now? (the Empire's calendar waits only for chapters that can)
+export function chapterReady(s, e) {
+  return s.age >= e.age[0] && s.age <= e.age[1] && !(s.ev.seen && s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
+    && (!e.need || s.b.some(b => b.k === e.need)) && (!e.land || !!(s.world && s.world.owned.includes(e.land)))
+    && (!e.seen || !!(s.ev.seen && s.ev.seen[e.seen]));
+}
 export function inItsTime(s, e) {
   return (e.y === undefined || (s.year >= e.y - (e.early ?? 30) && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after) && (e.until === undefined || s.year <= e.until)
     && (!e.seen || !!(s.ev && s.ev.seen && s.ev.seen[e.seen])); // one chapter after another: no Cannae before Hannibal
@@ -386,7 +400,7 @@ export function stepEvents(s, dt) {
   if (s.ev.pending || s.flags.noEvents) return;
   // the chapters of a story come as soon as their year does, a little after the last card, not when fortune's wheel happens to stop
   if (s.t - (s.ev.lastAt ?? -1e9) > 25) {
-    const st = EVENTS.filter(e => e.story && s.age >= e.age[0] && s.age <= e.age[1] && !s.ev.seen[e.id] && s.pop >= (e.minPop || 0) && (!e.need || s.b.some(b => b.k === e.need)) && inItsTime(s, e)).sort((a, b) => (a.y ?? 0) - (b.y ?? 0))[0]; // the earliest chapter first
+    const st = EVENTS.filter(e => e.story && chapterReady(s, e) && inItsTime(s, e)).sort((a, b) => (a.y ?? 0) - (b.y ?? 0))[0]; // the earliest chapter first
     if (st) { s.ev.pending = st.id; return; }
   }
   s.ev.next -= dt;
@@ -430,6 +444,7 @@ export function chooseEvent(s, i) {
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
   if (e.id === 'plague' || e.id === 'plague80') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
+  if (c.loseLand && s.world) s.world.owned = s.world.owned.filter(id => id !== c.loseLand); // a province given up
   if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out
   if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome
   if (c.games) s.flags.games = { from: s.t, until: s.t + 120, naval: e.id === 'hundreddays' }; // the arena is full (not counted as the city's own games)

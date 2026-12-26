@@ -5,7 +5,7 @@ const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick',
   secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war',
   hannibal: 'elephant', adportas: 'elephant', cannae: 'war', zama: 'elephant', delenda: 'senate', gracchi: 'senate', marius: 'march', pirates: 'galley', spartacus: 'war',
-  teutoburg: 'war', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley' };
+  teutoburg: 'war', boudica: 'war', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley' };
 
 const meander = y => { let d = ''; for (let x = 6; x < 460; x += 16) d += `M${x},${y + 8}v-6h10v6h-4v-3h-3`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6"/>`; };
 // a striding figure in profile: x foot position, dir 1 faces right
