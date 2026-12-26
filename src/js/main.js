@@ -639,7 +639,7 @@ class Game {
     if (key === this.omenKey) return;
     this.omenKey = key;
     const gc = canHoldGames(s), arena = gc.why !== 'needArena', gon = gamesOn(s);
-    el.innerHTML = `<button id="auspice" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t('auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`
+    el.innerHTML = `<button id="auspice" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t(s.age === 6 && s.year >= 392 ? 'prayers' : 'auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`
       + (arena ? `<button id="games" ${gc.ok ? '' : 'disabled'} data-tip="games">${t('holdGames')} <small>${gon ? Math.ceil(s.flags.games.until - s.t) + 's' : `${GAMES_COST.gold} ${t('gold')}, ${GAMES_COST.food} ${t('food')}`}</small></button>` : '');
     const gb = $('#games');
     if (gb) gb.onclick = () => { if (holdGames(s).ok) { this.audio.play('games'); this.toast(t(s.year >= 404 ? 'gamesBeginLate' : 'gamesBegin')); this.omenKey = null; this.updateHUD(true); } };
@@ -1030,7 +1030,8 @@ class Game {
     } else if (key === 'games') {
       html = `<h4>${t('holdGames')}</h4>${t('gamesTip')}<div class="hist">${t('gamesHist')}</div>`;
     } else if (key === 'omen') {
-      html = `<h4>${t('auspices')}</h4>${t('omenTip')}<div class="hist">${t('omenHist')}</div>`;
+      const late = s && s.age === 6 && s.year >= 392; // Theodosius forbids the old sacrifices (391-392): the city prays in its churches instead
+      html = `<h4>${t(late ? 'prayers' : 'auspices')}</h4>${t('omenTip')}<div class="hist">${t(late ? 'prayersHist' : 'omenHist')}</div>`;
     } else if (key === 'age' && s) {
       const A = AGES[s.age];
       const ru = rulerAt(s.year);
