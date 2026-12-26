@@ -4,6 +4,7 @@ import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain
 import { sprite, treeSprite, S, person } from './sprites.js';
 import { isFloodplain, enclosure, isGate, seasonOf, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
+import { openDecrees } from '../sim/senate.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
 import { sh } from './draw.js';
@@ -744,6 +745,7 @@ export class Renderer {
     if (!S || S.motion) return;
     const left = S.next - s.t; if (!(left > 0 && left < 14)) return;
     const cu = s.b.find(b => b.k === 'curia'); if (!cu) return;
+    if (this.senBizAt !== S.next) { this.senBizAt = S.next; this.senBiz = openDecrees(s).length > 0; } if (!this.senBiz) return; // no law left to debate: no procession that leads nowhere
     if (this.senKey !== S.next) { this.senKey = S.next; (this.events = this.events || []).push({ type: 'senate', x: cu.x, y: cu.y }); }
     const hid = this.occluder(), p01 = clamp(1 - left / 13, 0, 1), cx = cu.x + 0.5, cy = cu.y + 1.15; // the door faces the viewer
     if (this.senRoutesKey !== mapVersion(s) + ':' + cu.x + ',' + cu.y) { // routes over open ground, roads and the Forum only: never through a house
