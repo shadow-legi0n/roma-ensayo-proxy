@@ -419,7 +419,7 @@ export const EVENTS = [
             es: 'Cómodo es estrangulado en el baño la última noche del 192 d. C. Su sucesor Pertinax dura ochenta y siete días antes de que los pretorianos lo maten. Después venden el imperio desde los muros de su campamento al mejor postor, el senador Didio Juliano. En el Danubio, Septimio Severo oye la noticia y marcha sobre Roma.' },
     choices: [
       { label: { en: 'Open the gates to Severus', es: 'Abrir las puertas a Severo' }, fx: { gold: -100, happy: 4 } },
-      { label: { en: "Honour Julianus' bid", es: 'Respetar la puja de Juliano' }, fx: { gold: 250, happy: -6 } },
+      { label: { en: "Honour Julianus' bid: his silver fills the markets", es: 'Respetar la puja de Juliano: su plata llena los mercados' }, fx: { gold: 250, happy: -6 } },
     ] },
   { id: 'antoniniana', story: true, early: 0, y: 212, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 212', es: '212 d. C.' },
     title: { en: 'Every Free Man a Roman', es: 'Todo hombre libre, romano' },
