@@ -1228,7 +1228,9 @@ class Game {
     try { this.r.frame(now, dt); } catch (err) { if (!this.frameErr) { this.frameErr = true; console.error(err); } } // report once, keep the city alive
     if (this.audio.ctx) { this.audio.setNight(this.r.light().night, this.s ? seasonOf(this.s).i : 0); this.audio.setRain(this.r.rain); const s = this.s, live = s && this.mode !== 'title';
       const cheer = live && (gamesOn(s) || (s.flags.ludi && s.flags.ludi.until > s.t) || (s.flags.triumph && s.t - s.flags.triumph.from < 25));
-      this.audio.setCrowd(cheer ? 1 : 0);
+      let races = 0; // the Circus by day: its crowd murmurs when the eye is near (the races run, see drawRaces)
+      if (live && !cheer && this.r.light().night < 0.6 && this.r.cam.z > 0.8) { const C = s.b.find(b => b.k === 'circus'); if (C) { const c = this.r.tileAt(this.canvas.clientWidth / 2, this.canvas.clientHeight / 2), d = Math.hypot(c.x - C.x - 1.5, c.y - C.y - 1.5); races = clamp(1 - d / 9, 0, 1) * 0.45; } }
+      this.audio.setCrowd(cheer ? 1 : races);
       this.audio.setTown(live ? Math.min(1, s.pop / 300) * clamp((this.r.cam.z - 0.4) / 1.4, 0.15, 1) * (1 - 0.7 * this.r.light().night) : 0); }
   }
 }
