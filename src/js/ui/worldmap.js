@@ -319,13 +319,17 @@ export class WorldMap {
         } else html += `<div class="why">${t('w.' + ca.why)}</div>`;
       }
       html += '</div>';
-    } else html += `<p class="hintw">${t('worldHint')}</p>`;
+    } else {
+      html += `<p class="hintw">${t('worldHint')}</p>`;
+      if (s.age >= 4 && !W.owned.includes('britannia') && !W.campaign) html += `<button class="wb" data-a="brit">${t('w.toBrit')}</button>`; // the Empire's one land left to win, in its corner of the map
+    }
     if (W.flash && s.t - W.flash.at < 45 && !W.campaign) { const F = W.flash, RF = regionById(F.id); html += `<div class="wnews ${F.won ? 'won' : 'lost'}">${F.won ? '🏛 ' + t('w.won', { p: L(RF.name) }) : '⚔ ' + t('w.lost', { p: L(RF.name) }) + ' ' + t('legionsLost')}</div>`; } // the news of the last campaign, where the player watched it
     if (!W.campaign && this.hastened) { this.hastened = false; this.g.speed = 1; this.g.updateHUD(true); } // the news has come: back to the city's pace
     if (W.campaign) { const fast = this.g.speed >= 4; html += `<button class="wb hasten${fast ? ' on' : ''}" data-a="hasten">${fast ? '▶ ' + t('marchNormal') : '▶▶▶ ' + t('hasten')} <small>${L(regionById(W.campaign.id).name)} · ${Math.max(0, Math.ceil(W.campaign.t1 - s.t))}s</small></button>`; } // the city's speed buttons are hidden behind the map
     html += `<button class="wb close" data-a="close">${t('backToCity')}</button>`;
     p.innerHTML = html;
     const on = (a, f) => { const b = p.querySelector(`[data-a=${a}]`); if (b) b.onclick = f; };
+    on('brit', () => { this.sel = 'britannia'; this.k = 1; this.g.audio.play('click'); if (this.wide) { this.panX = 1e4; this.layout(true); } this.panel(); }); // on a phone, slide the map to Britain's corner
     on('recruit', () => { if (recruit(s).ok) { this.g.audio.play('build'); this.panel(); } });
     on('minus', () => { this.k = Math.max(1, this.k - 1); this.panel(); });
     on('plus', () => { this.k = Math.min(W.legions, this.k + 1); this.panel(); });
