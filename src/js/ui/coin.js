@@ -12,6 +12,7 @@ const LEGEND = {
 export function coinSVG(name, size = 64) {
   const id = 'c' + Math.random().toString(36).slice(2, 8);
   const txt = LEGEND[name] || name.toUpperCase();
+  const diadem = ['Constantine', 'Constantius II', 'Julian', 'Valentinian I', 'Gratian', 'Theodosius', 'Honorius', 'Valentinian III', 'Majorian', 'Anthemius', 'Romulus Augustulus'].includes(name); // from Constantine on, a pearl diadem instead of the laurel
   const beard = ['Maximinus Thrax', 'Decius', 'Claudius Gothicus', 'Carus', 'Hadrian', 'Antoninus Pius', 'Marcus Aurelius', 'Commodus', 'Septimius Severus', 'Caracalla', 'Philip the Arab', 'Valerian', 'Gallienus', 'Aurelian', 'Probus', 'Diocletian', 'Julian'].includes(name);
   return `<svg class="coin" viewBox="0 0 100 100" width="${size}" height="${size}">
   <defs><radialGradient id="${id}g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fbe7a0"/><stop offset="0.6" stop-color="#d9a93e"/><stop offset="1" stop-color="#9a6b1c"/></radialGradient>
@@ -22,8 +23,8 @@ export function coinSVG(name, size = 64) {
     <path d="M40,74 C36,66 37,60 39,56 C35,55 33,52 35,49 C33,47 34,45 36,44 C35,40 36,36 38,33 C42,26 52,24 58,28 C64,32 66,40 64,47 C63,52 60,56 57,58 L58,66 C62,68 66,70 68,74 Z"/>
     ${beard ? '<path d="M39,56 C41,62 47,64 53,62 C51,58 46,57 39,56 Z" fill="#9a6c22"/>' : ''}
   </g>
-  <g fill="#3e7a2a" stroke="#2a5a1a" stroke-width="0.4">${[0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="${41 + i * 4}" cy="${33 - Math.sin(i / 5 * Math.PI) * 4}" rx="2.6" ry="1.3" transform="rotate(${-30 + i * 12} ${41 + i * 4} ${33 - Math.sin(i / 5 * Math.PI) * 4})"/>`).join('')}</g>
-  <path d="M60,32 q6,-2 8,3" stroke="#a8322a" stroke-width="1.2" fill="none"/>
+  ${diadem ? `<g fill="#f4f0e4" stroke="#8a7a5a" stroke-width="0.4">${[0, 1, 2, 3, 4, 5, 6].map(i => `<circle cx="${40 + i * 3.8}" cy="${34 - Math.sin(i / 6 * Math.PI) * 4.4}" r="1.5"/>`).join('')}</g><path d="M62,33 q5,0 6,5" stroke="#f4f0e4" stroke-width="1" fill="none"/>` : ''}
+  ${diadem ? '' : `<g fill="#3e7a2a" stroke="#2a5a1a" stroke-width="0.4">${[0, 1, 2, 3, 4, 5].map(i => `<ellipse cx="${41 + i * 4}" cy="${33 - Math.sin(i / 5 * Math.PI) * 4}" rx="2.6" ry="1.3" transform="rotate(${-30 + i * 12} ${41 + i * 4} ${33 - Math.sin(i / 5 * Math.PI) * 4})"/>`).join('')}</g><path d="M60,32 q6,-2 8,3" stroke="#a8322a" stroke-width="1.2" fill="none"/>`}
   <text font-family="Georgia,serif" font-size="8.2" fill="#6a4410" letter-spacing="0.6"><textPath href="#${id}p" startOffset="2%">${txt}</textPath></text>
 </svg>`;
 }
