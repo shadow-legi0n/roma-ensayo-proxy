@@ -1,5 +1,5 @@
 // The simulation: pure, deterministic, DOM-free. Runs in the browser and in node tests.
-import { BUILDINGS, AGES, AGE_REQS, FOOD_PER_POP, RES } from './data.js';
+import { BUILDINGS, AGES, AGE_REQS, LEGACY_REQS, FOOD_PER_POP, RES } from './data.js';
 import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
 import { clamp, mulberry32 } from './util.js';
 import { stepEvents, EVENTS, chapterReady } from './events.js';
@@ -394,11 +394,11 @@ export function step(s, dt) {
   if (s.age >= 3 && s.world && !ITALY.every(id => s.world.owned.includes(id))) grantItaly(s); // a save from before the Expansion opened with Italy held
   if (s.age >= 4 && s.world && s.world.owned.length < REGIONS.filter(R => R.date <= AGES[4].start).length) grantHistory(s, AGES[4].start); // an Empire saved before it was granted its provinces
   const yf0 = s.yearF;
-  let p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
+  let p = s.age < AGE_REQS.length ? reqProgress(s).frac : 1 / 0.97; // the Legacy's years simply walk on, through its chapters, to AD 476 itself
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
-  if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, (s.age === 4 || s.age === 5 ? 0.4 : 1.5) / Math.max(1, Math.abs(A.end - A.start)))); // (the Empire's years walk, between its chapters) // the years run forward, a year and a half each second at most, never in a rush
+  if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, (s.age === 4 || s.age === 5 ? 0.4 : s.age === 6 ? 1.2 : 1.5) / Math.max(1, Math.abs(A.end - A.start)))); // (the Empire's years walk, between its chapters) // the years run forward, a year and a half each second at most, never in a rush
   if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * (s.age === 4 ? 0.05 : s.age === 5 ? 0.08 : 0.025) / 60); // (in the Empire about ten seconds a year, so Vespasian's Colosseum comes within minutes) // and time passes on its own, so reigns change even while the goals wait
-  if ((s.age === 4 || s.age === 5) && !s.flags.noEvents) { // the Empire's (and the Golden Age's) calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
+  if (s.age >= 4 && !s.flags.noEvents) { // the Empire's (and the Golden Age's) calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
     const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e) && s.year <= e.y + 35 && (e.until === undefined || s.year <= e.until)) // a lapsed chapter never holds the calendar
       .reduce((m, e) => Math.min(m, e.y), Infinity);
     if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start))); // never backwards
@@ -421,6 +421,12 @@ export function step(s, dt) {
       const fuel = C ? homes.sort((a, b) => Math.hypot(a.x - C.x, a.y - C.y) - Math.hypot(b.x - C.x, b.y - C.y)).slice(0, 7) : [];
       for (const b of fuel) ignite(s, b);
       if (fuel.length) { annal(s, 'greatFire'); push(s, 'greatFire'); }
+    } else if (s.flags.sack) { // AD 410: the Goths come in by the Salarian Gate, in the north-east, and fire the houses nearest it
+      s.flags.sack = false;
+      const homes = s.b.filter(b => b.k === 'insula' || b.k === 'domus'), N = s.b.reduce((m, b) => (b.x - b.y > m.x - m.y ? b : m), s.b[0] || { x: 0, y: 0 });
+      const fuel = homes.sort((a, b) => Math.hypot(a.x - N.x, a.y - N.y) - Math.hypot(b.x - N.x, b.y - N.y)).slice(0, 6);
+      for (const b of fuel) ignite(s, b);
+      if (fuel.length) { annal(s, 'sack'); push(s, 'sack'); }
     } else if (rand(s) < fireRisk(s) * dt) {
       const fuel = s.b.filter(b => ['insula', 'domus', 'hut', 'warehouse', 'market'].includes(b.k));
       if (fuel.length && ignite(s, fuel[Math.floor(rand(s) * fuel.length)])) push(s, 'fire');
@@ -455,14 +461,14 @@ export function reqValue(s, q) {
 }
 
 export function reqProgress(s) {
-  const reqs = AGE_REQS[s.age] || [];
+  const reqs = AGE_REQS[s.age] || (s.age === 6 ? LEGACY_REQS : []); // the Legacy's goals end the story
   const list = reqs.map(q => { const n = q.k === 'year' ? q.y - AGES[s.age].start : q.n, have = reqValue(s, q); return { ...q, n, have, done: have >= n }; });
   const frac = list.length ? list.reduce((a, q) => a + Math.min(1, q.have / q.n), 0) / list.length : 1;
   return { list, frac, ready: list.length > 0 && list.every(q => q.done) };
 }
 
 export function advanceAge(s) {
-  if (!reqProgress(s).ready) return false;
+  if (s.age >= AGE_REQS.length || !reqProgress(s).ready) return false; // there is no eighth age
   s.age++;
   if (s.age === 1) s.stats.kingdomAt = Math.round(s.t);
   s.yearF = 0;

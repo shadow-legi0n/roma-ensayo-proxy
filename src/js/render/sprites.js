@@ -625,6 +625,46 @@ const DRAW = {
     g.fillStyle = '#e8c860'; g.fillRect(top.x - 0.6, top.y - 15, 1.2, 4);
   },
 
+  caracalla(g) { // the Baths of Caracalla (AD 212-216): a brick platform, the natatio open to the sky, the great frigidarium and the round caldarium behind
+    shadow(g, 3, 1.1);
+    box(g, 0.05, 0.05, 2.95, 2.95, 0, 7, C.brick); // the platform over the furnaces and store rooms
+    poly(g, [P(0.35, 2.15, 7), P(2.65, 2.15, 7), P(2.65, 2.75, 7), P(0.35, 2.75, 7)], '#4f97a8', '#2f6b78'); // the natatio, a pool under the sky
+    g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1; for (let i = 0; i < 6; i++) { const q = P(0.55 + i * 0.36, 2.45, 7); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] + 9, q[1] + 1); g.stroke(); }
+    for (let i = 0; i < 7; i++) { const q = P(0.5 + hash2(i, 9, 3) * 2, 2.25 + hash2(9, i, 3) * 0.4, 7); g.fillStyle = '#e0b090'; g.beginPath(); g.arc(q[0], q[1] - 1, 1.3, 0, 7); g.fill(); } // bathers
+    box(g, 0.2, 0.25, 0.85, 2.0, 7, 16, C.brick); box(g, 2.15, 0.25, 2.8, 2.0, 7, 16, C.brick); // the two palaestrae wings
+    columnsL(g, 0.25, 0.8, 2.02, 7, 14, 4, C.trav); columnsL(g, 2.2, 2.75, 2.02, 7, 14, 4, C.trav);
+    box(g, 0.85, 0.55, 2.15, 2.0, 7, 30, C.brick); // the frigidarium hall, vaulted
+    for (let i = 0; i < 3; i++) { const u = 1.0 + i * 0.4; faceL(g, u, u + 0.28, 2.0, 18, 30, 'rgba(40,30,25,0.8)'); } // its great arched windows
+    gable(g, 0.85, 0.55, 2.15, 2.0, 37, 8, C.lead, 'h', 0);
+    cylinder(g, 1.5, 0.45, 0.42, 7, 30, C.brick, { noTop: true }); // the caldarium, 35 m across
+    for (let i = 0; i < 5; i++) { const a = (0.15 + i * 0.17) * Math.PI, e = ell(1.5, 0.45, 0.42), x = e.x - Math.cos(a) * e.rx * 0.8, y = e.y - 7 + Math.sin(a) * e.ry * 0.8; g.fillStyle = 'rgba(40,30,25,0.75)'; g.fillRect(x - 1.5, y - 26, 3, 9); }
+    dome(g, 1.5, 0.45, 0.42, 37, C.lead, 0.6);
+  },
+
+  aurelian(g) { // the Aurelian Walls (AD 271-275) at the Porta Appia: brick curtain, crenels, two towers faced in marble by Honorius
+    shadow(g, 2, 0.8);
+    box(g, 0.0, 0.85, 2.0, 1.25, 0, 22, C.brick); // the curtain wall
+    for (let i = 0; i < 10; i++) box(g, 0.02 + i * 0.2, 0.85, 0.12 + i * 0.2, 1.25, 22, 3, C.brick); // its crenels
+    for (const u of [0.55, 1.45]) { cylinder(g, u, 1.1, 0.3, 0, 32, C.trav, { top: '#d8ccb0' }); // the gate towers
+      const e = ell(u, 1.1, 0.3); g.fillStyle = 'rgba(40,30,25,0.7)'; g.fillRect(e.x - 2, e.y - 24, 4, 6); }
+    box(g, 0.75, 0.9, 1.25, 1.3, 0, 26, C.trav); // the gate between them
+    const d = P(1.0, 1.3, 0); g.fillStyle = '#2a1e16'; g.beginPath(); g.moveTo(d[0] - 5, d[1] - 1); g.lineTo(d[0] - 5, d[1] - 11); g.arc(d[0], d[1] - 11, 5, Math.PI, 0); g.lineTo(d[0] + 5, d[1] - 1); g.fill(); // the arch of the Appian Way
+    for (let i = 0; i < 2; i++) { const w = P(0.85 + i * 0.25, 1.3, 18); g.fillStyle = 'rgba(40,30,25,0.75)'; g.fillRect(w[0] - 1.5, w[1] - 5, 3, 5); } // the windows of the gate chamber
+  },
+
+  basilica(g) { // the Basilica of Maxentius and Constantine (AD 308-312): three coffered bays on each side under a higher nave
+    shadow(g, 2, 1.0);
+    box(g, 0.1, 0.15, 1.9, 1.85, 0, 4, C.trav);
+    box(g, 0.15, 0.2, 1.85, 1.8, 4, 22, C.brick); // the side bays
+    for (let i = 0; i < 3; i++) { const u0 = 0.25 + i * 0.55, u1 = u0 + 0.42, a = P(u0, 1.8, 4), b = P(u1, 1.8, 4), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2, r = (b[0] - a[0]) / 2; // the great arched bays, coffered inside
+      g.fillStyle = '#3a2a20'; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(a[0], a[1] - 10); g.quadraticCurveTo(cx, cy - 10 - r * 1.6, b[0], b[1] - 10); g.lineTo(b[0], b[1]); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(200,160,110,0.35)'; g.lineWidth = 0.6; for (let k = 1; k < 3; k++) { g.beginPath(); g.moveTo(a[0] + (b[0] - a[0]) * k / 3, a[1] - 10 - k); g.lineTo(a[0] + (b[0] - a[0]) * k / 3, a[1] - 2); g.stroke(); } }
+    box(g, 0.15, 0.6, 1.85, 1.4, 22, 14, C.brick); // the nave rising above, with its clerestory
+    for (let i = 0; i < 3; i++) { const u = 0.35 + i * 0.55; faceL(g, u, u + 0.28, 1.4, 26, 34, 'rgba(40,30,25,0.8)'); }
+    gable(g, 0.15, 0.6, 1.85, 1.4, 36, 6, C.lead, 'h', 0);
+    box(g, 0.15, 0.2, 1.85, 0.6, 26, 2, C.lead); box(g, 0.15, 1.4, 1.85, 1.8, 26, 2, C.lead); // the lead roofs of the side bays
+  },
+
   column(g) {
     shadow(g, 1, 0.6);
     box(g, 0.25, 0.25, 0.75, 0.75, 0, 12, C.marble);

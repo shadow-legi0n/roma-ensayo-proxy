@@ -418,7 +418,8 @@ class Game {
     if (!s || !B || B.line) return null;
     const mono = B.unique && (B.size >= 3 || B.cat === 'wonder') && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
     if (!mono && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
-    const F = mono && s.b.find(b => b.k === 'forum'), P = F && k === 'mausoleum' ? { x: Math.round(riverX(F.y + 6)) + 3, y: F.y + 6 } : F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = []; // Hadrian's tomb by the Tiber
+    const WL = mono && k === 'aurelian' && s.b.filter(b => b.k === 'wall').sort((a, b) => (b.x + b.y) - (a.x + a.y))[0]; // the Porta Appia stands on the city's wall where the Appian Way leaves it, to the south
+    const F = mono && s.b.find(b => b.k === 'forum'), P = WL ? { x: WL.x - 1, y: WL.y - 1 } : F && k === 'mausoleum' ? { x: Math.round(riverX(F.y + 6)) + 3, y: F.y + 6 } : F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = []; // Hadrian's tomb by the Tiber
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
     const seen = (x, y) => { const p = this.tileToScreen(x, y); const t = this.r.tileAt(p.x, p.y); if (t.x !== x || t.y !== y) return false; /* hidden behind higher ground */ return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
@@ -468,7 +469,7 @@ class Game {
       this.firstEmp = false; this.lastEmp = emp.n; this.hailed = true;
       if (!(nx && nx.after && s.ev.seen && s.ev.seen[nx.after] && nx.from - s.year <= 2)) this.proclaim(emp);
     }
-    const waits = emp && emp.after && (s.age === 4 || s.age === 5) && !(s.flags && s.flags.noEvents) && !(s.ev && s.ev.seen && s.ev.seen[emp.after]); // Vespasian is hailed after the year of four emperors is told
+    const waits = emp && emp.after && s.age >= 4 && !(s.flags && s.flags.noEvents) && !(s.ev && s.ev.seen && s.ev.seen[emp.after]); // Vespasian is hailed after the year of four emperors is told
     if (emp && this.lastEmp !== emp.n && !waits) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
@@ -489,7 +490,7 @@ class Game {
     $('#b-snd').innerHTML = SPEAKER(this.audio.on);
     // goals
     const g = $('#goals');
-    if (s.age < AGE_REQS.length) {
+    if (s.age < AGE_REQS.length || (s.age === 6 && !s.flags.storyDone)) { // (the Legacy keeps goals of its own until AD 476 is told)
       const p = reqProgress(s);
       const key = JSON.stringify(p.list.map(q => [q.have, q.done, q.b && yearLocked(s, q.b)])) + p.ready + getLang(); // (a work unlocked by its year refreshes the panel)
       const yl = YEARLOCK.filter(k => yearLocked(s, k)).join(); if (yl !== this.palYL) { const was = this.palYL; this.palYL = yl; if (was !== undefined) { this.renderPalette(); if (this.mode === 'play') for (const k of was.split(',').filter(k => k && BUILDINGS[k].age === s.age && !yl.split(',').includes(k) && !s.b.some(b => b.k === k))) { const nm = L(BUILDINGS[k].name); this.toast(t('nowBuild', { n: getLang() === 'en' ? (/'s /.test(nm) ? nm : 'the ' + nm) : (k === 'column' ? 'la ' : 'el ') + nm, w: L(BUILDINGS[k].yearBy) }), false, 7000); const el = $('#toasts').lastChild; if (el) { el.classList.add('click'); el.onclick = () => { this.cat = BUILDINGS[k].cat; this.renderPalette(); this.selectTool(k); el.remove(); }; } } } } /* a wonder's year has come: say so, and a click takes it in hand */ // AD 70: the Colosseum's lock comes off the palette (and the wonders' in their years)
@@ -498,15 +499,16 @@ class Game {
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
         if (this.goalDone !== undefined && this.goalAge === s.age && doneNow.length > this.goalDone.length) {
           const q = p.list.find(q => q.done && !this.goalDone.split(',').includes(q.k + (q.b || '')));
-          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'year' ? `${t('req.year')} (${fmtYear(q.y)})` : q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + (q.s || q.k))}`)); }
+          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'year' ? `${t(s.age === 6 ? 'req.year6' : 'req.year')} (${fmtYear(q.y)})` : q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + (q.s || q.k))}`)); }
           if (p.ready) { this.audio.play('event'); }
         }
         this.goalDone = doneNow; this.goalAge = s.age;
-        const next = AGES[s.age + 1];
-        g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
-          const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k);
-          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}${q.k === 'year' ? ` title="${t('req.yearTip')}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'year' ? fmtYear(q.y) : `${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}`}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
-        }).join('') + (p.ready ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>`;
+        const next = AGES[s.age + 1], last = !next;
+        g.innerHTML = (last ? `<h3>${t('legacyGoals')}<b>${L(AGES[6].motto)}</b></h3>` : `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>`) + p.list.map(q => {
+          const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : q.k === 'year' && last ? t('req.year6') : t('req.' + q.k);
+          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}${q.k === 'year' ? ` title="${t(last ? 'req.year6Tip' : 'req.yearTip')}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'year' ? fmtYear(q.y) : `${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}`}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+        }).join('') + (p.ready && !last ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>` + (last ? `<button class="tl-btn small">${t('timelapse')}</button>` : '');
+        { const tb = g.querySelector('.tl-btn'); if (tb) tb.onclick = () => this.startTimelapse(); } // the Legacy: the city's own story can be watched at any time
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
         g.dataset.legacy = '';
         g.querySelector('h3').onclick = () => g.classList.toggle('mini');
@@ -530,7 +532,7 @@ class Game {
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
           return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
         }
-        if (q.k === 'year') return t('nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
+        if (q.k === 'year') return t(s.age === 6 ? 'nextYear6' : 'nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
         if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
           const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
           if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
@@ -572,7 +574,7 @@ class Game {
     }
     // palette affordability, and a glow on what the next goal needs
     let hintK = null;
-    if (s.age < AGE_REQS.length) {
+    if (s.age < AGE_REQS.length || (s.age === 6 && !s.flags.storyDone)) {
       const p = reqProgress(s);
       const q = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age);
       const cnt = k => s.b.filter(b => b.k === k).length;
@@ -596,6 +598,7 @@ class Game {
     if (a.key === 'pop') return t('an.pop', { n: a.args.n });
     if (a.key === 'omen') return t(a.args.good ? 'an.omenG' : 'an.omenB');
     if (a.key === 'greatFire') return t('feed.greatFire');
+    if (a.key === 'sack') return t('feed.sack');
     if (a.key === 'circuit') return t('feed.circuit', a.args);
     if (a.key === 'campaign') { const R = regionById(a.args.id); return R ? t(a.args.won ? 'w.won' : 'w.lost', { p: L(R.name) }) : ''; }
     if (a.key === 'consul') return t('consulElected', { n: PN(a.args.n) });
@@ -788,7 +791,7 @@ class Game {
     const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); };
     const any = e.choices.some(can);
     this.modal(`${vaseSVG(e.id)}<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${[fxStr(choiceFx(s, c)), c.loseLand ? t('loseLand', { r: L(regionById(c.loseLand).name) }) : '', c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? ` · <b class="lasting">${L(c.lasting)}</b>` : ''}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
-      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); this.renderPalette(); }));
+      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); this.renderPalette(); if (tl) setTimeout(() => this.startTimelapse(), 400); })); // AD 476: the story ends with the city rising again from its first hut
   }
 
   // ---------------------------------------------------------------- input

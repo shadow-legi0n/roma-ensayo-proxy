@@ -411,6 +411,103 @@ export const EVENTS = [
       { label: { en: "Auction the palace's treasures", es: 'Subastar los tesoros de palacio' }, fx: { gold: 150, happy: 3 } },
       { label: { en: 'A new war tax', es: 'Un nuevo impuesto de guerra' }, fx: { gold: 300, happy: -8 } },
     ] },
+  // ---- VII Legacy: the long afternoon of Rome, from Commodus' death to the last emperor of the West (told in chapters, each in its year)
+  { id: 'pertinax', story: true, early: 0, y: 193, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 193', es: '193 d. C.' },
+    title: { en: 'The Empire for Sale', es: 'El imperio en subasta' },
+    text: { en: 'Commodus is strangled in his bath on the last night of AD 192. His successor Pertinax lasts eighty-seven days before the Praetorians kill him. Then they sell the empire from the walls of their camp to the highest bidder, the senator Didius Julianus. On the Danube, Septimius Severus hears the news and marches on Rome.',
+            es: 'Cómodo es estrangulado en el baño la última noche del 192 d. C. Su sucesor Pertinax dura ochenta y siete días antes de que los pretorianos lo maten. Después venden el imperio desde los muros de su campamento al mejor postor, el senador Didio Juliano. En el Danubio, Septimio Severo oye la noticia y marcha sobre Roma.' },
+    choices: [
+      { label: { en: 'Open the gates to Severus', es: 'Abrir las puertas a Severo' }, fx: { gold: -100, happy: 4 } },
+      { label: { en: "Honour Julianus' bid", es: 'Respetar la puja de Juliano' }, fx: { gold: -300, happy: -6 } },
+    ] },
+  { id: 'antoniniana', story: true, early: 0, y: 212, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 212', es: '212 d. C.' },
+    title: { en: 'Every Free Man a Roman', es: 'Todo hombre libre, romano' },
+    text: { en: 'By the Constitutio Antoniniana, Caracalla makes every free man of the empire a Roman citizen, from Britain to Syria. Cassius Dio says he did it to make them all pay the inheritance tax, which only citizens owed.',
+            es: 'Por la Constitutio Antoniniana, Caracalla hace ciudadano romano a todo hombre libre del imperio, de Britania a Siria. Casio Dión dice que lo hizo para que todos pagaran el impuesto de herencias, que solo debían los ciudadanos.' },
+    choices: [
+      { label: { en: 'Citizens all, and taxpayers all', es: 'Todos ciudadanos, y todos contribuyentes' }, keep: 'civitas', fx: { gold: 200, happy: 3 } },
+      { label: { en: 'Keep the old privileges', es: 'Conservar los viejos privilegios' }, fx: { happy: -2 } },
+    ] },
+  { id: 'millennium', story: true, early: 0, y: 248, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 248', es: '248 d. C.' },
+    title: { en: "Rome's Thousandth Year", es: 'El milenario de Roma' },
+    text: { en: 'Philip the Arab keeps the thousandth birthday of the city with three days and nights of games. Elephants, elks, tigers and hippopotamuses brought for Gordian die in the arena, and a thousand pairs of gladiators fight. His coins read SAECVLVM NOVVM, a new age.',
+            es: 'Filipo el Árabe celebra el milésimo cumpleaños de la ciudad con tres días y tres noches de juegos. Elefantes, alces, tigres e hipopótamos traídos para Gordiano mueren en la arena, y combaten mil parejas de gladiadores. Sus monedas dicen SAECVLVM NOVVM, una nueva era.' },
+    choices: [
+      { label: { en: 'Three days and nights of games', es: 'Tres días y noches de juegos' }, fx: { gold: -300, food: -200, happy: 12 } },
+      { label: { en: 'A sacrifice on the Palatine', es: 'Un sacrificio en el Palatino' }, fx: { gold: -50, happy: 4 } },
+    ] },
+  { id: 'valerian', story: true, early: 0, y: 260, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 260', es: '260 d. C.' },
+    title: { en: 'An Emperor in Chains', es: 'Un emperador encadenado' },
+    text: { en: 'Shapur of Persia takes the emperor Valerian alive at Edessa. Later Christians will say Shapur used him as a footstool to mount his horse. Gaul, Spain and Britain break away under Postumus, Palmyra rules the East, and the coins are now barely silver.',
+            es: 'Sapor de Persia captura vivo al emperador Valeriano en Edesa. Los cristianos dirán después que Sapor lo usaba de escabel para montar a caballo. La Galia, Hispania y Britania se separan con Póstumo, Palmira gobierna Oriente, y las monedas ya apenas tienen plata.' },
+    choices: [
+      { label: { en: 'Melt the silver plate for the legions', es: 'Fundir la plata para las legiones' }, fx: { gold: 150, happy: -4 } },
+      { label: { en: 'Debase the coin again', es: 'Volver a rebajar la moneda' }, fx: { gold: 300, happy: -9 } },
+    ] },
+  { id: 'aurelian', story: true, early: 0, y: 271, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 271', es: '271 d. C.' },
+    title: { en: 'The Walls of Aurelian', es: 'Las murallas de Aureliano' },
+    text: { en: 'The Juthungi have reached Italy, and Rome has no wall worth the name: the city long ago outgrew the old Servian ring. Aurelian sets the guilds to build a new one, nineteen kilometres of brick with a tower every hundred Roman feet. He also gives up Dacia beyond the Danube, Trajan\'s province, which can no longer be held.',
+            es: 'Los yutungos han llegado a Italia, y Roma no tiene muralla digna de ese nombre: hace mucho que la ciudad desbordó el viejo cerco serviano. Aureliano pone a los gremios a construir uno nuevo, diecinueve kilómetros de ladrillo con una torre cada cien pies romanos. También abandona Dacia, al otro lado del Danubio, la provincia de Trajano, que ya no puede defenderse.' },
+    choices: [
+      { label: { en: 'Brick by brick, all the guilds at work', es: 'Ladrillo a ladrillo, todos los gremios a la obra' }, keep: 'muri', loseLand: 'dacia', fx: { stone: -150, happy: 3 } },
+      { label: { en: 'Trust the legions on the frontier', es: 'Confiar en las legiones de la frontera' }, loseLand: 'dacia', fx: { happy: -3 } },
+    ] },
+  { id: 'tetrarchy', story: true, early: 0, y: 293, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 293', es: '293 d. C.' },
+    title: { en: 'Four Emperors, and None in Rome', es: 'Cuatro emperadores, y ninguno en Roma' },
+    text: { en: 'Diocletian divides the empire among two Augusti and two Caesars, who rule from Nicomedia, Milan, Trier and Sirmium. Rome is still the eternal city, but emperors now come only for triumphs. When Diocletian at last visits in 303, he finds the people so insolent that he leaves before the year is out.',
+            es: 'Diocleciano divide el imperio entre dos Augustos y dos Césares, que gobiernan desde Nicomedia, Milán, Tréveris y Sirmio. Roma sigue siendo la ciudad eterna, pero los emperadores ya solo vienen para los triunfos. Cuando Diocleciano la visita por fin en el 303, encuentra al pueblo tan insolente que se marcha antes de acabar el año.' },
+    choices: [
+      { label: { en: 'The Senate keeps its dignity', es: 'El Senado conserva su dignidad' }, fx: { gold: -100, happy: 4 } },
+      { label: { en: "Follow the court's money", es: 'Seguir el dinero de la corte' }, fx: { gold: 200, happy: -4 } },
+    ] },
+  { id: 'milvian', story: true, early: 0, y: 312, age: [6, 6], once: true, minPop: 200, date: { en: '28 October AD 312', es: '28 de octubre del 312 d. C.' },
+    title: { en: 'The Milvian Bridge', es: 'El puente Milvio' },
+    text: { en: 'Constantine marches on Rome against Maxentius. Lactantius says he was told in a dream to paint the sign of Christ on his soldiers\' shields. At the Milvian Bridge, Maxentius\' army breaks, and Maxentius drowns in the Tiber. Constantine enters Rome and completes his rival\'s great basilica in his own name.',
+            es: 'Constantino marcha sobre Roma contra Majencio. Lactancio dice que en un sueño se le ordenó pintar el signo de Cristo en los escudos de sus soldados. En el puente Milvio, el ejército de Majencio se rompe y Majencio se ahoga en el Tíber. Constantino entra en Roma y termina en su propio nombre la gran basílica de su rival.' },
+    choices: [
+      { label: { en: 'In hoc signo vinces', es: 'In hoc signo vinces' }, keep: 'chiRho', fx: { happy: 5 } },
+      { label: { en: 'A sacrifice to Sol Invictus', es: 'Un sacrificio al Sol Invicto' }, fx: { happy: 3, gold: -50 } },
+    ] },
+  { id: 'constantinople', story: true, early: 0, y: 330, age: [6, 6], once: true, minPop: 200, date: { en: '11 May AD 330', es: '11 de mayo del 330 d. C.' },
+    title: { en: 'New Rome on the Bosporus', es: 'La nueva Roma en el Bósforo' },
+    text: { en: 'Constantine dedicates Constantinople, a second Rome with its own senate and its own grain dole. Statues are carried off from all the cities of the empire to adorn it, and the Egyptian grain fleet now sails to the Bosporus instead of the Tiber.',
+            es: 'Constantino consagra Constantinopla, una segunda Roma con su propio senado y su propio reparto de grano. Se llevan estatuas de todas las ciudades del imperio para adornarla, y la flota de grano de Egipto navega ahora al Bósforo en vez de al Tíber.' },
+    choices: [
+      { label: { en: 'Send her statues, keep the peace', es: 'Enviarle estatuas, guardar la paz' }, fx: { gold: 150, happy: -5 } },
+      { label: { en: "Keep Rome's treasures at home", es: 'Guardar en casa los tesoros de Roma' }, fx: { gold: -100, happy: 4 } },
+    ] },
+  { id: 'altar', story: true, early: 0, y: 384, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 384', es: '384 d. C.' },
+    title: { en: 'The Altar of Victory', es: 'El altar de la Victoria' },
+    text: { en: 'The altar of Victory that Augustus set in the Senate house has been removed by imperial order. The prefect Symmachus pleads for it: "We cannot reach so great a mystery by one road alone." Bishop Ambrose of Milan answers him, and the emperor sides with the bishop.',
+            es: 'El altar de la Victoria que Augusto colocó en la curia ha sido retirado por orden imperial. El prefecto Símaco suplica por él: «No se puede llegar a un misterio tan grande por un solo camino». El obispo Ambrosio de Milán le responde, y el emperador se pone del lado del obispo.' },
+    choices: [
+      { label: { en: 'With Symmachus: by many roads', es: 'Con Símaco: por muchos caminos' }, fx: { happy: 4, gold: -50 } },
+      { label: { en: 'With Ambrose: the altar stays out', es: 'Con Ambrosio: el altar no vuelve' }, fx: { happy: 2, gold: 100 } },
+    ] },
+  { id: 'alaric', story: true, early: 0, y: 410, age: [6, 6], once: true, minPop: 200, date: { en: '24 August AD 410', es: '24 de agosto del 410 d. C.' },
+    title: { en: 'Alaric at the Salarian Gate', es: 'Alarico en la puerta Salaria' },
+    text: { en: 'For the first time in eight hundred years an enemy takes Rome. Alaric\'s Goths enter by the Salarian Gate at night and sack the city for three days; they spare the churches of the apostles. In Bethlehem, Jerome writes: "The city that took the whole world is itself taken."',
+            es: 'Por primera vez en ochocientos años, un enemigo toma Roma. Los godos de Alarico entran de noche por la puerta Salaria y saquean la ciudad durante tres días; respetan las iglesias de los apóstoles. En Belén, Jerónimo escribe: «La ciudad que tomó el mundo entero es ella misma tomada».' },
+    choices: [
+      { label: { en: 'Hide the gold and wait for dawn', es: 'Esconder el oro y esperar al alba' }, fx: { gold: -300, happy: -8 } },
+      { label: { en: 'Fight at the gates', es: 'Luchar en las puertas' }, fx: { gold: -100, food: -200, happy: -12 } },
+    ] },
+  { id: 'vandals', story: true, early: 0, y: 455, age: [6, 6], once: true, minPop: 150, date: { en: 'June AD 455', es: 'junio del 455 d. C.' },
+    title: { en: 'Pope Leo Meets the Vandals', es: 'El papa León ante los vándalos' },
+    text: { en: 'Geiseric\'s Vandals sail from Carthage and land at Portus. Pope Leo goes out to meet him at the gates and begs him to spare the people. The city is plundered for fourteen days, but it is not burned, and its people are not slaughtered. The gilded tiles of Jupiter\'s temple and the treasures Titus brought from Jerusalem sail away to Africa.',
+            es: 'Los vándalos de Genserico zarpan de Cartago y desembarcan en Portus. El papa León sale a recibirlo a las puertas y le ruega que perdone al pueblo. La ciudad es saqueada durante catorce días, pero no la queman ni degüellan a sus gentes. Las tejas doradas del templo de Júpiter y los tesoros que Tito trajo de Jerusalén zarpan hacia África.' },
+    choices: [
+      { label: { en: 'Walk out with the Pope', es: 'Salir con el papa' }, fx: { gold: -200, happy: 3 } },
+      { label: { en: 'Bury the treasures in the Tiber', es: 'Enterrar los tesoros en el Tíber' }, fx: { gold: -50, happy: -4 } },
+    ] },
+  { id: 'fall', story: true, early: 0, y: 476, age: [6, 6], once: true, minPop: 100, date: { en: '4 September AD 476', es: '4 de septiembre del 476 d. C.' },
+    title: { en: 'The Last Emperor of the West', es: 'El último emperador de Occidente' },
+    text: { en: 'Odoacer, a Germanic general, deposes the boy Romulus Augustulus and pensions him off to a villa near Naples. He sends the imperial regalia to Constantinople: the West, he says, needs no emperor of its own. No one in Rome thinks the world has ended. The Senate still meets, the games still run, and the city you built still stands, as it will for fifteen centuries more.',
+            es: 'Odoacro, un general germano, depone al muchacho Rómulo Augústulo y lo retira con una pensión a una villa cerca de Nápoles. Envía las insignias imperiales a Constantinopla: Occidente, dice, no necesita emperador propio. Nadie en Roma cree que el mundo ha terminado. El Senado sigue reuniéndose, los juegos siguen, y la ciudad que construiste sigue en pie, como lo estará quince siglos más.' },
+    choices: [
+      { label: { en: 'Watch your city rise, from its first hut', es: 'Ver alzarse tu ciudad, desde su primera choza' }, timelapse: true, fx: { happy: 10 } },
+      { label: { en: 'Roma aeterna: stay in the city', es: 'Roma aeterna: quedarse en la ciudad' }, fx: { happy: 10 } },
+    ] },
   { id: 'plague', story: true, early: 0, y: 165, age: [5, 6], once: true, minPop: 250, date: { en: 'AD 165–180', es: '165–180 d. C.' },
     title: { en: 'The Antonine Plague', es: 'La peste antonina' },
     text: { en: 'Legions returning from Parthia carry a pestilence. Galen describes fever, pustules and death; millions perish across the empire.',
@@ -562,6 +659,9 @@ export function chooseEvent(s, i) {
   if (e.id === 'plague' || e.id === 'plague80') { s.flags.plague = { from: s.t, until: s.t + 60 }; (s.feed = s.feed || []).push({ t: s.t, key: 'plagueOn', args: {} }); } // the sickness lingers in the streets
   if (c.loseLand && s.world) s.world.owned = s.world.owned.filter(id => id !== c.loseLand); // a province given up
   if (c.gainLand && s.world && !s.world.owned.includes(c.gainLand)) { s.world.owned.push(c.gainLand); s.world.won = (s.world.won || 0) + 1; } // a province won in the telling (Dacia, 106)
+  if (c.loseLand && s.world && s.world.owned.includes(c.loseLand)) { s.world.owned = s.world.owned.filter(id => id !== c.loseLand); if (s.world.campaign && s.world.campaign.id === c.loseLand) { s.world.legions += s.world.campaign.k; s.world.campaign = null; } } // a province given up in the telling (Dacia, 271)
+  if (e.id === 'alaric') s.flags.sack = true; // the Goths' torches: the houses by the Salarian Gate burn
+  if (e.id === 'fall') s.flags.storyDone = s.t; // AD 476: the story is told
   if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out
   if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome
   if (c.games) s.flags.games = { from: s.t, until: s.t + 120, naval: e.id === 'hundreddays' }; // the arena is full (not counted as the city's own games)

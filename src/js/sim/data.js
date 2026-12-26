@@ -170,7 +170,21 @@ export const BUILDINGS = {
     name: { en: 'Triumphal Arch', es: 'Arco triunfal' },
     desc: { en: 'Memory in marble of your triumphs.', es: 'Memoria en mármol de tus triunfos.' },
     hist: { en: 'The Arch of Constantine (AD 315) reused reliefs from Trajan, Hadrian and Marcus Aurelius.', es: 'El Arco de Constantino (315 d. C.) reutilizó relieves de Trajano, Adriano y Marco Aurelio.' } },
+  caracalla: { age: 6, yearFrom: 212, yearBy: { en: 'Caracalla begins his baths', es: 'Caracalla empieza sus termas' }, size: 3, cost: { stone: 700, gold: 800 }, amen: 26, cat: 'wonder', unique: true,
+    name: { en: 'Baths of Caracalla', es: 'Termas de Caracalla' },
+    desc: { en: 'Wonder: hot, warm and cold halls for 1,600 bathers at once.', es: 'Maravilla: salas caliente, templada y fría para 1.600 bañistas a la vez.' },
+    hist: { en: 'Built AD 212–216 by Caracalla, with libraries, gardens and a swimming pool under the sky. Its baths ran until the Goths cut the aqueducts in 537.', es: 'Construidas en el 212–216 d. C. por Caracalla, con bibliotecas, jardines y una piscina a cielo abierto. Funcionaron hasta que los godos cortaron los acueductos en el 537.' } },
+  aurelian: { age: 6, yearFrom: 271, yearBy: { en: 'Aurelian begins the walls', es: 'Aureliano empieza las murallas' }, size: 2, cost: { stone: 600, wood: 200, gold: 300 }, amen: 10, cat: 'wonder', unique: true,
+    name: { en: 'Aurelian Walls', es: 'Murallas aurelianas' },
+    desc: { en: 'Wonder: the Porta Appia and nineteen kilometres of brick round the city.', es: 'Maravilla: la Porta Appia y diecinueve kilómetros de ladrillo alrededor de la ciudad.' },
+    hist: { en: 'Built AD 271–275 under Aurelian and raised to twice the height by Honorius in 401. Most of the circuit still stands; the Porta Appia is now the Porta San Sebastiano.', es: 'Construidas en el 271–275 d. C. bajo Aureliano y elevadas al doble por Honorio en el 401. Casi todo el cerco sigue en pie; la Porta Appia es hoy la Porta San Sebastiano.' } },
+  basilica: { age: 6, yearFrom: 308, yearBy: { en: 'Maxentius begins his basilica', es: 'Majencio empieza su basílica' }, size: 2, cost: { stone: 650, gold: 700 }, amen: 20, cat: 'wonder', unique: true,
+    name: { en: 'Basilica of Maxentius', es: 'Basílica de Majencio' },
+    desc: { en: 'Wonder: the last and greatest basilica of the Forum, under three coffered vaults.', es: 'Maravilla: la última y mayor basílica del Foro, bajo tres bóvedas artesonadas.' },
+    hist: { en: 'Begun by Maxentius in 308 and finished by Constantine after 312, with a colossal seated statue of Constantine in its apse; his marble head is now in the Capitoline Museums.', es: 'Empezada por Majencio en el 308 y terminada por Constantino después del 312, con una estatua sedente colosal de Constantino en el ábside; su cabeza de mármol está hoy en los Museos Capitolinos.' } },
 };
+// The Legacy's own goals: its works raised and its story lived to AD 476 (they lead to the end of the story, not to an eighth age)
+export const LEGACY_REQS = [ { k: 'count', b: 'caracalla', n: 1 }, { k: 'count', b: 'aurelian', n: 1 }, { k: 'count', b: 'basilica', n: 1 }, { k: 'year', y: 476 } ];
 
 // Landmarks of the legend: placed at the founding, never built or demolished by the player.
 Object.assign(BUILDINGS, {

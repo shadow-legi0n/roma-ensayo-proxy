@@ -9,7 +9,7 @@ import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
 import { sh } from './draw.js';
 const LOADS = { quarry: 'stone', woodcutter: 'wood', farm: 'food' };
-const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'mausoleum', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
+const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'mausoleum', 'caracalla', 'aurelian', 'basilica', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
 
