@@ -1075,8 +1075,8 @@ class Game {
 
   toast(msg, html, ms) {
     if (!msg) return;
-    const last = $('#toasts').lastChild; // the same words again (a second click on a taken tile): one toast, held a little longer
-    if (!html && last && !last.classList.contains('gold') && last.textContent === msg) { clearTimeout(last._t); last._t = setTimeout(() => last.remove(), ms || 4200); return; }
+    const same = !html && [...$('#toasts').children].find(e => !e.classList.contains('gold') && e.textContent === msg); // the same words again (a second click on a taken tile): one toast, brought last and held a little longer
+    if (same) { clearTimeout(same._t); $('#toasts').appendChild(same); same._t = setTimeout(() => same.remove(), ms || 4200); return; }
     const el = document.createElement('div'); el.className = 'toast' + (html ? ' gold' : '');
     if (html) el.innerHTML = msg; else el.textContent = msg;
     $('#toasts').appendChild(el);
