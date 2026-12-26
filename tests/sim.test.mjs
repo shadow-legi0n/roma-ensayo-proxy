@@ -847,7 +847,7 @@ test("Hadrian's Mausoleum waits for AD 134, and any three wonders meet the Golde
 test('each imperial decree is debated only within the reign of the emperor it names', async () => {
   const { DECREES } = await import('../src/js/sim/senate.js');
   const { emperorAt } = await import('../src/js/sim/empire.js');
-  for (const d of DECREES.filter(d => d.minAge)) {
+  for (const d of DECREES.filter(d => d.minAge && !d.lasting)) { // (a lasting measure, like Aurelian's pork dole, outlives its maker)
     const a = d.y - (d.early ?? 40), b = d.y + (d.late ?? 60);
     assert.equal(emperorAt(Math.max(a, -27)).n, emperorAt(b).n, d.id + ': from ' + a + ' to ' + b + ' spans two reigns');
   }
@@ -903,4 +903,7 @@ test('the Legacy lives its chapters in order to AD 476, hails its emperors, give
   assert.deepEqual(s.flags.secession.slice().sort(), ['aegyptus', 'britannia', 'gallia', 'hispania', 'syria']);
   assert.ok(!s.ach.restitutor); s.world.owned.push(...s.flags.secession); checkAchievements(s); assert.ok(s.ach.restitutor, 'winning them back is Restitutor Orbis');
   const p = reqProgress(s); assert.equal(p.list.length, 4); assert.ok(p.list.find(q => q.k === 'year').done);
+  const { openDecrees } = await import('../src/js/sim/senate.js');
+  const d = planCity(6); d.senate.passed = [];
+  for (const [y, id] of [[181, null], [280, 'porcus'], [305, 'pretia'], [445, 'codex']]) { d.year = y; const o = openDecrees(d).map(x => x.id); assert.ok(id ? o.includes(id) : !o.length, y + ': ' + o.join()); }
 });

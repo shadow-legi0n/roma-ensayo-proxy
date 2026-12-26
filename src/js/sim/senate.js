@@ -115,6 +115,22 @@ export const DECREES = [
     text: { en: 'When the empress Faustina dies, Antoninus founds in her memory a fund to feed poor girls, the Puellae Faustinianae, and the Senate raises her a temple in the Forum.',
             es: 'Al morir la emperatriz Faustina, Antonino funda en su memoria un fondo para alimentar a niñas pobres, las Puellae Faustinianae, y el Senado le alza un templo en el Foro.' },
     fx: { rate: { food: 1.04 }, happy: 3 }, cost: { gold: 100 } },
+  // the Legacy: the late empire's measures (the 'lasting' ones outlived the emperor who made them: the pork dole ran for centuries)
+  { id: 'porcus', y: 274, minAge: 6, early: 0, late: 25, lasting: true, date: { en: 'AD 274', es: '274 d. C.' }, support: 62,
+    title: { en: 'Pork and Oil for the People', es: 'Cerdo y aceite para el pueblo' },
+    text: { en: 'Since Aurelian came back from his triumph over Zenobia (274), the dole gives the people of Rome baked bread, free pork and olive oil. Shall the city go on paying for it?',
+            es: 'Desde que Aureliano volvió de su triunfo sobre Zenobia (274), el reparto da al pueblo de Roma pan cocido, cerdo y aceite gratis. ¿Seguirá la ciudad pagándolo?' },
+    fx: { happy: 5 }, cost: { gold: 160 } },
+  { id: 'pretia', y: 301, minAge: 6, early: 0, late: 11, lasting: true, date: { en: 'AD 301', es: '301 d. C.' }, support: 45,
+    title: { en: 'The Edict on Maximum Prices', es: 'El edicto de precios máximos' },
+    text: { en: 'Diocletian fixes the highest price of a thousand goods, from a pound of pork to a day of a mason\'s work, on pain of death. Shall Rome enforce it? Elsewhere the goods vanished from the markets, and within a few years the edict was a dead letter.',
+            es: 'Diocleciano fija el precio máximo de mil mercancías, de una libra de cerdo al jornal de un albañil, so pena de muerte. ¿Lo hará cumplir Roma? En otras partes las mercancías desaparecieron de los mercados, y en pocos años el edicto fue papel mojado.' },
+    fx: { cheaper: { insula: 0.85, domus: 0.85 }, rate: { gold: 0.95 } }, cost: { gold: 40 } },
+  { id: 'codex', y: 438, minAge: 6, early: 0, late: 17, date: { en: 'AD 438', es: '438 d. C.' }, support: 70,
+    title: { en: 'The Theodosian Code', es: 'El Código Teodosiano' },
+    text: { en: 'The laws of the emperors since Constantine, gathered in sixteen books, are read out to the Senate, which acclaims them forty-three times: "This we pray, this we ask!"',
+            es: 'Las leyes de los emperadores desde Constantino, reunidas en dieciséis libros, se leen ante el Senado, que las aclama cuarenta y tres veces: «¡Esto pedimos, esto rogamos!».' },
+    fx: { happy: 3, rate: { gold: 1.03 } }, cost: { gold: 80 } },
 ];
 
 export function decreeById(id) { return DECREES.find(d => d.id === id); }
@@ -180,7 +196,7 @@ export function vote(s) {
     s.stats.decrees = S.passed.length;
   } else S.failed.push(d.id);
   (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'decree', args: { id: d.id, passed } });
-  S.motion = null; S.next = s.t + (passed ? 80 : 45); // a law that fails comes back soon, amended
+  S.motion = null; S.next = s.t + (s.age === 6 ? (passed ? 25 : 20) : (passed ? 80 : 45)); // a law that fails comes back soon, amended (in the Legacy, where a decade passes in seconds, the Senate rests less)
   return { passed, ayes, votes };
 }
 export function withdraw(s) { const S = senateState(s); if (S.motion) { S.failed.push(S.motion); S.motion = null; S.next = s.t + 70; } }
