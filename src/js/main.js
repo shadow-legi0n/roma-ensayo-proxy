@@ -78,7 +78,7 @@ class Game {
 
   // ---------------------------------------------------------------- title
   showTitle(sub) {
-    this.mode = 'title'; this.r.replay = false; this.tool = null; this.r.suggest = null; this.r.suggestLine = null; this.r.ghost = null;
+    this.mode = 'title'; $('#procl').hidden = true; this.proclEmp = null; this.r.replay = false; this.tool = null; this.r.suggest = null; this.r.suggestLine = null; this.r.ghost = null;
     $('#ui').hidden = true; $('#tour').hidden = true; $('#info').hidden = true;
     if (!this.titleCity) this.titleCity = planCity(5);
     this.s = this.titleCity; this.r.setState(this.s); this.r.autoDay = true;
@@ -442,7 +442,7 @@ class Game {
     if (this.seasonKey !== sk) { this.seasonKey = sk; $('#season').innerHTML = SEASON_ICON(se, so.f); }
     if (this.mode === 'play' && this.lastSeason !== undefined && this.lastSeason !== se) this.toast(`${t('seasons')[se]} — ${t('seasonFx')[se]}`);
     this.lastSeason = se;
-    if (emp && this.lastEmp !== emp.n) { if (this.lastEmp) { this.toast(`<span class="wr">${coinSVG(emp.n, 30)}</span> ${t('newEmperor', { n: PN(emp.n), tr: L(TRAITS[emp.trait].name) })}`, true); this.audio.play('age'); } this.lastEmp = emp.n; }
+    if (emp && this.lastEmp !== emp.n) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
       el.querySelector('.v').textContent = Math.floor(s.res[k]);
@@ -721,11 +721,25 @@ class Game {
   modal(html, bind) {
     this.modalOpen = true;
     const m = $('#modal'); m.hidden = false;
+    if (this.proclEmp) { clearTimeout(this.proclT); $('#procl').hidden = true; const e = this.proclEmp; this.proclEmp = null; this.proclaim(e); } // the emperor waits for the card
     const card = m.querySelector('.card'); card.innerHTML = html;
     if (bind) bind(card);
   }
   closeModal() { this.modalOpen = false; $('#modal').hidden = true; this.audio.play('click'); }
 
+  // a new emperor: a purple band with his aureus, how he came to the throne and what his character means for the city
+  proclaim(emp) {
+    if (this.mode !== 'play') return;
+    if (!$('#modal').hidden || (this.world && this.world.isOpen)) { clearTimeout(this.proclW); this.proclW = setTimeout(() => this.proclaim(emp), 1000); return; } // after the card is answered
+    const tr = TRAITS[emp.trait], el = $('#procl');
+    el.innerHTML = `${coinSVG(emp.n, 76)}<div><h3>${t('newEmperor', { n: PN(emp.n), tr: L(tr.name) })}</h3><div class="reign">${fmtYear(emp.from)} – ${fmtYear(emp.to)}</div>${emp.how ? `<div class="how">${L(emp.how)}</div>` : ''}<div class="tr"><b>${L(tr.name)}</b>: ${L(tr.desc)}</div></div>`;
+    el.hidden = false; el.classList.remove('out'); void el.offsetWidth;
+    this.audio.play('age');
+    clearTimeout(this.proclT);
+    this.proclEmp = emp;
+    const hide = () => { this.proclEmp = null; el.classList.add('out'); this.proclT = setTimeout(() => { el.hidden = true; }, 600); };
+    el.onclick = hide; this.proclT = setTimeout(hide, 9000);
+  }
   showEvent() {
     const s = this.s, e = eventById(s.ev.pending);
     if (!e) { s.ev.pending = null; return; }

@@ -1642,12 +1642,14 @@ export class Renderer {
       const sz = BUILDINGS[b.k].size, p = iso(b.x + sz / 2, b.y + sz / 2, tileElev(m, b.x, b.y));
       // banners on poles and petals in the air
       for (let i = 0; i < 8; i++) {
-        const a = i / 8 * Math.PI * 2, x = p.x + Math.cos(a) * 52, y = p.y - 40 + Math.sin(a) * 24;
+        const a = i / 8 * Math.PI * 2, col = b.k === 'colosseum', x = p.x + Math.cos(a) * (col ? 60 : 52), y = col ? p.y - 38 + Math.sin(a) * 30 : p.y - 40 + Math.sin(a) * 24; // the Colosseum's on its rim
+        if (col && Math.sin(a) > 0.9) continue; // none in front, across the sand
         g.strokeStyle = '#5b3a1a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 18); g.stroke();
         g.fillStyle = i % 2 ? '#a8322a' : '#e8b85a';
         const w = Math.sin(tt * 5 + i) * 3;
         g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 10, y - 15 + w); g.lineTo(x, y - 11); g.closePath(); g.fill();
       }
+      if (b.k === 'colosseum' && this.cam.z > 0.7) this.drawArena(g, tt, p.x, p.y);
       for (let i = 0; i < 24; i++) {
         const f = ((tt * 0.35 + i * 0.137) % 1);
         const x = p.x + Math.sin(i * 7.3 + tt) * 50, y = p.y - 90 + f * 70;
@@ -1655,6 +1657,52 @@ export class Renderer {
         g.globalAlpha = 1 - f; g.fillRect(x, y, 2.5, 2.5); g.globalAlpha = 1;
       }
     }
+  }
+
+  // On the Colosseum's sand: two pairs of gladiators (a murmillo with his big shield against a retiarius with net and trident),
+  // a venator fleeing a lion round the arena, dust, and the emperor's purple box on the north rim
+  drawArena(g, tt, cx, cy) {
+    cy += 14; // the sprite's ground sits half a tile below the building's centre point
+    const RX = 61, RY = 30.5, H = 52, ax = cx, ay = cy - H + 24, rx = RX * 0.44, ry = RY * 0.44;
+    g.save();
+    g.beginPath(); g.ellipse(ax, ay, rx, ry, 0, 0, 7); g.clip();
+    g.beginPath(); g.ellipse(cx, cy - H, RX, RY, 0, 0, 7); g.clip(); // nothing shows through the front wall
+    const fig = (x, y, tunic, kind, dir, lunge) => {
+      g.save(); g.translate(x, y); g.scale(1.5, 1.5); x = 0; y = 0;
+      g.fillStyle = 'rgba(80,60,30,0.35)'; g.beginPath(); g.ellipse(x, y + 0.4, 2, 0.7, 0, 0, 7); g.fill();
+      g.fillStyle = '#c08a64'; g.fillRect(x - 0.5, y - 2, 0.5, 2); g.fillRect(x + 0.2, y - 2, 0.5, 2); // legs
+      g.fillStyle = tunic; g.fillRect(x - 1, y - 4.6, 2, 2.8);
+      g.fillStyle = kind === 'murmillo' ? '#c9a24a' : '#c08a64'; g.beginPath(); g.arc(x, y - 5.6, 1, 0, 7); g.fill(); // bronze helmet, or bare head
+      if (kind === 'murmillo') { g.fillStyle = '#a8322a'; g.fillRect(x - 0.3, y - 7.2, 0.6, 1); g.fillStyle = '#8a2a22'; g.fillRect(x + dir * 1, y - 5, 1.2, 3.6); // crest, tall shield
+        g.strokeStyle = '#e8e8e8'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x - dir * 0.5, y - 3.5); g.lineTo(x + dir * (2.5 + lunge * 2), y - 4.5); g.stroke(); }
+      else if (kind === 'retiarius') { g.strokeStyle = '#7a5a30'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x - dir, y - 1); g.lineTo(x + dir * (3 + lunge * 2), y - 7); g.stroke(); // trident
+        g.strokeStyle = 'rgba(230,220,190,0.8)'; g.lineWidth = 0.35; g.beginPath(); g.arc(x - dir * 2, y - 3, 1.4 + lunge, 0, 7); g.stroke(); }
+      else { g.strokeStyle = '#6a4a2a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + dir * 3, y - 6.5); g.stroke(); } // venator's spear
+      g.restore();
+    };
+    // the dust kicked up
+    for (let i = 0; i < 5; i++) { const f = (tt * 0.3 + i * 0.2) % 1; g.fillStyle = `rgba(220,195,140,${0.35 * (1 - f)})`; g.beginPath(); g.ellipse(ax + Math.sin(i * 2.1 + tt * 0.2) * rx * 0.6, ay + Math.cos(i * 1.7) * ry * 0.4 - f * 4, 2 + f * 4, 1 + f * 2, 0, 0, 7); g.fill(); }
+    for (const [ox, oy, ph] of [[-9, -3, 0], [9, 2, 2.1]]) { // two bouts
+      const l1 = Math.max(0, Math.sin(tt * 3.1 + ph)), l2 = Math.max(0, Math.sin(tt * 3.1 + ph + 2.4)), sway = Math.sin(tt * 0.9 + ph) * 2;
+      fig(ax + ox - 3 + sway + l1, ay + oy, '#a8322a', 'murmillo', 1, l1);
+      fig(ax + ox + 3 + sway - l2, ay + oy, '#e8e0cc', 'retiarius', -1, l2);
+    }
+    const a = tt * 0.7, vx = ax + Math.cos(a) * rx * 0.78, vy = ay + Math.sin(a) * ry * 0.7, dirV = -Math.sin(a) >= 0 ? 1 : -1;
+    const la = a - 0.45, lx = ax + Math.cos(la) * rx * 0.78, ly = ay + Math.sin(la) * ry * 0.7, bound = Math.abs(Math.sin(tt * 9)) * 0.8;
+    g.save(); g.translate(lx, ly); g.scale(1.5, 1.5); { const lx = 0, ly = 0;
+    g.fillStyle = 'rgba(80,60,30,0.35)'; g.beginPath(); g.ellipse(lx, ly + 0.4, 3, 0.8, 0, 0, 7); g.fill();
+    g.fillStyle = '#c8943e'; g.beginPath(); g.ellipse(lx, ly - 2.4 - bound, 3, 1.5, 0, 0, 7); g.fill(); // the lion
+    g.fillStyle = '#8a5a22'; g.beginPath(); g.arc(lx + dirV * 2.8, ly - 3.2 - bound, 1.4, 0, 7); g.fill(); // mane
+    g.fillStyle = '#c8943e'; g.fillRect(lx - 2, ly - 1.4 - bound, 0.6, 1.4); g.fillRect(lx + 1.6, ly - 1.4 - bound, 0.6, 1.4); }
+    g.restore();
+    fig(vx, vy, '#5a6a3a', 'venator', -dirV, 0);
+    g.restore();
+    // the emperor's box, the pulvinar, on the far rim under a purple awning
+    const bx = cx, by = cy - H - RY * 0.86;
+    g.fillStyle = '#efe6d2'; g.fillRect(bx - 7, by - 2, 14, 4);
+    g.fillStyle = '#5a1f4a'; g.beginPath(); g.moveTo(bx - 8, by - 2); g.lineTo(bx + 8, by - 2); g.lineTo(bx + 6, by - 7); g.lineTo(bx - 6, by - 7); g.closePath(); g.fill();
+    g.fillStyle = '#d9a93e'; g.fillRect(bx - 8, by - 2.6, 16, 0.8);
+    g.fillStyle = '#5a1f4a'; g.fillRect(bx - 0.8, by - 1.6, 1.6, 2.4); g.fillStyle = '#c08a64'; g.beginPath(); g.arc(bx, by - 2.2, 0.8, 0, 7); g.fill(); // the emperor himself
   }
 
   drawFlood(g, tt) {

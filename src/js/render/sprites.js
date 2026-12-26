@@ -539,7 +539,7 @@ const DRAW = {
       g.fillStyle = sh(k % 2 ? '#d8c8a8' : '#cdb994', 1 - k * 0.03);
       g.beginPath(); g.ellipse(e.x, e.y - H + k * 7, e.rx * f, e.ry * f, 0, 0, 7); g.fill();
     }
-    g.fillStyle = '#d9bf86'; g.beginPath(); g.ellipse(e.x, e.y - H + 44, e.rx * 0.42, e.ry * 0.42, 0, 0, 7); g.fill();
+    g.fillStyle = '#d9bf86'; g.beginPath(); g.ellipse(e.x, e.y - H + 24, e.rx * 0.44, e.ry * 0.44, 0, 0, 7); g.fill(); // the arena's sand, where the games are fought (see drawGames)
     g.strokeStyle = 'rgba(120,90,50,0.6)'; g.lineWidth = 1; g.stroke();
     // crowd specks
     for (let i = 0; i < 160; i++) {
