@@ -189,7 +189,7 @@ export const AGE_REQS = [
   [ { k: 'pop', n: 220 }, { k: 'count', b: 'curia', n: 1 }, { k: 'stat', s: 'decrees', n: 2 }, { k: 'count', b: 'aqueduct', n: 12 }, { k: 'count', b: 'insula', n: 6 }, { k: 'count', b: 'baths', n: 1 } ],
   [ { k: 'pop', n: 350 }, { k: 'count', b: 'port', n: 1 }, { k: 'count', b: 'barracks', n: 1 }, { k: 'count', b: 'warehouse', n: 2 }, { k: 'stat', s: 'provinces', n: 3 } ],
   [ { k: 'pop', n: 550 }, { k: 'count', b: 'colosseum', n: 1 }, { k: 'count', b: 'palace', n: 1 }, { k: 'count', b: 'vigiles', n: 2 }, { k: 'stat', s: 'games', n: 1 } ],
-  [ { k: 'pop', n: 700 }, { k: 'wonders', n: 3 }, { k: 'count', b: 'library', n: 2 } ],
+  [ { k: 'pop', n: 700 }, { k: 'wonders', n: 3 }, { k: 'count', b: 'library', n: 2 }, { k: 'year', y: 170 } ], // the Golden Age is lived to Marcus Aurelius on the Danube, not skipped once its wonders stand
 ];
 
 export const RES = ['food', 'wood', 'stone', 'gold'];

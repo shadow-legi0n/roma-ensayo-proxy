@@ -403,6 +403,12 @@ class Game {
     }
     return out.length >= 6 ? out : null;
   }
+  // where a building of this size goes for the tile under the cursor: its middle tile, or a glowing site's own corner when the cursor is on it
+  // (an even footprint has no middle tile, so a click anywhere on the site must take it)
+  anchor(tile, sz) {
+    const sg = (this.r.suggest || []).find(c => c.sz === sz && tile.x >= c.x - sz / 2 && tile.x < c.x + sz / 2 && tile.y >= c.y - sz / 2 && tile.y < c.y + sz / 2);
+    return sg ? { x: sg.x - sz / 2, y: sg.y - sz / 2 } : { x: tile.x - Math.floor((sz - 1) / 2), y: tile.y - Math.floor((sz - 1) / 2) };
+  }
   whyYear(k) { const B = BUILDINGS[k]; return t('why.notYetY', { w: L(B.yearBy), y: fmtYear(B.yearFrom) }); } // a work that waits for its year: who raised it, and when
   suggestSpots(k) {
     const s = this.s, B = BUILDINGS[k];
@@ -489,14 +495,14 @@ class Game {
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
         if (this.goalDone !== undefined && this.goalAge === s.age && doneNow.length > this.goalDone.length) {
           const q = p.list.find(q => q.done && !this.goalDone.split(',').includes(q.k + (q.b || '')));
-          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + (q.s || q.k))}`)); }
+          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'year' ? `${t('req.year')} (${fmtYear(q.y)})` : q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + (q.s || q.k))}`)); }
           if (p.ready) { this.audio.play('event'); }
         }
         this.goalDone = doneNow; this.goalAge = s.age;
         const next = AGES[s.age + 1];
         g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
           const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k);
-          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}${q.k === 'year' ? ` title="${t('req.yearTip')}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'year' ? fmtYear(q.y) : `${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}`}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
         g.dataset.legacy = '';
@@ -521,6 +527,7 @@ class Game {
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
           return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
         }
+        if (q.k === 'year') return t('nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
         if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
           const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
           if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
@@ -881,7 +888,7 @@ class Game {
       return;
     }
     const k = this.tool, sz = BUILDINGS[k].size;
-    const x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
+    const { x, y } = this.anchor(tile, sz);
     const r = build(this.s, k, x, y);
     if (r.ok) { this.audio.play('build'); this.lastBuild = performance.now(); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
     else if (this.drag.painted.size === 1) { this.audio.play('error'); this.toast(r.why === 'notYetY' ? this.whyYear(k) : t('why.' + r.why)); }
@@ -921,7 +928,7 @@ class Game {
       const label = `${n} × ${L(B.name)} · ` + cost.map(([r, v]) => `${v} ${t(r).toLowerCase()}`).join(' · ');
       this.r.ghost = { k: this.tool, tiles, label, poor: cost.some(([r, v]) => v > this.s.res[r]) };
     } else {
-      const sz = B.size, x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
+      const sz = B.size, { x, y } = this.anchor(tile, sz);
       const c = canPlace(this.s, this.tool, x, y);
       this.r.ghost = { k: this.tool, tiles: [{ x, y, ok: c.ok, why: c.why }] };
     }
@@ -1211,7 +1218,7 @@ class Game {
         el.onclick = () => { const L = this.r.ludi; if (L && L.at) this.r.glideTo(L.at.x + 3.5, L.at.y + 1.5, 2.4); el.remove(); };
       }
       else if (ev.type === 'monument' && this.mode === 'play') {
-        this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: L(BUILDINGS[ev.b.k].name) })} <u>${t('watch')}</u>`, true, 12000);
+        this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: ((nm) => getLang() === 'en' && !/'s /.test(nm) ? 'The ' + nm : nm)(L(BUILDINGS[ev.b.k].name)) })} <u>${t('watch')}</u>`, true, 12000);
         const el = $('#toasts').lastChild, sz = BUILDINGS[ev.b.k].size; el.classList.add('click');
         el.onclick = () => { this.r.glideTo(ev.b.x + sz / 2, ev.b.y + sz / 2, 2.6, 2.4); el.remove(); };
       }

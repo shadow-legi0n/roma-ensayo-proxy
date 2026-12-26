@@ -805,3 +805,16 @@ test('a Golden Age saved in AD 150 before its chapters existed does not hear of 
   assert.ok(o.ev.seen.parthia && o.ev.seen.nerva, 'past chapters count as lived');
   assert.ok(!o.ev.seen.roma900, 'the 900th birthday (148) is still to come in AD 150');
 });
+
+test('the Golden Age is lived to Marcus Aurelius: its wonders and libraries alone do not open the Legacy before AD 170', () => {
+  const s = planCity(5); s.flags.noEvents = true;
+  topUp(s); // everything built, and the years lived
+  assert.ok(reqProgress(s).ready && s.year >= 170, 'topped up, the years pass too');
+  s.yearF = (130 - 96) / 84; s.year = 130;
+  const p = reqProgress(s), q = p.list.find(q => q.k === 'year');
+  assert.ok(!p.ready && q && !q.done && q.n === 74, 'in AD 130 the age is not yet lived');
+  assert.equal(advanceAge(s), false);
+  for (let i = 0; i < 400 && s.year < 170; i++) step(s, 0.5);
+  assert.ok(s.year >= 170, 'the years walk on to AD 170 without a chapter to hold them: ' + s.year);
+  assert.ok(advanceAge(s)); assert.equal(s.age, 6);
+});

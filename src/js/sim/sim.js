@@ -450,12 +450,13 @@ export function reqValue(s, q) {
   if (q.k === 'count') return count(s, q.b);
   if (q.k === 'wonders') return wonders(s);
   if (q.k === 'stat') return s.stats[q.s] || 0;
+  if (q.k === 'year') return Math.max(0, s.year - AGES[s.age].start); // the years lived in the age
   return 0;
 }
 
 export function reqProgress(s) {
   const reqs = AGE_REQS[s.age] || [];
-  const list = reqs.map(q => ({ ...q, have: reqValue(s, q), done: reqValue(s, q) >= q.n }));
+  const list = reqs.map(q => { const n = q.k === 'year' ? q.y - AGES[s.age].start : q.n, have = reqValue(s, q); return { ...q, n, have, done: have >= n }; });
   const frac = list.length ? list.reduce((a, q) => a + Math.min(1, q.have / q.n), 0) / list.length : 1;
   return { list, frac, ready: list.length > 0 && list.every(q => q.done) };
 }

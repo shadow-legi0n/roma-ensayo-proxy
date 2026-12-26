@@ -150,6 +150,7 @@ export function topUp(s) {
       W.legions = Math.max(W.legions, 2);
     }
     if (q.k === 'stat' && q.s === 'games') { s.stats.games = Math.max(s.stats.games || 0, q.n); }
+    if (q.k === 'year') { const A = AGES[s.age]; s.yearF = Math.max(s.yearF || 0, (q.y - A.start) / (A.end - A.start)); s.year = Math.max(s.year, q.y); } // the years lived
     if (q.k === 'wonders') {
       for (const k of ['pantheon', 'column', 'circus']) if (!count(s, k)) place(s, k, 24, 24);
     }
