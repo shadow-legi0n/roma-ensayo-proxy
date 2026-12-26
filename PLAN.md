@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 6 (WOOD, VII Legacy) · doing: the Legacy as a whole age · next: gate at hour 46 = Sat 26 21:05 UTC
+Visit 6 (WOOD, VII Legacy) · Legacy whole (13 chapters, 26 emperors, 4 works, crisis map, Senate) · next: gate at hour 46 = Sat 26 21:05 UTC
 
 ## Visit 6 works (biggest first)
 - [x] The Legacy's history as chapters, 193–476, calendar waiting; 17 emperors with coins; 3 wonders in their years (Caracalla 212, Aurelian Walls 271, Maxentius 308); goals ending at 476 with the timelapse
