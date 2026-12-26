@@ -322,7 +322,7 @@ export class WorldMap {
       html += '</div>';
     } else {
       html += `<p class="hintw">${t('worldHint')}</p>`;
-      if (s.age >= 4 && !W.owned.includes('britannia') && !W.campaign) html += `<button class="wb" data-a="brit">${t('w.toBrit')}</button>`; // the Empire's one land left to win, in its corner of the map
+      if (s.age >= 4 && !W.owned.includes('britannia') && W.owned.includes('gallia') && !W.campaign) html += `<button class="wb" data-a="brit">${t('w.toBrit')}</button>`; // the Empire's one land left to win, in its corner of the map
     }
     if (W.flash && s.t - W.flash.at < 45 && !W.campaign) { const F = W.flash, RF = regionById(F.id); html += `<div class="wnews ${F.won ? 'won' : 'lost'}">${F.won ? '🏛 ' + t('w.won', { p: L(RF.name) }) : '⚔ ' + t('w.lost', { p: L(RF.name) }) + ' ' + t('legionsLost')}</div>`; } // the news of the last campaign, where the player watched it
     if (!W.campaign && this.hastened) { this.hastened = false; this.g.speed = 1; this.g.updateHUD(true); } // the news has come: back to the city's pace

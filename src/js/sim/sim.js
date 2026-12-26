@@ -392,7 +392,7 @@ export function step(s, dt) {
   // Year advances with progress toward the next age.
   const A = AGES[s.age];
   if (s.age >= 3 && s.world && !ITALY.every(id => s.world.owned.includes(id))) grantItaly(s); // a save from before the Expansion opened with Italy held
-  if (s.age >= 4 && s.world && s.world.owned.length < REGIONS.filter(R => R.date <= AGES[4].start).length) grantHistory(s, AGES[4].start); // an Empire saved before it was granted its provinces
+  if (s.age >= 4 && s.world && !s.flags.secession && !(s.ev && s.ev.seen && s.ev.seen.valerian) && s.world.owned.length < REGIONS.filter(R => R.date <= AGES[4].start).length) grantHistory(s, AGES[4].start); /* (not once the provinces have broken away, AD 260) */ // an Empire saved before it was granted its provinces
   const yf0 = s.yearF;
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : 1 / 0.97; // the Legacy's years simply walk on, through its chapters, to AD 476 itself
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date

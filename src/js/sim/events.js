@@ -1,6 +1,7 @@
 // Events and omens drawn from Roman history. Each offers choices with real tradeoffs.
 import { RES } from './data.js';
 
+const SECEDE = ['gallia', 'hispania', 'britannia', 'syria', 'aegyptus']; // AD 260: the Gallic Empire of Postumus and Zenobia's Palmyra
 export const EVENTS = [
   { id: 'sabines', y: -750, age: [0, 0], once: true, minPop: 15, date: { en: 'c. 750 BC', es: 'c. 750 a. C.' },
     title: { en: 'The Sabine War', es: 'La guerra sabina' },
@@ -438,11 +439,11 @@ export const EVENTS = [
     ] },
   { id: 'valerian', story: true, early: 0, y: 260, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 260', es: '260 d. C.' },
     title: { en: 'An Emperor in Chains', es: 'Un emperador encadenado' },
-    text: { en: 'Shapur of Persia takes the emperor Valerian alive at Edessa. Later Christians will say Shapur used him as a footstool to mount his horse. Gaul, Spain and Britain break away under Postumus, Palmyra rules the East, and the coins are now barely silver.',
-            es: 'Sapor de Persia captura vivo al emperador Valeriano en Edesa. Los cristianos dirán después que Sapor lo usaba de escabel para montar a caballo. La Galia, Hispania y Britania se separan con Póstumo, Palmira gobierna Oriente, y las monedas ya apenas tienen plata.' },
+    text: { en: 'Shapur of Persia takes the emperor Valerian alive at Edessa. Later Christians will say Shapur used him as a footstool to mount his horse. Gaul, Spain and Britain break away under Postumus, Palmyra rules the East, and the coins are now barely silver. (Their tribute stops: send the legions to win them back, as Aurelian did by 274.)',
+            es: 'Sapor de Persia captura vivo al emperador Valeriano en Edesa. Los cristianos dirán después que Sapor lo usaba de escabel para montar a caballo. La Galia, Hispania y Britania se separan con Póstumo, Palmira gobierna Oriente, y las monedas ya apenas tienen plata. (Su tributo se acaba: envía a las legiones a recuperarlas, como hizo Aureliano hacia el 274.)' },
     choices: [
-      { label: { en: 'Melt the silver plate for the legions', es: 'Fundir la plata para las legiones' }, fx: { gold: 150, happy: -4 } },
-      { label: { en: 'Debase the coin again', es: 'Volver a rebajar la moneda' }, fx: { gold: 300, happy: -9 } },
+      { label: { en: 'Melt the silver plate for the legions', es: 'Fundir la plata para las legiones' }, loseLand: SECEDE, secede: true, fx: { gold: 150, happy: -4 } },
+      { label: { en: 'Debase the coin again', es: 'Volver a rebajar la moneda' }, loseLand: SECEDE, secede: true, fx: { gold: 300, happy: -9 } },
     ] },
   { id: 'aurelian', story: true, early: 0, y: 271, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 271', es: '271 d. C.' },
     title: { en: 'The Walls of Aurelian', es: 'Las murallas de Aureliano' },
@@ -657,9 +658,13 @@ export function chooseEvent(s, i) {
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
   if (e.id === 'plague' || e.id === 'plague80') { s.flags.plague = { from: s.t, until: s.t + 60 }; (s.feed = s.feed || []).push({ t: s.t, key: 'plagueOn', args: {} }); } // the sickness lingers in the streets
-  if (c.loseLand && s.world) s.world.owned = s.world.owned.filter(id => id !== c.loseLand); // a province given up
   if (c.gainLand && s.world && !s.world.owned.includes(c.gainLand)) { s.world.owned.push(c.gainLand); s.world.won = (s.world.won || 0) + 1; } // a province won in the telling (Dacia, 106)
-  if (c.loseLand && s.world && s.world.owned.includes(c.loseLand)) { s.world.owned = s.world.owned.filter(id => id !== c.loseLand); if (s.world.campaign && s.world.campaign.id === c.loseLand) { s.world.legions += s.world.campaign.k; s.world.campaign = null; } } // a province given up in the telling (Dacia, 271)
+  if (c.loseLand && s.world) { // provinces given up or broken away in the telling (the Gallic Empire and Palmyra, 260; Dacia, 271)
+    const gone = [].concat(c.loseLand).filter(id => s.world.owned.includes(id));
+    s.world.owned = s.world.owned.filter(id => !gone.includes(id));
+    if (s.world.campaign && gone.includes(s.world.campaign.id)) { s.world.legions += s.world.campaign.k; s.world.campaign = null; }
+    if (c.secede && gone.length) s.flags.secession = gone; // to be won back, as Aurelian did by 274
+  }
   if (e.id === 'alaric') s.flags.sack = true; // the Goths' torches: the houses by the Salarian Gate burn
   if (e.id === 'fall') s.flags.storyDone = s.t; // AD 476: the story is told
   if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out

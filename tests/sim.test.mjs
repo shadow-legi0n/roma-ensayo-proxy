@@ -899,5 +899,8 @@ test('the Legacy lives its chapters in order to AD 476, hails its emperors, give
   assert.ok(s.flags.keep.civitas && s.flags.keep.chiRho);
   checkAchievements(s); assert.ok(s.ach.aeterna && s.ach.civitas && s.ach.chiRho);
   assert.equal(advanceAge(s), false, 'there is no eighth age');
+  for (const id of ['gallia', 'hispania', 'britannia', 'syria', 'aegyptus']) assert.ok(!s.world.owned.includes(id), id + ' broke away in 260 and stays away until won back');
+  assert.deepEqual(s.flags.secession.slice().sort(), ['aegyptus', 'britannia', 'gallia', 'hispania', 'syria']);
+  assert.ok(!s.ach.restitutor); s.world.owned.push(...s.flags.secession); checkAchievements(s); assert.ok(s.ach.restitutor, 'winning them back is Restitutor Orbis');
   const p = reqProgress(s); assert.equal(p.list.length, 4); assert.ok(p.list.find(q => q.k === 'year').done);
 });
