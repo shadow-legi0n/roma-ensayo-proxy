@@ -80,7 +80,7 @@ export function stepFire(s, dt, rnd) {
       if (!b) { delete F[id]; continue; }
       const guarded = vigilesNear(s, b);
       F[id] += dt;
-      if (guarded && F[id] > 3) { delete F[id]; s.stats.firesOut = (s.stats.firesOut || 0) + 1; continue; }
+      if (guarded && F[id] > 4.5) { delete F[id]; s.stats.firesOut = (s.stats.firesOut || 0) + 1; continue; }
       // spread to neighbours
       const p = (guarded ? 0.01 : 0.06) * dt * (FLAMMABLE[b.k] || 0.5);
       for (const n of s.b) {

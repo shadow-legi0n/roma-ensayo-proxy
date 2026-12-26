@@ -1616,6 +1616,22 @@ export class Renderer {
       const gl = g.createRadialGradient(p.x, p.y - 16, 0, p.x, p.y - 16, 46 * sz);
       gl.addColorStop(0, `rgba(255,150,40,${0.45 * k})`); gl.addColorStop(1, 'rgba(255,90,20,0)');
       g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y - 16, 46 * sz, 0, 7); g.fill();
+      // the vigiles: from the nearest post within reach, a squad runs to the blaze and passes buckets hand to hand
+      let v = null, vd = 8; for (const o of this.s.b) if (o.k === 'vigiles') { const dd = Math.max(Math.abs(o.x - b.x), Math.abs(o.y - b.y)); if (dd <= 7 && dd < vd) { vd = dd; v = o; } }
+      if (v) {
+        const run = clamp(F[id] / 1.2, 0, 1), fx = b.x + sz / 2, fy = b.y + sz + 0.15, vx = v.x + 0.5, vy = v.y + 1.1;
+        for (let k2 = 0; k2 < 4; k2++) {
+          const L0 = Math.hypot(fx - vx, fy - vy) || 1, back = 0.25 + (3 - k2) * 0.38, at = run * Math.max(0, 1 - back / L0); // a chain of four, the last at the fire's edge
+          const x = vx + (fx - vx) * at, y = vy + (fy - vy) * at, q = iso(x, y, tileElev(m, Math.round(x), Math.round(y)));
+          const bob = run < 1 ? Math.abs(Math.sin(tt * 12 + k2)) * 1.5 : 0;
+          person(g, q.x, q.y - bob, 1);
+          g.fillStyle = '#6a5030'; g.fillRect(q.x + 1.5, q.y - 4 - bob + (run >= 1 ? Math.sin(tt * 6 + k2 * 1.6) * 1.5 : 0), 2, 2); // a bucket of tarred esparto
+          if (run >= 1 && k2 === 3) { // the last man throws: a sheet of water arcs onto the flames
+            const ph = (tt * 1.6) % 1; g.strokeStyle = `rgba(180,215,240,${0.85 * (1 - ph)})`; g.lineWidth = 1.6;
+            g.beginPath(); g.moveTo(q.x + 2, q.y - 5); g.quadraticCurveTo((q.x + p.x) / 2, q.y - 22, p.x + Math.sin(tt * 3) * 6, p.y - 12 + ph * 6); g.stroke();
+          }
+        }
+      }
       // tongues of flame
       for (let i = 0; i < 6 * sz; i++) {
         const ox = ((i * 37) % 23 - 11) * sz * 0.9, ph = tt * 9 + i * 1.7;
