@@ -77,7 +77,7 @@ test('a newcomer reaches the Kingdom within three minutes of play', () => {
 test('the planner raises a city through every age, meeting real requirements', () => {
   const s = planCity(6);
   assert.equal(s.age, 6);
-  assert.equal(s.year, AGES[6].start);
+  assert.equal(s.year, AGES[6].start + 1); // the ready-made Legacy opens under Commodus, in AD 181
   for (let a = 0; a < 6; a++) {
     for (const q of AGE_REQS[a]) if (q.k === 'count') assert.ok(count(s, q.b) + (q.b === 'hut' ? count(s, 'domus') : 0) >= q.n, `${q.b} for age ${a}`); // huts are rebuilt as domus
   }
