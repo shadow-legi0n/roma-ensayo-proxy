@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 4 (WOOD, V Empire) · doing: Empire history chapters · next: gate at hour 32 = Sat 26 07:05 UTC, rest to 10:05
+Visit 4 (WOOD, V Empire) · doing: play-testing the Empire · next: gate at hour 32 = Sat 26 07:05 UTC, rest to 10:05
 
 ## Visit 4 works (biggest first)
 - [x] The Empire's history as story chapters: Teutoburg (AD 9), Britain (43, triumph with elephants), the Great Fire as a choice (64), the Four Emperors (69), Jerusalem (70), Vesuvius (79, ash over the city), the plague of 80, the Colosseum's hundred days (80)
@@ -30,6 +30,7 @@ Visit 4 (WOOD, V Empire) · doing: Empire history chapters · next: gate at hour
 - [x] Calendar waits at each unread chapter; fire alarms throttled
 - [x] Britannia on the map (inset), crossed to from Gaul in the Empire
 - [x] Vigiles' bucket chain; the Great Fire's orange sky, night flames; monuments' suggested site (and its 3×3 click fix)
+- [x] More chapters and fortune: Boudica, Vespasian's tax, insula collapse (rubble, dust, sound), grain fleet, Saturnalia; plague slows work; Golden House payoff; Claudius hailed; map button to Britannia
 - [ ] Gate (hour 32): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 3 (done)

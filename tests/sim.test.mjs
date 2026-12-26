@@ -748,3 +748,12 @@ test('an insula left to fall comes down and leaves rubble', () => {
   assert.equal(s.b.filter(b => b.k === 'insula').length, n0 - 1);
   assert.ok((s.flags.ash || []).length >= 1);
 });
+
+test('a chapter past its time never holds the calendar', () => {
+  const s = planCity(4, 753); s.flags.noEvents = false; s.ev.pending = null;
+  for (const e of EVENTS) if (e.story && e.y < 69) s.ev.seen[e.id] = 1;
+  delete s.ev.seen.boudica; s.world.owned.push('britannia'); // Britain won only after Boudica's years
+  s.yearF = (69 - (-27)) / 123; step(s, 0.01); const y0 = s.year;
+  for (let i = 0; i < 600; i++) { step(s, 0.5); if (s.ev.pending) { assert.notEqual(s.ev.pending, 'boudica'); chooseEvent(s, 0); } }
+  assert.ok(s.year > y0, `calendar moved from ${y0} to ${s.year}`);
+});

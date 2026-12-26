@@ -274,7 +274,7 @@ export const EVENTS = [
       { label: { en: 'Build Nero a Golden House on the ashes', es: 'Construir a Nerón una Casa Dorada sobre las cenizas' }, keep: 'aurea', fx: { gold: -120, happy: -8 },
         lasting: { en: 'its lake will one day hold the Colosseum: a third off its price', es: 'su lago acogerá un día el Coliseo: un tercio menos de coste' } },
     ] },
-  { id: 'boudica', story: true, early: 0, y: 60, land: 'britannia', age: [4, 4], once: true, minPop: 200, date: { en: 'AD 60–61', es: '60–61 d. C.' },
+  { id: 'boudica', story: true, early: 0, y: 60, until: 62, land: 'britannia', age: [4, 4], once: true, minPop: 200, date: { en: 'AD 60–61', es: '60–61 d. C.' },
     title: { en: 'Boudica\'s Revolt', es: 'La rebelión de Boudica' },
     text: { en: 'Flogged by Roman officials, her daughters outraged, Boudica, queen of the Iceni, raises the tribes of Britain. Camulodunum, Londinium and Verulamium burn while the governor Suetonius Paulinus is away in the far west, on the island of Mona.',
             es: 'Azotada por funcionarios romanos y ultrajadas sus hijas, Boudica, reina de los icenos, levanta a las tribus de Britania. Camuloduno, Londinium y Verulamio arden mientras el gobernador Suetonio Paulino está lejos, al oeste, en la isla de Mona.' },

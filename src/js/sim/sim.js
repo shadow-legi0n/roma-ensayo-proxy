@@ -396,7 +396,7 @@ export function step(s, dt) {
   if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, 1.5 / Math.max(1, Math.abs(A.end - A.start)))); // the years run forward, a year and a half each second at most, never in a rush
   if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * 0.025 / 60); // and time passes on its own, so reigns change even while the goals wait
   if (s.age === 4 && !s.flags.noEvents) { // the Empire's calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
-    const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e))
+    const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e) && s.year <= e.y + 35 && (e.until === undefined || s.year <= e.until)) // a lapsed chapter never holds the calendar
       .reduce((m, e) => Math.min(m, e.y), Infinity);
     if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start))); // never backwards
   }
