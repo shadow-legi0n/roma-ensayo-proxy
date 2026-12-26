@@ -4,6 +4,7 @@ import { AGE_REQS, BUILDINGS, AGES } from './data.js';
 import { senateState, DECREES } from './senate.js';
 import { worldState, grantItaly, conquests, conquestYear } from './world.js';
 import { checkAchievements } from './achievements.js';
+import { EVENTS } from './events.js';
 import { T, idx, inBounds, HILLS, riverX, riverW } from './map.js';
 
 const H = id => HILLS.find(h => h.id === id);
@@ -171,6 +172,10 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   if (target === 1 && !opts.show) { // the ready-made Kingdom still has its last work to do: Jupiter's temple on the Capitol, dedicated in 509 BC
     const tp = s.b.find(b => b.k === 'temple'); if (tp) demolish(s, tp.x, tp.y);
   }
+  if (target === 4 && !opts.show) { // the ready-made Empire leaves the Colosseum to the player: Vespasian began it in AD 72 on the site of Nero's lake
+    for (const a of s.b.filter(b => b.k === 'colosseum')) demolish(s, a.x, a.y);
+    s.res.stone = Math.max(s.res.stone, 800); s.res.gold = Math.max(s.res.gold, 1000);
+  }
   if (target === 2 && !opts.show) { // the ready-made Republic waits for Appius Claudius: its first aqueduct (312 BC) is the player's to draw
     for (const a of s.b.filter(b => b.k === 'aqueduct')) demolish(s, a.x, a.y);
   }
@@ -206,6 +211,8 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     else s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97);
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   }
+  for (const e of EVENTS) if (e.story && e.y !== undefined && e.y < s.year - 3 && target >= e.age[0]) s.ev.seen[e.id] = s.ev.seen[e.id] || 1; // a ready-made city has lived the chapters before its date
+  checkAchievements(s); // and keeps, quietly, the laurels those chapters bring
   if (target === 3 && opts.show) s.flags.triumph = { from: s.t, by: 'sicilia' }; // set last, so the Tour finds it fresh and marches it
   return s;
 }

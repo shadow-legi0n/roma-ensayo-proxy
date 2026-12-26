@@ -689,3 +689,23 @@ test('the Empire holds the lands its card says were won, and no consul stands be
   const r = planCity(3, 753); r.year = -222;
   const { comitiaState } = await import("../src/js/sim/comitia.js"); for (let k = 0; k < 3; k++) { comitiaState(r).held = k; for (const i of candidatesFor(r)) assert.ok(CONSULS[i].y <= -219, CONSULS[i].n + ' stands in 222 BC'); }
 });
+
+test('the Empire lives its chapters in order, and the Great Fire burns only when its card is read', async () => {
+  const { stepEvents } = await import('../src/js/sim/events.js');
+  const s = planCity(4, 753); s.ev.seen = {}; s.flags.greatFire = false; s.ev.pending = null;
+  const order = [];
+  for (let y = -27; y <= 96; y++) {
+    s.year = y; s.ev.lastAt = -1e9;
+    stepEvents(s, 0.1);
+    const e = s.ev.pending && EVENTS.find(x => x.id === s.ev.pending);
+    if (e && e.story) { order.push(e.id); if (e.id === 'greatfire') assert.ok(!s.flags.greatFire, 'no fire before the card'); chooseEvent(s, 0); }
+    else s.ev.pending = null;
+  }
+  const want = ['teutoburg', 'britannia', 'greatfire', 'fouremperors', 'jerusalem', 'vesuvius', 'plague80'];
+  assert.deepEqual(order.filter(id => want.includes(id)), want);
+  assert.ok(s.flags.blaze || s.flags.greatFire, 'the fire is set once the card is read');
+  assert.ok(s.flags.keep.firecode && s.flags.keep.spoils, 'the lasting choices are kept');
+  if (s.b.some(b => b.k === 'colosseum')) assert.ok(order.includes('hundreddays'));
+  const fresh = planCity(4, 753);
+  assert.ok(fresh.ev.seen.teutoburg && !fresh.ev.seen.vesuvius, 'a ready-made Empire has lived the chapters before its date: ' + fresh.year);
+});

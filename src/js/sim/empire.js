@@ -100,7 +100,7 @@ export function fireRisk(s) {
   if (s.age < 4 || s.flags.noEvents) return 0;
   const tr = traitOf(s);
   const insulae = s.b.reduce((n, b) => n + (b.k === 'insula'), 0);
-  return (0.002 + insulae * 0.0006) * (tr && tr.fire || 1);
+  return (0.002 + insulae * 0.0006) * (tr && tr.fire || 1) * (s.flags.keep && s.flags.keep.firecode ? 0.5 : 1); // Nero's building code after AD 64
 }
 
 // ---- Games: bread and circuses.

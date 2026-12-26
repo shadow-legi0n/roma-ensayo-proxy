@@ -223,6 +223,73 @@ export const EVENTS = [
       { label: { en: 'Recall Pompey from Spain', es: 'Llamar a Pompeyo desde Hispania' }, fx: { gold: -30, happy: -6 } },
     ] },
 
+  // ---- The Empire, 27 BC – AD 96: its chapters come in their years, as the Punic Wars do
+  { id: 'teutoburg', story: true, early: 4, y: 9, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 9', es: '9 d. C.' },
+    title: { en: 'The Teutoburg Forest', es: 'El bosque de Teutoburgo' },
+    text: { en: 'Arminius, a German prince who served in the legions, leads Varus and three legions into the forest and destroys them in three days of rain. For months Augustus beats his head against a door, crying "Quintilius Varus, give me back my legions!"',
+            es: 'Arminio, un príncipe germano que sirvió en las legiones, lleva a Varo y a tres legiones al bosque y las destruye en tres días de lluvia. Durante meses Augusto se golpea la cabeza contra una puerta gritando: «¡Quintilio Varo, devuélveme mis legiones!»' },
+    choices: [
+      { label: { en: 'Raise new legions and avenge them', es: 'Levantar nuevas legiones y vengarlas' }, legion: 1, fx: { gold: -90, pop: -15 } },
+      { label: { en: 'Hold the Rhine: let Germania go', es: 'Defender el Rin: renunciar a Germania' }, fx: { happy: -6 } },
+    ] },
+  { id: 'britannia', story: true, early: 4, y: 43, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 43', es: '43 d. C.' },
+    title: { en: 'Claudius in Britain', es: 'Claudio en Britania' },
+    text: { en: 'Four legions cross the Ocean to Britain. Claudius joins them for sixteen days with war elephants, takes the surrender of eleven kings at Camulodunum, and comes home to be hailed Britannicus.',
+            es: 'Cuatro legiones cruzan el Océano hasta Britania. Claudio se une a ellas dieciséis días con elefantes de guerra, recibe la rendición de once reyes en Camuloduno y vuelve a Roma aclamado como Británico.' },
+    choices: [
+      { label: { en: 'A triumph, elephants and all', es: 'Un triunfo, con elefantes y todo' }, triumph: true, fx: { gold: -40, happy: 10 } },
+      { label: { en: 'Tin and slaves for the treasury', es: 'Estaño y esclavos para el erario' }, fx: { gold: 90, stone: 40, happy: -2 } },
+    ] },
+  { id: 'greatfire', story: true, early: 0, y: 64, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 64', es: '64 d. C.' },
+    title: { en: 'The Great Fire', es: 'El gran incendio' },
+    text: { en: 'On the night of 18 July fire breaks out in the shops by the Circus Maximus. It burns for six days; of the fourteen districts only four stand whole. Nero hurries back from Antium and opens his gardens to the homeless. Rumour says he sang of the fall of Troy as Rome burned.',
+            es: 'La noche del 18 de julio estalla un fuego en las tiendas junto al Circo Máximo. Arde seis días; de los catorce distritos solo cuatro quedan enteros. Nerón vuelve deprisa de Ancio y abre sus jardines a los sin techo. Se rumorea que cantó la caída de Troya mientras Roma ardía.' },
+    choices: [
+      { label: { en: 'Rebuild by a new code: wide streets, stone fronts, porticoes', es: 'Reconstruir con un nuevo código: calles anchas, fachadas de piedra, pórticos' }, keep: 'firecode', fx: { stone: -80, gold: -40 },
+        lasting: { en: 'for good: fires break out half as often', es: 'para siempre: la mitad de incendios' } },
+      { label: { en: 'Build Nero a Golden House on the ashes', es: 'Construir a Nerón una Casa Dorada sobre las cenizas' }, fx: { gold: -120, happy: -8 } },
+    ] },
+  { id: 'fouremperors', story: true, early: 0, y: 69, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 69', es: '69 d. C.' },
+    title: { en: 'The Year of the Four Emperors', es: 'El año de los cuatro emperadores' },
+    text: { en: 'Nero is dead and the armies make emperors. Galba is cut down in the Forum, Otho stabs himself after Bedriacum, Vitellius is dragged through the streets. In the East the legions hail Vespasian, a muleteer\'s grandson.',
+            es: 'Nerón ha muerto y los ejércitos hacen emperadores. Galba cae asesinado en el Foro, Otón se apuñala tras Bedriaco, Vitelio es arrastrado por las calles. En Oriente las legiones aclaman a Vespasiano, nieto de un arriero.' },
+    choices: [
+      { label: { en: 'Declare for Vespasian early', es: 'Declararse pronto por Vespasiano' }, fx: { gold: -50, happy: 5 } },
+      { label: { en: 'Bar the gates and wait for the winner', es: 'Cerrar las puertas y esperar al vencedor' }, fx: { food: -60, happy: -6 } },
+    ] },
+  { id: 'jerusalem', story: true, early: 0, y: 70, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 70–71', es: '70–71 d. C.' },
+    title: { en: 'Titus Takes Jerusalem', es: 'Tito toma Jerusalén' },
+    text: { en: 'After a five-month siege Titus takes Jerusalem and the Temple burns. In 71 he and Vespasian ride in triumph with the golden menorah and the Temple treasure, which will pay for a great amphitheatre where Nero\'s lake stood.',
+            es: 'Tras cinco meses de asedio Tito toma Jerusalén y el Templo arde. En el 71 él y Vespasiano desfilan en triunfo con la menorá de oro y el tesoro del Templo, que pagará un gran anfiteatro donde estaba el lago de Nerón.' },
+    choices: [
+      { label: { en: 'Pay for the amphitheatre with the spoils', es: 'Pagar el anfiteatro con el botín' }, keep: 'spoils', triumph: true, fx: { happy: 4 },
+        lasting: { en: 'the Colosseum costs a third less', es: 'el Coliseo cuesta un tercio menos' } },
+      { label: { en: 'Into the treasury', es: 'Al erario' }, triumph: true, fx: { gold: 140 } },
+    ] },
+  { id: 'vesuvius', story: true, early: 0, y: 79, age: [4, 4], once: true, minPop: 200, date: { en: '24 August AD 79', es: '24 de agosto del 79 d. C.' },
+    title: { en: 'Vesuvius', es: 'El Vesubio' },
+    text: { en: 'A cloud shaped like a pine rises over Vesuvius; ash and pumice bury Pompeii and Herculaneum. Pliny the Elder sails from Misenum with the fleet to rescue friends and dies on the shore at Stabiae. Ash falls as far as Rome.',
+            es: 'Una nube con forma de pino se alza sobre el Vesubio; la ceniza y la piedra pómez sepultan Pompeya y Herculano. Plinio el Viejo zarpa de Miseno con la flota para salvar a sus amigos y muere en la playa de Estabia. La ceniza cae hasta en Roma.' },
+    choices: [
+      { label: { en: 'Take in the refugees from Campania', es: 'Acoger a los refugiados de Campania' }, fx: { pop: 30, food: -80 } },
+      { label: { en: 'Send gold and grain south', es: 'Enviar oro y grano al sur' }, fx: { gold: -60, food: -40, happy: 5 } },
+    ] },
+  { id: 'plague80', story: true, early: 0, y: 80, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 80', es: '80 d. C.' },
+    title: { en: 'Plague under Titus', es: 'La peste bajo Tito' },
+    text: { en: 'A second fire burns the Capitol and the Pantheon, and a plague "such as had hardly ever been known" follows. Titus, Suetonius says, tried every remedy, human and divine, and comforted the people like a father.',
+            es: 'Un segundo incendio quema el Capitolio y el Panteón, y le sigue una peste «como apenas se había conocido». Tito, cuenta Suetonio, probó todo remedio, humano y divino, y consoló al pueblo como un padre.' },
+    choices: [
+      { label: { en: 'Physicians, sacrifices and the emperor\'s purse', es: 'Médicos, sacrificios y la bolsa del emperador' }, fxFn: s => ({ gold: -70, pop: -Math.round(s.pop * 0.04) }) },
+      { label: { en: 'Close the baths and the markets', es: 'Cerrar las termas y los mercados' }, fxFn: s => ({ pop: -Math.round(s.pop * 0.08), happy: -5 }) },
+    ] },
+  { id: 'hundreddays', story: true, early: 0, y: 80, need: 'colosseum', age: [4, 4], once: true, minPop: 200, date: { en: 'AD 80', es: '80 d. C.' },
+    title: { en: 'The Hundred Days', es: 'Los cien días' },
+    text: { en: 'Titus dedicates the Flavian Amphitheatre with a hundred days of games: nine thousand beasts are killed, gladiators fight, and the arena is flooded for a sea battle. Tokens thrown to the crowd are good for food, clothes and even slaves.',
+            es: 'Tito inaugura el Anfiteatro Flavio con cien días de juegos: mueren nueve mil fieras, luchan los gladiadores y la arena se inunda para una batalla naval. A la multitud se le arrojan fichas que valen comida, ropa e incluso esclavos.' },
+    choices: [
+      { label: { en: 'Open the games', es: 'Abrir los juegos' }, games: true, fx: { gold: -100, food: -100, happy: 12 } },
+      { label: { en: 'Keep the dedication modest', es: 'Una inauguración modesta' }, fx: { happy: -3 } },
+    ] },
   { id: 'plague', age: [5, 6], once: true, minPop: 250, date: { en: 'AD 165–180', es: '165–180 d. C.' },
     title: { en: 'The Antonine Plague', es: 'La peste antonina' },
     text: { en: 'Legions returning from Parthia carry a pestilence. Galen describes fever, pustules and death; millions perish across the empire.',
@@ -319,7 +386,7 @@ export function stepEvents(s, dt) {
   if (s.ev.pending || s.flags.noEvents) return;
   // the chapters of a story come as soon as their year does, a little after the last card, not when fortune's wheel happens to stop
   if (s.t - (s.ev.lastAt ?? -1e9) > 25) {
-    const st = EVENTS.filter(e => e.story && s.age >= e.age[0] && s.age <= e.age[1] && !s.ev.seen[e.id] && s.pop >= (e.minPop || 0) && inItsTime(s, e)).sort((a, b) => (a.y ?? 0) - (b.y ?? 0))[0]; // the earliest chapter first
+    const st = EVENTS.filter(e => e.story && s.age >= e.age[0] && s.age <= e.age[1] && !s.ev.seen[e.id] && s.pop >= (e.minPop || 0) && (!e.need || s.b.some(b => b.k === e.need)) && inItsTime(s, e)).sort((a, b) => (a.y ?? 0) - (b.y ?? 0))[0]; // the earliest chapter first
     if (st) { s.ev.pending = st.id; return; }
   }
   s.ev.next -= dt;
@@ -362,7 +429,10 @@ export function chooseEvent(s, i) {
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
-  if (e.id === 'plague') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
+  if (e.id === 'plague' || e.id === 'plague80') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
+  if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out
+  if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome
+  if (c.games) s.flags.games = { from: s.t, until: s.t + 120 }; // the arena is full (not counted as the city's own games)
   if (c.legion && s.world) s.world.legions += c.legion; // a legion levied at once
   if (e.id === 'hannibal') s.flags.hannibal = { from: s.t }; // his march is drawn on the map of Mare Nostrum
   if (e.id === 'zama') s.flags.scipio = { from: s.t }; // and Scipio's crossing to Africa, 204–202 BC

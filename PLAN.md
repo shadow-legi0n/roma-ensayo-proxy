@@ -19,17 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 3 done (gate passed, faults fixed) · resting to visit 4 (WOOD, V Empire) at hour 28 = Sat 26 03:05 UTC · then add the bell for hour 42 (Sat 26 17:05)
+Visit 4 (WOOD, V Empire) · doing: Empire history chapters · next: gate at hour 32 = Sat 26 07:05 UTC, rest to 10:05
 
-## Visit 3 works (biggest first)
-- [x] The map painted: relief (Alps, Apennines, Pyrenees, Atlas, Taurus), rivers, the rival powers' lands and names (Carthage, Greeks, Gauls, Seleucids, Ptolemies)
-- [x] The Punic Wars from history: Hannibal over the Alps (218, drawn on the map), Cannae (216), Zama (202), Carthage razed (146); Marius, Spartacus, pirates
-- [x] Italy is Roman when the Expansion opens (264 BC); the years follow the wars (latest conquest dates the calendar); ready-made in 262 BC
-- [x] Guidance: the globe is pointed out, conquerable provinces glow with their odds; the first war's steps told
-- [x] Legions drill by the barracks; Columna Rostrata after the first sea war; the map is dragged on phones
-- [x] Laurels of the wars, story events, Tour at war, odds on hover, siege engines, triumph elephants, campaign news on the map
-- [x] Laws of the Expansion, Fasti of the wars, realm histories on the map, spoils of Corinth, Escape/hasten on the map
-- [x] Gate (hour 25): news hidden under the map, Italy vs provinces, Empire map vs history: all fixed
+## Visit 4 works (biggest first)
+- [ ] The Empire's history as story chapters: Teutoburg (AD 9), Britain (43, triumph with elephants), the Great Fire as a choice (64), the Four Emperors (69), Jerusalem (70), Vesuvius (79, ash over the city), the plague of 80, the Colosseum's hundred days (80)
+- [ ] The ready-made Empire leaves the Colosseum to the player (Vespasian begins it, AD 72): the age's crowning work, pointed out
+- [ ] Each new emperor is proclaimed: his aureus, his trait and what it does, a line of history
+- [ ] Games on the arena sand: gladiators and beasts, the emperor's box
+- [ ] Gate (hour 32): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 3 (done)
 Expansion whole: painted map, Punic chapters in order, Italy and the war calendar, drill, Rostrata, spoils, laws, gate fixed

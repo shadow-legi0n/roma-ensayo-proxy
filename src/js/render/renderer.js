@@ -1085,7 +1085,7 @@ export class Renderer {
         person(g, p[0], p[1], 4); g.strokeStyle = '#d9a43a'; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + dir, p[1] - 6); g.lineTo(p[0] + dir * 7, p[1] - 10); g.stroke();
         continue;
       }
-      if ((k === 2 || k === 3) && ['zama', 'africa', 'hispania', 'sicilia', 'sardinia', 'delenda'].includes(T0.by)) { // spoils of Carthage: captured war elephants led on foot (Metellus brought a hundred to Rome in 250 BC)
+      if ((k === 2 || k === 3) && ['zama', 'africa', 'hispania', 'sicilia', 'sardinia', 'delenda', 'britannia'].includes(T0.by)) { // spoils of Carthage: captured war elephants led on foot (Metellus brought a hundred to Rome in 250 BC)
         g.save(); g.translate(p[0], p[1]); g.scale(dir * 1.5, 1.5);
         g.fillStyle = 'rgba(40,30,10,0.3)'; g.beginPath(); g.ellipse(0, 1, 8, 2, 0, 0, 7); g.fill();
         g.fillStyle = '#8a8580'; const sw = Math.sin(tt * 4 + k) * 0.8;
@@ -1095,15 +1095,20 @@ export class Renderer {
         g.fillStyle = '#76716c'; g.beginPath(); g.ellipse(4.6, -7.2, 1.6, 2.4, 0, 0, 7); g.fill(); // ear
         g.strokeStyle = '#8a8580'; g.lineWidth = 1.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(8, -6); g.quadraticCurveTo(9.6, -3, 8.6, 0); g.stroke(); // trunk
         g.strokeStyle = '#f4ecd8'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(7.6, -5.4); g.lineTo(9.6, -4.6); g.stroke(); // tusk
-        g.fillStyle = '#6a3a7a'; g.fillRect(-3, -9.4, 5, 2.4); g.fillStyle = '#c89a30'; g.fillRect(-3, -7.4, 5, 0.6); // the purple cloth of Carthage
+        if (T0.by === 'britannia') { g.fillStyle = '#a8322a'; g.fillRect(-3, -9.4, 5, 2.4); g.fillStyle = '#d9a43a'; g.fillRect(-3, -7.4, 5, 0.6); } // Claudius' own elephants, in Roman red
+        else { g.fillStyle = '#6a3a7a'; g.fillRect(-3, -9.4, 5, 2.4); g.fillStyle = '#c89a30'; g.fillRect(-3, -7.4, 5, 0.6); } // the purple cloth of Carthage
         g.restore(); continue;
       }
       if ((k === 2 || k === 3) && T0.by && !['cincinnatus', 'veii', 'sabines'].includes(T0.by)) { // the spoils of other lands on a ferculum, a litter borne on the shoulders of four men
-        const sp = T0.by === 'graecia' ? 'statue' : ['asia', 'syria', 'aegyptus'].includes(T0.by) ? 'gold' : 'trophy';
+        const sp = T0.by === 'jerusalem' ? 'menorah' : T0.by === 'graecia' ? 'statue' : ['asia', 'syria', 'aegyptus'].includes(T0.by) ? 'gold' : 'trophy';
         for (const [bx, by] of [[-4, -1], [4, -1], [-4, 1.4], [4, 1.4]]) person(g, p[0] + bx * dir, p[1] + by + step * 0.2, 3);
         g.save(); g.translate(p[0], p[1] - 9 + step * 0.2); g.scale(dir, 1);
         g.fillStyle = '#7a4a1a'; g.fillRect(-7, 0, 14, 1.6); g.fillStyle = '#a8322a'; g.fillRect(-5, -0.6, 10, 1.2); // the litter and its cloth
-        if (k === 3 && sp !== 'statue') { // a placard naming the conquered land, as triumphs carried
+        if (sp === 'menorah') { // the golden lampstand of the Temple, as the Arch of Titus shows it carried
+          g.strokeStyle = '#d9a43a'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(0, -1); g.lineTo(0, -11);
+          for (const r of [2, 4, 6]) { g.moveTo(-r, -11); g.quadraticCurveTo(-r, -4 - r * 0.4, 0, -4 - r * 0.4); g.quadraticCurveTo(r, -4 - r * 0.4, r, -11); }
+          g.stroke(); g.fillStyle = '#ffd77a'; for (const x of [-6, -4, -2, 0, 2, 4, 6]) g.fillRect(x - 0.4, -12.2, 0.8, 1); g.fillStyle = '#b8862a'; g.fillRect(-2.5, -1.4, 5, 1.2);
+        } else if (k === 3 && sp !== 'statue') { // a placard naming the conquered land, as triumphs carried
           g.fillStyle = '#f0e6cc'; g.fillRect(-4, -6, 8, 4.4); g.strokeStyle = '#5a3a1a'; g.lineWidth = 0.4; g.strokeRect(-4, -6, 8, 4.4); g.fillStyle = '#5a3a1a'; for (let l = 0; l < 3; l++) g.fillRect(-3, -5 + l * 1.3, 6 - l, 0.5);
         } else if (sp === 'statue') { g.fillStyle = '#efe6d2'; g.fillRect(-1.4, -9, 2.8, 8.6); g.beginPath(); g.arc(0, -10.4, 1.4, 0, 7); g.fill(); g.strokeStyle = '#cfc2a4'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(1.4, -7.6); g.lineTo(3.4, -10.6); g.stroke(); }
         else if (sp === 'gold') { g.fillStyle = '#d9a43a'; for (const [vx, vh] of [[-3.5, 4], [0, 6], [3.5, 4.5]]) { g.beginPath(); g.ellipse(vx, -vh / 2, 1.5, vh / 2, 0, 0, 7); g.fill(); } g.fillStyle = '#f4d47a'; g.fillRect(-0.5, -6, 1, 1); }
@@ -1316,6 +1321,7 @@ export class Renderer {
     }
     this.drawFlight(g, dt, W, Hh);
     this.drawStoneRain(g, W, Hh);
+    this.drawVesuvius(g, W, Hh);
     if (this.rain > 0.02) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.strokeStyle = `rgba(210,220,235,${0.35 * this.rain})`; g.lineWidth = 1 * this.dpr;
@@ -1683,6 +1689,22 @@ export class Renderer {
     this.flight = { t: 0, good, birds: Array.from({ length: n }, (_, i) => ({ dx: (i % 4) * 60 + Math.random() * 40, dy: Math.floor(i / 4) * 50 + Math.random() * 30, ph: Math.random() * 6 })) };
   }
   // The portent of Tullus's reign: for a few seconds pebbles fall like hail across the sky (screen space).
+  // AD 79: the ash of Vesuvius dims the sun and drifts down over Rome, a hundred and forty miles away
+  drawVesuvius(g, W, Hh) {
+    const A = this.s.flags && this.s.flags.vesuvius; if (!A || this.s.t > A.until) return;
+    const a = clamp(Math.min((this.s.t - A.from) / 4, (A.until - this.s.t) / 8), 0, 1); if (!a) return;
+    const d = this.dpr, tt = performance.now() / 1000;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    const sky = g.createLinearGradient(0, 0, 0, Hh); sky.addColorStop(0, `rgba(70,62,56,${0.55 * a})`); sky.addColorStop(1, `rgba(110,100,90,${0.3 * a})`);
+    g.fillStyle = sky; g.fillRect(0, 0, W, Hh);
+    for (let i = 0; i < 220; i++) {
+      const sp = 0.05 + hash2(i, 2, 7) * 0.06, y = ((hash2(i, 3, 7) + tt * sp) % 1) * Hh, x = ((hash2(i, 5, 7) * W + Math.sin(tt * 0.6 + i) * 14 * d + y * 0.25) % W + W) % W;
+      const r = (1.4 + hash2(i, 9, 7) * 2.2) * d;
+      g.fillStyle = `rgba(${170 + (i % 4) * 14},${164 + (i % 4) * 13},${156 + (i % 4) * 12},${0.85 * a})`;
+      g.beginPath(); g.ellipse(x, y, r, r * 0.7, i, 0, 7); g.fill();
+    }
+    g.restore();
+  }
   drawStoneRain(g, W, Hh) {
     const t0 = this.s.flags && this.s.flags.stonerain; if (t0 === undefined) return;
     const k = this.s.t - t0; if (k < 0 || k > 7) return;

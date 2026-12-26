@@ -93,6 +93,7 @@ export function costOf(s, k) {
   if (ch) for (const r in c) c[r] = Math.ceil(c[r] * ch);
   const tr = traitOf(s);
   if (tr && tr.cost) for (const r in c) c[r] = Math.ceil(c[r] * tr.cost);
+  if (k === 'colosseum' && s.flags.keep && s.flags.keep.spoils) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // paid for with the treasure of Jerusalem (AD 71)
   if (s.flags.etruscanArts && BUILDINGS[k].cat === 'civic') for (const r in c) c[r] = Math.ceil(c[r] * 0.85); // the eagle's choice, kept for good
   return c;
 }
@@ -402,8 +403,9 @@ export function step(s, dt) {
   }
   // fire: a spark now and then in the crowded imperial city; AD 64 brings the Great Fire
   if (s.age >= 4) {
-    if (s.year >= 64 && !s.flags.greatFire && s.age === 4 && !s.flags.noEvents) {
-      s.flags.greatFire = true;
+    if (s.flags.greatFire && s.ev && s.ev.seen && !s.ev.seen.greatfire) s.ev.seen.greatfire = 1; // a save that burned before AD 64 was a chapter
+    if (s.flags.blaze && !s.flags.greatFire) { // the Great Fire's chapter was read: now the city burns
+      s.flags.greatFire = true; s.flags.blaze = false;
       const fuel = s.b.filter(b => b.k === 'insula' || b.k === 'domus').slice(0, 4);
       for (const b of fuel) ignite(s, b);
       if (fuel.length) { annal(s, 'greatFire'); push(s, 'greatFire'); }
