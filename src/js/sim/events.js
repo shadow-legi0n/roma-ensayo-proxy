@@ -64,7 +64,7 @@ export const EVENTS = [
     text: { en: 'For the best of days, as Catullus called them, togas give way to tunics and felt caps, masters serve their slaves at table, dice are played in the open and friends trade candles and little clay figures.',
             es: 'En los mejores días, como los llamó Catulo, las togas dejan paso a las túnicas y los gorros de fieltro, los amos sirven la mesa a sus esclavos, se juega a los dados en público y los amigos se regalan velas y figurillas de barro.' },
     choices: [
-      { label: { en: 'Feast for a week', es: 'Una semana de banquetes' }, fx: { food: -40, gold: -20, happy: 7 } },
+      { label: { en: 'Feast for a week', es: 'Una semana de banquetes' }, sat: true, fx: { food: -40, gold: -20, happy: 7 } },
       { label: { en: 'Three days are enough, as Augustus ruled', es: 'Bastan tres días, como mandó Augusto' }, fx: { happy: 2 } },
     ] },
   { id: 'parilia', age: [0, 6], minPop: 8, season: [0], date: { en: 'Parilia, 21 April', es: 'Parilia, 21 de abril' },
@@ -469,6 +469,7 @@ export function chooseEvent(s, i) {
   applyFx(s, fx);
   if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
   if (c.portent || e.id === 'stones') s.flags.stonerain = s.t; // the portent seen, whichever answer
+  if (c.sat) s.flags.saturnalia = { until: s.t + 90 }; // candles in every window, for the eye
   if (c.fleet) s.flags.fleet = { until: s.t + 45 }; // the grain ships come up the Tiber, for the eye
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true; // a choice that stays with the city
