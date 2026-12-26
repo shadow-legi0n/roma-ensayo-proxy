@@ -1049,6 +1049,7 @@ class Game {
       const f = s.feed.shift();
       if (f.key === 'eventDone') continue;
       if (f.key === 'ach') { this.laurel(f.args.id); continue; }
+      if (f.key === 'fire') { if (s.t - (this.fireToastT ?? -1e9) < 45) continue; this.fireToastT = s.t; if (s.b.some(b => b.k === 'vigiles')) f.key = 'fireV'; } // one alarm, not twenty: a crowded city burns often
       const args = { ...f.args };
       if (f.key === 'newAge') args.age = L(AGES[args.age].name);
       this.toast(t('feed.' + f.key, args));

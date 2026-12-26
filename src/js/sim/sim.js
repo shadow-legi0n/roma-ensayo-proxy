@@ -2,7 +2,7 @@
 import { BUILDINGS, AGES, AGE_REQS, FOOD_PER_POP, RES } from './data.js';
 import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
 import { clamp, mulberry32 } from './util.js';
-import { stepEvents } from './events.js';
+import { stepEvents, EVENTS } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
 import { stepWorld, worldIncome, grantItaly, grantHistory, conquestYear, ITALY, REGIONS } from './world.js';
 import { stepComitia } from './comitia.js';
@@ -388,10 +388,16 @@ export function step(s, dt) {
   const A = AGES[s.age];
   if (s.age >= 3 && s.world && !ITALY.every(id => s.world.owned.includes(id))) grantItaly(s); // a save from before the Expansion opened with Italy held
   if (s.age >= 4 && s.world && s.world.owned.length < REGIONS.filter(R => R.date <= AGES[4].start).length) grantHistory(s, AGES[4].start); // an Empire saved before it was granted its provinces
+  const yf0 = s.yearF;
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
   if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, 1.5 / Math.max(1, Math.abs(A.end - A.start)))); // the years run forward, a year and a half each second at most, never in a rush
   if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * 0.025 / 60); // and time passes on its own, so reigns change even while the goals wait
+  if (s.age === 4 && !s.flags.noEvents) { // the Empire's calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
+    const ch = EVENTS.filter(e => e.story && e.age[0] <= 4 && e.age[1] >= 4 && e.y !== undefined && !(s.ev.seen && s.ev.seen[e.id]) && s.pop >= (e.minPop || 0) && (!e.need || s.b.some(b => b.k === e.need)) && (!e.seen || (s.ev.seen && s.ev.seen[e.seen])))
+      .reduce((m, e) => Math.min(m, e.y), Infinity);
+    if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start))); // never backwards
+  }
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   stepEvents(s, dt);
   stepSenate(s);

@@ -709,3 +709,14 @@ test('the Empire lives its chapters in order, and the Great Fire burns only when
   const fresh = planCity(4, 753);
   assert.ok(fresh.ev.seen.teutoburg && !fresh.ev.seen.vesuvius, 'a ready-made Empire has lived the chapters before its date: ' + fresh.year);
 });
+
+test('the Empire\'s calendar waits for an unread chapter, and never runs backwards', () => {
+  const s = planCity(4, 753); s.flags.noEvents = false;
+  for (const id of ['britannia']) s.ev.seen[id] = 1;
+  s.ev.pending = 'x'; // a card stays open: no chapter is read
+  const y0 = s.year;
+  for (let i = 0; i < 2000; i++) step(s, 0.5);
+  assert.ok(s.year <= 64 && s.year >= y0, 'the year waits at the Great Fire: ' + s.year);
+  const o = planCity(4, 753); o.year = 90; o.yearF = (90 + 27) / 123; o.ev.seen = {}; o.flags.noEvents = false; o.ev.pending = 'x';
+  step(o, 0.5); assert.ok(o.year >= 90, 'an old save keeps its year: ' + o.year);
+});
