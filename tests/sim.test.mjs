@@ -918,3 +918,14 @@ test('provinces that broke away in 260 pay the city once won back, and the old m
   s.world.owned.push('aegyptus');
   assert.ok(worldIncome(s).food > food0 + 2, 'Egypt won back sends its grain to the city');
 });
+
+test('AD 410: the sack burns houses by the gate and sends the Goths in; AD 455 brings the Vandal ships', () => {
+  const s = planCity(6); s.flags.noEvents = true;
+  s.year = 410; s.ev.pending = 'alaric'; chooseEvent(s, 0);
+  assert.ok(s.flags.sack && !s.world.owned.includes('britannia'), 'the sack is set and Britain is left to itself');
+  step(s, 0.25);
+  assert.ok(s.flags.goths && !s.flags.sack, 'the Goths come in');
+  assert.ok(Object.keys(s.fire || {}).length > 0, 'houses burn');
+  s.ev.pending = 'vandals'; chooseEvent(s, 0);
+  assert.ok(s.flags.vandals && s.flags.vandals.until > s.t);
+});
