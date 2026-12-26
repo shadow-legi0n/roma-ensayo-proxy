@@ -150,6 +150,16 @@ try {
   await page.click('#tour [data-a=next]');
   await page.waitForTimeout(800);
   step('tour runs: ' + await page.textContent('#tour h2'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  if (!(await page.locator('#title').isVisible())) await fail('Escape does not leave the tour');
+  // with a city saved, a ready-made age asks in the game's own dialog (no browser confirm)
+  if (await page.locator('[data-a=cont]').count()) {
+    await page.click('[data-a=ages]'); await page.click('[data-age="6"]');
+    await page.waitForSelector('#ask [data-n]', { timeout: 3000 }).catch(() => fail('no in-game replace question'));
+    await page.click('#ask [data-n]'); await page.click('[data-age="6"]'); await page.click('#ask [data-y]'); await page.waitForTimeout(800);
+    if ((await page.evaluate(() => window.roma.mode)) !== 'play') await fail('replace did not start the age');
+    step('replace question in-game; Escape leaves the tour');
+  } else step('Escape leaves the tour');
   // the Kingdom's spectacles all play without a fault: a triumph, the games, sieges held and lost, the rain of stones, the cut bridge
   page.on('dialog', d => d.accept()); // "replace your saved city?"
   await page.goto(`http://localhost:${PORT}/?lang=en`);

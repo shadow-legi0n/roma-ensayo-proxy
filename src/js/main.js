@@ -92,7 +92,7 @@ class Game {
       // pointing at an age shows that city behind the menu
       const cities = this.titleCities = this.titleCities || {}; let hov = 0;
       el.querySelectorAll('[data-age]').forEach(b => {
-        b.onclick = () => this.playDemo(+b.dataset.age);
+        b.onclick = () => this.askReplace(() => this.playDemo(+b.dataset.age));
         b.onpointerenter = () => { clearTimeout(hov); hov = setTimeout(() => {
           if (this.mode !== 'title') return;
           const a = +b.dataset.age, c = cities[a] = cities[a] || planCity(a);
@@ -113,7 +113,7 @@ class Game {
         this.audio.start(); this.audio.play('click');
         const a = b.dataset.a;
         if (a === 'cont') this.startGame(loadFrom(STORE));
-        if (a === 'new') { if (!saved || confirm(t('newCityConfirm'))) this.startGame(null); }
+        if (a === 'new') this.askReplace(() => this.startGame(null));
         if (a === 'tour') this.startTour();
         if (a === 'ages') this.showTitle('ages');
         if (a === 'lang') { setLang(getLang() === 'es' ? 'en' : 'es'); this.buildStaticUI(); this.showTitle(); }
@@ -122,9 +122,23 @@ class Game {
     }
   }
 
-  playDemo(age) {
-    const saved = loadFrom(STORE);
-    if (saved && !confirm(t('newCityConfirm'))) return;
+  // "replace your saved city?" asked in the game's own style (a browser confirm() is ugly, and headless players never see it)
+  askReplace(go) {
+    if (!loadFrom(STORE)) return go();
+    document.getElementById('ask')?.remove();
+    const d = document.createElement('div'); d.id = 'ask';
+    d.innerHTML = `<div class="box" role="dialog" aria-modal="true"><p>${t('newCityConfirm')}</p><div class="row"><button class="primary" data-y>${t('replaceYes')}</button><button data-n>${t('replaceNo')}</button></div></div>`;
+    document.body.appendChild(d);
+    const close = () => { d.remove(); removeEventListener('keydown', key, true); };
+    const key = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+    addEventListener('keydown', key, true);
+    d.querySelector('[data-y]').onclick = () => { close(); go(); };
+    d.querySelector('[data-n]').onclick = close;
+    d.onclick = e => { if (e.target === d) close(); };
+    d.querySelector('[data-y]').focus();
+  }
+
+  playDemo(age) { // the test hook calls this directly; the title's buttons ask first
     this.startGame(planCity(age));
     if (age >= 4) this.firstEmp = true; // a ready-made imperial city hails its emperor once the first card (if any) is read
   }
@@ -183,7 +197,7 @@ class Game {
       <div class="btns"><button data-a="next">${t('next')} ›</button><button data-a="play">${t('playThis')}</button><button data-a="exit">${t('exitTour')}</button></div>
       <div class="dots">${AGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
     el.querySelector('[data-a=next]').onclick = () => { this.audio.start(); this.nextTour(); };
-    el.querySelector('[data-a=play]').onclick = () => { const saved = loadFrom(STORE); if (!saved || confirm(t('newCityConfirm'))) this.startGame(planCity(i)); }; // the playable city, its last work left to do
+    el.querySelector('[data-a=play]').onclick = () => this.askReplace(() => this.startGame(planCity(i))); // the playable city, its last work left to do
     el.querySelector('[data-a=exit]').onclick = () => { history.replaceState(null, '', location.pathname); this.showTitle(); };
     // camera path: sweep from the Palatine across the city
     const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[32, 23, 2.0], [24.5, 24, 1.8]], [[20, 24, 2.0], [26, 24, 1.2]], [[17, 16, 1.3], [26, 26, 0.95]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[27, 34, 1.6], [24, 25, 0.7]]]; /* the Legacy: from the Baths of Caracalla out over the late city */
@@ -500,7 +514,7 @@ class Game {
     if (s.age < AGE_REQS.length || (s.age === 6 && !s.flags.storyDone)) { // (the Legacy keeps goals of its own until AD 476 is told)
       const p = reqProgress(s);
       const key = JSON.stringify(p.list.map(q => [q.have, q.done, q.b && yearLocked(s, q.b)])) + p.ready + getLang(); // (a work unlocked by its year refreshes the panel)
-      const yl = YEARLOCK.filter(k => yearLocked(s, k)).join(); if (yl !== this.palYL) { const was = this.palYL; this.palYL = yl; if (was !== undefined) { this.renderPalette(); if (this.mode === 'play') for (const k of was.split(',').filter(k => k && BUILDINGS[k].age === s.age && !yl.split(',').includes(k) && !s.b.some(b => b.k === k))) { const nm = L(BUILDINGS[k].name); this.toast(t('nowBuild', { n: getLang() === 'en' ? (/'s /.test(nm) ? nm : 'the ' + nm) : ({ column: 'la ', caracalla: 'las ', aurelian: 'las ', basilica: 'la ', ecclesia: 'la ' }[k] || 'el ') + nm, w: L(BUILDINGS[k].yearBy) }), false, 7000); const el = $('#toasts').lastChild; if (el) { el.classList.add('click'); el.onclick = () => { this.cat = BUILDINGS[k].cat; this.renderPalette(); this.selectTool(k); el.remove(); }; } } } } /* a wonder's year has come: say so, and a click takes it in hand */ // AD 70: the Colosseum's lock comes off the palette (and the wonders' in their years)
+      const yl = YEARLOCK.filter(k => yearLocked(s, k)).join(); if (yl !== this.palYL) { const was = this.palYL; this.palYL = yl; if (was !== undefined) { this.renderPalette(); if (this.mode === 'play') for (const k of was.split(',').filter(k => k && BUILDINGS[k].age === s.age && !yl.split(',').includes(k) && !s.b.some(b => b.k === k))) { const nm = L(BUILDINGS[k].name); this.toast(t('nowBuild', { n: getLang() === 'en' ? (/'s /.test(nm) ? nm : 'the ' + nm) : ({ column: 'la ', caracalla: 'las ', aurelian: 'las ', basilica: 'la ', ecclesia: 'la ' }[k] || 'el ') + nm, w: L(BUILDINGS[k].yearBy) }), false, 7000); const el = $('#toasts').lastChild; if (el) { el.classList.add('click'); el.onclick = () => { this.cat = BUILDINGS[k].cat; this.renderPalette(); this.selectTool(k); el.remove(); }; if (BUILDINGS[k].unique && this.speed > 1) { this.speed = 1; this.updateHUD(true); } } } } } /* a goal's wonder opens: time drops to its normal pace, so the moment is not lost at ▶▶▶ */ /* a wonder's year has come: say so, and a click takes it in hand */ // AD 70: the Colosseum's lock comes off the palette (and the wonders' in their years)
       if (force || key !== this.goalKey) {
         this.goalKey = key;
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
@@ -544,6 +558,7 @@ class Game {
           const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
           if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
         }
+        if (q.k === 'count' && BUILDINGS[q.b].unique && !yearLocked(s, q.b)) return t('nextWonderNow', { n: L(BUILDINGS[q.b].name), c: Object.entries(costOf(s, q.b)).map(([r, v]) => `${v} ${t(r)}`).join(', ') }); // its year has come: build it now, and what it costs
         if (q.k === 'count' && yearLocked(s, q.b)) return t('nextLocked', { n: L(BUILDINGS[q.b].name), y: fmtYear(BUILDINGS[q.b].yearFrom) }); // nothing to do for it yet but let the years pass
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) + (yearLocked(s, q.b) ? ` (${fmtYear(BUILDINGS[q.b].yearFrom)})` : '') : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
@@ -560,9 +575,9 @@ class Game {
         : s.pop >= e.housing - 0.5 && !(p.list.find(q => q.k === 'pop') || {}).done ? t('homeless')
         : nextUp();
     } else {
-      if (g.dataset.legacy !== getLang()) {
-        g.dataset.legacy = getLang();
-        g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3><p class="lg">${t('legacyText')}</p><button class="tl-btn">${t('timelapse')}</button><button class="card-btn">${t('endCard')}</button>`;
+      if (g.dataset.legacy !== getLang() + s.b.length) {
+        g.dataset.legacy = getLang() + s.b.length;
+        g.innerHTML = `<h3>${t('legacyTitle')}<b>${L(AGES[6].motto)}</b></h3><p class="lg">${t('legacyText')}</p>${s.age === 6 ? (() => { const W = ['caracalla', 'aurelian', 'basilica'], up = W.filter(k => s.b.some(b => b.k === k)); return `<p class="lg works">${up.length === W.length ? t('legacyAll') : t('legacyWorks', { n: up.length, m: W.length, l: W.filter(k => !up.includes(k)).map(k => L(BUILDINGS[k].name)).join(', ') })}</p>`; })() : ''}<button class="tl-btn">${t('timelapse')}</button><button class="card-btn">${t('endCard')}</button>`;
         g.querySelector('.tl-btn').onclick = () => this.startTimelapse();
         g.querySelector('.card-btn').onclick = () => this.endCard();
       }
@@ -861,6 +876,7 @@ class Game {
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT') return;
       this.keys.add(e.key.toLowerCase());
+      if (this.mode === 'tour' && !$('#tour').hidden) { if (e.key === 'Escape') { e.preventDefault(); $('#tour [data-a=exit]')?.click(); return; } if (e.key === 'ArrowRight') { $('#tour [data-a=next]')?.click(); return; } } // the Tour: Escape leaves it, → goes on
       if (this.modalOpen && this.modalKind) { // a window that asks nothing: Escape closes it, and its own key (H, L) toggles it
         const k0 = e.key.toLowerCase();
         if (e.key === 'Escape' || (k0 === 'h' && this.modalKind === 'help') || (k0 === 'l' && this.modalKind === 'annals')) { e.preventDefault(); this.closeModal(); return; }

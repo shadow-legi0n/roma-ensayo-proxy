@@ -180,6 +180,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     s.res.stone = Math.max(s.res.stone, 800); s.res.gold = Math.max(s.res.gold, 1000);
   }
   if (target >= 5) { const W = worldState(s); if (!W.owned.includes('britannia')) { W.owned.push('britannia'); W.won++; } } // Britain, Roman since Claudius (AD 43)
+  if (target >= 6) { const W = worldState(s); if (!W.owned.includes('dacia')) { W.owned.push('dacia'); W.won++; } } // Dacia, Trajan's province from AD 106 until Aurelian gives it up in 271
   if (target === 6 && !opts.show) for (const a of s.b.filter(b => b.k === 'arch')) { // the ready-made Legacy leaves its arches to raise, from Severus' year (203)
     demolish(s, a.x, a.y);
     if (s.stats.first) delete s.stats.first.arch; s.annals = (s.annals || []).filter(z => !(z.key === 'first' && z.args && z.args.k === 'arch')); s.log = s.log.filter(e => e[2] !== 'arch');
