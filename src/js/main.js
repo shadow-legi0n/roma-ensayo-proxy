@@ -544,6 +544,7 @@ class Game {
           const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
           if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
         }
+        if (q.k === 'count' && yearLocked(s, q.b)) return t('nextLocked', { n: L(BUILDINGS[q.b].name), y: fmtYear(BUILDINGS[q.b].yearFrom) }); // nothing to do for it yet but let the years pass
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) + (yearLocked(s, q.b) ? ` (${fmtYear(BUILDINGS[q.b].yearFrom)})` : '') : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
       const qb = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), sh = this.shortage(s, e);

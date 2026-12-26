@@ -23,9 +23,10 @@ Visit 6 (WOOD, VII Legacy) · doing: the Legacy as a whole age · next: gate at 
 
 ## Visit 6 works (biggest first)
 - [x] The Legacy's history as chapters, 193–476, calendar waiting; 17 emperors with coins; 3 wonders in their years (Caracalla 212, Aurelian Walls 271, Maxentius 308); goals ending at 476 with the timelapse
-- [ ] A bot plays the ready-made Legacy to its end; balance and faults fixed
-- [ ] Laurels and help for the Legacy; the map: Dacia given up, the frontiers in the crisis
-- [ ] The end: 476 card, the timelapse, the keepsake card read well; Alaric's sack burns
+- [x] A bot plays the ready-made Legacy to its end; faults fixed (sites in view, hails after chapters, emperor gaps)
+- [x] Laurels and help for the Legacy; the map: Dacia given up, Gallic Empire and Palmyra break away (260), won back
+- [x] The end: 476 card, the timelapse, the keepsake card read well; Alaric's sack burns; Christian basilicas (313)
+- [ ] Play from the Golden Age into the Legacy in one go; Spanish pass; title cities
 - [ ] Gate (hour 46 = Sat 26 21:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 5 (done)
