@@ -9,7 +9,7 @@ export const EMPERORS = [
   { n: 'Caligula', from: 37, to: 41, trait: 'mad' , how: { en: "The Praetorians hail Germanicus' son, the darling of the legions.", es: 'Los pretorianos aclaman al hijo de Germánico, el favorito de las legiones.' } },
   { n: 'Claudius', from: 41, to: 54, trait: 'scholar' , how: { en: "Found hiding behind a curtain after Caligula's murder, he is made emperor by the guard.", es: 'Hallado escondido tras una cortina tras el asesinato de Calígula, la guardia lo hace emperador.' } },
   { n: 'Nero', from: 54, to: 68, trait: 'artist' , how: { en: "Agrippina's son, sixteen years old, adopted by Claudius over his own son.", es: 'El hijo de Agripina, de dieciséis años, adoptado por Claudio por delante de su propio hijo.' } },
-  { n: 'Vespasian', from: 69, to: 79, trait: 'frugal' , how: { en: 'After the year of four emperors, the general from Judaea brings peace.', es: 'Tras el año de los cuatro emperadores, el general de Judea trae la paz.' } },
+  { n: 'Vespasian', from: 69, to: 79, trait: 'frugal', after: 'fouremperors', how: { en: 'After the year of four emperors, the general from Judaea brings peace.', es: 'Tras el año de los cuatro emperadores, el general de Judea trae la paz.' } },
   { n: 'Titus', from: 79, to: 81, trait: 'beloved' , how: { en: "Vespasian's son, the conqueror of Jerusalem, succeeds his father.", es: 'El hijo de Vespasiano, conquistador de Jerusalén, sucede a su padre.' } },
   { n: 'Domitian', from: 81, to: 96, trait: 'tyrant' , how: { en: "Titus' younger brother, who rules alone and suspects everyone.", es: 'El hermano menor de Tito, que gobierna solo y desconfía de todos.' } },
   { n: 'Nerva', from: 96, to: 98, trait: 'beloved' , how: { en: 'An old senator chosen the day Domitian is stabbed.', es: 'Un viejo senador elegido el día en que apuñalan a Domiciano.' } },
@@ -45,7 +45,7 @@ Object.assign(TRAITS, {
 
 export function emperorAt(year) {
   if (year < -27) return null;
-  return EMPERORS.find(e => year < e.to) || EMPERORS[EMPERORS.length - 1];
+  return EMPERORS.find(e => year <= e.to) || EMPERORS[EMPERORS.length - 1]; // an emperor reigns through the year he dies (Nero in AD 68)
 }
 export function traitOf(s) {
   if (s.age <= 1 && s.year < -509) { const k = KINGS.find(k => s.year <= k.to) || KINGS[KINGS.length - 1]; return TRAITS[k.trait] || null; }
@@ -78,7 +78,7 @@ export function stepFire(s, dt, rnd) {
     for (const id of Object.keys(F)) {
       const b = byId.get(+id);
       if (!b) { delete F[id]; continue; }
-      const guarded = vigilesNear(s, b);
+      const guarded = vigilesNear(s, b) && !(s.flags.greatFireAt !== undefined && s.t - s.flags.greatFireAt < 40); // the Great Fire outruns the vigiles' buckets for its first forty seconds
       F[id] += dt;
       if (guarded && F[id] > 4.5) { delete F[id]; s.stats.firesOut = (s.stats.firesOut || 0) + 1; continue; }
       // spread to neighbours

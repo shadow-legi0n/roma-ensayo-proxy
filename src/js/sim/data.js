@@ -133,7 +133,7 @@ export const BUILDINGS = {
     desc: { en: 'Warehouse. Farms nearby +25%.', es: 'Almacén. Granjas cercanas +25%.' },
     hist: { en: 'The Horrea Galbana (c. 100 BC) stored the grain dole for the city.', es: 'Los Horrea Galbana (c. 100 a. C.) guardaban el trigo del reparto de la ciudad.' } },
 
-  colosseum: { age: 4, size: 3, cost: { stone: 700, gold: 900 }, amen: 40, cat: 'civic', unique: true,
+  colosseum: { age: 4, yearFrom: 70, size: 3, cost: { stone: 700, gold: 900 }, amen: 40, cat: 'civic', unique: true, // Vespasian begins it in AD 70, on the drained lake of Nero's Golden House
     name: { en: 'Colosseum', es: 'Coliseo' },
     desc: { en: 'Amphitheatre for 50,000. Hosts games.', es: 'Anfiteatro para 50.000. Celebra juegos.' },
     hist: { en: 'The Flavian Amphitheatre opened in AD 80 under Titus with 100 days of games.', es: 'El Anfiteatro Flavio se inauguró en el 80 d. C., con Tito, con 100 días de juegos.' } },

@@ -757,3 +757,17 @@ test('a chapter past its time never holds the calendar', () => {
   for (let i = 0; i < 600; i++) { step(s, 0.5); if (s.ev.pending) { assert.notEqual(s.ev.pending, 'boudica'); chooseEvent(s, 0); } }
   assert.ok(s.year > y0, `calendar moved from ${y0} to ${s.year}`);
 });
+
+test('the ready-made Empire opens under Nero; the Colosseum waits for AD 70; the Great Fire outruns the vigiles', async () => {
+  const { nearestFree } = await import('../src/js/sim/sim.js');
+  const { emperorAt } = await import('../src/js/sim/empire.js');
+  const s = planCity(4, 753); s.flags.noEvents = true;
+  assert.equal(s.year, 62); assert.equal(emperorAt(s.year).n, 'Nero'); assert.equal(emperorAt(68).n, 'Nero'); assert.equal(emperorAt(69).n, 'Vespasian');
+  const p = nearestFree(s, 'colosseum', 25, 27, 22); assert.ok(p, 'a site exists');
+  assert.equal(canPlace(s, 'colosseum', p.x, p.y).why, 'notYetY');
+  const t = planCity(4, 753); t.yearF = (70.6 + 27) / 123; t.year = 71;
+  assert.ok(canPlace(t, 'colosseum', p.x, p.y).ok, 'from AD 70 it may rise');
+  const n0 = s.b.length; s.ev.pending = 'greatfire'; chooseEvent(s, 0);
+  for (let i = 0; i < 120; i++) step(s, 0.5);
+  assert.ok(n0 - s.b.length >= 5, `the Great Fire took ${n0 - s.b.length} buildings despite the vigiles`);
+});

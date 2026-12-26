@@ -155,6 +155,12 @@ try {
   // the ready-made Empire: its Colosseum goal picks the tool, the gold site takes it with one click, and the games fill the sand
   await page.evaluate(() => { window.roma.playDemo(4); window.roma.closeModal(); window.roma.s.flags.noEvents = true; window.roma.s.ev.pending = null; });
   await page.waitForTimeout(600);
+  await page.click('.goal[data-tip="b:colosseum"]'); // before AD 70 it waits for Vespasian: no tool in hand, a word why
+  await page.waitForTimeout(300);
+  const early = await page.evaluate(() => ({ y: window.roma.s.year, tool: window.roma.tool, said: [...document.querySelectorAll('#toasts > *')].some(e => /AD 70/.test(e.textContent)) }));
+  if (early.y >= 70 || early.tool || !early.said) await fail('the Colosseum should wait for AD 70: ' + JSON.stringify(early));
+  await page.evaluate(() => { const s = window.roma.s; s.yearF = (70.6 + 27) / 123; s.year = 71; window.roma.renderPalette(); }); // the years pass
+  await page.waitForTimeout(300);
   await page.click('.goal[data-tip="b:colosseum"]');
   await page.waitForTimeout(400);
   const site = await page.evaluate(() => { const c = window.roma.r.suggest && window.roma.r.suggest[0]; return c && window.roma.tileToScreen(Math.floor(c.x), Math.floor(c.y)); });
@@ -162,7 +168,7 @@ try {
   await page.mouse.click(site.x, site.y);
   await page.waitForTimeout(500);
   if (!(await page.evaluate(() => window.roma.s.b.some(b => b.k === 'colosseum')))) await fail('a click on the suggested site did not raise the Colosseum');
-  step('Colosseum raised on its suggested site');
+  step('Colosseum waits for AD 70, then rises on its suggested site');
   if (errors.length) await fail('console errors');
   console.log('E2E OK');
 } catch (e) { await fail(e.message); }

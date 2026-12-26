@@ -285,8 +285,8 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
   #res { flex-wrap: nowrap; gap: 3px; }
   .chip { font-size: 12px; padding: 2px 6px 2px 3px; gap: 2px; }
   .chip svg { width: 14px; height: 14px; }
-  #cats { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
-  #cats button { flex: none; padding: 3px 7px; font-size: 12.5px; }
+  #cats { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; gap: 2px; }
+  #cats button { flex: none; padding: 3px 5px; font-size: 12px; } /* seven tabs fit a 390 px phone: Demolish is not cut off */
   #goals { background: #1e130bf2; }
   #palette { width: calc(100vw - 20px); box-sizing: border-box; }
 }

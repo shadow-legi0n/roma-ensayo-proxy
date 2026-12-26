@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx, EVENTS } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -331,18 +331,20 @@ class Game {
     for (const [k, B] of Object.entries(BUILDINGS)) {
       if (B.cat !== this.cat || B.age > this.s.age + 1) continue;
       const btn = document.createElement('button');
-      btn.className = 'tool' + (this.tool === k ? ' on' : '') + (B.age > this.s.age ? ' locked' : '');
+      const yl = yearLocked(this.s, k); // a work that waits for its year (the Colosseum for Vespasian)
+      btn.className = 'tool' + (this.tool === k ? ' on' : '') + (B.age > this.s.age || yl ? ' locked' : '');
       btn.dataset.k = k; btn.dataset.tip = 'b:' + k;
       if (!this.iconCache[k]) this.iconCache[k] = buildIcon(k);
       const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
       btn.appendChild(ic);
-      btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(costOf(this.s, k))}</span>${B.age > this.s.age ? `<span class="lock">${LOCK}</span>` : ''}`);
-      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
+      btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(costOf(this.s, k))}</span>${B.age > this.s.age || yl ? `<span class="lock">${LOCK}</span>` : ''}`);
+      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(t('why.notYetY')); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
       tools.appendChild(btn);
     }
   }
 
   selectTool(k) {
+    if (k && BUILDINGS[k] && yearLocked(this.s, k)) { this.audio.play('error'); this.toast(t('why.notYetY')); k = null; } // (a goal clicked before its year)
     this.tool = k; this.r.ghost = null; this.drag = null;
     if (k && BUILDINGS[k]) this.cat = BUILDINGS[k].cat;
     this.canvas.classList.toggle('tool', !!k);
@@ -450,7 +452,8 @@ class Game {
     this.lastSeason = se;
     // the first emperor is hailed after the opening chapter, if one is on its way
     if (emp && this.firstEmp && this.mode === 'play' && !(s.ev && s.ev.pending)) { this.firstEmp = false; this.proclaim(emp); this.lastEmp = emp.n; }
-    if (emp && this.lastEmp !== emp.n) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
+    const waits = emp && emp.after && s.age === 4 && !(s.flags && s.flags.noEvents) && !(s.ev && s.ev.seen && s.ev.seen[emp.after]); // Vespasian is hailed after the year of four emperors is told
+    if (emp && this.lastEmp !== emp.n && !waits) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
       el.querySelector('.v').textContent = Math.floor(s.res[k]);
@@ -472,7 +475,8 @@ class Game {
     const g = $('#goals');
     if (s.age < AGE_REQS.length) {
       const p = reqProgress(s);
-      const key = JSON.stringify(p.list.map(q => [q.have, q.done])) + p.ready + getLang();
+      const key = JSON.stringify(p.list.map(q => [q.have, q.done, q.b && yearLocked(s, q.b)])) + p.ready + getLang(); // (a work unlocked by its year refreshes the panel)
+      const yl = yearLocked(s, 'colosseum'); if (yl !== this.palYL) { this.palYL = yl; if (this.palYL !== undefined || !yl) this.renderPalette(); } // AD 70: the Colosseum's lock comes off the palette
       if (force || key !== this.goalKey) {
         this.goalKey = key;
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
@@ -506,7 +510,7 @@ class Game {
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
           return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
         }
-        return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
+        return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) + (yearLocked(s, q.b) ? ` (${fmtYear(BUILDINGS[q.b].yearFrom)})` : '') : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
       const qb = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), sh = this.shortage(s, e);
       const foodLeft = e.rate.food < -0.05 ? s.res.food / -e.rate.food : Infinity; // seconds until the granaries are empty
@@ -576,7 +580,7 @@ class Game {
   showAnnals() {
     const list = (this.s.annals || []).slice().reverse();
     this.modal(`${vaseSVG(null, 'scribe')}<h2>${t('annals')}</h2><div class="date">${t('annalsSub')}</div><div class="annals">${list.map(a => `<div><b>${fmtYear(a.y)}</b><span>${this.annalText(a)}</span></div>`).join('')}</div><div style="text-align:center"><button class="go">${t('close')}</button> <button class="go alt" data-a="tl">${t('timelapse')}</button></div>`,
-      card => { card.querySelector('.go').onclick = () => this.closeModal(); card.querySelector('[data-a=tl]').onclick = () => this.startTimelapse(); });
+      card => { card.querySelector('.go').onclick = () => this.closeModal(); card.querySelector('[data-a=tl]').onclick = () => this.startTimelapse(); }, 'annals');
   }
 
   layoutPanels() {
@@ -710,7 +714,7 @@ class Game {
   }
 
   showHelp() {
-    this.modal(`<h2>${t('helpTitle')}</h2>${t('helpBody')}<div style="text-align:center"><button class="go">${t('close')}</button></div>`, card => card.querySelector('.go').onclick = () => this.closeModal());
+    this.modal(`<h2>${t('helpTitle')}</h2>${t('helpBody')}<div style="text-align:center"><button class="go">${t('close')}</button></div>`, card => card.querySelector('.go').onclick = () => this.closeModal(), 'help');
   }
 
   doAdvance() {
@@ -727,14 +731,14 @@ class Game {
   }
 
   // ---------------------------------------------------------------- modal
-  modal(html, bind) {
-    this.modalOpen = true;
+  modal(html, bind, kind = null) {
+    this.modalOpen = true; this.modalKind = kind; // kind: a window that only informs (help, annals, laurels), closed by Escape
     const m = $('#modal'); m.hidden = false;
     if (this.proclEmp) { clearTimeout(this.proclT); $('#procl').hidden = true; const e = this.proclEmp; this.proclEmp = null; this.proclaim(e); } // the emperor waits for the card
     const card = m.querySelector('.card'); card.innerHTML = html;
     if (bind) bind(card);
   }
-  closeModal() { this.modalOpen = false; $('#modal').hidden = true; this.audio.play('click'); }
+  closeModal() { this.modalOpen = false; this.modalKind = null; $('#modal').hidden = true; this.audio.play('click'); }
 
   // a new emperor: a purple band with his aureus, how he came to the throne and what his character means for the city
   proclaim(emp) {
@@ -747,7 +751,7 @@ class Game {
     clearTimeout(this.proclT);
     this.proclEmp = emp;
     const hide = () => { this.proclEmp = null; el.classList.add('out'); this.proclT = setTimeout(() => { el.hidden = true; }, 600); };
-    el.onclick = hide; this.proclT = setTimeout(hide, 7000);
+    el.onclick = hide; this.proclT = setTimeout(hide, innerWidth < 760 ? 4500 : 7000); // on a phone it covers the controls: shorter, and a tap dismisses it
   }
   showEvent() {
     const s = this.s, e = eventById(s.ev.pending);
@@ -757,7 +761,7 @@ class Game {
     const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); };
     const any = e.choices.some(can);
     this.modal(`${vaseSVG(e.id)}<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${[fxStr(choiceFx(s, c)), c.loseLand ? t('loseLand', { r: L(regionById(c.loseLand).name) }) : '', c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? ` · <b class="lasting">${L(c.lasting)}</b>` : ''}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
-      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); }));
+      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); this.renderPalette(); }));
   }
 
   // ---------------------------------------------------------------- input
@@ -819,6 +823,10 @@ class Game {
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT') return;
       this.keys.add(e.key.toLowerCase());
+      if (this.modalOpen && this.modalKind) { // a window that asks nothing: Escape closes it, and its own key (H, L) toggles it
+        const k0 = e.key.toLowerCase();
+        if (e.key === 'Escape' || (k0 === 'h' && this.modalKind === 'help') || (k0 === 'l' && this.modalKind === 'annals')) { e.preventDefault(); this.closeModal(); return; }
+      }
       if (this.world && this.world.isOpen && !this.modalOpen && !' +=-'.includes(e.key)) { if (e.key === 'Escape') this.world.close(); return; } // the map has the keyboard while it is open: Escape folds it; space and + / − still set the pace
       if (e.key === 'Escape') { if (this.modalOpen) return; this.selectTool(null); this.r.selected = null; $('#info').hidden = true; }
       if (this.mode === 'play' && !this.modalOpen) {
@@ -968,7 +976,7 @@ class Game {
       if (B.jobs) parts.push(`${B.jobs} ${t('jobs')}`);
       if (B.prod) for (const [r, v] of Object.entries(B.prod)) parts.push(`+${v} ${t(r)}${t('perSec')}`);
       if (B.amen) parts.push(`+${B.amen} ${t('amen')}`);
-      html = `<h4>${L(B.name)}</h4>${L(B.desc)}<br><b>${t('cost')}:</b> ${costStr(s ? costOf(s, k) : B.cost)}${parts.length ? '<br>' + parts.join(' · ') : ''}${s && B.age > s.age ? `<br><span class="bad">${t('unlock')} ${L(AGES[B.age].name)}</span>` : ''}<div class="hist">${L(B.hist)}</div>`;
+      html = `<h4>${L(B.name)}</h4>${L(B.desc)}<br><b>${t('cost')}:</b> ${costStr(s ? costOf(s, k) : B.cost)}${parts.length ? '<br>' + parts.join(' · ') : ''}${s && B.age > s.age ? `<br><span class="bad">${t('unlock')} ${L(AGES[B.age].name)}</span>` : ''}${s && yearLocked(s, k) ? `<br><span class="bad">${t('fromYear', { y: fmtYear(B.yearFrom) })}</span>` : ''}<div class="hist">${L(B.hist)}</div>`;
     } else if (key.startsWith('res:')) {
       const k = key.slice(4);
       const label = k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k);
@@ -1078,7 +1086,7 @@ class Game {
     const mine = this.s.ach || {}, all = this.laurels();
     const n = ACHIEVEMENTS.filter(a => mine[a.id] || all[a.id]).length;
     this.modal(`<h2>${t('laurels')}</h2><div class="date">${n} / ${ACHIEVEMENTS.length}</div><div class="laurels">${ACHIEVEMENTS.map(a => `<div class="${mine[a.id] ? 'got' : all[a.id] ? 'once' : ''}">${WREATH}<b>${L(a.name)}</b><small>${L(a.desc)}</small></div>`).join('')}</div><p class="small">${t('laurelsNote')}</p><div style="text-align:center"><button class="go">${t('close')}</button></div>`,
-      card => card.querySelector('.go').onclick = () => this.closeModal());
+      card => card.querySelector('.go').onclick = () => this.closeModal(), 'laurels');
   }
 
   // test & debug helpers

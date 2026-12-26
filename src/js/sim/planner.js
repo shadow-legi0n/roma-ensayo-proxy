@@ -14,7 +14,7 @@ function place(s, k, cx, cy, pred, r = 22) {
   const p = nearestFree(s, k, Math.round(cx), Math.round(cy), r, pred);
   if (!p) return null;
   const c = canPlace(s, k, p.x, p.y);
-  if (!c.ok && c.why !== 'cost') return null;
+  if (!c.ok && c.why !== 'cost' && c.why !== 'notYetY') return null;
   s.t += 2;
   return build(s, k, p.x, p.y, { free: true }).b;
 }
@@ -210,6 +210,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     const A = AGES[s.age];
     if (s.age === 3) { grantItaly(s); const cy = conquestYear(s); s.yearF = cy === null ? 0.01 : Math.max(0, (cy - A.start) / (A.end - A.start)); } // the Expansion is dated by its wars
     else s.yearF = Math.max(s.yearF || 0, reqProgress(s).frac * 0.97);
+    if (target === 4 && s.age === 4 && !opts.show) s.yearF = Math.max(s.yearF, (62 - A.start) / (A.end - A.start)); // the ready-made Empire opens under Nero in AD 62: the Fire, the Four Emperors and Jerusalem lie ahead, and the Colosseum after them
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   }
   for (const e of EVENTS) if (e.story && e.y !== undefined && e.y < s.year - 3 && target >= e.age[0]) s.ev.seen[e.id] = s.ev.seen[e.id] || 1; // a ready-made city has lived the chapters before its date

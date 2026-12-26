@@ -103,10 +103,12 @@ export function canAfford(s, k) {
   return RES.every(r => (s.res[r] || 0) >= (c[r] || 0));
 }
 
+export function yearLocked(s, k) { const B = BUILDINGS[k]; return !!(B && B.yearFrom && s.age === 4 && s.year < B.yearFrom); }
 export function canPlace(s, k, x, y) {
   const B = BUILDINGS[k];
   if (!B) return { ok: false, why: 'unknown' };
   if (B.age > s.age) return { ok: false, why: 'locked' };
+  if (yearLocked(s, k)) return { ok: false, why: 'notYetY' }; // the Colosseum waits for Vespasian
   if (B.unique && count(s, k) > 0) return { ok: false, why: 'unique' };
   const m = mapOf(s);
   const sz = B.size;
@@ -211,7 +213,7 @@ export function nearestFree(s, k, cx, cy, maxR = 20, pred) {
       if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
       const x = cx + dx, y = cy + dy;
       const c = canPlace(s, k, x, y);
-      if ((c.ok || c.why === 'cost' || (c.why === 'locked' && BUILDINGS[k].age === 99)) && (!pred || pred(x, y))) return { x, y };
+      if ((c.ok || c.why === 'cost' || c.why === 'notYetY' || (c.why === 'locked' && BUILDINGS[k].age === 99)) && (!pred || pred(x, y))) return { x, y };
     }
   }
   return null;
@@ -393,8 +395,8 @@ export function step(s, dt) {
   const yf0 = s.yearF;
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
-  if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, 1.5 / Math.max(1, Math.abs(A.end - A.start)))); // the years run forward, a year and a half each second at most, never in a rush
-  if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * 0.025 / 60); // and time passes on its own, so reigns change even while the goals wait
+  if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, (s.age === 4 ? 0.4 : 1.5) / Math.max(1, Math.abs(A.end - A.start)))); // (the Empire's years walk, between its chapters) // the years run forward, a year and a half each second at most, never in a rush
+  if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * (s.age === 4 ? 0.05 : 0.025) / 60); // (in the Empire about ten seconds a year, so Vespasian's Colosseum comes within minutes) // and time passes on its own, so reigns change even while the goals wait
   if (s.age === 4 && !s.flags.noEvents) { // the Empire's calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
     const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e) && s.year <= e.y + 35 && (e.until === undefined || s.year <= e.until)) // a lapsed chapter never holds the calendar
       .reduce((m, e) => Math.min(m, e.y), Infinity);
@@ -413,7 +415,7 @@ export function step(s, dt) {
   if (s.age >= 4) {
     if (s.flags.greatFire && s.ev && s.ev.seen && !s.ev.seen.greatfire) s.ev.seen.greatfire = 1; // a save that burned before AD 64 was a chapter
     if (s.flags.blaze && !s.flags.greatFire) { // the Great Fire's chapter was read: now the city burns
-      s.flags.greatFire = true; s.flags.blaze = false;
+      s.flags.greatFire = true; s.flags.blaze = false; s.flags.greatFireAt = s.t;
       const homes = s.b.filter(b => b.k === 'insula' || b.k === 'domus'), C = s.b.find(b => b.k === 'circus' || b.k === 'forum') || homes[0]; // it began in the shops by the Circus Maximus
       const fuel = C ? homes.sort((a, b) => Math.hypot(a.x - C.x, a.y - C.y) - Math.hypot(b.x - C.x, b.y - C.y)).slice(0, 7) : [];
       for (const b of fuel) ignite(s, b);
