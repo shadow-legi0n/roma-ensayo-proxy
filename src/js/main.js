@@ -381,7 +381,7 @@ class Game {
     if (S) for (const c of S) {
       const r = this.r, w = r.gp(c.x, c.y), z = r.cam.z;
       const dx = (x - ((w[0] - r.cam.x) * z + r.cv.width / 2 / r.dpr)) / z, dy = (y - ((w[1] - r.cam.y) * z + r.cv.height / 2 / r.dpr)) / z;
-      if (Math.abs(dx) < 11 && dy < 2 && dy > -36) { const h = (c.sz || 1) / 2; return { x: Math.floor(c.x - h), y: Math.floor(c.y - h) }; } // the arrow spans 36 px above its tile
+      if (Math.abs(dx) < 11 && dy < 2 && dy > -36) { const sz = c.sz || 1, h = sz / 2, o = Math.floor((sz - 1) / 2); return { x: Math.floor(c.x - h) + o, y: Math.floor(c.y - h) + o }; } // the tile the ghost centres on (a 3×3 centres on its middle) // the arrow spans 36 px above its tile
     }
     return this.r.tileAt(x, y);
   }
@@ -743,7 +743,7 @@ class Game {
     clearTimeout(this.proclT);
     this.proclEmp = emp;
     const hide = () => { this.proclEmp = null; el.classList.add('out'); this.proclT = setTimeout(() => { el.hidden = true; }, 600); };
-    el.onclick = hide; this.proclT = setTimeout(hide, 9000);
+    el.onclick = hide; this.proclT = setTimeout(hide, 7000);
   }
   showEvent() {
     const s = this.s, e = eventById(s.ev.pending);
