@@ -133,7 +133,7 @@ class Game {
     this.audio.start();
     const fresh = !s;
     this.s = s || newGame(753);
-    this.lastKing = this.lastEmp = this.lastSeason = undefined; // a new city: no stale 'new king' or 'new season' toasts
+    this.hailed = false; this.lastKing = this.lastEmp = this.lastSeason = undefined; // a new city: no stale 'new king' or 'new season' toasts
     this.firstEmp = false; clearTimeout(this.proclW); const pr = $('#procl'); if (pr) pr.hidden = true; // nor a band or herald left over from the last city
     const ts = $('#toasts'); if (ts) ts.innerHTML = '';
     // a moment of peace on arrival: no vote or event in the first seconds of a loaded city
@@ -446,7 +446,7 @@ class Game {
     $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : co ? ` · ${t('consul')} ${PN(co.n).split(' ').slice(1).join(' ')}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
     // a different city (a demo, a load): forget the last reign and season, so nothing is announced on arrival
     if (this.trackS !== s) { this.trackS = s; this.trackT = performance.now(); }
-    if (performance.now() - this.trackT < 3000) this.lastKing = this.lastEmp = this.lastSeason = undefined; // the calendar settles in the first moments
+    if (performance.now() - this.trackT < 3000) { this.lastKing = this.lastSeason = undefined; if (!this.hailed) this.lastEmp = undefined; } // the calendar settles in the first moments (but an emperor already hailed is remembered: Commodus follows Marcus within the Legacy's first seconds)
     // a new king takes the throne: a toast with his epithet
     const king = ru && ru.from && s.year < -509 ? ru.n : null;
     // the calendar passes a famous year of the Fasti: its consuls are named (the latest, if it leapt several)
@@ -464,7 +464,7 @@ class Game {
     // the first emperor is hailed after the opening chapter, if one is on its way
     if (emp && this.firstEmp && this.mode === 'play' && !(s.ev && s.ev.pending)) {
       const nx = EMPERORS[EMPERORS.indexOf(emp) + 1]; // the card just read made his heir (Nerva adopting Trajan): hail the heir, not the old man for two seconds
-      this.firstEmp = false; this.lastEmp = emp.n;
+      this.firstEmp = false; this.lastEmp = emp.n; this.hailed = true;
       if (!(nx && nx.after && s.ev.seen && s.ev.seen[nx.after] && nx.from - s.year <= 2)) this.proclaim(emp);
     }
     const waits = emp && emp.after && (s.age === 4 || s.age === 5) && !(s.flags && s.flags.noEvents) && !(s.ev && s.ev.seen && s.ev.seen[emp.after]); // Vespasian is hailed after the year of four emperors is told
@@ -766,8 +766,9 @@ class Game {
 
   // a new emperor: a purple band with his aureus, how he came to the throne and what his character means for the city
   proclaim(emp) {
+    clearTimeout(this.proclW); // a hail still waiting behind a card is overtaken by this one (else Marcus, queued at AD 180, would cover Commodus)
     if (this.mode !== 'play') return;
-    if (!$('#modal').hidden || (this.world && this.world.isOpen)) { clearTimeout(this.proclW); this.proclW = setTimeout(() => this.proclaim(emp), 1000); return; } // after the card is answered
+    if (!$('#modal').hidden || (this.world && this.world.isOpen)) { this.proclW = setTimeout(() => this.proclaim((this.s && this.s.age >= 4 && emperorAt(this.s.year)) || emp), 1000); return; } // after the card is answered, hail whoever reigns by then
     const tr = TRAITS[emp.trait], el = $('#procl');
     el.innerHTML = `${coinSVG(emp.n, 76)}<div><h3>${t('newEmperor', { n: PN(emp.n), tr: L(tr.name) })}</h3><div class="reign">${fmtYear(emp.from)} – ${fmtYear(emp.to)}</div>${emp.how ? `<div class="how">${L(emp.how)}</div>` : ''}<div class="tr"><b>${L(tr.name)}</b>: ${L(tr.desc)}</div></div>`;
     el.hidden = false; el.classList.remove('out'); void el.offsetWidth;
