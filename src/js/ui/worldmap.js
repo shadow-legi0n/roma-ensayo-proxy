@@ -1,5 +1,5 @@
 // The Mare Nostrum map: coasts drawn in code, provinces, legions on the march, trade routes with ships.
-import { REGIONS, ADJ, REALMS, realmOf, conquests, regionById, worldState, canRecruit, recruit, canAttack, attack, odds, legionCap, hasPort, LEGION_COST, LEGION_MEN, worldIncome, legionCost } from '../sim/world.js';
+import { ITALY, REGIONS, ADJ, REALMS, realmOf, conquests, regionById, worldState, canRecruit, recruit, canAttack, attack, odds, legionCap, hasPort, LEGION_COST, LEGION_MEN, worldIncome, legionCost } from '../sim/world.js';
 import { t, L, fmtYear } from './i18n.js';
 
 const LON0 = -10, LAT0 = 47, KX = 20, KY = 25, MW = 1000, MH = 500;
@@ -82,12 +82,12 @@ export class WorldMap {
     addEventListener('resize', () => { if (this.isOpen) this.layout(); });
   }
   open() {
-    this.el.hidden = false; this.isOpen = true;
+    this.el.hidden = false; this.isOpen = true; document.body.classList.add('mapopen'); // the city's news is shown over the map
     this.bake();
     this.sel = this.sel || null;
     this.panel();
   }
-  close() { this.el.hidden = true; this.isOpen = false; }
+  close() { this.el.hidden = true; this.isOpen = false; document.body.classList.remove('mapopen'); }
   layout(panOnly) {
     const dpr = Math.min(2, devicePixelRatio || 1), narrow = innerWidth < 760;
     const w = Math.max(300, narrow ? innerWidth : innerWidth - (innerWidth <= 1100 ? 260 : 320)), // the panel's width, as the stylesheet sets it
@@ -134,11 +134,11 @@ export class WorldMap {
       for (const sx of [-1, 1]) { g.fillStyle = '#c9a86a'; g.beginPath(); g.ellipse(cx + sx * (w / 2 + 10), y, 7, 24, 0, 0, 7); g.fill(); g.stroke(); }
       g.fillStyle = '#5a1a12'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.font = `600 ${Math.round(Math.min(24, w / 16))}px Georgia, serif`; g.fillText('IMPERIVM · ROMANVM', cx, y - 5);
-      g.font = `italic 13px Georgia, serif`; g.fillStyle = '#6a4a22'; g.fillText(`${fmtYear(Math.round(s.year))} · ${t('provinces')}: ${conquests(W)}`, cx, y + 12); // Italy was Roman land, not a province: Sicily was the first
+      g.font = `italic 13px Georgia, serif`; g.fillStyle = '#6a4a22'; g.fillText(`${fmtYear(Math.round(s.year))} · ${t('provincesWon')}: ${conquests(W)}`, cx, y + 12); // Italy was Roman land, not a province: Sicily was the first
     }
     if (this.g.r && innerHeight - bottom > 46 && innerWidth >= 760) {
       const y = bottom + Math.min(34, (innerHeight - bottom) / 2);
-      const items = [['#a8322a', t('w.legRoman')], ['#f3e6c4', t('w.legFree')], ['dash', t('w.legRoute')]];
+      const items = [['#5e1c14', t('w.legItaly')], ['#a8322a', t('w.legRoman')], ['#f3e6c4', t('w.legFree')], ['dash', t('w.legRoute')]];
       g.font = '13px Georgia, serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
       const ws = items.map(([, l]) => g.measureText(l).width + 34), tot = ws.reduce((a, b) => a + b, 0);
       let x = cx - tot / 2;
@@ -300,7 +300,7 @@ export class WorldMap {
     const incStr = Object.entries(inc).map(([k, v]) => [k, v + (up[k] || 0)]).filter(([, v]) => v > 0.05).map(([k, v]) => `+${v.toFixed(1)} ${t(k)}`).join(' · ') || '—';
     const upStr = army ? `<br>${t('upkeep')}: −${up.gold.toFixed(1)} ${t('gold')} · −${up.food.toFixed(1)} ${t('food')}` : '';
     const rc = canRecruit(s);
-    let html = `<h2>${t('world')}${this.wide ? ` <small class="wyr">${fmtYear(Math.round(s.year))}</small>` : ''}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provinces')}: <b>${conquests(W)}</b> · ${t('tribute')}: ${incStr}${upStr}</div>
+    let html = `<h2>${t('world')}${this.wide ? ` <small class="wyr">${fmtYear(Math.round(s.year))}</small>` : ''}</h2><div class="wstat">${t('legions')}: <b>${W.legions}</b> / ${legionCap(s)}${W.campaign ? ` · ${t('onCampaign')}: ${W.campaign.k}` : ''}<br>${t('provincesWon')}: <b>${conquests(W)}</b> <small>(${t('italyHome')})</small> · ${t('tribute')}: ${incStr}${upStr}</div>
       <button class="wb" data-a="recruit" ${rc.ok ? '' : 'disabled'}>${t('recruit')} <small>${legionCost(s).gold} ${t('gold')}, ${legionCost(s).food} ${t('food')}, ${LEGION_MEN} ${t('men')}</small></button>
       ${rc.ok ? '' : `<div class="why">${t('w.' + rc.why)}</div>`}`;
     if (R) {
@@ -320,6 +320,7 @@ export class WorldMap {
       }
       html += '</div>';
     } else html += `<p class="hintw">${t('worldHint')}</p>`;
+    if (W.flash && s.t - W.flash.at < 45 && !W.campaign) { const F = W.flash, RF = regionById(F.id); html += `<div class="wnews ${F.won ? 'won' : 'lost'}">${F.won ? '🏛 ' + t('w.won', { p: L(RF.name) }) : '⚔ ' + t('w.lost', { p: L(RF.name) }) + ' ' + t('legionsLost')}</div>`; } // the news of the last campaign, where the player watched it
     if (!W.campaign && this.hastened) { this.hastened = false; this.g.speed = 1; this.g.updateHUD(true); } // the news has come: back to the city's pace
     if (W.campaign) { const fast = this.g.speed >= 4; html += `<button class="wb hasten${fast ? ' on' : ''}" data-a="hasten">${fast ? '▶ ' + t('marchNormal') : '▶▶▶ ' + t('hasten')} <small>${L(regionById(W.campaign.id).name)} · ${Math.max(0, Math.ceil(W.campaign.t1 - s.t))}s</small></button>`; } // the city's speed buttons are hidden behind the map
     html += `<button class="wb close" data-a="close">${t('backToCity')}</button>`;
@@ -333,7 +334,7 @@ export class WorldMap {
     on('close', () => this.close());
     this.panelKey = this.key();
   }
-  key() { const s = this.g.s, W = worldState(s); return [W.legions, W.owned.length, !!W.campaign, W.campaign && Math.ceil(W.campaign.t1 - s.t), canRecruit(s).ok, Math.floor(s.res.gold / 10), hasPort(s), this.g.speed, this.wide && Math.round(s.year)].join('|'); } // on a phone the panel carries the year
+  key() { const s = this.g.s, W = worldState(s); return [W.legions, W.owned.length, !!W.campaign, W.campaign && Math.ceil(W.campaign.t1 - s.t), canRecruit(s).ok, Math.floor(s.res.gold / 10), hasPort(s), this.g.speed, this.wide && Math.round(s.year), W.flash && W.flash.at, W.flash && s.t - W.flash.at < 45].join('|'); } // on a phone the panel carries the year
 
   frame(dt) {
     if (!this.isOpen) return;
@@ -475,7 +476,8 @@ export class WorldMap {
       const [x, y] = proj(R.lon, R.lat), owned = W.owned.includes(R.id), sel = this.sel === R.id, hov = this.hov === R.id;
       const can = !owned && canAttack(s, R.id).ok;
       g.beginPath(); g.arc(x, y, sel ? 9 : 7, 0, 7);
-      g.fillStyle = owned ? '#a8322a' : '#f1e4c2'; g.fill();
+      const home = owned && (R.id === 'latium' || ITALY.includes(R.id)); // Italy: Roman land before 264 BC, not a province
+      g.fillStyle = home ? '#5e1c14' : owned ? '#a8322a' : '#f1e4c2'; g.fill();
       g.lineWidth = sel || hov ? 2.5 : 1.5; g.strokeStyle = can ? `rgba(240,200,90,${0.6 + 0.4 * Math.sin(this.time * 4)})` : '#5b4224'; g.stroke();
       if (R.id === 'latium') { g.fillStyle = '#f7e6b8'; g.font = 'bold 9px Georgia, serif'; g.textAlign = 'center'; g.fillText('R', x, y + 3); }
       g.font = `${sel ? 'bold ' : ''}13px Georgia, serif`; g.textAlign = 'center';

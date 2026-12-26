@@ -677,3 +677,15 @@ test('a law whose moment passed two generations ago is not raised again', async 
   const s = planCity(3); s.year = -125; const S = senateState(s); S.motion = null; S.next = 0; S.passed = []; S.failed = [];
   for (let i = 0; i < 6; i++) { S.motion = null; S.next = 0; s.t += 13; stepSenate(s); assert.ok(!['oppia', 'tables', 'provocatio', 'canuleia'].includes(S.motion), S.motion); }
 });
+
+test('the Empire holds the lands its card says were won, and no consul stands before his deeds', async () => {
+  const { candidatesFor, CONSULS } = await import('../src/js/sim/comitia.js');
+  const { REGIONS, conquests } = await import('../src/js/sim/world.js');
+  const s = planCity(3, 753); s.world.owned.push('sicilia', 'sardinia', 'cisalpina'); s.stats.provinces = 3;
+  advanceAge(s);
+  assert.equal(s.age, 4);
+  for (const R of REGIONS) assert.ok(s.world.owned.includes(R.id), R.id + ' should be Roman in 27 BC');
+  assert.ok(conquests(s.world) >= 10);
+  const r = planCity(3, 753); r.year = -222;
+  const { comitiaState } = await import("../src/js/sim/comitia.js"); for (let k = 0; k < 3; k++) { comitiaState(r).held = k; for (const i of candidatesFor(r)) assert.ok(CONSULS[i].y <= -219, CONSULS[i].n + ' stands in 222 BC'); }
+});

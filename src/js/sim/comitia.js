@@ -50,7 +50,9 @@ export function comitiaState(s) {
 // The two candidates nearest the current year (not the sitting consul).
 export function candidatesFor(s) {
   const cur = s.comitia && s.comitia.consul;
-  const pool = CONSULS.map((c, i) => ({ i, d: Math.abs(c.y - s.year) })).filter(c => c.i !== cur);
+  let pool = CONSULS.map((c, i) => ({ i, d: Math.abs(c.y - s.year), y: c.y })).filter(c => c.i !== cur);
+  const past = pool.filter(c => c.y <= s.year + 3); // no Scipio 'who beat Hannibal at Zama' standing in 222 BC: a man stands once his deeds are done
+  if (past.length >= 2) pool = past;
   pool.sort((a, b) => a.d - b.d || a.i - b.i);
   const near = pool.filter(c => c.d <= 60);
   const pick = (near.length >= 2 ? near : pool).slice(0, 3);

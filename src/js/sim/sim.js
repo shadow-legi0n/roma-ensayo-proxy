@@ -4,7 +4,7 @@ import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
 import { clamp, mulberry32 } from './util.js';
 import { stepEvents } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
-import { stepWorld, worldIncome, grantItaly, conquestYear, ITALY } from './world.js';
+import { stepWorld, worldIncome, grantItaly, grantHistory, conquestYear, ITALY, REGIONS } from './world.js';
 import { stepComitia } from './comitia.js';
 import { traitOf, stepFire, fireRisk, ignite, gamesOn } from './empire.js';
 import { checkAchievements } from './achievements.js';
@@ -386,6 +386,7 @@ export function step(s, dt) {
   // Year advances with progress toward the next age.
   const A = AGES[s.age];
   if (s.age >= 3 && s.world && !ITALY.every(id => s.world.owned.includes(id))) grantItaly(s); // a save from before the Expansion opened with Italy held
+  if (s.age >= 4 && s.world && s.world.owned.length < REGIONS.filter(R => R.date <= AGES[4].start).length) grantHistory(s, AGES[4].start); // an Empire saved before it was granted its provinces
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : Math.min(1, (s.t - (s.flags.legacyAt || s.t)) / 900);
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
   if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, 1.5 / Math.max(1, Math.abs(A.end - A.start)))); // the years run forward, a year and a half each second at most, never in a rush
@@ -448,6 +449,7 @@ export function advanceAge(s) {
   if (s.age === 6) s.flags.legacyAt = s.t;
   if (s.age === 2) s.flags.exile = s.t; // 509 BC: the Tarquins are driven out of the city (for the eye)
   if (s.age === 3) grantItaly(s); // 264 BC: Italy is Roman; the wars now are beyond it
+  if (s.age === 4) grantHistory(s, AGES[4].start); // 27 BC: the provinces of the years that passed (Carthage, Spain, Greece, Gaul, Egypt…) are Roman, as the age card tells
   push(s, 'newAge', { age: s.age });
   annal(s, 'age', { age: s.age });
   return true;

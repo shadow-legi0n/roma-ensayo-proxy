@@ -71,7 +71,10 @@ button { font-family: var(--serif); cursor: pointer; }
 #tip .bad { color: #a8322a; font-weight: bold; }
 
 /* Toasts */
-#toasts { position: fixed; right: 12px; bottom: 140px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; z-index: 6; pointer-events: none; }
+#toasts { position: fixed; right: 12px; bottom: 140px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; z-index: 30; pointer-events: none; } /* above the map of Mare Nostrum (25), below cards (40) */
+body.mapopen #toasts { right: 340px; bottom: 160px; }
+@media (max-width: 1100px) { body.mapopen #toasts { right: 276px; } }
+@media (max-width: 760px) { body.mapopen #toasts { right: 12px; left: 12px; bottom: auto; top: calc(45vh - 10px); transform: translateY(-100%); } }
 .toast { background: var(--dark); border-left: 3px solid var(--gold); padding: 7px 12px; border-radius: 6px; max-width: 340px; font-size: 14px; animation: tin 0.3s ease-out; }
 @keyframes tin { from { transform: translateX(30px); opacity: 0; } }
 #help { position: fixed; left: 12px; bottom: 12px; font-size: 12px; opacity: 0.6; z-index: 3; text-shadow: 0 1px 2px #000; }
@@ -316,3 +319,4 @@ button { font-family: var(--serif); cursor: pointer; }
 #world .wyr { font-size: 0.6em; font-style: italic; color: #7a5a2a; margin-left: 0.4em; }
 #world .wb.hasten { background: #7a1f19; color: #f5e8c8; } #world .wb.hasten.on { background: #4a3220; } #world .wb.hasten small { color: #e8d4a8; }
 .card .leap { font-style: italic; color: #6a4a2a; }
+#world .wnews { margin: 8px 0; padding: 8px 10px; border-radius: 8px; font-weight: bold; } #world .wnews.won { background: #e4efd0; color: #2f5a1a; border: 1px solid #6a9a3a; } #world .wnews.lost { background: #f3d8d0; color: #7a1f19; border: 1px solid #a8322a; }

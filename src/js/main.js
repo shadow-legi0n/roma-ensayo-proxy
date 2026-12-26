@@ -477,7 +477,7 @@ class Game {
         const next = AGES[s.age + 1];
         g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
           const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k);
-          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
         g.dataset.legacy = '';

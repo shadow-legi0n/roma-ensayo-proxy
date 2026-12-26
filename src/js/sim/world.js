@@ -53,6 +53,7 @@ export const ADJ = [
 
 // By 264 BC Italy south of the Po was Roman: the Expansion opens with it held, and its wars are fought beyond
 export const ITALY = ['etruria', 'samnium', 'magna'];
+export function grantHistory(s, year) { const W = worldState(s); for (const R of REGIONS) if (R.date <= year && !W.owned.includes(R.id)) { W.owned.push(R.id); (W.given = W.given || []).push(R.id); } s.stats.provinces = Math.max(s.stats.provinces || 0, conquests(W)); return W; } // the lands Rome held by that year
 export function grantItaly(s) { const W = worldState(s); for (const id of ITALY) if (!W.owned.includes(id)) W.owned.push(id); return W; }
 export const conquests = W => W.owned.filter(id => id !== 'latium' && !ITALY.includes(id)).length; // the provinces won beyond Italy
 // The Expansion's calendar follows its wars: the year of the latest province won, as history dated it
@@ -143,7 +144,8 @@ export function worldIncome(s) {
     const R = regionById(id); if (!R) continue;
     if (R.sea && !port) continue;
     const gab = s.flags && s.flags.keep && s.flags.keep.gabinia ? 1.15 : 1; // the seas cleared of pirates (Lex Gabinia)
-    for (const r in R.yield) out[r] += R.yield[r] * gab;
+    const given = W.given && W.given.includes(id) ? 0 : 1; // lands history handed over in 27 BC pay into the emperor's own fiscus, not the city's treasury: the Empire's wealth must still be built at home
+    for (const r in R.yield) out[r] += R.yield[r] * gab * given;
   }
   return out;
 }

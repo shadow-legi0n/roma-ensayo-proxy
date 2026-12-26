@@ -2,6 +2,7 @@
 const n = (s, k) => s.b.reduce((c, b) => c + (b.k === k), 0);
 const seen = (s, id) => !!(s.ev && s.ev.seen && s.ev.seen[id]);
 
+const won = (s, id) => !!(s.world && s.world.owned.includes(id) && !(s.world.given || []).includes(id)); // conquered, not handed over by the years that passed
 export const ACHIEVEMENTS = [
   { id: 'founder', test: s => n(s, 'hut') >= 2, name: { en: 'Ab Urbe Condita', es: 'Ab Urbe Condita' }, desc: { en: 'Build your first hut on the Palatine.', es: 'Construye tu primera choza en el Palatino.' } },
   { id: 'swift', test: s => s.age >= 1 && s.stats.kingdomAt !== undefined && s.stats.kingdomAt <= 300, name: { en: 'Veni, Vidi', es: 'Veni, vidi' }, desc: { en: 'Proclaim the Kingdom within 5 minutes.', es: 'Proclama el Reino en menos de 5 minutos.' } },
@@ -24,12 +25,12 @@ export const ACHIEVEMENTS = [
   { id: 'senate', test: s => (s.stats.decrees || 0) >= 3, name: { en: 'Senatus Consultum', es: 'Senatus consultum' }, desc: { en: 'Pass three decrees in the Senate.', es: 'Aprueba tres decretos en el Senado.' } },
   { id: 'walls', test: s => n(s, 'wall') >= 30, name: { en: 'Servian Circuit', es: 'Recinto serviano' }, desc: { en: 'Raise 30 sections of wall.', es: 'Levanta 30 tramos de muralla.' } },
   { id: 'water', test: s => n(s, 'aqueduct') >= 20, name: { en: 'Aqua Appia', es: 'Aqua Appia' }, desc: { en: 'Build 20 arches of aqueduct.', es: 'Construye 20 arcos de acueducto.' } },
-  { id: 'granary', test: s => !!(s.world && s.world.owned.includes('sicilia')), name: { en: 'Granary of the Republic', es: 'Granero de la República' }, desc: { en: 'Make Sicily a province.', es: 'Haz de Sicilia una provincia.' } },
+  { id: 'granary', test: s => won(s, 'sicilia'), name: { en: 'Granary of the Republic', es: 'Granero de la República' }, desc: { en: 'Make Sicily a province.', es: 'Haz de Sicilia una provincia.' } },
   { id: 'resolve', test: s => !!(s.flags && s.flags.keep && s.flags.keep.resolve), name: { en: 'Neither Ransom nor Peace', es: 'Ni rescate ni paz' }, desc: { en: 'Fight on after Cannae.', es: 'Sigue luchando tras Cannas.' } },
   { id: 'africanus', test: s => !!(s.ev && s.ev.seen && s.ev.seen.zama), name: { en: 'Africanus', es: 'El Africano' }, desc: { en: 'See Scipio defeat Hannibal at Zama.', es: 'Ve a Escipión vencer a Aníbal en Zama.' } },
   { id: 'legiones', test: s => !!(s.world && s.world.legions + (s.world.campaign ? s.world.campaign.k : 0) >= 4), name: { en: 'Four Legions', es: 'Cuatro legiones' }, desc: { en: 'Have four legions under arms, as in a consular year.', es: 'Ten cuatro legiones en armas, como en un año consular.' } },
-  { id: 'carthage', test: s => !!(s.world && s.world.owned.includes('africa')), name: { en: 'Carthago Delenda Est', es: 'Carthago delenda est' }, desc: { en: 'Conquer Africa.', es: 'Conquista África.' } },
-  { id: 'mare', test: s => !!(s.world && s.world.owned.length >= 9), name: { en: 'Mare Nostrum', es: 'Mare Nostrum' }, desc: { en: 'Rule eight provinces.', es: 'Gobierna ocho provincias.' } },
+  { id: 'carthage', test: s => won(s, 'africa'), name: { en: 'Carthago Delenda Est', es: 'Carthago delenda est' }, desc: { en: 'Conquer Africa.', es: 'Conquista África.' } },
+  { id: 'mare', test: s => !!(s.world && s.world.owned.filter(id => !(s.world.given || []).includes(id)).length >= 9), name: { en: 'Mare Nostrum', es: 'Mare Nostrum' }, desc: { en: 'Rule eight provinces.', es: 'Gobierna ocho provincias.' } },
   { id: 'mercator', test: s => (s.stats.trades || 0) >= 10, name: { en: 'Mercator', es: 'Mercator' }, desc: { en: 'Strike ten bargains at the market.', es: 'Cierra diez tratos en el mercado.' } },
   { id: 'empire', test: s => s.age >= 4, name: { en: 'Imperator', es: 'Imperator' }, desc: { en: 'Reach the Empire.', es: 'Llega al Imperio.' } },
   { id: 'vigiles', test: s => (s.stats.firesOut || 0) >= 3, name: { en: 'Vigiles Urbani', es: 'Vigiles urbani' }, desc: { en: 'Put out three fires.', es: 'Apaga tres incendios.' } },
