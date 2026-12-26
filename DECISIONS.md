@@ -181,3 +181,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Coins from Constantine on** show the pearl diadem the late emperors wore instead of the laurel wreath.
 - **A thirteenth chapter, Ravenna (402):** Honorius moves the court behind the marshes and leaves Rome to its Senate and walls. It sits between the altar (384) and Alaric (410), and both of its answers cost something.
 - **Legacy chapters rebalanced so no answer is simply worse:** Julianus' bid brings silver and shame; Caracalla's citizenship brings taxes and grumbling, while the old privileges please; the sacrifice to Sol keeps the temple treasuries full.
+- **Three more choices given a real price:** the Robigalia offering costs the priest's fee; Nerva's alternative buys quiet now (+8) against the lasting merit of adoption; Trajan's Dacian wars cost grain and men as well as winning gold. A scan found no other answer that is worse on every count.
