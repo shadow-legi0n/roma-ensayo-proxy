@@ -174,6 +174,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   }
   if (target === 4 && !opts.show) { // the ready-made Empire leaves the Colosseum to the player: Vespasian began it in AD 72 on the site of Nero's lake
     for (const a of s.b.filter(b => b.k === 'colosseum')) demolish(s, a.x, a.y);
+    if (s.stats.first) delete s.stats.first.colosseum; s.annals = (s.annals || []).filter(a => !(a.key === 'first' && a.args && a.args.k === 'colosseum')); // the annals keep its first raising for the player
     s.res.stone = Math.max(s.res.stone, 800); s.res.gold = Math.max(s.res.gold, 1000);
   }
   if (target === 2 && !opts.show) { // the ready-made Republic waits for Appius Claudius: its first aqueduct (312 BC) is the player's to draw
