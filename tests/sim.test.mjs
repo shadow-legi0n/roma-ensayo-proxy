@@ -843,3 +843,12 @@ test("Hadrian's Mausoleum waits for AD 134, and any three wonders meet the Golde
   const q = reqProgress(s).list.find(q => q.k === 'wonders' || q.k === 'wonder');
   assert.ok(!q || q.done, 'the wonders goal is met by any three: ' + JSON.stringify(q));
 });
+
+test('each imperial decree is debated only within the reign of the emperor it names', async () => {
+  const { DECREES } = await import('../src/js/sim/senate.js');
+  const { emperorAt } = await import('../src/js/sim/empire.js');
+  for (const d of DECREES.filter(d => d.minAge)) {
+    const a = d.y - (d.early ?? 40), b = d.y + (d.late ?? 60);
+    assert.equal(emperorAt(Math.max(a, -27)).n, emperorAt(b).n, d.id + ': from ' + a + ' to ' + b + ' spans two reigns');
+  }
+});
