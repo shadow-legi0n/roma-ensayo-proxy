@@ -32,7 +32,7 @@ export function playPrologue(onDone, audio) {
     if (i >= SCENES.length) { finish(); return; }
     if (i !== shown) { shown = i; cap.textContent = SCENES[i][getLang()] || SCENES[i].en; cap.classList.remove('in'); void cap.offsetWidth; cap.classList.add('in'); if (audio && i) audio.play('click'); }
     drawVase(g, W, H);
-    const S = Math.min(W / 900, H / 560);
+    const S = Math.min(W / 900, (H * 0.72 - 26) / 420); // fits between the two meander bands (the fig tree stays clear of the top one on short screens)
     g.save(); g.translate(W / 2, H * 0.47); g.scale(S, S);
     const a = Math.min(1, f * 4, (1 - f) * 5);
     g.globalAlpha = a;
