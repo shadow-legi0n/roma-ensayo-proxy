@@ -26,6 +26,9 @@ Visit 4 (WOOD, V Empire) · doing: Empire history chapters · next: gate at hour
 - [x] The ready-made Empire leaves the Colosseum to the player (Vespasian begins it, AD 72): the age's crowning work, pointed out
 - [x] Each new emperor is proclaimed: his aureus, his trait and what it does, a line of history
 - [x] Games on the arena sand: gladiators and beasts, the emperor's box
+- [x] Tour's Empire stop holds the games; the Hundred Days' sea fight on the flooded arena
+- [x] Calendar waits at each unread chapter; fire alarms throttled
+- [x] Britannia on the map (inset), crossed to from Gaul in the Empire
 - [ ] Gate (hour 32): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 3 (done)
