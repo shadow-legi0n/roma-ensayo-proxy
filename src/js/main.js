@@ -445,6 +445,7 @@ class Game {
     if (this.seasonKey !== sk) { this.seasonKey = sk; $('#season').innerHTML = SEASON_ICON(se, so.f); }
     if (this.mode === 'play' && this.lastSeason !== undefined && this.lastSeason !== se) this.toast(`${t('seasons')[se]} — ${t('seasonFx')[se]}`);
     this.lastSeason = se;
+    if (emp && this.firstEmp && this.mode === 'play') { this.firstEmp = false; this.proclaim(emp); this.lastEmp = emp.n; }
     if (emp && this.lastEmp !== emp.n) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);
@@ -712,6 +713,7 @@ class Game {
     const s = this.s, y0 = Math.round(s.year);
     if (!advanceAge(s)) return;
     this.r.suggest = null; // the first-step arrows belong to the Founding
+    if (s.age === 4) this.firstEmp = true; // Augustus is hailed once the age's card is read
     this.audio.play('age'); this.audio.setAge(s.age);
     const A = AGES[s.age];
     this.modal(`${vaseAge(s.age)}<div class="numeral">${ROMAN[s.age]}</div><h2 style="text-align:center">${L(A.name)}</h2><div class="date" style="text-align:center">${fmtYear(A.start)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>${A.start - y0 > 40 ? `<p class="leap">${t('yearsPass', { a: fmtYear(y0), b: fmtYear(A.start), n: A.start - y0 })}${s.age === 4 && y0 < -218 ? ' ' + t('yearsPass4') : ''}</p>` : ''}
