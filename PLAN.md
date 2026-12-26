@@ -56,4 +56,4 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 - IV Expansion (BRICK v10): enemies strike back at provinces (revolts, Mithridates 88 BC); more provinces needed or years must be lived; Caesar in Gaul on the map (done: siege engines, Hannibal's road and at the gates, Scipio, spoils, story order)
 - V Empire (BRICK v11): Boudica's revolt strikes Britannia (AD 60); Dacia under Trajan; emperors' choices that cost (Nero's Golden House on the map, Vespasian's urine tax); the plague felt in production; insulae collapse; the annona grain fleet from Egypt to Ostia (done v4: chapters, proclamations, arena games, naumachia, vigiles, the Great Fire, Britannia inset)
 - VI Golden: more laurels for late deeds (Kingdom laurels and wonder glide: done early)
-- VII Legacy: (done early: a last triumph marches when a finished timelapse is closed)
+- VII Legacy (visit 6 WOOD): thin today (one card, the Arch, the timelapse); its years 180→ run to 190 in seconds. Needs its own history (Commodus, Severus' arch 203, Caracalla's baths 216, the Aurelian Walls 271, Constantine 312, the sack of 410, 476) and goals; Commodus hailed after Marcus: done
