@@ -452,7 +452,7 @@ class Game {
     const ru = rulerAt(s.year);
     const emp = s.age >= 4 ? emperorAt(s.year) : null;
     const co = ru && s.year >= -509 && s.year < -27 ? consulOf(s) : null; // the consul the city elected rules, even in a famous year of the Fasti (those consuls are named in a toast)
-    $('#age-year').textContent = fmtYear(s.year) + (emp ? ` · ${PN(emp.n)}` : co ? ` · ${t('consul')} ${PN(co.n).split(' ').slice(1).join(' ')}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
+    $('#age-year').textContent = fmtYear(s.year) + (s.flags.storyDone ? ` · ${t('odoacer')}` : emp ? ` · ${PN(emp.n)}` : co ? ` · ${t('consul')} ${PN(co.n).split(' ').slice(1).join(' ')}` : ru ? ` · ${L(ru.title)} ${PN(ru.n)}` : '');
     // a different city (a demo, a load): forget the last reign and season, so nothing is announced on arrival
     if (this.trackS !== s) { this.trackS = s; this.trackT = performance.now(); }
     if (performance.now() - this.trackT < 3000) { this.lastKing = this.lastSeason = undefined; if (!this.hailed) this.lastEmp = undefined; } // the calendar settles in the first moments (but an emperor already hailed is remembered: Commodus follows Marcus within the Legacy's first seconds)
