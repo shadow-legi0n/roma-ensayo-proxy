@@ -82,7 +82,7 @@ class Game {
   showTitle(sub) {
     this.mode = 'title'; $('#procl').hidden = true; this.proclEmp = null; this.r.replay = false; this.tool = null; this.r.suggest = null; this.r.suggestLine = null; this.r.ghost = null;
     $('#ui').hidden = true; $('#tour').hidden = true; $('#info').hidden = true;
-    if (!this.titleCity) this.titleCity = planCity(5);
+    if (!this.titleCity) this.titleCity = planCity(5, 753, { show: true }); // the title stands over the Golden Age crowned: Circus, Column and Pantheon
     this.s = this.titleCity; this.r.setState(this.s); this.r.autoDay = true;
     this.r.fitAll(); this.r.cam.z *= 1.6; this.r.centerOn(24, 24);
     const el = $('#title'); el.hidden = false;
