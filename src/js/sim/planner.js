@@ -110,6 +110,7 @@ const RECIPES = [
     place(s, 'column', 21, 21);
     place(s, 'circus', 17, 30);
     place(s, 'library', 22, 20);
+    place(s, 'mausoleum', 10, 28); // Hadrian's tomb on the Tiber's bank, by the bridge
     houses(s, 'insula', 6, 34, 26);
   },
   s => { // Legacy
@@ -180,7 +181,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   }
   if (target >= 5) { const W = worldState(s); if (!W.owned.includes('britannia')) { W.owned.push('britannia'); W.won++; } } // Britain, Roman since Claudius (AD 43)
   if (target === 5 && !opts.show) { // the ready-made Golden Age opens with Nerva in AD 97: the Circus (103), the Column (113) and the Pantheon (118) wait to be raised in their years
-    for (const k of ['circus', 'column', 'pantheon']) for (const a of s.b.filter(b => b.k === k)) {
+    for (const k of ['circus', 'column', 'pantheon', 'mausoleum']) for (const a of s.b.filter(b => b.k === k)) {
       demolish(s, a.x, a.y);
       if (s.stats.first) delete s.stats.first[k]; s.annals = (s.annals || []).filter(z => !(z.key === 'first' && z.args && z.args.k === k)); s.log = s.log.filter(e => e[2] !== k);
     }
