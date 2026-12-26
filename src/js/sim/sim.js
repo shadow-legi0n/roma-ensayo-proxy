@@ -424,7 +424,8 @@ export function step(s, dt) {
     }
     if (s.flags.collapse) { // an insula left to fall: it comes down, its plot stays rubble for a while
       s.flags.collapse = false;
-      const ins = s.b.filter(b => b.k === 'insula');
+      const all = s.b.filter(b => b.k === 'insula'), open = all.filter(b => !buildingAt(s, b.x + 1, b.y) && !buildingAt(s, b.x, b.y + 1) && !buildingAt(s, b.x + 1, b.y + 1));
+      const ins = open.length ? open : all; // one with open ground in front, so its rubble is seen
       const b = ins[Math.floor(rand(s) * ins.length)];
       if (b) { destroy(s, b); (s.flags.ash = s.flags.ash || []).push([b.x, b.y, BUILDINGS[b.k].size, Math.round(s.t), 'r']); if (s.flags.ash.length > 24) s.flags.ash.shift(); }
     }
