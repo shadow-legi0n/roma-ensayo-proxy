@@ -422,6 +422,12 @@ export function step(s, dt) {
       const fuel = s.b.filter(b => ['insula', 'domus', 'hut', 'warehouse', 'market'].includes(b.k));
       if (fuel.length && ignite(s, fuel[Math.floor(rand(s) * fuel.length)])) push(s, 'fire');
     }
+    if (s.flags.collapse) { // an insula left to fall: it comes down, its plot stays rubble for a while
+      s.flags.collapse = false;
+      const ins = s.b.filter(b => b.k === 'insula');
+      const b = ins[Math.floor(rand(s) * ins.length)];
+      if (b) { destroy(s, b); (s.flags.ash = s.flags.ash || []).push([b.x, b.y, BUILDINGS[b.k].size, Math.round(s.t), 'r']); if (s.flags.ash.length > 24) s.flags.ash.shift(); }
+    }
     for (const id of stepFire(s, dt, () => rand(s))) {
       const b = s.b.find(b => b.id === id);
       if (b) {

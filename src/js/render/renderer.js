@@ -1380,7 +1380,8 @@ export class Renderer {
   // for the first minute; they fade over four minutes and vanish as soon as anything is built there.
   drawAsh(g, tt) {
     const A = this.s.flags.ash; if (!A || !A.length) return;
-    for (const [x, y, sz, t0] of A) {
+    for (const [x, y, sz, t0, kind] of A) {
+      const dust = kind === 'r'; // a fallen insula: brick and dust, not char
       const age = this.s.t - t0; if (age < 0 || age > 240 || buildingAt(this.s, x, y)) continue;
       const a = clamp(1 - (age - 180) / 60, 0, 1);
       const c = this.gp(x + sz / 2, y + sz / 2), L0 = this.gp(x, y + sz), R0 = this.gp(x + sz, y), T0 = this.gp(x, y), B0 = this.gp(x + sz, y + sz);
@@ -1388,11 +1389,11 @@ export class Renderer {
       let front = false; // a house standing in front would be painted over: then only the smoke shows
       for (let d = 0; d <= sz; d++) if (buildingAt(this.s, x + sz, y + d) || buildingAt(this.s, x + d, y + sz)) front = true;
       g.globalAlpha = front ? 0 : 0.75 * a;
-      g.fillStyle = '#2a221c'; g.beginPath(); g.ellipse(c[0], c[1], rx, ry, 0, 0, 7); g.fill();
-      g.fillStyle = '#4a3c30'; g.beginPath(); g.ellipse(c[0] - rx * 0.2, c[1] - ry * 0.1, rx * 0.6, ry * 0.5, 0.3, 0, 7); g.fill();
+      g.fillStyle = dust ? '#a08466' : '#2a221c'; g.beginPath(); g.ellipse(c[0], c[1], rx, ry, 0, 0, 7); g.fill();
+      g.fillStyle = dust ? '#b8603a' : '#4a3c30'; g.beginPath(); g.ellipse(c[0] - rx * 0.2, c[1] - ry * 0.1, rx * 0.6, ry * 0.5, 0.3, 0, 7); g.fill();
       for (let k = 0; k < 5 * sz; k++) { // charred beams and broken roof tiles
         const u = hash2(x * 7 + k, y, 31) - 0.5, v = hash2(x, y * 7 + k, 32) - 0.5, px = c[0] + u * rx * 1.4, py = c[1] + v * ry * 1.4;
-        if (k % 2) { g.strokeStyle = '#120c08'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(px - 5, py - 1); g.lineTo(px + 5, py + 1 - hash2(k, x, 33) * 4); g.stroke(); }
+        if (k % 2) { g.strokeStyle = dust ? '#5a4030' : '#120c08'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(px - 5, py - 1); g.lineTo(px + 5, py + 1 - hash2(k, x, 33) * 4); g.stroke(); }
         else { g.fillStyle = '#8a4a2a'; g.fillRect(px - 2, py - 1, 4, 2); }
       }
       for (const [u, h, w] of [[-0.55, 9, 7], [0.35, 6, 9], [-0.1, 4, 5]]) { // stubs of the walls that stood, blackened at the top
@@ -1401,7 +1402,11 @@ export class Renderer {
         g.fillStyle = '#9a8262'; g.fillRect(px + w / 2 - 2, py - hh, 2, hh);
         g.fillStyle = '#1a120c'; g.beginPath(); g.moveTo(px - w / 2, py - hh); g.lineTo(px - w / 4, py - hh - 2); g.lineTo(px + w / 6, py - hh + 1); g.lineTo(px + w / 2, py - hh - 1.5); g.lineTo(px + w / 2, py - hh + 3); g.lineTo(px - w / 2, py - hh + 3); g.fill();
       }
-      if (age < 60) for (let k = 0; k < 3; k++) { // the last smoke rising
+      if (dust && age < 12) { // the cloud of the fall, rolling out over the street and settling
+        g.globalAlpha = 0.6 * (1 - age / 12); g.fillStyle = '#d8c6a4';
+        for (let k = 0; k < 7; k++) { const u = hash2(x + k, y, 41) - 0.5, r0 = 10 + age * 4 + k * 2; g.beginPath(); g.arc(c[0] + u * (20 + age * 6), c[1] - 10 - k * 4 - age * 2, r0, 0, 7); g.fill(); }
+      }
+      if (age < 60 && !dust) for (let k = 0; k < 3; k++) { // the last smoke rising
         const ph = (tt * 0.25 + k / 3) % 1;
         g.globalAlpha = 0.35 * (1 - ph) * a * (1 - age / 60); g.fillStyle = '#6a625a';
         g.beginPath(); g.arc(c[0] + Math.sin(tt + k) * 4 + ph * 10, c[1] - 6 - ph * 40, 4 + ph * 10, 0, 7); g.fill();

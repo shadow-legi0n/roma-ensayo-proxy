@@ -740,3 +740,11 @@ test('Boudica rises only where Rome holds Britain, and giving up the island lose
   stepEvents(s, 0.1); assert.equal(s.ev.pending, 'boudica');
   chooseEvent(s, 1); assert.ok(!s.world.owned.includes('britannia'), 'the island given up');
 });
+
+test('an insula left to fall comes down and leaves rubble', () => {
+  const s = planCity(4, 753); s.flags.noEvents = true;
+  const n0 = s.b.filter(b => b.k === 'insula').length; assert.ok(n0 > 0);
+  s.ev.pending = 'insula'; chooseEvent(s, 1); step(s, 0.1);
+  assert.equal(s.b.filter(b => b.k === 'insula').length, n0 - 1);
+  assert.ok((s.flags.ash || []).length >= 1);
+});

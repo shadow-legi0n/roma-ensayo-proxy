@@ -49,7 +49,7 @@ export const EVENTS = [
             es: 'Con un estruendo y una nube de polvo, una casa de vecinos de seis pisos se desploma sobre la calle. «Vivimos en una ciudad sostenida por puntales finos», refunfuña Juvenal; Augusto limitó las casas nuevas a setenta pies, y los caseros construyen hasta el límite, y barato.' },
     choices: [
       { label: { en: 'Rebuild it in brick and concrete', es: 'Reconstruirla en ladrillo y hormigón' }, fx: { stone: -60, gold: -30, happy: 2 } },
-      { label: { en: 'Clear the rubble and move on', es: 'Retirar los escombros y seguir' }, fx: { pop: -12, happy: -4 } },
+      { label: { en: 'Clear the rubble and move on', es: 'Retirar los escombros y seguir' }, collapse: true, fx: { pop: -12, happy: -4 } },
     ] },
   { id: 'annona', age: [4, 6], minPop: 150, need: 'port', date: { en: 'Claudius, AD 51', es: 'Claudio, 51 d. C.' },
     title: { en: 'The Grain Fleet Is Late', es: 'La flota del grano se retrasa' },
@@ -469,6 +469,7 @@ export function chooseEvent(s, i) {
   applyFx(s, fx);
   if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
   if (c.portent || e.id === 'stones') s.flags.stonerain = s.t; // the portent seen, whichever answer
+  if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true; // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer
