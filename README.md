@@ -2,7 +2,7 @@
 
 **▶ Play: https://shadow-legi0n.github.io/roma-ensayo-proxy/** · **Tour of the ages: https://shadow-legi0n.github.io/roma-ensayo-proxy/?demo**
 
-![ROMA — a Golden Age city on the Seven Hills](docs/screenshot.png)
+![ROMA — the city as the Golden Age ends: the Circus races, Hadrian's Mausoleum by the Tiber, the Pantheon, Trajan's Column, the Colosseum](docs/screenshot.png)
 
 Raise a village on the Seven Hills (753 BC) into an empire, through seven ages:
 I Founding · II Kingdom · III Republic · IV Expansion · V Empire · VI Golden Age · VII Legacy.
