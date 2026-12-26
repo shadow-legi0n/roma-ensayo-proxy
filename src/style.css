@@ -342,6 +342,7 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
   #hud { flex-wrap: wrap; row-gap: 4px; }
   #controls { margin-left: auto; }
   #res { order: 3; flex: 1 0 100%; }
+  #procl { top: 108px; left: calc(50% + 135px); max-width: calc(100vw - 300px); box-sizing: border-box; } /* below the second HUD row, right of the goals panel */
 }
 /* a phone held sideways (short and wide): one compact row of HUD, a slim goals column on the left, toasts top right, clear of the palette */
 @media (max-height: 520px) and (min-width: 600px) {

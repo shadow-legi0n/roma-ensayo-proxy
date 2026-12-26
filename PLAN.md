@@ -26,7 +26,7 @@ Visit 6 (WOOD, VII Legacy) · doing: the Legacy as a whole age · next: gate at 
 - [x] A bot plays the ready-made Legacy to its end; faults fixed (sites in view, hails after chapters, emperor gaps)
 - [x] Laurels and help for the Legacy; the map: Dacia given up, Gallic Empire and Palmyra break away (260), won back
 - [x] The end: 476 card, the timelapse, the keepsake card read well; Alaric's sack burns; Christian basilicas (313)
-- [ ] Play from the Golden Age into the Legacy in one go; Spanish pass; title cities
+- [x] Golden Age → Legacy in one go; Spanish bot; Tour's Legacy; Senate decrees (274, 301, 438); Goths (410) and Vandals (455) seen; balance (gold over stone)
 - [ ] Gate (hour 46 = Sat 26 21:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 5 (done)
@@ -67,4 +67,4 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 - IV Expansion (BRICK v10): enemies strike back at provinces (revolts, Mithridates 88 BC); more provinces needed or years must be lived; Caesar in Gaul on the map (done: siege engines, Hannibal's road and at the gates, Scipio, spoils, story order)
 - V Empire (BRICK v11): Boudica's revolt strikes Britannia (AD 60); Dacia under Trajan; emperors' choices that cost (Nero's Golden House on the map, Vespasian's urine tax); the plague felt in production; insulae collapse; the annona grain fleet from Egypt to Ostia (done v4: chapters, proclamations, arena games, naumachia, vigiles, the Great Fire, Britannia inset)
 - VI Golden: more laurels for late deeds (Kingdom laurels and wonder glide: done early)
-- VII Legacy (visit 6 WOOD): thin today (one card, the Arch, the timelapse); its years 180→ run to 190 in seconds. Needs its own history (Commodus, Severus' arch 203, Caracalla's baths 216, the Aurelian Walls 271, Constantine 312, the sack of 410, 476) and goals; Commodus hailed after Marcus: done
+- VII Legacy: whole since visit 6 (12 chapters 193–476, 26 emperors, 4 works, crisis on the map, Senate). BRICK ideas: barbarians that strike provinces, the Goths fought at the walls, Hadrian's Wall abandoned (410), a choice between Ravenna and Rome; MARBLE: late-antique music, mosaics, a dusk light for the fall.
