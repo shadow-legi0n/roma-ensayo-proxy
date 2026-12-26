@@ -1663,6 +1663,7 @@ export class Renderer {
   // a venator fleeing a lion round the arena, dust, and the emperor's purple box on the north rim
   drawArena(g, tt, cx, cy) {
     cy += 14; // the sprite's ground sits half a tile below the building's centre point
+    const G = this.s.flags.games, naval = G && G.naval && this.s.t - G.from < 70; // the Hundred Days open with a sea fight on the flooded arena
     const RX = 61, RY = 30.5, H = 52, ax = cx, ay = cy - H + 24, rx = RX * 0.44, ry = RY * 0.44;
     g.save();
     g.beginPath(); g.ellipse(ax, ay, rx, ry, 0, 0, 7); g.clip();
@@ -1680,6 +1681,22 @@ export class Renderer {
       else { g.strokeStyle = '#6a4a2a'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x + dir * 3, y - 6.5); g.stroke(); } // venator's spear
       g.restore();
     };
+    if (naval) {
+      g.fillStyle = '#3f7f9a'; g.fillRect(ax - rx, ay - ry, rx * 2, ry * 2);
+      g.strokeStyle = 'rgba(220,240,250,0.5)'; g.lineWidth = 0.5;
+      for (let i = 0; i < 9; i++) { const wx = ax + Math.sin(i * 3.3 + tt * 0.5) * rx * 0.8, wy = ay + Math.cos(i * 2.1) * ry * 0.7; g.beginPath(); g.moveTo(wx - 2, wy); g.lineTo(wx + 2, wy); g.stroke(); }
+      for (const [dir, ph, col] of [[1, 0, '#a8322a'], [-1, 1.7, '#3a5a8a']]) { // Corinthians against Corcyreans, as Dio says, in two little fleets
+        const sx = ax - dir * (7 - Math.max(0, Math.sin(tt * 1.2 + ph)) * 5), sy = ay + dir * 2 + Math.sin(tt * 2 + ph) * 0.6;
+        g.save(); g.translate(sx, sy); g.scale(dir * 1.4, 1.4);
+        g.fillStyle = '#5a3a1a'; g.beginPath(); g.moveTo(-5, -1); g.lineTo(5, -1); g.lineTo(3.5, 1); g.lineTo(-4, 1); g.closePath(); g.fill(); // hull
+        g.strokeStyle = '#3a2a1a'; g.lineWidth = 0.35; for (let o = -3; o <= 3; o += 1.5) { const sw = Math.sin(tt * 6 + o) * 0.8; g.beginPath(); g.moveTo(o, 0.2); g.lineTo(o - 1.6 + sw, 1.4); g.stroke(); } // oars sweeping the water
+        g.fillStyle = 'rgba(230,245,250,0.5)'; g.fillRect(-5.5, 1, 10, 0.5); // the wash along the hull
+        g.strokeStyle = '#4a3220'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(0, -1); g.lineTo(0, -6); g.stroke();
+        g.fillStyle = col; g.fillRect(-2, -5.6, 4, 3);
+        g.restore();
+      }
+      g.restore();
+    } else {
     // the dust kicked up
     for (let i = 0; i < 5; i++) { const f = (tt * 0.3 + i * 0.2) % 1; g.fillStyle = `rgba(220,195,140,${0.35 * (1 - f)})`; g.beginPath(); g.ellipse(ax + Math.sin(i * 2.1 + tt * 0.2) * rx * 0.6, ay + Math.cos(i * 1.7) * ry * 0.4 - f * 4, 2 + f * 4, 1 + f * 2, 0, 0, 7); g.fill(); }
     for (const [ox, oy, ph] of [[-9, -3, 0], [9, 2, 2.1]]) { // two bouts
@@ -1697,6 +1714,7 @@ export class Renderer {
     g.restore();
     fig(vx, vy, '#5a6a3a', 'venator', -dirV, 0);
     g.restore();
+    }
     // the emperor's box, the pulvinar, on the far rim under a purple awning
     const bx = cx, by = cy - H - RY * 0.86;
     g.fillStyle = '#efe6d2'; g.fillRect(bx - 7, by - 2, 14, 4);

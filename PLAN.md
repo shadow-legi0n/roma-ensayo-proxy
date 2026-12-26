@@ -22,10 +22,10 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 4 (WOOD, V Empire) · doing: Empire history chapters · next: gate at hour 32 = Sat 26 07:05 UTC, rest to 10:05
 
 ## Visit 4 works (biggest first)
-- [ ] The Empire's history as story chapters: Teutoburg (AD 9), Britain (43, triumph with elephants), the Great Fire as a choice (64), the Four Emperors (69), Jerusalem (70), Vesuvius (79, ash over the city), the plague of 80, the Colosseum's hundred days (80)
-- [ ] The ready-made Empire leaves the Colosseum to the player (Vespasian begins it, AD 72): the age's crowning work, pointed out
-- [ ] Each new emperor is proclaimed: his aureus, his trait and what it does, a line of history
-- [ ] Games on the arena sand: gladiators and beasts, the emperor's box
+- [x] The Empire's history as story chapters: Teutoburg (AD 9), Britain (43, triumph with elephants), the Great Fire as a choice (64), the Four Emperors (69), Jerusalem (70), Vesuvius (79, ash over the city), the plague of 80, the Colosseum's hundred days (80)
+- [x] The ready-made Empire leaves the Colosseum to the player (Vespasian begins it, AD 72): the age's crowning work, pointed out
+- [x] Each new emperor is proclaimed: his aureus, his trait and what it does, a line of history
+- [x] Games on the arena sand: gladiators and beasts, the emperor's box
 - [ ] Gate (hour 32): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 3 (done)

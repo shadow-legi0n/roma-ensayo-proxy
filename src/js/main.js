@@ -185,7 +185,8 @@ class Game {
     this.tourPath = paths[i];
     if (i === 1) { this.s.flags.triumph = { from: this.s.t, head: 11 }; this.audio.play('triumph'); } // the Kingdom's stop: a triumph marches in from the Esquiline gate
     if (i === 2) { this.s.flags.exile = this.s.t; this.audio.play('exile'); } // the Republic's stop: the Tarquins ride out
-    if (i === 3) { this.s.flags.triumph = { from: this.s.t, by: 'sicilia' }; this.audio.play('triumph'); } // the Expansion's stop: a triumph over Carthage, with its elephants
+    if (i === 3) { this.s.flags.triumph = { from: this.s.t, by: 'sicilia' }; this.audio.play('triumph'); }
+    if (i === 4) { const c = this.s.b.find(b => b.k === 'colosseum'); this.s.flags.games = { from: this.s.t, until: this.s.t + 60 }; this.audio.play('games'); if (c) this.tourPath = [[25, 27, 1.4], [c.x + 1.5, c.y + 1.2, 2.6]]; } // the Empire's stop: the games, closing in on the sand // the Expansion's stop: a triumph over Carthage, with its elephants
     this.r.tod = [0.05, 0.15, 0.25, 0.32, 0.42, 0.2, 0.47][i];
   }
   stepTour(dt) {

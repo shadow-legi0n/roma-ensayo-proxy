@@ -432,7 +432,7 @@ export function chooseEvent(s, i) {
   if (e.id === 'plague' || e.id === 'plague80') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
   if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out
   if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome
-  if (c.games) s.flags.games = { from: s.t, until: s.t + 120 }; // the arena is full (not counted as the city's own games)
+  if (c.games) s.flags.games = { from: s.t, until: s.t + 120, naval: e.id === 'hundreddays' }; // the arena is full (not counted as the city's own games)
   if (c.legion && s.world) s.world.legions += c.legion; // a legion levied at once
   if (e.id === 'hannibal') s.flags.hannibal = { from: s.t }; // his march is drawn on the map of Mare Nostrum
   if (e.id === 'zama') s.flags.scipio = { from: s.t }; // and Scipio's crossing to Africa, 204–202 BC
