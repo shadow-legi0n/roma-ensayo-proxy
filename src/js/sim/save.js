@@ -1,6 +1,7 @@
 // Versioned saves. Every old version must keep loading: add a migration, never break one.
 import { SAVE_VERSION } from './sim.js';
 import { BUILDINGS } from './data.js';
+import { EVENTS } from './events.js';
 
 export const SAVE_KEY = 'roma.save';
 
@@ -36,6 +37,7 @@ export function deserialize(json) {
   o.annals = o.annals || [];
   o.ach = o.ach || {};
   o.rng = o.rng || 12345;
+  for (const e of EVENTS) if (e.story && e.y !== undefined && e.age[0] >= 4 && e.y < (o.year ?? -753) - 3 && (o.age ?? 0) >= e.age[0] && !o.ev.seen[e.id] && o.ev.pending !== e.id) o.ev.seen[e.id] = 1; // chapters written after a city's date (a Golden Age saved in AD 150 before Trajan's chapters existed) count as lived, never told out of order
   o.b = o.b.filter(b => BUILDINGS[b.k]);
   o.nextId = Math.max(o.nextId || 1, ...o.b.map(b => b.id + 1), 1);
   return o;

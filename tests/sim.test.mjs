@@ -797,3 +797,11 @@ test('the ready-made Golden Age opens with Nerva in AD 97; its chapters come in 
   const before = worldIncome(s).gold; delete s.flags.keep.vallum; assert.ok(worldIncome(s).gold < before, "Hadrian's Wall raises Britain's tribute");
   const pl = planCity(4); pl.year = 100; assert.ok(!yearLocked(pl, 'circus'), 'a wonder waits only in its own age');
 });
+
+test('a Golden Age saved in AD 150 before its chapters existed does not hear of Trajan at the Persian Gulf', () => {
+  const s = planCity(5); s.yearF = (150 - 96) / 84; s.year = 150;
+  for (const id of ['nerva', 'dacia', 'parthia', 'vallum', 'roma900']) delete s.ev.seen[id]; // as an older save would have it
+  const o = deserialize(serialize(s));
+  assert.ok(o.ev.seen.parthia && o.ev.seen.nerva, 'past chapters count as lived');
+  assert.ok(!o.ev.seen.roma900, 'the 900th birthday (148) is still to come in AD 150');
+});
