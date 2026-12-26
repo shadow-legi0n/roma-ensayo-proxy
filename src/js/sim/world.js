@@ -27,6 +27,9 @@ export const REGIONS = [
     name: { en: 'Asia', es: 'Asia' }, hist: { en: 'Attalus III of Pergamon bequeathed his kingdom to Rome in 133 BC.', es: 'Átalo III de Pérgamo legó su reino a Roma en el 133 a. C.' } },
   { id: 'gallia', lon: 3.2, lat: 45.6, str: 8, date: -50, sea: false, yield: { wood: 1.4, food: 1.0 },
     name: { en: 'Gaul', es: 'Galia' }, hist: { en: 'Caesar\'s Gallic Wars (58–50 BC) ended with Vercingetorix\'s surrender at Alesia, 52 BC.', es: 'Las guerras de las Galias de César (58–50 a. C.) acabaron con la rendición de Vercingétorix en Alesia, 52 a. C.' } },
+  // Britain lies north of the map's edge: it is drawn in an inset over the Atlantic corner, its seat placed there (see worldmap.js)
+  { id: 'britannia', lon: -4.95, lat: 44.52, str: 7, date: 43, minAge: 4, sea: true, yield: { gold: 0.8, stone: 0.8 },
+    name: { en: 'Britannia', es: 'Britania' }, hist: { en: 'Claudius\' four legions landed in AD 43; Boudica burned Londinium in AD 60–61 before she was beaten.', es: 'Las cuatro legiones de Claudio desembarcaron en el 43 d. C.; Boudica quemó Londinium en el 60–61 antes de ser vencida.' } },
   { id: 'syria', lon: 36.6, lat: 34.8, str: 6, date: -64, sea: true, yield: { gold: 1.6 },
     name: { en: 'Syria', es: 'Siria' }, hist: { en: 'Pompey ended the Seleucid kingdom in 64 BC.', es: 'Pompeyo puso fin al reino seléucida en el 64 a. C.' } },
   { id: 'aegyptus', lon: 30.6, lat: 29.6, str: 7, date: -30, sea: true, yield: { food: 3.0 },
@@ -48,7 +51,7 @@ export const ADJ = [
   ['latium', 'etruria'], ['latium', 'samnium'], ['samnium', 'magna'], ['magna', 'sicilia'], ['etruria', 'cisalpina'],
   ['etruria', 'sardinia'], ['sicilia', 'sardinia'], ['sicilia', 'africa'], ['cisalpina', 'gallia'], ['gallia', 'hispania'],
   ['sardinia', 'hispania'], ['africa', 'hispania'], ['magna', 'graecia'], ['graecia', 'asia'], ['asia', 'syria'],
-  ['syria', 'aegyptus'], ['africa', 'aegyptus'],
+  ['syria', 'aegyptus'], ['africa', 'aegyptus'], ['gallia', 'britannia'],
 ];
 
 // By 264 BC Italy south of the Po was Roman: the Expansion opens with it held, and its wars are fought beyond
@@ -95,6 +98,7 @@ export function canAttack(s, id) {
   const W = worldState(s), R = regionById(id);
   if (!R || W.owned.includes(id)) return { ok: false, why: 'owned' };
   if (W.campaign) return { ok: false, why: 'busy' };
+  if (R.minAge && s.age < R.minAge) return { ok: false, why: 'notYet' }; // Britain waits for Claudius
   if (!neighbours(id).some(n => W.owned.includes(n))) return { ok: false, why: 'notAdjacent' };
   if (R.sea && !hasPort(s)) return { ok: false, why: 'needPort' };
   if (W.legions < 1) return { ok: false, why: 'noLegions' };

@@ -684,7 +684,8 @@ test('the Empire holds the lands its card says were won, and no consul stands be
   const s = planCity(3, 753); s.world.owned.push('sicilia', 'sardinia', 'cisalpina'); s.stats.provinces = 3;
   advanceAge(s);
   assert.equal(s.age, 4);
-  for (const R of REGIONS) assert.ok(s.world.owned.includes(R.id), R.id + ' should be Roman in 27 BC');
+  for (const R of REGIONS.filter(R => R.date <= -27)) assert.ok(s.world.owned.includes(R.id), R.id + ' should be Roman in 27 BC');
+  assert.ok(!s.world.owned.includes('britannia'), 'Britain is still to cross to');
   assert.ok(conquests(s.world) >= 10);
   const r = planCity(3, 753); r.year = -222;
   const { comitiaState } = await import("../src/js/sim/comitia.js"); for (let k = 0; k < 3; k++) { comitiaState(r).held = k; for (const i of candidatesFor(r)) assert.ok(CONSULS[i].y <= -219, CONSULS[i].n + ' stands in 222 BC'); }
@@ -719,4 +720,12 @@ test('the Empire\'s calendar waits for an unread chapter, and never runs backwar
   assert.ok(s.year <= 64 && s.year >= y0, 'the year waits at the Great Fire: ' + s.year);
   const o = planCity(4, 753); o.year = 90; o.yearF = (90 + 27) / 123; o.ev.seen = {}; o.flags.noEvents = false; o.ev.pending = 'x';
   step(o, 0.5); assert.ok(o.year >= 90, 'an old save keeps its year: ' + o.year);
+});
+
+test('Britain can be crossed to only in the days of the emperors, from Gaul', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const r = planCity(3, 753); r.world.owned.push('gallia'); r.world.legions = 2;
+  assert.equal(W.canAttack(r, 'britannia').why, 'notYet');
+  const s = planCity(4, 753); s.world.legions = 2;
+  const c = W.canAttack(s, 'britannia'); assert.ok(c.ok || c.why === 'needPort', c.why);
 });

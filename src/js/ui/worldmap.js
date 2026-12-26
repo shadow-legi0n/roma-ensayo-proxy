@@ -63,7 +63,7 @@ const HBATTLES = [{ n: 'Trebia 218', lon: 9.5, lat: 45.0, at: 0.6 }, { n: 'Trasi
 // Sea lanes for overseas routes: a waypoint between Rome and each province.
 const LANE = { sicilia: [[12.0, 39.5]], sardinia: [[11.0, 41.0]], hispania: [[8.0, 39.5], [2.0, 38.5]], africa: [[12.0, 39.5], [11.0, 37.6]],
   graecia: [[12.0, 39.5], [15.5, 37.7], [19.0, 38.0]], asia: [[12.0, 39.5], [15.5, 37.7], [21.0, 36.0], [26.0, 36.8]],
-  syria: [[12.0, 39.5], [15.5, 37.7], [24.0, 34.6], [33.5, 34.2]], aegyptus: [[12.0, 39.5], [15.5, 37.7], [24.0, 34.0], [29.9, 31.9]] };
+  syria: [[12.0, 39.5], [15.5, 37.7], [24.0, 34.6], [33.5, 34.2]], britannia: [[9.0, 42.0], [5.4, 42.9], [1.0, 45.6]], aegyptus: [[12.0, 39.5], [15.5, 37.7], [24.0, 34.0], [29.9, 31.9]] };
 
 export class WorldMap {
   constructor(game) {
@@ -208,7 +208,7 @@ export class WorldMap {
     g.fillStyle = 'rgba(30,50,60,0.55)'; g.font = 'italic 20px Georgia, serif'; g.textAlign = 'center';
     g.fillText('MARE NOSTRUM', ...proj(18.5, 34.6));
     g.font = 'italic 13px Georgia, serif';
-    g.textAlign = 'left'; g.fillText('Oceanus Atlanticus', ...proj(-9.5, 45.5)); g.textAlign = 'center'; g.fillText('Pontus Euxinus', ...proj(34.5, 43.4));
+    g.textAlign = 'left'; g.fillText('Oceanus Atlanticus', ...proj(-9.6, 41.6)); g.textAlign = 'center'; g.fillText('Pontus Euxinus', ...proj(34.5, 43.4));
     g.fillText('Mare Tyrrhenum', ...proj(11.6, 39.9)); g.fillText('Mare Adriaticum', ...proj(15.4, 43.0));
     // border
     g.strokeStyle = '#5b4224'; g.lineWidth = 6; g.strokeRect(3, 3, MW - 6, MH - 6);
@@ -471,6 +471,7 @@ export class WorldMap {
       else { g.strokeStyle = '#3b2414'; g.lineWidth = 2; g.beginPath(); g.moveTo(-10, 6); g.lineTo(-1, -2); g.moveTo(1, 0); g.lineTo(10, -8); g.stroke(); g.fillStyle = '#7a7a80'; g.beginPath(); g.moveTo(10, -8); g.lineTo(14, -12); g.lineTo(12, -6); g.closePath(); g.fill(); }
       g.restore();
     }
+    this.britain(g, s, W);
     // markers
     for (const R of REGIONS) {
       const [x, y] = proj(R.lon, R.lat), owned = W.owned.includes(R.id), sel = this.sel === R.id, hov = this.hov === R.id;
@@ -487,6 +488,24 @@ export class WorldMap {
     this.tag(g, s, W);
   }
 }
+
+// Britannia, beyond the map's northern edge, in a framed inset over the Atlantic as old maps did; its seat (pin) is the region's lon/lat
+const BRIT = [[0, -30], [7, -27], [4, -19], [10, -12], [12, -4], [17, 4], [22, 13], [25, 21], [17, 24], [6, 25], [-8, 29], [-5, 22], [-11, 17], [-5, 10], [-9, 3], [-4, -5], [-9, -12], [-5, -21]];
+WorldMap.prototype.britain = function (g, s, W) {
+  const R = regionById('britannia'); if (!R) return;
+  const [px, py] = proj(R.lon, R.lat), x0 = 14, y0 = 13, w = 150, h = 88, owned = W.owned.includes('britannia'), cx = px - 6, cy = py - 6; // the island drawn round its seat
+  g.save();
+  g.fillStyle = '#7fa4ae'; g.fillRect(x0, y0, w, h); // its own little sea
+  g.strokeStyle = '#5b4224'; g.lineWidth = 2; g.strokeRect(x0, y0, w, h); g.strokeStyle = '#a8322a'; g.lineWidth = 0.8; g.strokeRect(x0 + 3, y0 + 3, w - 6, h - 6);
+  g.beginPath(); g.rect(x0 + 3, y0 + 3, w - 6, h - 6); g.clip();
+  const sh = (pts, ox, oy, k) => { g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(ox + a * k, oy + b * k) : g.moveTo(ox + a * k, oy + b * k))); g.closePath(); };
+  sh(BRIT, cx, cy, 1.4); g.fillStyle = owned ? '#c98a6a' : '#e8d6a8'; g.fill(); g.strokeStyle = '#5b4224'; g.lineWidth = 1.2; g.stroke();
+  if (owned) { g.fillStyle = 'rgba(168,50,42,0.35)'; g.fill(); }
+  g.beginPath(); g.ellipse(cx - 38, cy - 2, 12, 16, 0.3, 0, 7); g.fillStyle = '#e8d6a8'; g.fill(); g.stroke(); // Hibernia, never Roman
+  g.beginPath(); g.moveTo(x0 + w - 3, cy + 34); g.lineTo(x0 + w - 22, cy + 38); g.lineTo(x0 + w - 30, y0 + h - 3); g.lineTo(x0 + w - 3, y0 + h - 3); g.fillStyle = '#e8d6a8'; g.fill(); // the coast of Gaul across the strait
+  g.restore();
+  g.fillStyle = '#3b2414'; g.font = 'italic 10px Georgia, serif'; g.textAlign = 'left'; g.fillText('Oceanus', x0 + 6, y0 + h - 6);
+};
 
 // a war galley: dark hull with a ram, a bank of oars that sweep, a red square sail
 function galley(g, x, y, dir, tt) {
