@@ -1929,10 +1929,12 @@ export class Renderer {
     // tribute and trade: each province with its goods flowing to Rome sends ships up the Tiber
     const port = s.b.some(b => b.k === 'port');
     const trade = s.world && port ? s.world.owned.length - 1 : 0;
-    const want = Math.min(18, 2 + Math.min(6, s.age) + (port ? 3 : 0) + trade);
+    const fleet = s.flags.fleet && s.t < s.flags.fleet.until; // the Alexandrian grain fleet, paid to sail
+    const want = Math.min(18, 2 + Math.min(6, s.age) + (port ? 3 : 0) + trade) + (fleet ? 7 : 0);
     this.boats = this.boats || [];
     while (this.boats.length < want) this.boats.push({ y: Math.random() * N, dir: Math.random() < 0.5 ? 1 : -1, off: (Math.random() - 0.5) * 1.2, sp: 0.4 + Math.random() * 0.5, big: s.age >= 3 && (trade > 0 || Math.random() < 0.5), c: Math.floor(Math.random() * 4) });
     this.boats.length = want;
+    if (fleet) for (let i = want - 7; i < want; i++) { const b = this.boats[i]; b.big = true; b.c = 0; if (!b.fl) { b.fl = 1; b.dir = 1; b.y = -1 - (i - want + 7) * 1.2; b.sp = 0.9; b.off = 0; } } // in line, upstream
     const hid = this.occluder();
     for (const b of this.boats) {
       b.y += b.dir * b.sp * dt;

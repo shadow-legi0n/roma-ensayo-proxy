@@ -56,7 +56,7 @@ export const EVENTS = [
     text: { en: 'Storms hold the Alexandrian grain ships at sea, and Rome eats Egypt\'s wheat. Claudius, pelted with crusts in the Forum, promised merchants a bounty for winter sailings and insured their losses himself.',
             es: 'Las tormentas retienen en el mar a los barcos del grano de Alejandría, y Roma come el trigo de Egipto. Claudio, al que tiraron mendrugos en el Foro, prometió a los mercaderes una prima por navegar en invierno y aseguró él mismo sus pérdidas.' },
     choices: [
-      { label: { en: 'Pay the merchants a bounty', es: 'Pagar una prima a los mercaderes' }, fx: { gold: -70, food: 120 } },
+      { label: { en: 'Pay the merchants a bounty', es: 'Pagar una prima a los mercaderes' }, fleet: true, fx: { gold: -70, food: 120 } },
       { label: { en: 'Ration the dole until they come', es: 'Racionar el reparto hasta que lleguen' }, fx: { food: -40, happy: -5 } },
     ] },
   { id: 'saturnalia', age: [3, 6], minPop: 60, season: [3], date: { en: 'Saturnalia, 17 December', es: 'Saturnales, 17 de diciembre' },
@@ -469,6 +469,7 @@ export function chooseEvent(s, i) {
   applyFx(s, fx);
   if (c.siege) s.flags.siege = { from: s.t, by: e.id, held: (fx.happy || 0) > 0 }; // the enemy comes up to the walls
   if (c.portent || e.id === 'stones') s.flags.stonerain = s.t; // the portent seen, whichever answer
+  if (c.fleet) s.flags.fleet = { until: s.t + 45 }; // the grain ships come up the Tiber, for the eye
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true; // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
