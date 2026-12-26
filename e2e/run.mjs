@@ -227,7 +227,8 @@ try {
     await pp.evaluate(() => window.roma.selectTool(null));
     const c0 = await pp.evaluate(() => window.roma.r.cam.x), cdp = await pctx.newCDPSession(pp);
     const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-    await touch('touchStart', 200, 500); for (let i = 1; i <= 8; i++) await touch('touchMove', 200 + i * 10, 500 + i * 5); await touch('touchEnd');
+    const p0 = await pp.evaluate(() => { document.querySelector('#procl').hidden = true; document.querySelectorAll('#toasts > *').forEach(e => e.remove()); const cv = window.roma.r.cv; for (let y = 560; y > 250; y -= 20) for (let x = 120; x < 260; x += 20) if (document.elementFromPoint(x, y) === cv && document.elementFromPoint(x + 80, y + 40) === cv) return { x, y }; return { x: 200, y: 500 }; }); // open canvas, clear of the emperor's band
+    await touch('touchStart', p0.x, p0.y); for (let i = 1; i <= 8; i++) await touch('touchMove', p0.x + i * 10, p0.y + i * 5); await touch('touchEnd');
     await pp.waitForTimeout(250);
     if (Math.abs(await pp.evaluate(() => window.roma.r.cam.x) - c0) < 5) await fail('phone: one finger did not pan the city');
     await pctx.close();

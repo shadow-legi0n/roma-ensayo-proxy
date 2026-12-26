@@ -168,3 +168,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
   - The timelapse's last frame bears the city's own year.
   - English "stand complete" is used for the plural Baths and Walls.
 - **Christian basilicas** (from AD 313, the Edict of Milan) give the late city its new skyline: an atrium, a nave over lower aisles, and a small cross. The Tour's Legacy, set in 330, has one.
+- **A hail delayed behind a card no longer overtakes a chapter:** the retry hailed whoever reigned by then, so Aurelian was hailed before "The Walls of Aurelian" was read. It now keeps the original emperor while the current one's chapter is still to come. In Spanish, the "now you may build" toast uses "las" for the Baths and Walls and "la" for the basilicas, and ends with the neutral "Clic para empezar".
