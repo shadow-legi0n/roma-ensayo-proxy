@@ -38,6 +38,7 @@ button { font-family: var(--serif); cursor: pointer; }
 .goal.done { color: #b8e08a; }
 .goal.done .bar i { background: #8ac060; }
 #advance, .tl-btn { width: 100%; margin-top: 8px; padding: 9px; font-size: 16px; border-radius: 8px; border: 1px solid #f0d080; background: linear-gradient(#c4463a, #8a2420); color: #fff3cf; letter-spacing: 1px; animation: glow 1.2s infinite alternate; }
+#goals .tl-btn.small { padding: 5px; font-size: 13px; animation: none; background: rgba(120, 40, 30, 0.55); border-color: rgba(240, 208, 128, 0.5); } /* in the Legacy, before the end: a quiet way to the timelapse, not the age's goal */
 @keyframes glow { from { box-shadow: 0 0 4px #f0c060; } to { box-shadow: 0 0 18px #ffd070; } }
 .card .lawdate { margin: -4px 0 6px; font-style: italic; font-size: 13px; color: #8a6a3a; }
 #goals .hint { margin-top: 6px; font-size: 12px; color: #ffb59a; }
