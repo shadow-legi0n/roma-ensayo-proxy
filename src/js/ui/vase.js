@@ -5,7 +5,7 @@ const KIND = { sabines: 'war', veii: 'war', gauls: 'war', horatii: 'war', cocles
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick',
   secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war',
   hannibal: 'elephant', adportas: 'elephant', cannae: 'war', zama: 'elephant', delenda: 'senate', gracchi: 'senate', marius: 'march', pirates: 'galley', spartacus: 'war',
-  teutoburg: 'war', britannia: 'elephant', greatfire: 'bonfire', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'chariot' };
+  teutoburg: 'war', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley' };
 
 const meander = y => { let d = ''; for (let x = 6; x < 460; x += 16) d += `M${x},${y + 8}v-6h10v6h-4v-3h-3`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6"/>`; };
 // a striding figure in profile: x foot position, dir 1 faces right
@@ -43,6 +43,10 @@ export function vaseSVG(id, forced) {
   let scene = '';
   if (kind === 'war') scene = warrior(160, B, 1) + warrior(300, B, -1) + (id === 'sabines' ? man(230, B, 1, -1) : '');
   else if (kind === 'feast') scene = sheaf(130, B) + amphora(230, B) + sheaf(330, B) + man(80, B, 1) + man(380, B, -1, 1);
+  else if (kind === 'blaze') scene = `<path d="M180,${B} v-52 h70 v52 z"/>` + [0, 1, 2].map(r => [0, 1, 2].map(c => `<rect x="${190 + c * 20}" y="${B - 46 + r * 15}" width="8" height="8" fill="${CLAY}"/>`).join('')).join('') // an insula, its windows lit
+    + `<path d="M186,${B - 52} q-10,-20 6,-36 q0,14 10,18 q4,-18 18,-26 q-4,16 6,24 q8,-10 18,-12 q-8,14 2,32 z"/>`
+    + `<g transform="translate(0,0)">${man(110, B, 1, 1)}</g><rect x="118" y="${B - 36}" width="8" height="8"/>` + man(320, B, -1, 1) + `<rect x="300" y="${B - 36}" width="8" height="8"/>`
+    + `<path d="M270,${B - 40} q-14,-18 -26,-10" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="3 3"/>`;
   else if (kind === 'volcano') scene = `<path d="M120,${B} L205,${B - 52} h50 L340,${B} Z"/><path d="M215,${B - 54} q-30,-20 -10,-40 q10,-14 25,-6 q15,-14 30,0 q20,8 6,30 q-6,14 -26,16 z"/>`
     + [[180, 30], [290, 24], [250, 12], [200, 14]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join('') + man(70, B, 1, 1) + man(400, B, -1, 1);
   else if (kind === 'river') scene = wave(B - 30) + wave(B - 14) + reed(60, B - 34) + reed(400, B - 34) + `<path d="M190,${B - 40} h80 l-10,10 h-60 z"/>`;
