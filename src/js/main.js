@@ -124,7 +124,7 @@ class Game {
     const saved = loadFrom(STORE);
     if (saved && !confirm(t('newCityConfirm'))) return;
     this.startGame(planCity(age));
-    if (age === 4) this.firstEmp = true; // the ready-made Empire hails its emperor (Claudius) once the first card is read
+    if (age >= 4) this.firstEmp = true; // a ready-made imperial city hails its emperor once the first card (if any) is read
   }
 
   startGame(s) {
@@ -132,6 +132,8 @@ class Game {
     const fresh = !s;
     this.s = s || newGame(753);
     this.lastKing = this.lastEmp = this.lastSeason = undefined; // a new city: no stale 'new king' or 'new season' toasts
+    this.firstEmp = false; clearTimeout(this.proclW); const pr = $('#procl'); if (pr) pr.hidden = true; // nor a band or herald left over from the last city
+    const ts = $('#toasts'); if (ts) ts.innerHTML = '';
     // a moment of peace on arrival: no vote or event in the first seconds of a loaded city
     if (this.s.senate && !this.s.senate.motion) this.s.senate.next = Math.max(this.s.senate.next, this.s.t + 20);
     if (!this.s.ev.pending) this.s.ev.next = Math.max(this.s.ev.next, 40);
