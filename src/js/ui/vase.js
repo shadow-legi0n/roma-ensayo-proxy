@@ -69,6 +69,9 @@ export function vaseSVG(id, forced) {
   else if (kind === 'senate') scene = [120, 170, 220, 270, 320].map((x, i) => toga(x, B, i < 2 ? 1 : -1)).join('') + `<rect x="200" y="${B - 70}" width="40" height="8" rx="2"/>`;
   else if (kind === 'march') scene = warrior(110, B, 1) + warrior(200, B, 1) + warrior(290, B, 1) + `<path d="M380,${B} V${B - 66}" stroke="${K}" stroke-width="2"/><path d="M370,${B - 70} q10,-12 20,0 q-10,-4 -20,0 z"/><rect x="372" y="${B - 62}" width="16" height="12"/>`;
   else if (kind === 'laurel') scene = wreath(230, B - 52) + `<circle cx="230" cy="${B - 20}" r="4"/>` + man(120, B, 1, 1) + man(340, B, -1, 1);
+  else if (kind === 'sick') scene = `<rect x="180" y="${B - 22}" width="100" height="5"/><path d="M186,${B - 17} v17 M274,${B - 17} v17" stroke="${K}" stroke-width="3"/>` // a bier, the sick man on it, a physician at his side, a mourner
+    + `<path d="M196,${B - 22} q30,-14 70,-6 q8,2 6,6 z"/><circle cx="196" cy="${B - 28}" r="7"/>`
+    + man(310, B, -1, 1) + man(130, B, 1, -1) + `<path d="M150,${B - 70} q10,-10 20,0 q10,-10 20,0" fill="none" stroke="${K}" stroke-width="1.6" stroke-dasharray="2 3"/>`;
   else scene = man(150, B, 1, -1) + man(310, B, -1, -1) + `<path d="M190,${B - 50} q20,-20 40,0 q20,-20 40,0" fill="none" stroke="${K}" stroke-width="2" stroke-dasharray="3 4"/>`;
   return `<svg class="vase" viewBox="0 0 460 112" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="vg" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="#d98a4e"/><stop offset="1" stop-color="#a9552a"/></radialGradient></defs>
   <rect width="460" height="112" rx="8" fill="url(#vg)"/>${meander(2)}${meander(100)}<g fill="${K}">${scene}</g></svg>`;
