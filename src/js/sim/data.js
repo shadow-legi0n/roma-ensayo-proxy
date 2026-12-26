@@ -34,8 +34,8 @@ export const AGES = [
   { id: 'legacy', start: 180, end: 476,
     name: { en: 'Legacy', es: 'Legado' },
     motto: { en: 'The Eternal City remembers', es: 'La Ciudad Eterna recuerda' },
-    hist: { en: 'The western empire fell in 476, but Rome — Roma Aeterna, so named by Tibullus — endured.',
-            es: 'El imperio de Occidente cayó en el 476, pero Roma —Roma Aeterna, como la llamó Tibulo— perduró.' } },
+    hist: { en: 'Three centuries remain to the West: soldier emperors and a sold throne, walls round the city again, Constantine\'s sign, the Goths at the gates. The empire fell in 476, but Rome, Roma Aeterna as Tibullus called it, endured.',
+            es: 'Le quedan tres siglos a Occidente: emperadores soldados y un trono vendido, de nuevo murallas alrededor de la ciudad, el signo de Constantino, los godos a las puertas. El imperio cayó en el 476, pero Roma, la Roma Aeterna de Tibulo, perduró.' } },
 ];
 
 // Building types. size in tiles; cost; house = residents; jobs; prod per second at full staff;
@@ -170,6 +170,10 @@ export const BUILDINGS = {
     name: { en: 'Triumphal Arch', es: 'Arco triunfal' },
     desc: { en: 'Memory in marble of your triumphs.', es: 'Memoria en mármol de tus triunfos.' },
     hist: { en: 'The Arch of Constantine (AD 315) reused reliefs from Trajan, Hadrian and Marcus Aurelius.', es: 'El Arco de Constantino (315 d. C.) reutilizó relieves de Trajano, Adriano y Marco Aurelio.' } },
+  ecclesia: { age: 6, yearFrom: 313, yearBy: { en: 'the Edict of Milan allows the churches', es: 'el Edicto de Milán permite las iglesias' }, size: 2, cost: { wood: 80, stone: 200, gold: 120 }, amen: 10, cat: 'civic',
+    name: { en: 'Christian Basilica', es: 'Basílica cristiana' },
+    desc: { en: 'A long hall with an apse and an atrium: a church for the new faith.', es: 'Una larga nave con ábside y atrio: una iglesia para la nueva fe.' },
+    hist: { en: 'After the Edict of Milan (313) Constantine gave the bishop of Rome the Lateran palace and built St John Lateran and Old St Peter\'s on the Vatican hill, on the plan of the old civic basilicas.', es: 'Tras el Edicto de Milán (313), Constantino dio al obispo de Roma el palacio de Letrán y levantó San Juan de Letrán y el viejo San Pedro en la colina vaticana, sobre la planta de las viejas basílicas civiles.' } },
   caracalla: { age: 6, yearFrom: 212, yearBy: { en: 'Caracalla begins his baths', es: 'Caracalla empieza sus termas' }, size: 3, cost: { stone: 700, gold: 800 }, amen: 26, cat: 'wonder', unique: true,
     name: { en: 'Baths of Caracalla', es: 'Termas de Caracalla' },
     desc: { en: 'Wonder: hot, warm and cold halls for 1,600 bathers at once.', es: 'Maravilla: salas caliente, templada y fría para 1.600 bañistas a la vez.' },

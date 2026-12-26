@@ -167,3 +167,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
   - The last card has no population threshold: the story always ends.
   - The timelapse's last frame bears the city's own year.
   - English "stand complete" is used for the plural Baths and Walls.
+- **Christian basilicas** (from AD 313, the Edict of Milan) give the late city its new skyline: an atrium, a nave over lower aisles, and a small cross. The Tour's Legacy, set in 330, has one.

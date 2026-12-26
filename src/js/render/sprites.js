@@ -625,6 +625,21 @@ const DRAW = {
     g.fillStyle = '#e8c860'; g.fillRect(top.x - 0.6, top.y - 15, 1.2, 4);
   },
 
+  ecclesia(g) { // an early Christian basilica (Old St Peter's, c. 320-360): atrium in front, a long brick nave with a clerestory, lower aisles, an apse at the far end
+    shadow(g, 2, 0.8);
+    box(g, 0.1, 1.35, 1.9, 1.95, 0, 6, C.trav); // the atrium's wall
+    poly(g, [P(0.3, 1.45, 6), P(1.7, 1.45, 6), P(1.7, 1.85, 6), P(0.3, 1.85, 6)], '#cfc2a4', '#a89a7c'); // its open court
+    { const f = P(1.0, 1.65, 6); g.fillStyle = '#4f97a8'; g.beginPath(); g.ellipse(f[0], f[1], 3, 1.6, 0, 0, 7); g.fill(); } // the fountain (cantharus) for washing before entering
+    cylinder(g, 1.0, 0.18, 0.32, 0, 18, C.brick, { top: C.terra }); // the apse at the far end, behind the altar
+    box(g, 0.2, 0.25, 1.8, 1.35, 0, 14, C.plaster); // the aisles
+    box(g, 0.55, 0.25, 1.45, 1.35, 14, 12, C.plaster); // the nave rising above them, its clerestory windows
+    for (let i = 0; i < 4; i++) { const v = 0.4 + i * 0.24; faceR(g, v, v + 0.12, 1.45, 17, 23, 'rgba(60,45,30,0.75)'); }
+    for (let i = 0; i < 3; i++) { const u = 0.65 + i * 0.27; faceL(g, u, u + 0.14, 1.35, 16, 23, 'rgba(60,45,30,0.75)'); }
+    gable(g, 0.2, 0.25, 0.55, 1.35, 14, 3, C.terra, 'v', 0.03); gable(g, 1.45, 0.25, 1.8, 1.35, 14, 3, C.terra, 'v', 0.03);
+    gable(g, 0.55, 0.25, 1.45, 1.35, 26, 7, C.terra, 'v');
+    const c = P(1.0, 1.35, 30); g.strokeStyle = '#e8d8a8'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(c[0], c[1] - 7); g.lineTo(c[0], c[1]); g.moveTo(c[0] - 2.5, c[1] - 5); g.lineTo(c[0] + 2.5, c[1] - 5); g.stroke(); // a small cross on the façade's gable
+  },
+
   caracalla(g) { // the Baths of Caracalla (AD 212-216): a brick platform, the natatio open to the sky, the great frigidarium and the round caldarium behind
     shadow(g, 3, 1.1);
     box(g, 0.05, 0.05, 2.95, 2.95, 0, 7, C.brick); // the platform over the furnaces and store rooms
