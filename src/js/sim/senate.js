@@ -79,6 +79,42 @@ export const DECREES = [
     text: { en: 'Censors contract paved roads at public expense, like the Via Appia. Roads and walls cost half.',
             es: 'Los censores contratan calzadas pavimentadas a costa pública, como la Vía Apia. Calzadas y murallas cuestan la mitad.' },
     fx: { cheaper: { road: 0.5, wall: 0.5 } }, cost: { gold: 25 } },
+  // the Senate under the emperors: decrees (senatus consulta) the princeps lets it pass, each in its own reign (minAge: never before the Empire)
+  { id: 'aquarum', y: -11, minAge: 4, early: 10, late: 20, date: { en: '11 BC', es: '11 a. C.' }, support: 62,
+    title: { en: 'Senate Decree on the Aqueducts', es: 'Decreto del Senado sobre los acueductos' },
+    text: { en: 'Augustus gives the care of the water to a board of senators, the curatores aquarum, with a gang of slaves to keep the channels clean. New aqueducts cost less.',
+            es: 'Augusto confía el cuidado del agua a una junta de senadores, los curatores aquarum, con una cuadrilla de esclavos para limpiar los canales. Los nuevos acueductos cuestan menos.' },
+    fx: { cheaper: { aqueduct: 0.7 } }, cost: { gold: 40 } },
+  { id: 'militare', y: 6, minAge: 4, early: 10, late: 15, date: { en: 'AD 6', es: '6 d. C.' }, support: 40,
+    title: { en: 'The Military Treasury', es: 'El erario militar' },
+    text: { en: "Augustus founds a treasury to pay the veterans' bounties, fed by a tax of one in twenty on inheritances. The legions cost less to keep; the rich grumble at their heirs' loss.",
+            es: 'Augusto funda un tesoro para pagar las primas de los veteranos, nutrido por un impuesto de uno de cada veinte sobre las herencias. Las legiones cuestan menos; los ricos refunfuñan por lo que pierden sus herederos.' },
+    fx: { legion: 0.8, happy: -3 }, cost: {} },
+  { id: 'imperio', y: 69, minAge: 4, early: 5, late: 8, date: { en: 'AD 69–70', es: '69–70 d. C.' }, support: 66,
+    title: { en: "Law on Vespasian's Powers", es: 'Ley sobre los poderes de Vespasiano' },
+    text: { en: 'After the year of four emperors, the Senate grants Vespasian in one law every power Augustus held. A bronze tablet of it still survives on the Capitol. Order returns; taxes are paid.',
+            es: 'Tras el año de los cuatro emperadores, el Senado concede a Vespasiano en una sola ley todos los poderes que tuvo Augusto. Una tabla de bronce de ella aún se conserva en el Capitolio. Vuelve el orden; se pagan los impuestos.' },
+    fx: { rate: { gold: 1.06 }, happy: 2 }, cost: {} },
+  { id: 'optimus', y: 114, minAge: 5, early: 10, late: 10, date: { en: 'AD 114', es: '114 d. C.' }, support: 70,
+    title: { en: 'Optimus: the Best of Princes', es: 'Optimus: el mejor de los príncipes' },
+    text: { en: 'The Senate gives Trajan the title Optimus, the best, a name until then reserved for Jupiter. Later senates will wish each new emperor "luckier than Augustus, better than Trajan".',
+            es: 'El Senado da a Trajano el título de Optimus, el mejor, un nombre hasta entonces reservado a Júpiter. Los senados posteriores desearán a cada nuevo emperador «más suerte que Augusto, más bondad que Trajano».' },
+    fx: { happy: 4 }, cost: { gold: 60 } },
+  { id: 'edictum', y: 131, minAge: 5, early: 10, late: 12, date: { en: 'c. AD 131', es: 'h. 131 d. C.' }, support: 55,
+    title: { en: 'The Perpetual Edict', es: 'El Edicto perpetuo' },
+    text: { en: "At Hadrian's order the jurist Salvius Julianus fixes the praetors' edict for ever, and the Senate confirms it. Merchants know the law before they sign; trade grows.",
+            es: 'Por orden de Adriano, el jurista Salvio Juliano fija para siempre el edicto de los pretores, y el Senado lo confirma. Los mercaderes conocen la ley antes de firmar; el comercio crece.' },
+    fx: { rate: { gold: 1.05 } }, cost: { gold: 40 } },
+  { id: 'divus', y: 138, minAge: 5, early: 3, late: 5, date: { en: 'AD 138', es: '138 d. C.' }, support: 38,
+    title: { en: 'Deify Hadrian?', es: '¿Divinizar a Adriano?' },
+    text: { en: 'The senators hated Hadrian, who put some of them to death, and would curse his memory. His heir Antoninus pleads for him to be made a god, and wins: the grateful Senate calls Antoninus "Pius".',
+            es: 'Los senadores odiaban a Adriano, que mandó matar a algunos de ellos, y querían maldecir su memoria. Su heredero Antonino ruega que lo hagan dios, y lo consigue: el Senado, agradecido, llama a Antonino «Pío».' },
+    fx: { omen: 1, happy: 2 }, cost: { stone: 100 } },
+  { id: 'faustina', y: 141, minAge: 5, early: 3, late: 10, date: { en: 'AD 141', es: '141 d. C.' }, support: 60,
+    title: { en: 'The Girls of Faustina', es: 'Las niñas de Faustina' },
+    text: { en: 'When the empress Faustina dies, Antoninus founds in her memory a fund to feed poor girls, the Puellae Faustinianae, and the Senate raises her a temple in the Forum.',
+            es: 'Al morir la emperatriz Faustina, Antonino funda en su memoria un fondo para alimentar a niñas pobres, las Puellae Faustinianae, y el Senado le alza un templo en el Foro.' },
+    fx: { rate: { food: 1.04 }, happy: 3 }, cost: { gold: 100 } },
 ];
 
 export function decreeById(id) { return DECREES.find(d => d.id === id); }
@@ -95,7 +131,8 @@ export function openDecrees(s) {
   const S = senateState(s), aq = s.b.filter(b => b.k === 'aqueduct').length;
   return DECREES.filter(d => !S.passed.includes(d.id) && S.failed.filter(f => f === d.id).length < 2
     && !(d.id === 'appia' && aq >= 12) // no vote to fund an aqueduct that already stands
-    && !(s.year > (d.id === 'roads' ? -27 : d.y + 60))); // and a law whose moment passed two generations ago is not raised again (no Lex Oppia in 125 BC); the roads law lasts the Republic
+    && !(d.minAge && (s.age < d.minAge || s.year < d.y - (d.early ?? 40))) // the emperors' decrees wait for the emperors, each for its own reign
+    && !(s.year > (d.id === 'roads' ? -27 : d.y + (d.late ?? 60)))); // and a law whose moment passed two generations ago is not raised again (no Lex Oppia in 125 BC); the roads law lasts the Republic; an emperor's decree lapses with its reign
 }
 export function stepSenate(s) {
   if (!hasCuria(s)) return;
@@ -104,7 +141,7 @@ export function stepSenate(s) {
   const open = openDecrees(s);
   if (!open.length) return;
   // laws come in their own time (no grain law of the Gracchi in 450 BC); if none is due yet, the earliest waiting one
-  const due = open.filter(d => s.year >= d.y - 40).sort((a, b) => (a.y > s.year) - (b.y > s.year) || (a.y > s.year ? a.y - b.y : b.y - a.y)); // laws whose year has come first, newest first; then the nearest still to come
+  const due = open.filter(d => s.year >= d.y - (d.early ?? 40)).sort((a, b) => (a.y > s.year) - (b.y > s.year) || (a.y > s.year ? a.y - b.y : b.y - a.y)); // laws whose year has come first, newest first; then the nearest still to come
   const pool = due.length ? due.slice(0, 2) : open.slice().sort((a, b) => a.y - b.y).slice(0, 1);
   S.motion = pool[Math.floor(((s.t * 7919) % 1000) / 1000 * pool.length)].id;
   S.persuade = 0;

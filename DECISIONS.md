@@ -136,3 +136,8 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **A click anywhere on a glowing site takes that site.** A size-2 footprint (the Pantheon) has no middle tile, so clicking the middle of its highlight placed it one tile off: "Something is already here". The hover ghost and the click now share `anchor()`, which snaps to a suggested site under the cursor.
 - **Wonder messages:** the locked-wonder message names each wonder's own builder and year (it said "Vespasian begins the Colosseum" for the Pantheon), and "The Trajan's Column stands complete" lost its article.
 - **Golden Age fortune:** three dated events join the age's random cards, each with a lasting effect. Trajan's alimenta (101–117) gives farms +5%. Galen comes to Rome (162): taking him into the palace makes the plague take fewer (losses ×0.7, with Marcus's ×0.5). Antinous drowns in the Nile (130). A raised wonder shows "✔ raised" in the palette and flies to its site, and identical toasts merge wherever they stand.
+- **The Senate sits again under the emperors**, with seven decrees in their own reigns:
+  - Empire: the curatores aquarum (11 BC: aqueducts cost less), the military treasury (AD 6: legions cheaper, the rich grumble), and the law on Vespasian's powers (69: gold +6%).
+  - Golden Age: Optimus for Trajan (114), Hadrian's Perpetual Edict (c. 131: trade grows), Hadrian deified at Antoninus's plea (138), and Faustina's girls (141).
+
+  They carry `minAge`, an early window and a short `late` window, so they're never offered before their reign or after it. They also never count as open before their time, so the "earliest waiting law" fallback can't reach into the future.

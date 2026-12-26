@@ -818,3 +818,12 @@ test('the Golden Age is lived to Marcus Aurelius: its wonders and libraries alon
   assert.ok(s.year >= 170, 'the years walk on to AD 170 without a chapter to hold them: ' + s.year);
   assert.ok(advanceAge(s)); assert.equal(s.age, 6);
 });
+
+test('the Senate under the emperors debates each decree in its own reign, and never one of a reign to come', async () => {
+  const { openDecrees } = await import('../src/js/sim/senate.js');
+  const ids = (age, y) => { const s = planCity(age); s.year = y; return openDecrees(s).map(d => d.id); };
+  assert.deepEqual(ids(5, 97), [], 'no Optimus for Trajan before he reigns');
+  assert.ok(ids(5, 110).includes('optimus') && !ids(5, 110).includes('imperio'), "no law of Vespasian's under Trajan");
+  assert.ok(ids(4, 70).includes('imperio') && !ids(4, 70).includes('optimus'));
+  const s3 = planCity(3); s3.year = -40; assert.ok(!openDecrees(s3).some(d => d.minAge), 'no Augustan decree in the late Republic');
+});
