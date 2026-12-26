@@ -874,3 +874,30 @@ test('legions marching on a land the story makes Roman come home at once', async
   assert.equal(s.world.campaign, null, 'no march on a Roman province');
   assert.equal(s.world.legions, 2, 'both legions are home');
 });
+
+test('the Legacy lives its chapters in order to AD 476, hails its emperors, gives up Dacia, and ends the story there', async () => {
+  const { emperorAt } = await import('../src/js/sim/empire.js');
+  const { yearLocked } = await import('../src/js/sim/sim.js');
+  const { checkAchievements } = await import('../src/js/sim/achievements.js');
+  const s = planCity(6);
+  assert.equal(s.age, 6); assert.ok(s.year >= 176 && s.year <= 192, 'opens under Marcus or Commodus: ' + s.year);
+  for (const k of ['caracalla', 'aurelian', 'basilica']) { assert.equal(count(s, k), 0, k + ' is left to raise'); assert.ok(yearLocked(s, k), k + ' waits for its year'); }
+  s.world.owned.includes('dacia') || s.world.owned.push('dacia');
+  const L = ['pertinax', 'antoniniana', 'millennium', 'valerian', 'aurelian', 'tetrarchy', 'milvian', 'constantinople', 'altar', 'alaric', 'vandals', 'fall'];
+  const order = [], built = {}, emps = new Set();
+  for (let t = 0; t < 1500 && !s.flags.storyDone; t += 0.5) {
+    step(s, 0.5); emps.add(emperorAt(s.year).n);
+    if (s.ev.pending) { order.push(s.ev.pending + '@' + s.year); chooseEvent(s, 0); }
+    for (const k of ['caracalla', 'aurelian', 'basilica']) if (!built[k] && !yearLocked(s, k)) built[k] = s.year;
+    if (s.ev.seen.aurelian && !s.ev.seen.tetrarchy) assert.ok(!s.world.owned.includes('dacia'), 'Dacia given up in 271');
+  }
+  const ids = order.map(o => o.split('@')[0]).filter(id => L.includes(id));
+  assert.deepEqual(ids, L, 'chapters in order: ' + order.join(' '));
+  assert.ok(s.flags.storyDone && s.year === 476, 'the story ends in 476: ' + s.year);
+  assert.ok(built.caracalla >= 212 && built.aurelian >= 271 && built.basilica >= 308, JSON.stringify(built));
+  for (const n of ['Septimius Severus', 'Aurelian', 'Constantine', 'Romulus Augustulus']) assert.ok(emps.has(n), n + ' reigns: ' + [...emps].join(', '));
+  assert.ok(s.flags.keep.civitas && s.flags.keep.chiRho);
+  checkAchievements(s); assert.ok(s.ach.aeterna && s.ach.civitas && s.ach.chiRho);
+  assert.equal(advanceAge(s), false, 'there is no eighth age');
+  const p = reqProgress(s); assert.equal(p.list.length, 4); assert.ok(p.list.find(q => q.k === 'year').done);
+});

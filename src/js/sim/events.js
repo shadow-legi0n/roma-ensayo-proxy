@@ -500,7 +500,7 @@ export const EVENTS = [
       { label: { en: 'Walk out with the Pope', es: 'Salir con el papa' }, fx: { gold: -200, happy: 3 } },
       { label: { en: 'Bury the treasures in the Tiber', es: 'Enterrar los tesoros en el Tíber' }, fx: { gold: -50, happy: -4 } },
     ] },
-  { id: 'fall', story: true, early: 0, y: 476, age: [6, 6], once: true, minPop: 100, date: { en: '4 September AD 476', es: '4 de septiembre del 476 d. C.' },
+  { id: 'fall', story: true, early: 0, y: 476, age: [6, 6], once: true, minPop: 0, date: { en: '4 September AD 476', es: '4 de septiembre del 476 d. C.' },
     title: { en: 'The Last Emperor of the West', es: 'El último emperador de Occidente' },
     text: { en: 'Odoacer, a Germanic general, deposes the boy Romulus Augustulus and pensions him off to a villa near Naples. He sends the imperial regalia to Constantinople: the West, he says, needs no emperor of its own. No one in Rome thinks the world has ended. The Senate still meets, the games still run, and the city you built still stands, as it will for fifteen centuries more.',
             es: 'Odoacro, un general germano, depone al muchacho Rómulo Augústulo y lo retira con una pensión a una villa cerca de Nápoles. Envía las insignias imperiales a Constantinopla: Occidente, dice, no necesita emperador propio. Nadie en Roma cree que el mundo ha terminado. El Senado sigue reuniéndose, los juegos siguen, y la ciudad que construiste sigue en pie, como lo estará quince siglos más.' },

@@ -46,6 +46,10 @@ export const ACHIEVEMENTS = [
   { id: 'crowd', test: s => s.pop >= 750, name: { en: 'Caput Mundi', es: 'Caput mundi' }, desc: { en: 'Reach 750 citizens.', es: 'Alcanza 750 ciudadanos.' } },
   { id: 'joy', test: s => s.pop >= 300 && s.happy >= 95, name: { en: 'Felicitas', es: 'Felicitas' }, desc: { en: 'Keep 300 citizens perfectly happy.', es: 'Mantén a 300 ciudadanos plenamente felices.' } },
   { id: 'legacy', test: s => s.age >= 6, name: { en: 'Roma Aeterna', es: 'Roma aeterna' }, desc: { en: 'Reach the Legacy.', es: 'Llega al Legado.' } },
+  { id: 'civitas', test: s => !!(s.flags && s.flags.keep && s.flags.keep.civitas), name: { en: 'Civis Romanus Sum', es: 'Civis romanus sum' }, desc: { en: 'Make every free man a citizen, as Caracalla did in AD 212.', es: 'Haz ciudadano a todo hombre libre, como Caracalla en el 212 d. C.' } },
+  { id: 'muri', test: s => s.b.some(b => b.k === 'aurelian'), name: { en: 'Restitutor Orbis', es: 'Restitutor orbis' }, desc: { en: "Raise Aurelian's walls round the city (AD 271).", es: 'Levanta las murallas de Aureliano alrededor de la ciudad (271 d. C.).' } },
+  { id: 'chiRho', test: s => !!(s.flags && s.flags.keep && s.flags.keep.chiRho), name: { en: 'In Hoc Signo', es: 'In hoc signo' }, desc: { en: 'Paint the sign on the shields at the Milvian Bridge (AD 312).', es: 'Pinta el signo en los escudos en el puente Milvio (312 d. C.).' } },
+  { id: 'aeterna', test: s => !!(s.flags && s.flags.storyDone), name: { en: 'The Eternal City', es: 'La Ciudad Eterna' }, desc: { en: 'Live the story to AD 476, and keep the city standing.', es: 'Vive la historia hasta el 476 y mantén la ciudad en pie.' } },
 ];
 
 // Returns the ids newly earned.

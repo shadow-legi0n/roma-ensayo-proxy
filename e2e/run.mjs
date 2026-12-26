@@ -109,6 +109,17 @@ try {
   await page.click('#tour [data-a=exit]');
   if (await page.evaluate(() => window.roma.mode) !== 'play') await fail('timelapse did not return to the city');
   step(`timelapse replayed ${tl.i} steps and returned`);
+  // the Legacy's story: its goals, its last card in AD 476, and the end panel after it
+  const lg = await page.evaluate(() => document.querySelectorAll('#goals .goal').length);
+  if (lg !== 4) await fail('the Legacy should show its four goals, got ' + lg);
+  await page.evaluate(() => { const s = window.roma.s; for (const e of ['pertinax','antoniniana','millennium','valerian','aurelian','tetrarchy','milvian','constantinople','altar','alaric','vandals']) s.ev.seen[e] = 1; s.yearF = (475 - 180) / 296; s.year = 475; s.ev.next = s.t + 1; s.ev.lastAt = -1e9; s.ev.pending = null; delete s.flags.noEvents; window.roma.closeModal(); });
+  for (let i = 0; i < 40 && !await page.evaluate(() => window.roma.s.ev.pending === 'fall'); i++) await page.waitForTimeout(300);
+  if (!await page.evaluate(() => window.roma.s.ev.pending === 'fall')) await fail('the last card (AD 476) never came: year ' + await page.evaluate(() => window.roma.s.year));
+  await page.waitForTimeout(600);
+  await page.click('#modal .choices button:nth-child(2)');
+  await page.waitForTimeout(800);
+  if (!await page.evaluate(() => !!window.roma.s.flags.storyDone && !!document.querySelector('#goals .tl-btn') && !document.querySelector('#goals .goal'))) await fail('the end panel did not follow the last card');
+  step('the Legacy told to AD 476, the end panel shown');
   // speed and time pass without trouble
   await page.click('[data-sp="4"]');
   await page.waitForTimeout(1500);

@@ -19,7 +19,17 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 5 (WOOD, VI Golden Age) done · resting until Sat 26 17:05 UTC · next: visit 6 (WOOD, VII Legacy): re-read PROMPT.md; at hour 42 set bells for hours 49 and 56
+Visit 6 (WOOD, VII Legacy) · doing: the Legacy as a whole age · next: gate at hour 46 = Sat 26 21:05 UTC
+
+## Visit 6 works (biggest first)
+- [x] The Legacy's history as chapters, 193–476, calendar waiting; 17 emperors with coins; 3 wonders in their years (Caracalla 212, Aurelian Walls 271, Maxentius 308); goals ending at 476 with the timelapse
+- [ ] A bot plays the ready-made Legacy to its end; balance and faults fixed
+- [ ] Laurels and help for the Legacy; the map: Dacia given up, the frontiers in the crisis
+- [ ] The end: 476 card, the timelapse, the keepsake card read well; Alaric's sack burns
+- [ ] Gate (hour 46 = Sat 26 21:05): fresh subagent plays live URL, 3 worst faults fixed
+
+## Visit 5 (done)
+Golden Age whole: chapters 97–169, wonders in their years, Mausoleum, Dacia, decrees, phones/tablets, gate fixed
 
 ## Visit 5 works (biggest first)
 - [x] The Golden Age's history as chapters, calendar waiting: Nerva adopts Trajan (97), the Dacian Wars (101–106), Trajan's Column (113), Mesopotamia (116) given up by Hadrian (117), Hadrian's Wall (122), the Pantheon (c. 126), Antinous (130), Antoninus' peace (138), the Antonine Plague (165), the Marcomanni (167), Marcus' Meditations (c. 170)

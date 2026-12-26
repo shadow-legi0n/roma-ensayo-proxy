@@ -160,3 +160,10 @@ A fresh player, given only the live URL, played the Republic for about five minu
   - **Three wonders in their years:** the Baths of Caracalla (212), the Aurelian Walls at the Porta Appia (271, suggested on the city's southern wall), and the Basilica of Maxentius (308).
   - **Goals:** the three wonders and the last emperor of the West (476). They lead to the end of the story, not to an eighth age. The last card offers "Watch your city rise, from its first hut", the timelapse the brief asks for.
   - The years walk at 1.2 a second, about four minutes for three centuries plus the chapters. A Legacy goal list with no "advance" button, so there is no age VIII.
+- **Legacy, play-tested by a bot:**
+  - A monument's best site is found regardless of the view; if it lies out of sight, the camera goes there. The Aurelian Walls' site lay under the palette, so the goal's click missed it.
+  - A suggested footprint must be clear of the panels at its bottom corner as well as its top.
+  - Emperor gaps are filled with Maximinus Thrax, Gordian III, Decius, Claudius Gothicus, Carus, Valentinian I, Gratian, Majorian and Anthemius, so no reign is stretched over another's years.
+  - The last card has no population threshold: the story always ends.
+  - The timelapse's last frame bears the city's own year.
+  - English "stand complete" is used for the plural Baths and Walls.

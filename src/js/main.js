@@ -249,6 +249,7 @@ class Game {
       this.tlDone = true; this.audio.play('laurel');
       cap.textContent = t('tlEnd', { n: tl.s.b.length, p: Math.round(this.tlHome.pop) }); cap.classList.remove('on'); void cap.offsetWidth; cap.classList.add('on', 'end');
     }
+    if (this.tlDone && this.tlHome && this.tlHome.year > tl.year()) $('#tl-year').textContent = fmtYear(this.tlHome.year); // the last frame is dated with the city's own year (AD 476 when the story is told), not its last building's
   }
   endTimelapse() {
     const el = $('#tour'); el.hidden = true; el.classList.remove('tl');
@@ -355,6 +356,10 @@ class Game {
     this.canvas.classList.toggle('tool', !!k);
     if (k) { this.r.selected = null; $('#info').hidden = true; }
     this.r.suggest = k ? this.suggestSpots(k) : null;
+    if (k && BUILDINGS[k] && BUILDINGS[k].unique && BUILDINGS[k].cat === 'wonder' && !this.s.b.some(b => b.k === k)) { // a monument's best site lies out of view: bring it into view, then show it
+      const best = this.suggestSpots(k, true), c = best && best[0], v = this.r.suggest && this.r.suggest[0];
+      if (c && (!v || Math.hypot(v.x - c.x, v.y - c.y) > 3)) { this.r.centerOn(c.x, c.y); this.r.suggest = this.suggestSpots(k); }
+    }
     this.r.suggestLine = k === 'aqueduct' ? this.aqueductRoute() : null;
     if (this.r.suggestLine && !this.routeShown) { // the first time, bring the route into view if it lies off the screen
       this.routeShown = true;
@@ -413,7 +418,7 @@ class Game {
     return sg ? { x: sg.x - sz / 2, y: sg.y - sz / 2 } : { x: tile.x - Math.floor((sz - 1) / 2), y: tile.y - Math.floor((sz - 1) / 2) };
   }
   whyYear(k) { const B = BUILDINGS[k]; return t('why.notYetY', { w: L(B.yearBy), y: fmtYear(B.yearFrom) }); } // a work that waits for its year: who raised it, and when
-  suggestSpots(k) {
+  suggestSpots(k, anywhere) {
     const s = this.s, B = BUILDINGS[k];
     if (!s || !B || B.line) return null;
     const mono = B.unique && (B.size >= 3 || B.cat === 'wonder') && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
@@ -423,10 +428,12 @@ class Game {
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
     const seen = (x, y) => { const p = this.tileToScreen(x, y); const t = this.r.tileAt(p.x, p.y); if (t.x !== x || t.y !== y) return false; /* hidden behind higher ground */ return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
+    const clear = (x, y) => { const p = this.tileToScreen(x, y); return p.y < H - 20 && p.x > 20 && p.x < W - 20 && !hide.some(r => p.x > r.left - 12 && p.x < r.right + 12 && p.y + 12 > r.top && p.y - 12 < r.bottom); }; // a footprint's bottom corner, out from under the panels
     for (let y = 6; y < 44; y++) for (let x = 6; x < 44; x++) {
       const d = Math.hypot(x - P.x, y - P.y); if (d > (mono ? 14 : 11)) continue;
       const cp = canPlace(s, k, x, y); // a spot that only lacks the means is still a good spot to show
-      if (!(cp.ok || cp.why === 'cost') || !seen(x, y)) continue;
+      if (!(cp.ok || cp.why === 'cost')) continue;
+      if (!anywhere && (!seen(x, y) || (B.size > 1 && !clear(x + B.size, y + B.size)))) continue; // the whole footprint in view, not just its top // the whole footprint in view, not just its top
       const f = B.prod ? bonusOf(s, { k, x, y, id: -1 }) : 1;
       out.push({ x, y, score: f * (B.prod ? 25 : 10) - d * (B.house ? 0.6 : 0.25) }); // workshops go where their bonus is
     }
@@ -1227,7 +1234,7 @@ class Game {
         el.onclick = () => { const L = this.r.ludi; if (L && L.at) this.r.glideTo(L.at.x + 3.5, L.at.y + 1.5, 2.4); el.remove(); };
       }
       else if (ev.type === 'monument' && this.mode === 'play') {
-        this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t('monumentDone', { n: ((nm) => getLang() === 'en' && !/'s /.test(nm) ? 'The ' + nm : nm)(L(BUILDINGS[ev.b.k].name)) })} <u>${t('watch')}</u>`, true, 12000);
+        this.audio.play('laurel'); this.toast(`<span class="wr">${WREATH}</span> ${t(/^Baths\b|Walls$/.test(BUILDINGS[ev.b.k].name.en) ? 'monumentDoneP' : 'monumentDone', { n: ((nm) => getLang() === 'en' && !/'s /.test(nm) ? 'The ' + nm : nm)(L(BUILDINGS[ev.b.k].name)) })} <u>${t('watch')}</u>`, true, 12000);
         const el = $('#toasts').lastChild, sz = BUILDINGS[ev.b.k].size; el.classList.add('click');
         el.onclick = () => { this.r.glideTo(ev.b.x + sz / 2, ev.b.y + sz / 2, 2.6, 2.4); el.remove(); };
       }

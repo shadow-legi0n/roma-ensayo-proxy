@@ -6,13 +6,13 @@ const LEGEND = {
   'Antoninus Pius': 'ANTONINVS AVG PIVS P P', 'Marcus Aurelius': 'M ANTONINVS AVG TR P', Commodus: 'M COMMODVS ANTONINVS AVG',
   'Septimius Severus': 'L SEPT SEV PERT AVG IMP', Caracalla: 'ANTONINVS PIVS AVG BRIT', Elagabalus: 'IMP ANTONINVS PIVS AVG', 'Severus Alexander': 'IMP SEV ALEXANDER AVG',
   'Philip the Arab': 'IMP M IVL PHILIPPVS AVG', Valerian: 'IMP C P LIC VALERIANVS AVG', Gallienus: 'GALLIENVS AVG', Aurelian: 'IMP AVRELIANVS AVG', Probus: 'IMP C PROBVS P F AVG',
-  Diocletian: 'DIOCLETIANVS P F AVG', Constantine: 'CONSTANTINVS MAX AVG', 'Constantius II': 'D N CONSTANTIVS P F AVG', Julian: 'D N FL CL IVLIANVS P F AVG',
+  Diocletian: 'DIOCLETIANVS P F AVG', Constantine: 'CONSTANTINVS MAX AVG', 'Constantius II': 'D N CONSTANTIVS P F AVG', Julian: 'D N FL CL IVLIANVS P F AVG', 'Maximinus Thrax': 'MAXIMINVS PIVS AVG GERM', 'Gordian III': 'IMP GORDIANVS PIVS FEL AVG', Decius: 'IMP C M Q TRAIANVS DECIVS AVG', 'Claudius Gothicus': 'IMP CLAVDIVS AVG', Carus: 'IMP C M AVR CARVS P F AVG', 'Valentinian I': 'D N VALENTINIANVS P F AVG', Gratian: 'D N GRATIANVS P F AVG', Majorian: 'D N IVLIVS MAIORIANVS P F AVG', Anthemius: 'D N ANTHEMIVS P F AVG',
   Theodosius: 'D N THEODOSIVS P F AVG', Honorius: 'D N HONORIVS P F AVG', 'Valentinian III': 'D N PLA VALENTINIANVS P F AVG', 'Romulus Augustulus': 'D N ROMVLVS AVGVSTVS P F AVG',
 };
 export function coinSVG(name, size = 64) {
   const id = 'c' + Math.random().toString(36).slice(2, 8);
   const txt = LEGEND[name] || name.toUpperCase();
-  const beard = ['Hadrian', 'Antoninus Pius', 'Marcus Aurelius', 'Commodus', 'Septimius Severus', 'Caracalla', 'Philip the Arab', 'Valerian', 'Gallienus', 'Aurelian', 'Probus', 'Diocletian', 'Julian'].includes(name);
+  const beard = ['Maximinus Thrax', 'Decius', 'Claudius Gothicus', 'Carus', 'Hadrian', 'Antoninus Pius', 'Marcus Aurelius', 'Commodus', 'Septimius Severus', 'Caracalla', 'Philip the Arab', 'Valerian', 'Gallienus', 'Aurelian', 'Probus', 'Diocletian', 'Julian'].includes(name);
   return `<svg class="coin" viewBox="0 0 100 100" width="${size}" height="${size}">
   <defs><radialGradient id="${id}g" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#fbe7a0"/><stop offset="0.6" stop-color="#d9a93e"/><stop offset="1" stop-color="#9a6b1c"/></radialGradient>
   <path id="${id}p" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs>
