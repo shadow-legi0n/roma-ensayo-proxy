@@ -203,6 +203,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   feed(s);
   const e = economy(s);
   s.res = { food: 400 + target * 200, wood: 300 + target * 150, stone: 250 + target * 200, gold: target * 250 };
+  if (target === 5 && !opts.show) s.res.stone = 1500; // the Golden Age's three wonders want stone (a second library still asks for trade or quarries)
   s.happy = e.happy;
   if (homesInWalls(s) >= 3) s.flags.circuit = true; // its walls stand without a toast
   checkAchievements(s); // and it keeps its laurels quietly

@@ -169,6 +169,23 @@ try {
   await page.waitForTimeout(500);
   if (!(await page.evaluate(() => window.roma.s.b.some(b => b.k === 'colosseum')))) await fail('a click on the suggested site did not raise the Colosseum');
   step('Colosseum waits for AD 70, then rises on its suggested site');
+  // the ready-made Golden Age: the Wonders goal names the Circus and its year; before AD 103 it waits, then rises on its site with one click
+  await page.evaluate(() => { window.roma.playDemo(5); window.roma.closeModal(); window.roma.s.flags.noEvents = true; window.roma.s.ev.pending = null; });
+  await page.waitForTimeout(600);
+  await page.click('.goal[data-w]');
+  await page.waitForTimeout(300);
+  const ga = await page.evaluate(() => ({ y: window.roma.s.year, tool: window.roma.tool, said: [...document.querySelectorAll('#toasts > *')].map(e => e.textContent).join(' | ') }));
+  if (ga.y >= 103 || ga.tool || !/Trajan/.test(ga.said) || !/AD 103/.test(ga.said) || /Vespasian/.test(ga.said)) await fail('the Circus should wait for Trajan in AD 103: ' + JSON.stringify(ga));
+  await page.evaluate(() => { const s = window.roma.s; s.yearF = (103.6 - 96) / 84; s.year = 104; window.roma.renderPalette(); });
+  await page.waitForTimeout(300);
+  await page.click('.goal[data-w]');
+  await page.waitForTimeout(400);
+  const gsite = await page.evaluate(() => { const c = window.roma.r.suggest && window.roma.r.suggest[0]; return window.roma.tool === 'circus' && c && window.roma.tileToScreen(Math.floor(c.x), Math.floor(c.y)); });
+  if (!gsite) await fail('the Wonders goal did not pick the Circus with a suggested site');
+  await page.mouse.click(gsite.x, gsite.y);
+  await page.waitForTimeout(500);
+  if (!(await page.evaluate(() => window.roma.s.b.some(b => b.k === 'circus')))) await fail('a click on the suggested site did not raise the Circus');
+  step('Golden Age: the Circus waits for Trajan (AD 103), then rises from the Wonders goal');
   if (errors.length) await fail('console errors');
   console.log('E2E OK');
 } catch (e) { await fail(e.message); }

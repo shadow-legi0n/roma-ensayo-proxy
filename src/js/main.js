@@ -20,6 +20,7 @@ import { regionById } from './sim/world.js';
 import { CONSULS, CONSUL_TRAITS, elect, consulOf } from './sim/comitia.js';
 import { ACHIEVEMENTS, achById } from './sim/achievements.js';
 import { EMPERORS, emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
+const WONDERS = ['circus', 'column', 'pantheon']; // the Golden Age's three, in the order of their years
 const YEARLOCK = Object.keys(BUILDINGS).filter(k => BUILDINGS[k].yearFrom); // works that wait for their year in their own age (the Colosseum, the Golden Age's wonders)
 
 const $ = s => document.querySelector(s);
@@ -339,13 +340,13 @@ class Game {
       const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
       btn.appendChild(ic);
       btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(costOf(this.s, k))}</span>${B.age > this.s.age || yl ? `<span class="lock">${LOCK}</span>` : ''}`);
-      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(t('why.notYetY')); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
+      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(this.whyYear(k)); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
       tools.appendChild(btn);
     }
   }
 
   selectTool(k) {
-    if (k && BUILDINGS[k] && yearLocked(this.s, k)) { this.audio.play('error'); this.toast(t('why.notYetY')); k = null; } // (a goal clicked before its year)
+    if (k && BUILDINGS[k] && yearLocked(this.s, k)) { this.audio.play('error'); this.toast(this.whyYear(k)); k = null; } // (a goal clicked before its year)
     this.tool = k; this.r.ghost = null; this.drag = null;
     if (k && BUILDINGS[k]) this.cat = BUILDINGS[k].cat;
     this.canvas.classList.toggle('tool', !!k);
@@ -402,6 +403,7 @@ class Game {
     }
     return out.length >= 6 ? out : null;
   }
+  whyYear(k) { const B = BUILDINGS[k]; return t('why.notYetY', { w: L(B.yearBy), y: fmtYear(B.yearFrom) }); } // a work that waits for its year: who raised it, and when
   suggestSpots(k) {
     const s = this.s, B = BUILDINGS[k];
     if (!s || !B || B.line) return null;
@@ -494,13 +496,17 @@ class Game {
         const next = AGES[s.age + 1];
         g.innerHTML = `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>` + p.list.map(q => {
           const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k);
-          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>`;
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
         g.dataset.legacy = '';
         g.querySelector('h3').onclick = () => g.classList.toggle('mini');
         g.querySelectorAll('.goal[data-s=provinces]').forEach(el => el.onclick = () => this.openWorld());
         g.querySelectorAll('.goal[data-s=auspices]').forEach(el => el.onclick = () => { const b = $('#auspice'); if (b && !b.disabled) b.click(); });
+        g.querySelectorAll('.goal[data-w]').forEach(el => el.onclick = () => { // the next wonder whose year has come (or a word on when the first will)
+          const left = WONDERS.filter(k => BUILDINGS[k].age <= s.age && !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
+          if (k) { this.cat = 'wonder'; this.selectTool(k); }
+        });
         g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
       }
       const hint = g.querySelector('.hint');
@@ -516,7 +522,7 @@ class Game {
           return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
         }
         if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
-          const left = ['circus', 'column', 'pantheon'].filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
+          const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
           if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
         }
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) + (yearLocked(s, q.b) ? ` (${fmtYear(BUILDINGS[q.b].yearFrom)})` : '') : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
@@ -878,7 +884,7 @@ class Game {
     const x = tile.x - Math.floor((sz - 1) / 2), y = tile.y - Math.floor((sz - 1) / 2);
     const r = build(this.s, k, x, y);
     if (r.ok) { this.audio.play('build'); this.lastBuild = performance.now(); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
-    else if (this.drag.painted.size === 1) { this.audio.play('error'); this.toast(t('why.' + r.why)); }
+    else if (this.drag.painted.size === 1) { this.audio.play('error'); this.toast(r.why === 'notYetY' ? this.whyYear(k) : t('why.' + r.why)); }
   }
 
   lineTiles(a, b) {
@@ -934,7 +940,7 @@ class Game {
       this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
     }
     if (this.tool && gt && !gt.ok && gt.why) {
-      tip.innerHTML = `<span class="bad">${t('why.' + this.r.ghost.tiles[0].why)}</span>`;
+      tip.innerHTML = `<span class="bad">${this.r.ghost.tiles[0].why === 'notYetY' ? this.whyYear(this.tool) : t('why.' + this.r.ghost.tiles[0].why)}</span>`;
       this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
     }
     if (!this.tool) {
@@ -985,7 +991,7 @@ class Game {
       if (B.jobs) parts.push(`${B.jobs} ${t('jobs')}`);
       if (B.prod) for (const [r, v] of Object.entries(B.prod)) parts.push(`+${v} ${t(r)}${t('perSec')}`);
       if (B.amen) parts.push(`+${B.amen} ${t('amen')}`);
-      html = `<h4>${L(B.name)}</h4>${L(B.desc)}<br><b>${t('cost')}:</b> ${costStr(s ? costOf(s, k) : B.cost)}${parts.length ? '<br>' + parts.join(' · ') : ''}${s && B.age > s.age ? `<br><span class="bad">${t('unlock')} ${L(AGES[B.age].name)}</span>` : ''}${s && yearLocked(s, k) ? `<br><span class="bad">${t('fromYear', { y: fmtYear(B.yearFrom) })}</span>` : ''}<div class="hist">${L(B.hist)}</div>`;
+      html = `<h4>${L(B.name)}</h4>${L(B.desc)}<br><b>${t('cost')}:</b> ${costStr(s ? costOf(s, k) : B.cost)}${parts.length ? '<br>' + parts.join(' · ') : ''}${s && B.age > s.age ? `<br><span class="bad">${t('unlock')} ${L(AGES[B.age].name)}</span>` : ''}${s && yearLocked(s, k) ? `<br><span class="bad">${t('fromYear', { w: L(B.yearBy), y: fmtYear(B.yearFrom) })}</span>` : ''}<div class="hist">${L(B.hist)}</div>`;
     } else if (key.startsWith('res:')) {
       const k = key.slice(4);
       const label = k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k);

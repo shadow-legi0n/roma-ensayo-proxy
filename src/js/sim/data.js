@@ -133,7 +133,7 @@ export const BUILDINGS = {
     desc: { en: 'Warehouse. Farms nearby +25%.', es: 'Almacén. Granjas cercanas +25%.' },
     hist: { en: 'The Horrea Galbana (c. 100 BC) stored the grain dole for the city.', es: 'Los Horrea Galbana (c. 100 a. C.) guardaban el trigo del reparto de la ciudad.' } },
 
-  colosseum: { age: 4, yearFrom: 70, size: 3, cost: { stone: 700, gold: 900 }, amen: 40, cat: 'civic', unique: true, // Vespasian begins it in AD 70, on the drained lake of Nero's Golden House
+  colosseum: { age: 4, yearFrom: 70, yearBy: { en: 'Vespasian begins the Colosseum', es: 'Vespasiano empieza el Coliseo' }, size: 3, cost: { stone: 700, gold: 900 }, amen: 40, cat: 'civic', unique: true, // Vespasian begins it in AD 70, on the drained lake of Nero's Golden House
     name: { en: 'Colosseum', es: 'Coliseo' },
     desc: { en: 'Amphitheatre for 50,000. Hosts games.', es: 'Anfiteatro para 50.000. Celebra juegos.' },
     hist: { en: 'The Flavian Amphitheatre opened in AD 80 under Titus with 100 days of games.', es: 'El Anfiteatro Flavio se inauguró en el 80 d. C., con Tito, con 100 días de juegos.' } },
@@ -146,15 +146,15 @@ export const BUILDINGS = {
     desc: { en: 'Firefighters. Protect against fire.', es: 'Bomberos. Protegen del fuego.' },
     hist: { en: 'Augustus founded the Vigiles in AD 6: seven cohorts to fight fires and patrol at night.', es: 'Augusto fundó los Vigiles en el 6 d. C.: siete cohortes contra incendios y de ronda nocturna.' } },
 
-  pantheon: { age: 5, yearFrom: 118, size: 2, cost: { stone: 600, gold: 1000 }, amen: 30, cat: 'wonder', unique: true,
+  pantheon: { age: 5, yearFrom: 118, yearBy: { en: 'Hadrian begins the Pantheon', es: 'Adriano empieza el Panteón' }, size: 2, cost: { stone: 600, gold: 1000 }, amen: 30, cat: 'wonder', unique: true,
     name: { en: 'Pantheon', es: 'Panteón' },
     desc: { en: 'Wonder: the great unreinforced concrete dome.', es: 'Maravilla: la gran cúpula de hormigón sin armar.' },
     hist: { en: 'Rebuilt by Hadrian c. AD 126; its 43.3 m dome is still the largest of unreinforced concrete.', es: 'Reconstruido por Adriano hacia el 126 d. C.; su cúpula de 43,3 m sigue siendo la mayor de hormigón sin armar.' } },
-  column: { age: 5, yearFrom: 113, size: 1, cost: { stone: 450, gold: 700 }, amen: 18, cat: 'wonder', unique: true,
+  column: { age: 5, yearFrom: 113, yearBy: { en: 'Trajan dedicates his Column', es: 'Trajano inaugura su Columna' }, size: 1, cost: { stone: 450, gold: 700 }, amen: 18, cat: 'wonder', unique: true,
     name: { en: 'Trajan\'s Column', es: 'Columna de Trajano' },
     desc: { en: 'Wonder: a spiral of the Dacian Wars.', es: 'Maravilla: una espiral de las guerras dacias.' },
     hist: { en: 'Dedicated in AD 113; its 190 m frieze winds 23 times around the shaft.', es: 'Inaugurada en el 113 d. C.; su friso de 190 m da 23 vueltas al fuste.' } },
-  circus: { age: 5, yearFrom: 103, size: 3, cost: { stone: 550, wood: 250, gold: 800 }, amen: 35, cat: 'wonder', unique: true, place: 'flat',
+  circus: { age: 5, yearFrom: 103, yearBy: { en: 'Trajan rebuilds the Circus in stone', es: 'Trajano reconstruye el Circo en piedra' }, size: 3, cost: { stone: 550, wood: 250, gold: 800 }, amen: 35, cat: 'wonder', unique: true, place: 'flat',
     name: { en: 'Circus Maximus', es: 'Circo Máximo' },
     desc: { en: 'Wonder: chariot races for 150,000.', es: 'Maravilla: carreras de carros para 150.000.' },
     hist: { en: 'Races in the valley under the Palatine go back to the kings; Trajan enlarged it c. AD 103.', es: 'Las carreras bajo el Palatino se remontan a los reyes; Trajano lo amplió hacia el 103 d. C.' } },

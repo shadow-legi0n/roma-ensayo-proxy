@@ -230,8 +230,8 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
 #world .hintw { font-style: italic; opacity: 0.85; }
 @media (max-width: 760px) { #world { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; } #world .wpanel { border-left: 0; border-top: 3px solid #b8943f; } }
 @media (min-width: 761px) and (max-width: 1100px) { #world { grid-template-columns: 1fr 260px; } #world .wpanel { padding: 12px 12px; font-size: 13.5px; } }
-.goal[data-s=provinces], .goal[data-s=auspices] { cursor: pointer; }
-.goal[data-s=provinces]:hover span:nth-child(2), .goal[data-s=auspices]:hover span:nth-child(2) { text-decoration: underline; }
+.goal[data-s=provinces], .goal[data-s=auspices], .goal[data-w] { cursor: pointer; }
+.goal[data-s=provinces]:hover span:nth-child(2), .goal[data-s=auspices]:hover span:nth-child(2), .goal[data-w]:not(.done):hover span:nth-child(2) { text-decoration: underline; }
 #games { margin-top: 5px; }
 #auspice small, #games small { float: right; opacity: 0.75; margin-top: 2px; }
 #games[disabled] { opacity: 0.6; }
