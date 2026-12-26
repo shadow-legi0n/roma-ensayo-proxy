@@ -54,6 +54,7 @@ button { font-family: var(--serif); cursor: pointer; }
 .tool.on { border-color: #f0d080; background: linear-gradient(#7a3a24, #4a2014); box-shadow: 0 0 10px #f0c06088; }
 .tool.poor { opacity: 0.55; }
 .tool.locked { opacity: 0.35; filter: grayscale(1); }
+.tool.built { opacity: 0.75; } .tool.built .c { color: #b8e08a; }
 .tool .lock { position: absolute; top: 3px; right: 5px; font-size: 11px; }
 
 /* Info panel */

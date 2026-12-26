@@ -335,13 +335,14 @@ class Game {
     for (const [k, B] of list) {
       const btn = document.createElement('button');
       const yl = yearLocked(this.s, k); // a work that waits for its year (the Colosseum for Vespasian)
-      btn.className = 'tool' + (this.tool === k ? ' on' : '') + (B.age > this.s.age || yl ? ' locked' : '');
+      const done = B.unique && B.age <= this.s.age && this.s.b.some(b => b.k === k); // a wonder already raised: shown done, not for sale again
+      btn.className = 'tool' + (this.tool === k ? ' on' : '') + (B.age > this.s.age || yl ? ' locked' : '') + (done ? ' built' : '');
       btn.dataset.k = k; btn.dataset.tip = 'b:' + k;
       if (!this.iconCache[k]) this.iconCache[k] = buildIcon(k);
       const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
       btn.appendChild(ic);
-      btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${costStr(costOf(this.s, k))}</span>${B.age > this.s.age || yl ? `<span class="lock">${LOCK}</span>` : ''}`);
-      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(this.whyYear(k)); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
+      btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${done ? `✔ ${t('why.builtOne')}` : costStr(costOf(this.s, k))}</span>${B.age > this.s.age || yl ? `<span class="lock">${LOCK}</span>` : ''}`);
+      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } if (done) { const b = this.s.b.find(z => z.k === k); this.audio.play('click'); this.r.glideTo(b.x + B.size / 2, b.y + B.size / 2, 2); return; } /* a click on a raised wonder flies to it */ if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(this.whyYear(k)); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
       tools.appendChild(btn);
     }
   }
