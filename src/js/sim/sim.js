@@ -94,6 +94,7 @@ export function costOf(s, k) {
   const tr = traitOf(s);
   if (tr && tr.cost) for (const r in c) c[r] = Math.ceil(c[r] * tr.cost);
   if (k === 'colosseum' && s.flags.keep && s.flags.keep.spoils) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // paid for with the treasure of Jerusalem (AD 71)
+  if (k === 'colosseum' && s.flags.keep && s.flags.keep.aurea) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // Vespasian drains Nero's lake and raises the amphitheatre in its bed
   if (s.flags.etruscanArts && BUILDINGS[k].cat === 'civic') for (const r in c) c[r] = Math.ceil(c[r] * 0.85); // the eagle's choice, kept for good
   return c;
 }

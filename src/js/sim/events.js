@@ -247,7 +247,8 @@ export const EVENTS = [
     choices: [
       { label: { en: 'Rebuild by a new code: wide streets, stone fronts, porticoes', es: 'Reconstruir con un nuevo código: calles anchas, fachadas de piedra, pórticos' }, keep: 'firecode', fx: { stone: -80, gold: -40 },
         lasting: { en: 'for good: fires break out half as often', es: 'para siempre: la mitad de incendios' } },
-      { label: { en: 'Build Nero a Golden House on the ashes', es: 'Construir a Nerón una Casa Dorada sobre las cenizas' }, fx: { gold: -120, happy: -8 } },
+      { label: { en: 'Build Nero a Golden House on the ashes', es: 'Construir a Nerón una Casa Dorada sobre las cenizas' }, keep: 'aurea', fx: { gold: -120, happy: -8 },
+        lasting: { en: 'its lake will one day hold the Colosseum: a third off its price', es: 'su lago acogerá un día el Coliseo: un tercio menos de coste' } },
     ] },
   { id: 'boudica', story: true, early: 0, y: 60, land: 'britannia', age: [4, 4], once: true, minPop: 200, date: { en: 'AD 60–61', es: '60–61 d. C.' },
     title: { en: 'Boudica\'s Revolt', es: 'La rebelión de Boudica' },
