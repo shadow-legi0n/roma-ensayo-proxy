@@ -26,8 +26,8 @@ Visit 5 (WOOD, VI Golden Age) · doing: Golden Age chapters and wonders in their
 - [x] Wonders in their years: Circus rebuilt in stone by Trajan (103), Column (113), Pantheon (from 118); the ready-made Golden Age opens under Trajan (AD 98) with its wonders still to raise
 - [x] Dacia on the map (minAge 5): Trajan's province, its gold; a laurel (Dacicus)
 - [x] Laurels for the age's deeds (Optimus Princeps, the Pantheon, a library)
-- [ ] Chariot races in the Circus Maximus (the age's living spectacle); Hadrian's Wall drawn on the map
-- [ ] Balance: play the ready-made Golden Age through; prices, pace, fps
+- [x] Chariot races in the Circus Maximus (the age's living spectacle); Hadrian's Wall drawn on the map
+- [x] Balance: a bot plays the ready-made age through (found: Pantheon site one tile off, Legacy skipping 4 chapters, Colosseum text on locked wonders): fixed; the age is lived to AD 170; senators no longer walk to an empty Curia; title shows the crowned age
 - [x] Help section for the Golden Age; every wonder's suggested site; Column frieze, Circus crowd
 - [ ] Gate (hour 39 = Sat 26 14:05): fresh subagent plays live URL, 3 worst faults fixed
 

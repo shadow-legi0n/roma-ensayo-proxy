@@ -330,8 +330,9 @@ class Game {
     });
     const tools = $('#tools'); tools.innerHTML = '';
     let nKey = 0;
-    for (const [k, B] of Object.entries(BUILDINGS)) {
-      if (B.cat !== this.cat || B.age > this.s.age + 1) continue;
+    const list = Object.entries(BUILDINGS).filter(([, B]) => B.cat === this.cat && B.age <= this.s.age + 1);
+    if (this.cat === 'wonder') list.sort((a, b) => (a[1].yearFrom || 999) - (b[1].yearFrom || 999)); // the wonders in the order of their years
+    for (const [k, B] of list) {
       const btn = document.createElement('button');
       const yl = yearLocked(this.s, k); // a work that waits for its year (the Colosseum for Vespasian)
       btn.className = 'tool' + (this.tool === k ? ' on' : '') + (B.age > this.s.age || yl ? ' locked' : '');
