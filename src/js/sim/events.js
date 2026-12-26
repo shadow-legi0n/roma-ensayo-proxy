@@ -331,6 +331,33 @@ export const EVENTS = [
       { label: { en: 'Open the games', es: 'Abrir los juegos' }, games: true, fx: { gold: -100, food: -100, happy: 12 } },
       { label: { en: 'Keep the dedication modest', es: 'Una inauguración modesta' }, fx: { happy: -3 } },
     ] },
+  // fortune in the Golden Age: Trajan's alimenta, Hadrian's grief for Antinous, Galen in Rome
+  { id: 'alimenta', y: 101, age: [5, 5], once: true, minPop: 150, date: { en: 'AD 101–117', es: '101–117 d. C.' },
+    title: { en: "Trajan's Alimenta", es: 'Los alimenta de Trajano' },
+    text: { en: 'Trajan lends money to the landowners of Italy at low interest, and the interest feeds the poor children of their towns. A relief in the Forum shows the emperor among grateful mothers.',
+            es: 'Trajano presta dinero a los terratenientes de Italia a bajo interés, y los intereses alimentan a los niños pobres de sus ciudades. Un relieve en el Foro muestra al emperador entre madres agradecidas.' },
+    choices: [
+      { label: { en: 'Fund the scheme', es: 'Financiar el plan' }, keep: 'alimenta', fx: { gold: -150, happy: 4 },
+        lasting: { en: 'farms +5%', es: 'granjas +5 %' } },
+      { label: { en: 'The treasury has other needs', es: 'El tesoro tiene otras necesidades' }, fx: { happy: -2 } },
+    ] },
+  { id: 'antinous', y: 130, age: [5, 5], once: true, minPop: 150, date: { en: 'AD 130', es: '130 d. C.' },
+    title: { en: 'Antinous Drowns in the Nile', es: 'Antínoo se ahoga en el Nilo' },
+    text: { en: "Hadrian's beloved companion, the young Bithynian Antinous, drowns in the Nile. The grieving emperor founds a city on its bank, Antinoopolis, and has him honoured as a god. His statues fill the empire.",
+            es: 'El amado compañero de Adriano, el joven bitinio Antínoo, se ahoga en el Nilo. El emperador, afligido, funda una ciudad en su orilla, Antinoópolis, y hace que lo honren como a un dios. Sus estatuas llenan el imperio.' },
+    choices: [
+      { label: { en: 'Raise his statues in the city', es: 'Alzar sus estatuas en la ciudad' }, fx: { stone: -80, happy: 3 } },
+      { label: { en: 'Mourn in private', es: 'Llorarlo en privado' }, fx: { happy: -1 } },
+    ] },
+  { id: 'galen', y: 162, age: [5, 5], once: true, minPop: 150, date: { en: 'AD 162', es: '162 d. C.' },
+    title: { en: 'Galen Comes to Rome', es: 'Galeno llega a Roma' },
+    text: { en: 'A physician from Pergamum, who learned his trade on wounded gladiators, dissects animals before crowds of senators and wins every debate. Marcus Aurelius will make him the doctor of his household.',
+            es: 'Un médico de Pérgamo, que aprendió su oficio con gladiadores heridos, diseca animales ante multitudes de senadores y gana todos los debates. Marco Aurelio lo hará médico de su casa.' },
+    choices: [
+      { label: { en: 'Take him into the palace', es: 'Llevarlo a palacio' }, keep: 'galen', fx: { gold: -80 },
+        lasting: { en: 'the plague takes fewer', es: 'la peste se lleva a menos' } },
+      { label: { en: 'Let him lecture in the Forum', es: 'Que dé lecciones en el Foro' }, fx: { happy: 1 } },
+    ] },
   // the Golden Age's story, from Nerva's adoption to the Marcomanni: the calendar waits at each chapter (see sim.js)
   { id: 'nerva', story: true, early: 0, y: 97, age: [5, 5], once: true, minPop: 200, date: { en: 'AD 97', es: '97 d. C.' },
     title: { en: 'Nerva Adopts Trajan', es: 'Nerva adopta a Trajano' },
@@ -510,7 +537,7 @@ function mulberryLike(s) {
 
 export function eventById(id) { return EVENTS.find(e => e.id === id); }
 
-function plagueSoft(s) { return s.year >= 161 && s.year < 180 ? 0.5 : 1; } // Marcus Aurelius, the philosopher
+function plagueSoft(s) { return (s.year >= 161 && s.year < 180 ? 0.5 : 1) * (s.flags && s.flags.keep && s.flags.keep.galen ? 0.7 : 1); } // Marcus Aurelius, the philosopher; and Galen at his side
 export function wallCount(s) { return s.b.reduce((n, b) => n + (b.k === 'wall'), 0); }
 export function choiceFx(s, c) { return c.fxFn ? c.fxFn(s) : c.fx; }
 

@@ -329,7 +329,7 @@ export function economy(s) {
   const rate = {};
   const tr = traitOf(s) || {};
   const keep = s.flags.keep || {}; // lasting choices from the kings' events
-  const kept = { food: keep.calendar ? 1.05 : 1, gold: keep.census ? 1.05 : 1, stone: keep.torquatus ? 1.05 : 1 }; // Manlian discipline (340 BC) drives the quarry gangs
+  const kept = { food: (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1), gold: keep.census ? 1.05 : 1, stone: keep.torquatus ? 1.05 : 1 }; // Manlian discipline (340 BC) drives the quarry gangs
   const sick = s.flags.plague && s.t < s.flags.plague.until ? 0.85 : 1; // while the plague lingers, fewer hands come to work
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick;
   rate.food -= s.pop * FOOD_PER_POP;
