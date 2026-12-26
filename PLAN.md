@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 5 (WOOD, VI Golden Age) · doing: Golden Age chapters and wonders in their years · next: gate at hour 39 = Sat 26 14:05 UTC
+Visit 5 (WOOD, VI Golden Age) · doing: playing the build and fixing faults · next: gate at hour 39 = Sat 26 14:05 UTC
 
 ## Visit 5 works (biggest first)
 - [x] The Golden Age's history as chapters, calendar waiting: Nerva adopts Trajan (97), the Dacian Wars (101–106), Trajan's Column (113), Mesopotamia (116) given up by Hadrian (117), Hadrian's Wall (122), the Pantheon (c. 126), Antinous (130), Antoninus' peace (138), the Antonine Plague (165), the Marcomanni (167), Marcus' Meditations (c. 170)
@@ -30,6 +30,8 @@ Visit 5 (WOOD, VI Golden Age) · doing: Golden Age chapters and wonders in their
 - [x] Balance: a bot plays the ready-made age through (found: Pantheon site one tile off, Legacy skipping 4 chapters, Colosseum text on locked wonders): fixed; the age is lived to AD 170; senators no longer walk to an empty Curia; title shows the crowned age
 - [x] Help section for the Golden Age; every wonder's suggested site; Column frieze, Circus crowd
 - [x] The Senate sits under the emperors: 7 decrees in their reigns; Golden Age fortune (alimenta, Antinous, Galen); built wonders shown raised
+- [x] Hadrian's Mausoleum (134), a fourth wonder by the Tiber; decrees bounded by their reigns; Commodus hailed after Marcus
+- [x] Phones sideways and tablets laid out; e2e opens every frozen save and taps/pans on a phone
 - [ ] Gate (hour 39 = Sat 26 14:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 4 (done)
