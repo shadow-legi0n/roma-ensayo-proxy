@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 3 (WOOD, IV Expansion) · doing: last play-through before the gate · next: gate at hour 25 = Sat 26 00:05 UTC (brief in .work/gate3), then rest to 03:05
+Visit 3 done (gate passed, faults fixed) · resting to visit 4 (WOOD, V Empire) at hour 28 = Sat 26 03:05 UTC · then add the bell for hour 42 (Sat 26 17:05)
 
 ## Visit 3 works (biggest first)
 - [x] The map painted: relief (Alps, Apennines, Pyrenees, Atlas, Taurus), rivers, the rival powers' lands and names (Carthage, Greeks, Gauls, Seleucids, Ptolemies)
@@ -29,7 +29,10 @@ Visit 3 (WOOD, IV Expansion) · doing: last play-through before the gate · next
 - [x] Legions drill by the barracks; Columna Rostrata after the first sea war; the map is dragged on phones
 - [x] Laurels of the wars, story events, Tour at war, odds on hover, siege engines, triumph elephants, campaign news on the map
 - [x] Laws of the Expansion, Fasti of the wars, realm histories on the map, spoils of Corinth, Escape/hasten on the map
-- [ ] Gate (hour 25): fresh subagent plays live URL, 3 worst faults fixed
+- [x] Gate (hour 25): news hidden under the map, Italy vs provinces, Empire map vs history: all fixed
+
+## Visit 3 (done)
+Expansion whole: painted map, Punic chapters in order, Italy and the war calendar, drill, Rostrata, spoils, laws, gate fixed
 
 ## Visit 2 (done)
 Republic whole: Comitia, 11 laws in time, aqueduct route and water, tombs, Rostra, Saturn, lustrum, gate fixed
