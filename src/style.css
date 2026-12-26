@@ -337,3 +337,29 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
 @keyframes proclOut { to { opacity: 0; transform: translate(-50%, -16px); } }
 @keyframes coinSpin { from { transform: rotateY(540deg) scale(0.5); } to { transform: rotateY(0) scale(1); } }
 @media (max-width: 640px) { #procl { top: 96px; padding: 8px 10px 8px 8px; gap: 8px; } #procl h3 { font-size: 17px; } #procl .coin { width: 54px; height: 54px; } }
+/* a phone held sideways (short and wide): one compact row of HUD, a slim goals column on the left, toasts top right, clear of the palette */
+@media (max-height: 520px) and (min-width: 600px) {
+  #hud { padding: 4px 6px; gap: 5px; }
+  #age-badge { padding: 2px 8px 2px 4px; gap: 6px; }
+  #age-badge b { font-size: 14px; }
+  #age-badge small { font-size: 10.5px; }
+  #res { flex-wrap: nowrap; gap: 3px; }
+  .chip { min-width: 0; font-size: 12px; padding: 1px 6px 1px 3px; gap: 3px; }
+  .chip svg { width: 15px; height: 15px; }
+  .chip .rate { display: none; }
+  #controls { gap: 2px; }
+  .ib { min-width: 27px; height: 27px; padding: 0 3px; font-size: 12px; }
+  #controls [data-sp="4"], #b-music { display: none; }
+  #goals { width: 186px; font-size: 11.5px; padding: 5px 8px; left: 6px; }
+  #goals h3 b { font-size: 13.5px; }
+  #omen { left: 6px; width: 186px; }
+  #help { display: none; }
+  #toasts { right: 6px; bottom: auto; top: 46px; max-width: 300px; }
+  .toast { font-size: 12.5px; }
+  #palette { bottom: 2px; padding: 3px 5px 4px; max-width: calc(100vw - 400px); }
+  .tool { width: 60px; }
+  #cats { gap: 1px; margin-bottom: 3px; flex-wrap: nowrap; }
+  #cats button { font-size: 11.5px; padding: 2px 6px; }
+  #omen button { font-size: 12.5px; padding: 4px 8px; }
+  #omen button small { font-size: 11px; }
+}
