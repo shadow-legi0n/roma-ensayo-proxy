@@ -427,6 +427,7 @@ export function step(s, dt) {
       const fuel = homes.sort((a, b) => Math.hypot(a.x - N.x, a.y - N.y) - Math.hypot(b.x - N.x, b.y - N.y)).slice(0, 6);
       for (const b of fuel) ignite(s, b);
       if (fuel.length) { annal(s, 'sack'); push(s, 'sack'); }
+      s.flags.goths = { from: s.t }; // for the eye: Alaric's column comes in along the triumph's road
     } else if (rand(s) < fireRisk(s) * dt) {
       const fuel = s.b.filter(b => ['insula', 'domus', 'hut', 'warehouse', 'market'].includes(b.k));
       if (fuel.length && ignite(s, fuel[Math.floor(rand(s) * fuel.length)])) push(s, 'fire');

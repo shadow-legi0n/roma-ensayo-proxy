@@ -55,7 +55,8 @@ node serve.mjs dist 8080
 
 ## Not yet
 - Small figures (walkers, carts, sheep) are drawn over the scene rather than depth-sorted; those that would stand inside or just behind a building are hidden instead, so one may vanish for a moment as it passes behind a house.
-- Rome's enemies never strike at your provinces, except Boudica in Britain; the Marcomanni at Aquileia are told in a card, not fought on the map.
+- Rome's enemies seldom strike at your provinces: Boudica in Britain, and the breakaway of 260 in the Legacy. The Marcomanni at Aquileia and the Goths are told in cards, not fought on the map.
+- The Legacy's three wonders are goals, but the story reaches AD 476 whether or not they are raised.
 - Three provinces open the way to the Empire, so a quick player may proclaim it in the 220s BC. The age card then tells of the two centuries that pass, but the wars of those years are not played.
 - Aqueducts need no spring: any twelve arches count, and water shows wherever they run (the gold route only suggests a sensible line).
 - The election crowd gathers in the Forum, not on the Campus Martius where the centuries really voted.

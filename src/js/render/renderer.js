@@ -974,6 +974,29 @@ export class Renderer {
       } else this.warrior(g, x, y, '#a83228', false, tt, k, dir);
     }
   }
+  // AD 410: Alaric's Goths come in from the outer gate along the triumph's road, long shields and a draco standard at their head
+  drawGoths(g, dt, tt) {
+    const s = this.s, F = s.flags.goths;
+    if (!F) { this.goths = null; return; }
+    if (!this.goths || this.goths.from !== F.from) this.goths = { from: F.from, path: s.t - F.from < 10 ? this.triumphPath() : null, head: 0, n: 24 };
+    const M = this.goths, P = M.path; if (!P) return;
+    const len = P.length - 1, ROW = 0.42; M.head += dt * 0.8;
+    if (M.head - (M.n / 2) * ROW > len + 1) { M.path = null; return; }
+    const at = d => { d = clamp(d, 0, len); const i = Math.min(len - 1, Math.floor(d)), f = d - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f, (P[i + 1][0] - P[i][0]) - (P[i + 1][1] - P[i][1])]; };
+    const hid = this.occluder(), COL = ['#6b5a3a', '#4a5a6a', '#7a4a2a'];
+    for (let k = M.n; k >= 0; k--) {
+      const d = M.head - Math.ceil(k / 2) * ROW; if (d < 0 || d > len + 0.3) continue;
+      const [x0, y0, sd] = at(d), side = k === 0 ? 0 : (k % 2 ? 0.17 : -0.17), x = x0 + side, y = y0 - side; if (hid(x, y)) continue;
+      const dir = sd >= 0 ? 1 : -1;
+      this.warrior(g, x, y, COL[k % 3], true, tt, k, dir);
+      if (k === 0) { // the draco: a dragon's head on a pole, its cloth tail streaming in the wind
+        const p = this.gp(x, y), px = p[0] + 2 * dir, w = Math.sin(tt * 6) * 1.5;
+        g.strokeStyle = '#4a3420'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px, p[1] - 4); g.lineTo(px, p[1] - 21); g.stroke();
+        g.fillStyle = '#b8b0a0'; g.beginPath(); g.ellipse(px, p[1] - 22, 2.4, 1.5, 0, 0, 7); g.fill();
+        g.strokeStyle = '#a8322a'; g.lineWidth = 2; g.beginPath(); g.moveTo(px - 2 * dir, p[1] - 22); g.quadraticCurveTo(px - 6 * dir, p[1] - 22 + w, px - 10 * dir, p[1] - 21 - w); g.stroke();
+      }
+    }
+  }
   // After the Secession (494 BC) the plebs come back down from the Sacred Mount: a long column of families with bundles,
   // in the triumph's path, back to the Forum.
   drawPlebs(g, dt, tt) {
@@ -1222,6 +1245,7 @@ export class Renderer {
     this.drawTombs(g);
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
+    this.drawGoths(g, dt, tt);
     this.drawPlebs(g, dt, tt);
     this.drawLustrum(g, dt, tt);
     this.drawLudi(g, dt, tt);
