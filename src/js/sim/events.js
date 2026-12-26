@@ -443,7 +443,7 @@ export function chooseEvent(s, i) {
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
-  if (e.id === 'plague' || e.id === 'plague80') s.flags.plague = { from: s.t, until: s.t + 60 }; // the sickness lingers in the streets
+  if (e.id === 'plague' || e.id === 'plague80') { s.flags.plague = { from: s.t, until: s.t + 60 }; (s.feed = s.feed || []).push({ t: s.t, key: 'plagueOn', args: {} }); } // the sickness lingers in the streets
   if (c.loseLand && s.world) s.world.owned = s.world.owned.filter(id => id !== c.loseLand); // a province given up
   if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out
   if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome
