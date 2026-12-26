@@ -827,3 +827,19 @@ test('the Senate under the emperors debates each decree in its own reign, and ne
   assert.ok(ids(4, 70).includes('imperio') && !ids(4, 70).includes('optimus'));
   const s3 = planCity(3); s3.year = -40; assert.ok(!openDecrees(s3).some(d => d.minAge), 'no Augustan decree in the late Republic');
 });
+
+test("Hadrian's Mausoleum waits for AD 134, and any three wonders meet the Golden Age's goal", async () => {
+  const { wonders } = await import('../src/js/sim/sim.js');
+  const s = planCity(5); s.flags.noEvents = true; s.res.stone = s.res.gold = s.res.wood = 9999;
+  const raise = k => { for (let y = 2; y < N - 4; y++) for (let x = 2; x < N - 4; x++) { const r = build(s, k, x, y); if (r.ok) return r; if (r.why === 'notYetY') return r; } return { ok: false, why: 'nowhere' }; };
+  s.yearF = (120 - 96) / 84; s.year = 120;
+  assert.equal(raise('mausoleum').why, 'notYetY', 'not before Hadrian begins it');
+  for (const k of ['circus', 'pantheon']) assert.ok(raise(k).ok, k);
+  s.yearF = (135 - 96) / 84; s.year = 135;
+  const r = raise('mausoleum');
+  assert.ok(r.ok, "Hadrian's tomb rises in 135: " + JSON.stringify(r));
+  for (const b of s.b) b.at = 0; // finish the works
+  assert.equal(wonders(s), 3, 'the Circus, the Pantheon and the Mausoleum: three wonders, without the Column');
+  const q = reqProgress(s).list.find(q => q.k === 'wonders' || q.k === 'wonder');
+  assert.ok(!q || q.done, 'the wonders goal is met by any three: ' + JSON.stringify(q));
+});
