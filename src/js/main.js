@@ -19,7 +19,7 @@ import { vaseSVG, vaseAge } from './ui/vase.js';
 import { regionById } from './sim/world.js';
 import { CONSULS, CONSUL_TRAITS, elect, consulOf } from './sim/comitia.js';
 import { ACHIEVEMENTS, achById } from './sim/achievements.js';
-import { emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
+import { EMPERORS, emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
 const YEARLOCK = Object.keys(BUILDINGS).filter(k => BUILDINGS[k].yearFrom); // works that wait for their year in their own age (the Colosseum, the Golden Age's wonders)
 
 const $ = s => document.querySelector(s);
@@ -452,7 +452,11 @@ class Game {
     if (this.mode === 'play' && this.lastSeason !== undefined && this.lastSeason !== se) this.toast(`${t('seasons')[se]} — ${t('seasonFx')[se]}`);
     this.lastSeason = se;
     // the first emperor is hailed after the opening chapter, if one is on its way
-    if (emp && this.firstEmp && this.mode === 'play' && !(s.ev && s.ev.pending)) { this.firstEmp = false; this.proclaim(emp); this.lastEmp = emp.n; }
+    if (emp && this.firstEmp && this.mode === 'play' && !(s.ev && s.ev.pending)) {
+      const nx = EMPERORS[EMPERORS.indexOf(emp) + 1]; // the card just read made his heir (Nerva adopting Trajan): hail the heir, not the old man for two seconds
+      this.firstEmp = false; this.lastEmp = emp.n;
+      if (!(nx && nx.after && s.ev.seen && s.ev.seen[nx.after] && nx.from - s.year <= 2)) this.proclaim(emp);
+    }
     const waits = emp && emp.after && (s.age === 4 || s.age === 5) && !(s.flags && s.flags.noEvents) && !(s.ev && s.ev.seen && s.ev.seen[emp.after]); // Vespasian is hailed after the year of four emperors is told
     if (emp && this.lastEmp !== emp.n && !waits) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
     for (const k of RES) {

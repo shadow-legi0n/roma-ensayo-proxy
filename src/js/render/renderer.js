@@ -1213,6 +1213,7 @@ export class Renderer {
     this.drawVestals(g, tt, n);
     this.drawComitia(g, tt);
     this.drawDrill(g, tt, n);
+    this.drawRaces(g, tt, n);
     this.drawRostrata(g);
     this.drawSenators(g, tt);
     this.drawAqueductWater(g, tt);
@@ -1662,6 +1663,34 @@ export class Renderer {
       }
     }
   }
+  // The Circus Maximus never stands empty by day: four quadrigae of the factions (Reds, Whites, Greens, Blues) race their seven laps
+  // round the spina, kicking up dust; at night the track is still. Drawn inside the track only, so the front stands hide them.
+  drawRaces(g, tt, night) {
+    if (night > 0.6 || this.cam.z < 0.55) return;
+    const C = this.s.b.find(b => b.k === 'circus'); if (!C) return;
+    if (this.born.has(C.id)) return; // not while it rises in scaffolding
+    const m = mapOf(this.s), e = tileElev(m, C.x, C.y), P = (u, v, h = 0) => { const q = iso(C.x + u, C.y + v, e); return [q.x, q.y - h]; };
+    g.save();
+    g.beginPath(); for (const [i, q] of [P(0.25, 0.3), P(2.75, 0.3, 14), P(2.75, 2.7, 14), P(0.25, 2.7, 14)].entries()) i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); g.closePath(); g.clip();
+    const lap = (a) => P(1.5 + Math.cos(a) * 1.08, 1.5 + Math.sin(a) * 0.68);
+    const TEAM = ['#b8433a', '#efe6d2', '#4f8a3a', '#3f6f8f'];
+    const cars = TEAM.map((c, i) => { const a = tt * (0.55 + 0.04 * Math.sin(tt * 0.3 + i * 2.1)) + i * 1.1 + Math.sin(tt * 0.21 + i) * 0.3; return { c, a }; })
+      .map(o => ({ ...o, p: lap(o.a) })).sort((x, y) => x.p[1] - y.p[1]); // the farther ones first
+    for (const o of cars) { // dust behind each team
+      for (let k = 1; k <= 4; k++) { const q = lap(o.a - k * 0.09); g.fillStyle = `rgba(200,170,120,${0.22 - k * 0.045})`; g.beginPath(); g.ellipse(q[0], q[1] - 1.5, 2.5 + k * 1.3, 1.4 + k * 0.6, 0, 0, 7); g.fill(); }
+    }
+    for (const o of cars) {
+      const [x, y] = o.p, f = lap(o.a + 0.05), dx = Math.sign(f[0] - x) || 1, gal = Math.sin(tt * 18 + o.a * 5) * 0.8;
+      g.save(); g.translate(x, y); g.scale(dx * 1.35, 1.35);
+      g.fillStyle = '#5a3a22'; for (let h = 0; h < 4; h++) { g.fillRect(2 + h * 0.6, -4.2 - h * 0.5 + (h % 2 ? gal : -gal) * 0.4, 5, 2.2); g.fillRect(6.2 + h * 0.6, -6 - h * 0.5, 1.6, 2.2); } // four horses abreast, galloping
+      g.fillStyle = '#3a2a1a'; g.beginPath(); g.arc(-1, -1, 1.6, 0, 7); g.fill(); // the wheel
+      g.fillStyle = o.c; g.fillRect(-2.5, -4.5, 3.5, 3); // the car in its colours
+      g.fillRect(-1.6, -8.2, 2, 3.8); g.fillStyle = '#e0b890'; g.beginPath(); g.arc(-0.6, -9.2, 1.1, 0, 7); g.fill(); // the charioteer leaning on the reins
+      g.restore();
+    }
+    g.restore();
+  }
+
   drawGames(g, tt) {
     const G = this.s.flags && this.s.flags.games; if (!G || G.until <= this.s.t) return;
     const m = mapOf(this.s);

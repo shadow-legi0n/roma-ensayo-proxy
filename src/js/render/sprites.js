@@ -649,8 +649,7 @@ const DRAW = {
     box(g, 0.8, 1.42, 2.2, 1.58, 0, 4, C.marble);
     const o = P(1.5, 1.5, 4); g.fillStyle = '#c9a774'; g.beginPath(); g.moveTo(o[0] - 2.5, o[1]); g.lineTo(o[0] - 1.5, o[1] - 34); g.lineTo(o[0], o[1] - 38); g.lineTo(o[0] + 1.5, o[1] - 34); g.lineTo(o[0] + 2.5, o[1]); g.fill();
     for (const u of [0.85, 2.15]) { const m = P(u, 1.5, 4); g.fillStyle = '#c9a24a'; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(m[0] - 2 + k * 2, m[1]); g.lineTo(m[0] - 1 + k * 2, m[1] - 9); g.lineTo(m[0] + k * 2, m[1]); g.fill(); } }
-    // chariots
-    for (let i = 0; i < 4; i++) { const a = i * 1.4; const q = P(1.5 + Math.cos(a) * 0.95, 1.5 + Math.sin(a) * 0.32); g.fillStyle = ['#b8433a', '#3f6f8f', '#6f8a3a', '#e8e0d0'][i]; g.fillRect(q[0] - 3, q[1] - 3, 6, 3); g.fillStyle = '#5a3a20'; g.fillRect(q[0] - 6, q[1] - 2, 3, 2); }
+    // (the chariots race live on the track: see the renderer's drawRaces)
     box(g, 2.75, 0.1, 2.95, 2.9, 0, 14, C.trav);
     box(g, 0.05, 2.7, 2.95, 2.9, 0, 14, C.trav);
     for (let i = 0; i < 14; i++) faceL(g, 0.1 + i * 0.2, 0.2 + i * 0.2, 2.9, 2, 10, 'rgba(60,45,30,0.6)');

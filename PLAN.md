@@ -22,12 +22,13 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 5 (WOOD, VI Golden Age) · doing: Golden Age chapters and wonders in their years · next: gate at hour 39 = Sat 26 14:05 UTC
 
 ## Visit 5 works (biggest first)
-- [ ] The Golden Age's history as chapters, calendar waiting: Nerva adopts Trajan (97), the Dacian Wars (101–106), Trajan's Column (113), Mesopotamia (116) given up by Hadrian (117), Hadrian's Wall (122), the Pantheon (c. 126), Antinous (130), Antoninus' peace (138), the Antonine Plague (165), the Marcomanni (167), Marcus' Meditations (c. 170)
-- [ ] Wonders in their years: Circus rebuilt in stone by Trajan (103), Column (113), Pantheon (from 118); the ready-made Golden Age opens under Trajan (AD 98) with its wonders still to raise
-- [ ] Dacia on the map (minAge 5): Trajan's province, its gold; a laurel (Dacicus)
-- [ ] Laurels for the age's deeds (Optimus Princeps, the Pantheon, a library)
+- [x] The Golden Age's history as chapters, calendar waiting: Nerva adopts Trajan (97), the Dacian Wars (101–106), Trajan's Column (113), Mesopotamia (116) given up by Hadrian (117), Hadrian's Wall (122), the Pantheon (c. 126), Antinous (130), Antoninus' peace (138), the Antonine Plague (165), the Marcomanni (167), Marcus' Meditations (c. 170)
+- [x] Wonders in their years: Circus rebuilt in stone by Trajan (103), Column (113), Pantheon (from 118); the ready-made Golden Age opens under Trajan (AD 98) with its wonders still to raise
+- [x] Dacia on the map (minAge 5): Trajan's province, its gold; a laurel (Dacicus)
+- [x] Laurels for the age's deeds (Optimus Princeps, the Pantheon, a library)
+- [ ] Chariot races in the Circus Maximus (the age's living spectacle); Hadrian's Wall drawn on the map
 - [ ] Balance: play the ready-made Golden Age through; prices, pace, fps
-- [ ] Help section for the Golden Age
+- [x] Help section for the Golden Age; every wonder's suggested site; Column frieze, Circus crowd
 - [ ] Gate (hour 39 = Sat 26 14:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 4 (done)
