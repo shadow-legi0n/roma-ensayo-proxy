@@ -179,3 +179,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Britain given up in 410:** the Alaric chapter also tells of Honorius' letter to the cities of Britain, and Britannia, if held again, leaves the map. The help paragraph tells of the breakaway of 260 and of winning the provinces back.
 - **The Arch waits for Severus (203):** the ready-made Legacy no longer starts with its arches built, so the age's quiet first decades get a herald ('Septimius Severus raises his arch in the Forum') and something to build. The Tour's city keeps its arches.
 - **Coins from Constantine on** show the pearl diadem the late emperors wore instead of the laurel wreath.
+- **A thirteenth chapter, Ravenna (402):** Honorius moves the court behind the marshes and leaves Rome to its Senate and walls. It sits between the altar (384) and Alaric (410), and both of its answers cost something.

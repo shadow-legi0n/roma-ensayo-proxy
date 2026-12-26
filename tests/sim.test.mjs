@@ -883,7 +883,7 @@ test('the Legacy lives its chapters in order to AD 476, hails its emperors, give
   assert.equal(s.age, 6); assert.ok(s.year >= 176 && s.year <= 192, 'opens under Marcus or Commodus: ' + s.year);
   for (const k of ['caracalla', 'aurelian', 'basilica']) { assert.equal(count(s, k), 0, k + ' is left to raise'); assert.ok(yearLocked(s, k), k + ' waits for its year'); }
   s.world.owned.includes('dacia') || s.world.owned.push('dacia');
-  const L = ['pertinax', 'antoniniana', 'millennium', 'valerian', 'aurelian', 'tetrarchy', 'milvian', 'constantinople', 'altar', 'alaric', 'vandals', 'fall'];
+  const L = ['pertinax', 'antoniniana', 'millennium', 'valerian', 'aurelian', 'tetrarchy', 'milvian', 'constantinople', 'altar', 'ravenna', 'alaric', 'vandals', 'fall'];
   const order = [], built = {}, emps = new Set();
   for (let t = 0; t < 1500 && !s.flags.storyDone; t += 0.5) {
     step(s, 0.5); emps.add(emperorAt(s.year).n);
