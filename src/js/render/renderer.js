@@ -1291,9 +1291,10 @@ export class Renderer {
       const SC = [[228, 255, 214], [255, 238, 196], [255, 214, 176], [200, 214, 238]];
       const { i, f } = seasonOf(this.s), k = clamp((f - 0.85) / 0.15, 0, 1), a = SC[i], b = SC[(i + 1) % 4];
       const sa = this.hideLabels ? 0.25 : 0.5;
+      const V = this.s.flags && this.s.flags.vesuvius, va = V && this.s.t <= V.until ? clamp(Math.min((this.s.t - V.from) / 4, (V.until - this.s.t) / 8), 0, 1) : 0;
       const col = a.map((v, j) => {
         const sc = lerp(v, b[j], k) / 255, lc = L.col[j] / 255;
-        return Math.round(255 * (1 - sa + sa * sc) * (1 - L.amt + L.amt * lc));
+        return Math.round(255 * (1 - sa + sa * sc) * (1 - L.amt + L.amt * lc) * (1 - va * [0.42, 0.45, 0.48][j])); // Vesuvius' ash dims the sun
       });
       g.globalCompositeOperation = 'multiply';
       g.fillStyle = `rgb(${col.join(',')})`;
@@ -1761,13 +1762,14 @@ export class Renderer {
     const a = clamp(Math.min((this.s.t - A.from) / 4, (A.until - this.s.t) / 8), 0, 1); if (!a) return;
     const d = this.dpr, tt = performance.now() / 1000;
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-    const sky = g.createLinearGradient(0, 0, 0, Hh); sky.addColorStop(0, `rgba(70,62,56,${0.55 * a})`); sky.addColorStop(1, `rgba(110,100,90,${0.3 * a})`);
-    g.fillStyle = sky; g.fillRect(0, 0, W, Hh);
-    for (let i = 0; i < 220; i++) {
-      const sp = 0.05 + hash2(i, 2, 7) * 0.06, y = ((hash2(i, 3, 7) + tt * sp) % 1) * Hh, x = ((hash2(i, 5, 7) * W + Math.sin(tt * 0.6 + i) * 14 * d + y * 0.25) % W + W) % W;
-      const r = (1.4 + hash2(i, 9, 7) * 2.2) * d;
-      g.fillStyle = `rgba(${170 + (i % 4) * 14},${164 + (i % 4) * 13},${156 + (i % 4) * 12},${0.85 * a})`;
-      g.beginPath(); g.ellipse(x, y, r, r * 0.7, i, 0, 7); g.fill();
+    // (the sky's dimming is folded into the light's multiply pass)
+    g.globalAlpha = 0.85 * a;
+    for (let c = 0; c < 4; c++) { // flakes in four shades of grey, each shade one fill colour
+      g.fillStyle = `rgb(${170 + c * 14},${164 + c * 13},${156 + c * 12})`;
+      for (let i = c; i < 140; i += 4) {
+        const sp = 0.05 + hash2(i, 2, 7) * 0.06, y = ((hash2(i, 3, 7) + tt * sp) % 1) * Hh, x = ((hash2(i, 5, 7) * W + Math.sin(tt * 0.6 + i) * 14 * d + y * 0.25) % W + W) % W;
+        const r = (2 + hash2(i, 9, 7) * 3) * d; g.fillRect(x, y, r, r * 0.8);
+      }
     }
     g.restore();
   }
