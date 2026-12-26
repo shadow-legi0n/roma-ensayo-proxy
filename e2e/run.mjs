@@ -152,6 +152,17 @@ try {
   const hudConsul = await page.evaluate(() => document.querySelector('#hud').innerText);
   if (!/Consul /.test(hudConsul)) await fail('the HUD does not name the consul: ' + hudConsul);
   step('comitia: ' + hudConsul.replace(/\s+/g, ' ').slice(0, 60));
+  // the ready-made Empire: its Colosseum goal picks the tool, the gold site takes it with one click, and the games fill the sand
+  await page.evaluate(() => { window.roma.playDemo(4); window.roma.closeModal(); window.roma.s.flags.noEvents = true; window.roma.s.ev.pending = null; });
+  await page.waitForTimeout(600);
+  await page.click('.goal[data-tip="b:colosseum"]');
+  await page.waitForTimeout(400);
+  const site = await page.evaluate(() => { const c = window.roma.r.suggest && window.roma.r.suggest[0]; return c && window.roma.tileToScreen(Math.floor(c.x), Math.floor(c.y)); });
+  if (!site) await fail('no suggested site for the Colosseum');
+  await page.mouse.click(site.x, site.y);
+  await page.waitForTimeout(500);
+  if (!(await page.evaluate(() => window.roma.s.b.some(b => b.k === 'colosseum')))) await fail('a click on the suggested site did not raise the Colosseum');
+  step('Colosseum raised on its suggested site');
   if (errors.length) await fail('console errors');
   console.log('E2E OK');
 } catch (e) { await fail(e.message); }
