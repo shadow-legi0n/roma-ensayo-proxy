@@ -141,3 +141,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
   - Golden Age: Optimus for Trajan (114), Hadrian's Perpetual Edict (c. 131: trade grows), Hadrian deified at Antoninus's plea (138), and Faustina's girls (141).
 
   They carry `minAge`, an early window and a short `late` window, so they're never offered before their reign or after it. They also never count as open before their time, so the "earliest waiting law" fallback can't reach into the future.
+- **Hadrian's Mausoleum (134) as a fourth wonder; any three open the Legacy.** It gives the player a choice and the age a landmark everyone knows (Castel Sant'Angelo): a square podium, the marble drum, the cypress mound and the gilded quadriga, drawn in code. Its suggested site is near the Tiber, as the real tomb stood on the river's bank.

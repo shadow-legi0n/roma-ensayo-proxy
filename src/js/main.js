@@ -6,7 +6,7 @@ import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withd
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
 import { makeReplay } from './sim/replay.js';
-import { hillAt } from './sim/map.js';
+import { hillAt, riverX } from './sim/map.js';
 import { Renderer } from './render/renderer.js';
 import { buildIcon } from './render/sprites.js';
 import { clamp } from './sim/util.js';
@@ -417,7 +417,7 @@ class Game {
     if (!s || !B || B.line) return null;
     const mono = B.unique && (B.size >= 3 || B.cat === 'wonder') && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
     if (!mono && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
-    const F = mono && s.b.find(b => b.k === 'forum'), P = F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = [];
+    const F = mono && s.b.find(b => b.k === 'forum'), P = F && k === 'mausoleum' ? { x: Math.round(riverX(F.y + 6)) + 3, y: F.y + 6 } : F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = []; // Hadrian's tomb by the Tiber
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
     const seen = (x, y) => { const p = this.tileToScreen(x, y); const t = this.r.tileAt(p.x, p.y); if (t.x !== x || t.y !== y) return false; /* hidden behind higher ground */ return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
