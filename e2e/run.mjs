@@ -2,7 +2,7 @@
 // Fails on any console error.
 import { chromium } from 'playwright';
 import { serve } from '../serve.mjs';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 mkdirSync('e2e/shots', { recursive: true });
 const PORT = 8092;
 const srv = await serve('dist', PORT);
@@ -121,6 +121,18 @@ try {
   const age = await page.evaluate(() => window.roma.s.age);
   if (age !== 6) await fail('continue did not restore the city, age ' + age);
   step('reload + continue restored age VII');
+  // every save frozen from an older version still opens through Continue in the browser, and plays
+  for (const f of readdirSync('tests/fixtures').filter(f => f.endsWith('.json')).sort()) {
+    const txt = readFileSync('tests/fixtures/' + f, 'utf8');
+    await page.evaluate(t => localStorage.setItem('roma.save', t), txt);
+    await page.reload();
+    await page.waitForSelector('#title button.primary', { timeout: 60000 });
+    await page.click('#title button.primary');
+    await page.waitForTimeout(1200);
+    const ok = await page.evaluate(() => !!(window.roma.s && window.roma.s.b.length && window.roma.mode === 'play'));
+    if (!ok || errors.length) await fail('old save did not open: ' + f);
+  }
+  step('old saves open and play: ' + readdirSync('tests/fixtures').filter(f => f.endsWith('.json')).length);
   // the tour
   await page.goto(`http://localhost:${PORT}/?demo&lang=es`);
   await page.waitForSelector('#tour h2');
