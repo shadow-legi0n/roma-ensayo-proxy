@@ -124,6 +124,7 @@ class Game {
     const saved = loadFrom(STORE);
     if (saved && !confirm(t('newCityConfirm'))) return;
     this.startGame(planCity(age));
+    if (age === 4) this.firstEmp = true; // the ready-made Empire hails its emperor (Claudius) once the first card is read
   }
 
   startGame(s) {
@@ -445,7 +446,8 @@ class Game {
     if (this.seasonKey !== sk) { this.seasonKey = sk; $('#season').innerHTML = SEASON_ICON(se, so.f); }
     if (this.mode === 'play' && this.lastSeason !== undefined && this.lastSeason !== se) this.toast(`${t('seasons')[se]} — ${t('seasonFx')[se]}`);
     this.lastSeason = se;
-    if (emp && this.firstEmp && this.mode === 'play') { this.firstEmp = false; this.proclaim(emp); this.lastEmp = emp.n; }
+    // the first emperor is hailed after the opening chapter, if one is on its way
+    if (emp && this.firstEmp && this.mode === 'play' && !(s.ev && s.ev.pending)) { this.firstEmp = false; this.proclaim(emp); this.lastEmp = emp.n; }
     if (emp && this.lastEmp !== emp.n) { if (this.lastEmp && this.mode === 'play') this.proclaim(emp); this.lastEmp = emp.n; }
     for (const k of RES) {
       const el = $('#r-' + k);

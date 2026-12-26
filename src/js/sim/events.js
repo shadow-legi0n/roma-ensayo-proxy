@@ -65,7 +65,7 @@ export const EVENTS = [
             es: 'En los mejores días, como los llamó Catulo, las togas dejan paso a las túnicas y los gorros de fieltro, los amos sirven la mesa a sus esclavos, se juega a los dados en público y los amigos se regalan velas y figurillas de barro.' },
     choices: [
       { label: { en: 'Feast for a week', es: 'Una semana de banquetes' }, fx: { food: -40, gold: -20, happy: 7 } },
-      { label: { en: 'One day is enough, as Augustus ruled', es: 'Basta un día, como mandó Augusto' }, fx: { happy: 2 } },
+      { label: { en: 'Three days are enough, as Augustus ruled', es: 'Bastan tres días, como mandó Augusto' }, fx: { happy: 2 } },
     ] },
   { id: 'parilia', age: [0, 6], minPop: 8, season: [0], date: { en: 'Parilia, 21 April', es: 'Parilia, 21 de abril' },
     title: { en: 'The Parilia: Rome\'s birthday', es: 'Las Parilia: el cumpleaños de Roma' },
