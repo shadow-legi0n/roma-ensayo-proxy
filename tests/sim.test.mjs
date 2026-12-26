@@ -907,3 +907,14 @@ test('the Legacy lives its chapters in order to AD 476, hails its emperors, give
   const d = planCity(6); d.senate.passed = [];
   for (const [y, id] of [[181, null], [280, 'porcus'], [305, 'pretia'], [445, 'codex']]) { d.year = y; const o = openDecrees(d).map(x => x.id); assert.ok(id ? o.includes(id) : !o.length, y + ': ' + o.join()); }
 });
+
+test('provinces that broke away in 260 pay the city once won back, and the old migration does not hand them back', async () => {
+  const { worldIncome } = await import('../src/js/sim/world.js');
+  const s = planCity(6); s.flags.noEvents = true;
+  s.ev.pending = 'valerian'; chooseEvent(s, 0);
+  const food0 = worldIncome(s).food;
+  for (let i = 0; i < 8; i++) step(s, 0.25);
+  assert.ok(!s.world.owned.includes('aegyptus'), 'no re-grant of the Empire\'s provinces after the breakaway');
+  s.world.owned.push('aegyptus');
+  assert.ok(worldIncome(s).food > food0 + 2, 'Egypt won back sends its grain to the city');
+});
