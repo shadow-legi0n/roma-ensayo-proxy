@@ -1782,7 +1782,7 @@ export class Renderer {
     } else {
     // the dust kicked up
     for (let i = 0; i < 5; i++) { const f = (tt * 0.3 + i * 0.2) % 1; g.fillStyle = `rgba(220,195,140,${0.35 * (1 - f)})`; g.beginPath(); g.ellipse(ax + Math.sin(i * 2.1 + tt * 0.2) * rx * 0.6, ay + Math.cos(i * 1.7) * ry * 0.4 - f * 4, 2 + f * 4, 1 + f * 2, 0, 0, 7); g.fill(); }
-    for (const [ox, oy, ph] of [[-9, -3, 0], [9, 2, 2.1]]) { // two bouts
+    if (this.s.year < 404) for (const [ox, oy, ph] of [[-9, -3, 0], [9, 2, 2.1]]) { // two bouts (none after Honorius ends the gladiators' fights, c. 404: only the beast hunt is left)
       const l1 = Math.max(0, Math.sin(tt * 3.1 + ph)), l2 = Math.max(0, Math.sin(tt * 3.1 + ph + 2.4)), sway = Math.sin(tt * 0.9 + ph) * 2;
       fig(ax + ox - 3 + sway + l1, ay + oy, '#a8322a', 'murmillo', 1, l1);
       fig(ax + ox + 3 + sway - l2, ay + oy, '#e8e0cc', 'retiarius', -1, l2);
