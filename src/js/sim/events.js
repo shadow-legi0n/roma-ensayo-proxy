@@ -439,8 +439,8 @@ export const EVENTS = [
     ] },
   { id: 'valerian', story: true, early: 0, y: 260, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 260', es: '260 d. C.' },
     title: { en: 'An Emperor in Chains', es: 'Un emperador encadenado' },
-    text: { en: 'Shapur of Persia takes the emperor Valerian alive at Edessa. Later Christians will say Shapur used him as a footstool to mount his horse. Gaul, Spain and Britain break away under Postumus, Palmyra rules the East, and the coins are now barely silver. (Their tribute stops: send the legions to win them back, as Aurelian did by 274.)',
-            es: 'Sapor de Persia captura vivo al emperador Valeriano en Edesa. Los cristianos dirán después que Sapor lo usaba de escabel para montar a caballo. La Galia, Hispania y Britania se separan con Póstumo, Palmira gobierna Oriente, y las monedas ya apenas tienen plata. (Su tributo se acaba: envía a las legiones a recuperarlas, como hizo Aureliano hacia el 274.)' },
+    text: { en: 'Shapur of Persia takes the emperor Valerian alive at Edessa. Later Christians will say Shapur used him as a footstool to mount his horse. Gaul, Spain and Britain break away under Postumus, Palmyra rules the East, and the coins are now barely silver. (Send the legions to win them back, as Aurelian did by 274: lands won back pay their tribute to the city.)',
+            es: 'Sapor de Persia captura vivo al emperador Valeriano en Edesa. Los cristianos dirán después que Sapor lo usaba de escabel para montar a caballo. La Galia, Hispania y Britania se separan con Póstumo, Palmira gobierna Oriente, y las monedas ya apenas tienen plata. (Envía a las legiones a recuperarlas, como hizo Aureliano hacia el 274: las tierras recuperadas pagan su tributo a la ciudad.)' },
     choices: [
       { label: { en: 'Melt the silver plate for the legions', es: 'Fundir la plata para las legiones' }, loseLand: SECEDE, secede: true, fx: { gold: 150, happy: -4 } },
       { label: { en: 'Debase the coin again', es: 'Volver a rebajar la moneda' }, loseLand: SECEDE, secede: true, fx: { gold: 300, happy: -9 } },
@@ -662,6 +662,7 @@ export function chooseEvent(s, i) {
   if (c.loseLand && s.world) { // provinces given up or broken away in the telling (the Gallic Empire and Palmyra, 260; Dacia, 271)
     const gone = [].concat(c.loseLand).filter(id => s.world.owned.includes(id));
     s.world.owned = s.world.owned.filter(id => !gone.includes(id));
+    if (s.world.given) s.world.given = s.world.given.filter(id => !gone.includes(id)); // won back by the city's own legions, they will pay the city, not the emperor's fiscus
     if (s.world.campaign && gone.includes(s.world.campaign.id)) { s.world.legions += s.world.campaign.k; s.world.campaign = null; }
     if (c.secede && gone.length) s.flags.secession = gone; // to be won back, as Aurelian did by 274
   }

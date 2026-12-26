@@ -236,7 +236,8 @@ export class WorldMap {
     if (this.terrKey === key && this.terr) return this.terr;
     const w = MW / 2, h = MH / 2, c = this.terr || document.createElement('canvas'); c.width = w; c.height = h;
     const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data, M = this.mask;
-    const C = REGIONS.map(R => { const [x, y] = proj(R.lon, R.lat), rl = realmOf(R.id); return [x / 2, y / 2, owned.includes(R.id), rl && REALMS[rl].rgb]; });
+    const sec = (this.g.s && this.g.s.flags && this.g.s.flags.secession) || [], SECRGB = { gallia: REALMS.gauls.rgb, hispania: REALMS.gauls.rgb, britannia: REALMS.gauls.rgb, syria: [150, 80, 60], aegyptus: [150, 80, 60] }; // AD 260: the Gallic Empire and Palmyra in their own colours
+    const C = REGIONS.map(R => { const [x, y] = proj(R.lon, R.lat), rl = realmOf(R.id); return [x / 2, y / 2, owned.includes(R.id), sec.includes(R.id) ? SECRGB[R.id] : rl && REALMS[rl].rgb]; });
     // a flood over land from every province's seat at once, so no realm leaps a sea; 8-way steps, a limited reach
     const own = new Int8Array(w * h).fill(-1), dist = new Uint8Array(w * h), REACH = 46;
     let q = [];
@@ -358,7 +359,10 @@ export class WorldMap {
     // the realms' names, spaced capitals across their lands, while any of their land stands free
     g.textAlign = 'center'; g.textBaseline = 'middle';
     for (const k in REALMS) {
-      const RL = REALMS[k]; if (RL.lands.every(id => W.owned.includes(id))) continue;
+      const RL0 = REALMS[k]; if (RL0.lands.every(id => W.owned.includes(id))) continue;
+      const sec = (s.flags && s.flags.secession) || [], free = RL0.lands.filter(id => !W.owned.includes(id)), late = free.length && free.every(id => sec.includes(id)); // lands free only because they broke away in 260
+      if (late && (k === 'carthage' || k === 'ptolemies')) continue; // no Carthage over Spain in the 260s: it is the Gallic Empire's, as Egypt is Palmyra's
+      const RL = late && k === 'gauls' ? { at: [-0.5, 42.2], rgb: RL0.rgb, name: { en: 'IMPERIVM GALLIARVM', es: 'IMPERIO GALO' } } : late && k === 'seleucids' ? { at: RL0.at, rgb: [150, 80, 60], name: { en: 'PALMYRA', es: 'PALMIRA' } } : RL0;
       const [x, y] = proj(...RL.at), c = RL.rgb;
       const nm = L(RL.name); g.font = `italic 600 ${nm.length > 8 ? 13 : 15}px Georgia, serif`; if (g.letterSpacing !== undefined) g.letterSpacing = nm.length > 8 ? '2px' : '4px';
       g.fillStyle = `rgba(${c[0] * 0.7 | 0},${c[1] * 0.7 | 0},${c[2] * 0.7 | 0},0.7)`; g.fillText(L(RL.name), x, y);
