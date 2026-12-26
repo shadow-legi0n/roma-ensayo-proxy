@@ -419,15 +419,15 @@ export const EVENTS = [
             es: 'Cómodo es estrangulado en el baño la última noche del 192 d. C. Su sucesor Pertinax dura ochenta y siete días antes de que los pretorianos lo maten. Después venden el imperio desde los muros de su campamento al mejor postor, el senador Didio Juliano. En el Danubio, Septimio Severo oye la noticia y marcha sobre Roma.' },
     choices: [
       { label: { en: 'Open the gates to Severus', es: 'Abrir las puertas a Severo' }, fx: { gold: -100, happy: 4 } },
-      { label: { en: "Honour Julianus' bid", es: 'Respetar la puja de Juliano' }, fx: { gold: -300, happy: -6 } },
+      { label: { en: "Honour Julianus' bid", es: 'Respetar la puja de Juliano' }, fx: { gold: 250, happy: -6 } },
     ] },
   { id: 'antoniniana', story: true, early: 0, y: 212, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 212', es: '212 d. C.' },
     title: { en: 'Every Free Man a Roman', es: 'Todo hombre libre, romano' },
     text: { en: 'By the Constitutio Antoniniana, Caracalla makes every free man of the empire a Roman citizen, from Britain to Syria. Cassius Dio says he did it to make them all pay the inheritance tax, which only citizens owed.',
             es: 'Por la Constitutio Antoniniana, Caracalla hace ciudadano romano a todo hombre libre del imperio, de Britania a Siria. Casio Dión dice que lo hizo para que todos pagaran el impuesto de herencias, que solo debían los ciudadanos.' },
     choices: [
-      { label: { en: 'Citizens all, and taxpayers all', es: 'Todos ciudadanos, y todos contribuyentes' }, keep: 'civitas', fx: { gold: 200, happy: 3 } },
-      { label: { en: 'Keep the old privileges', es: 'Conservar los viejos privilegios' }, fx: { happy: -2 } },
+      { label: { en: 'Citizens all, and taxpayers all', es: 'Todos ciudadanos, y todos contribuyentes' }, keep: 'civitas', fx: { gold: 200, happy: -2 } },
+      { label: { en: 'Keep the old privileges', es: 'Conservar los viejos privilegios' }, fx: { happy: 4 } },
     ] },
   { id: 'millennium', story: true, early: 0, y: 248, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 248', es: '248 d. C.' },
     title: { en: "Rome's Thousandth Year", es: 'El milenario de Roma' },
@@ -467,7 +467,7 @@ export const EVENTS = [
             es: 'Constantino marcha sobre Roma contra Majencio. Lactancio dice que en un sueño se le ordenó pintar el signo de Cristo en los escudos de sus soldados. En el puente Milvio, el ejército de Majencio se rompe y Majencio se ahoga en el Tíber. Constantino entra en Roma y termina en su propio nombre la gran basílica de su rival.' },
     choices: [
       { label: { en: 'In hoc signo vinces', es: 'In hoc signo vinces' }, keep: 'chiRho', fx: { happy: 5 } },
-      { label: { en: 'A sacrifice to Sol Invictus', es: 'Un sacrificio al Sol Invicto' }, fx: { happy: 3, gold: -50 } },
+      { label: { en: 'A sacrifice to Sol Invictus', es: 'Un sacrificio al Sol Invicto' }, fx: { happy: 2, gold: 120 } },
     ] },
   { id: 'constantinople', story: true, early: 0, y: 330, age: [6, 6], once: true, minPop: 200, date: { en: '11 May AD 330', es: '11 de mayo del 330 d. C.' },
     title: { en: 'New Rome on the Bosporus', es: 'La nueva Roma en el Bósforo' },

@@ -180,3 +180,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The Arch waits for Severus (203):** the ready-made Legacy no longer starts with its arches built, so the age's quiet first decades get a herald ('Septimius Severus raises his arch in the Forum') and something to build. The Tour's city keeps its arches.
 - **Coins from Constantine on** show the pearl diadem the late emperors wore instead of the laurel wreath.
 - **A thirteenth chapter, Ravenna (402):** Honorius moves the court behind the marshes and leaves Rome to its Senate and walls. It sits between the altar (384) and Alaric (410), and both of its answers cost something.
+- **Legacy chapters rebalanced so no answer is simply worse:** Julianus' bid brings silver and shame; Caracalla's citizenship brings taxes and grumbling, while the old privileges please; the sacrifice to Sol keeps the temple treasuries full.
