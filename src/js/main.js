@@ -398,13 +398,15 @@ class Game {
   }
   suggestSpots(k) {
     const s = this.s, B = BUILDINGS[k];
-    if (!s || !B || B.line || s.age > 0 || s.b.filter(b => b.k === k).length >= 3) return null;
-    const P = { x: 21, y: 28 }, out = [];
+    if (!s || !B || B.line) return null;
+    const mono = B.unique && B.size >= 3 && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
+    if (!mono && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
+    const F = mono && s.b.find(b => b.k === 'forum'), P = F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = [];
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
     const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
     const seen = (x, y) => { const p = this.tileToScreen(x, y); const t = this.r.tileAt(p.x, p.y); if (t.x !== x || t.y !== y) return false; /* hidden behind higher ground */ return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
     for (let y = 6; y < 44; y++) for (let x = 6; x < 44; x++) {
-      const d = Math.hypot(x - P.x, y - P.y); if (d > 11) continue;
+      const d = Math.hypot(x - P.x, y - P.y); if (d > (mono ? 14 : 11)) continue;
       const cp = canPlace(s, k, x, y); // a spot that only lacks the means is still a good spot to show
       if (!(cp.ok || cp.why === 'cost') || !seen(x, y)) continue;
       const f = B.prod ? bonusOf(s, { k, x, y, id: -1 }) : 1;
@@ -412,7 +414,7 @@ class Game {
     }
     out.sort((a, b) => b.score - a.score);
     const pick = [];
-    for (const c of out) { if (pick.every(p => Math.hypot(p.x - c.x, p.y - c.y) > 2.5)) pick.push(c); if (pick.length === 3) break; }
+    for (const c of out) { if (pick.every(p => Math.hypot(p.x - c.x, p.y - c.y) > 2.5)) pick.push(c); if (pick.length === (mono ? 1 : 3)) break; }
     return pick.length ? pick.map(c => ({ x: c.x + B.size / 2, y: c.y + B.size / 2, sz: B.size })) : null;
   }
 
