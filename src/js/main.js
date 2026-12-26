@@ -291,6 +291,7 @@ class Game {
   }
 
   openWorld() {
+    { const pr = $('#procl'); if (pr && !pr.hidden) { pr.hidden = true; clearTimeout(this.proclT); } } // the emperor's band is put away: it would cover the map's title
     if (!this.world) this.world = new WorldMap(this);
     this.audio.play('click');
     this.world.open();
@@ -1032,7 +1033,8 @@ class Game {
     }
     if (!html) return;
     tip.innerHTML = html; tip.hidden = false;
-    const r = el.getBoundingClientRect();
+    const r = el.getBoundingClientRect(), side = el.closest && el.closest('#goals, #omen');
+    if (side && innerWidth >= 600) { const pr = side.getBoundingClientRect(); this.placeTip(pr.right + 10, r.top); return; } // beside the goals, not over the goal just clicked
     this.placeTip(r.left, r.top > innerHeight / 2 ? r.top - tip.offsetHeight - 8 : r.bottom + 8);
   }
   placeTip(x, y) {

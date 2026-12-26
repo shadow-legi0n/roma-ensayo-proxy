@@ -65,7 +65,7 @@ button { font-family: var(--serif); cursor: pointer; }
 #info button { margin-top: 8px; margin-right: 6px; padding: 5px 12px; border-radius: 6px; border: 1px solid #7a1f19; background: #f9efd6; color: #7a1f19; }
 
 /* Tooltip */
-#tip { position: fixed; z-index: 50; max-width: 300px; background: var(--parch); color: var(--ink); border: 2px solid #b8943f; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; pointer-events: none; box-shadow: 0 6px 18px #0007; }
+#tip { position: fixed; z-index: 50; width: max-content; max-width: min(300px, calc(100vw - 12px)); box-sizing: border-box; background: var(--parch); color: var(--ink); border: 2px solid #b8943f; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; pointer-events: none; box-shadow: 0 6px 18px #0007; }
 #tip h4 { margin: 0 0 3px; font-size: 16px; color: #7a1f19; }
 #tip .hist { font-style: italic; margin-top: 6px; padding-top: 5px; border-top: 1px solid #b8943f66; font-size: 12.5px; }
 #tip .date { color: #8a5a20; font-weight: bold; font-style: normal; }
@@ -145,7 +145,7 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
 .tool.hint::after { content: ""; position: absolute; left: 50%; top: 1px; transform: translateX(-50%); border: 7px solid transparent; border-top-color: #ffe08a; animation: bob 0.6s infinite alternate; }
 @keyframes bob { to { top: 5px; } }
 #cats button.hint { opacity: 1; position: relative; }
-#cats button.hint::after { content: ""; position: absolute; right: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 6px #ffe08a; animation: glow 0.9s infinite alternate; } /* a dot, not an outline: an outline looks chosen */
+#cats button.hint::after { content: ""; position: absolute; right: -1px; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 6px #ffe08a; animation: glow 0.9s infinite alternate; } /* a dot, not an outline: an outline looks chosen */
 
 #goals h3 { cursor: pointer; }
 #goals.mini h3::after { content: ' ▸'; color: #e8c878; }
@@ -336,7 +336,7 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
 @keyframes proclIn { from { opacity: 0; transform: translate(-50%, -24px) scale(0.96); } to { opacity: 1; transform: translate(-50%, 0); } }
 @keyframes proclOut { to { opacity: 0; transform: translate(-50%, -16px); } }
 @keyframes coinSpin { from { transform: rotateY(540deg) scale(0.5); } to { transform: rotateY(0) scale(1); } }
-@media (max-width: 640px) { #procl { top: 96px; padding: 8px 10px 8px 8px; gap: 8px; } #procl h3 { font-size: 17px; } #procl .coin { width: 54px; height: 54px; } }
+@media (max-width: 640px) { #procl { top: 50vh; width: calc(100vw - 24px); box-sizing: border-box; padding: 8px 10px 8px 8px; gap: 8px; } /* below the controls and goals, over the open map */ #procl h3 { font-size: 17px; } #procl .coin { width: 54px; height: 54px; } }
 /* a tablet (or narrow window): the resources take a second row under the age badge and the controls instead of a column squeezed between them */
 @media (min-width: 761px) and (max-width: 1100px) {
   #hud { flex-wrap: wrap; row-gap: 4px; }
@@ -377,6 +377,7 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
   #modal .choices { gap: 5px; margin-top: 6px; }
   #modal .choices button, #modal .go { padding: 6px 12px; font-size: 14px; }
   #modal .numeral { font-size: 40px; }
+  #procl { top: 46px; max-width: calc(100vw - 420px); box-sizing: border-box; padding: 6px 10px 6px 6px; gap: 8px; } #procl h3 { font-size: 15px; } #procl .how { display: none; } #procl .coin { width: 48px; height: 48px; }
   #title h1 { font-size: clamp(48px, 17vh, 90px); }
   #title .sub { font-size: 16px; margin-top: -4px; }
   #title .tag { font-size: 13px; margin: 2px 0 8px; }

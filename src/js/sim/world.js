@@ -127,6 +127,7 @@ export function attack(s, id, k) {
 export function stepWorld(s) {
   const W = s.world; if (!W) return null;
   if (s.age >= 3 && s.stats) { const n = conquests(W); if (n > (s.stats.provinces || 0)) s.stats.provinces = n; } // lands held count, however they were won
+  if (W.campaign && W.owned.includes(W.campaign.id)) { W.legions += W.campaign.k; W.campaign = null; if (s.flags) s.flags.march = null; return null; } // the land was won in the telling while the legions marched (the Dacian Wars card): they come home
   if (!W.campaign || s.t < W.campaign.t1) return null;
   const c = W.campaign; W.campaign = null;
   s.rng = (s.rng * 1664525 + 1013904223) >>> 0;

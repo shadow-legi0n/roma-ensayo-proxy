@@ -862,3 +862,15 @@ test("an emperor's decree still waiting when his reign ends is dropped, not deba
   assert.notEqual(S.motion, 'optimus', 'Trajan is dead: no title Optimus for him in 118');
   assert.ok(!S.failed.includes('optimus'), 'dropped, not counted as a defeat');
 });
+
+test('legions marching on a land the story makes Roman come home at once', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const s = planCity(5); s.flags.noEvents = true; s.world.legions = 2; s.res.gold = s.res.food = 9999;
+  const r = W.attack(s, 'dacia', 2);
+  assert.ok(r.ok, 'the legions march on Dacia: ' + JSON.stringify(r));
+  s.ev.pending = 'dacia'; chooseEvent(s, 0); // Cross the Danube: Dacia is won in the telling
+  assert.ok(s.world.owned.includes('dacia'));
+  step(s, 0.25);
+  assert.equal(s.world.campaign, null, 'no march on a Roman province');
+  assert.equal(s.world.legions, 2, 'both legions are home');
+});
