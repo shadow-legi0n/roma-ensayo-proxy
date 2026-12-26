@@ -9,7 +9,7 @@ import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
 import { sh } from './draw.js';
 const LOADS = { quarry: 'stone', woodcutter: 'wood', farm: 'food' };
-const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
+const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'mausoleum', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
 
@@ -197,7 +197,7 @@ export class Renderer {
           const p = this.gp(c[0] + (hash2(b.x, i, b.y) - 0.5) * 0.4, c[1] + (hash2(i, b.y, b.x) - 0.5) * 0.4);
           g.fillStyle = 'rgba(160,152,140,0.8)'; g.beginPath(); g.ellipse(p[0], p[1], 2.4, 1.3, 0, 0, 7); g.fill();
         }
-      } else if (b.k === 'forum' || b.k === 'temple' || b.k === 'palace' || b.k === 'pantheon' || b.k === 'library' || b.k === 'colosseum' || b.k === 'circus') {
+      } else if (b.k === 'forum' || b.k === 'temple' || b.k === 'palace' || b.k === 'pantheon' || b.k === 'mausoleum' || b.k === 'library' || b.k === 'colosseum' || b.k === 'circus') {
         quad([this.gp(b.x, b.y), this.gp(b.x + sz, b.y), this.gp(b.x + sz, b.y + sz), this.gp(b.x, b.y + sz)], '#ddd0b2', 'rgba(150,130,100,0.7)');
         g.strokeStyle = 'rgba(160,140,110,0.5)'; g.lineWidth = 0.7;
         for (let i = 1; i < sz * 4; i++) {

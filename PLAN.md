@@ -29,6 +29,7 @@ Visit 5 (WOOD, VI Golden Age) · doing: Golden Age chapters and wonders in their
 - [x] Chariot races in the Circus Maximus (the age's living spectacle); Hadrian's Wall drawn on the map
 - [x] Balance: a bot plays the ready-made age through (found: Pantheon site one tile off, Legacy skipping 4 chapters, Colosseum text on locked wonders): fixed; the age is lived to AD 170; senators no longer walk to an empty Curia; title shows the crowned age
 - [x] Help section for the Golden Age; every wonder's suggested site; Column frieze, Circus crowd
+- [x] The Senate sits under the emperors: 7 decrees in their reigns; Golden Age fortune (alimenta, Antinous, Galen); built wonders shown raised
 - [ ] Gate (hour 39 = Sat 26 14:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 4 (done)

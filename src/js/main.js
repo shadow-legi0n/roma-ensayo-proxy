@@ -20,7 +20,7 @@ import { regionById } from './sim/world.js';
 import { CONSULS, CONSUL_TRAITS, elect, consulOf } from './sim/comitia.js';
 import { ACHIEVEMENTS, achById } from './sim/achievements.js';
 import { EMPERORS, emperorAt, traitOf, TRAITS, canHoldGames, holdGames, gamesOn, GAMES_COST } from './sim/empire.js';
-const WONDERS = ['circus', 'column', 'pantheon']; // the Golden Age's three, in the order of their years
+const WONDERS = ['circus', 'column', 'pantheon', 'mausoleum']; // the Golden Age's wonders (any three open the Legacy), in the order of their years
 const YEARLOCK = Object.keys(BUILDINGS).filter(k => BUILDINGS[k].yearFrom); // works that wait for their year in their own age (the Colosseum, the Golden Age's wonders)
 
 const $ = s => document.querySelector(s);

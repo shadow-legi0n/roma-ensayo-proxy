@@ -609,6 +609,22 @@ const DRAW = {
     poly(g, [P(0.45, 1.85, 32), P(1.55, 1.85, 32), P(1.0, 1.85, 42)], sh(C.marble, 0.98), sh(C.marble, 0.6));
   },
 
+  mausoleum(g) { // Hadrian's tomb by the Tiber (AD 134-139): a square podium, a great drum faced with marble, a mound planted with cypresses, a gilded quadriga on top
+    shadow(g, 2, 1.1);
+    box(g, 0.08, 0.08, 1.92, 1.92, 0, 10, C.trav); // the square base, 84 m a side
+    for (let i = 0; i < 9; i++) { const q = P(0.18 + i * 0.2, 1.92, 7.5); g.fillStyle = 'rgba(90,70,40,0.55)'; g.beginPath(); g.arc(q[0], q[1], 0.9, 0, 7); g.fill(); } // its frieze of garlands and ox skulls
+    { const d = P(1.0, 1.92, 0); g.fillStyle = '#3a2a1c'; g.beginPath(); g.moveTo(d[0] - 3, d[1]); g.lineTo(d[0] - 3, d[1] - 5); g.arc(d[0], d[1] - 5, 3, Math.PI, 0); g.lineTo(d[0] + 3, d[1]); g.fill(); } // the bronze door to the spiral ramp
+    cylinder(g, 1.0, 1.0, 0.74, 10, 24, '#e8dec6', { noTop: true }); // the drum, 64 m across
+    const e = ell(1.0, 1.0, 0.74); g.strokeStyle = 'rgba(120,100,70,0.45)'; g.lineWidth = 0.7;
+    for (const hh of [16, 26]) { g.beginPath(); g.ellipse(e.x, e.y - hh, e.rx, e.ry, 0, 0, Math.PI); g.stroke(); } // courses of the marble facing
+    const top = dome(g, 1.0, 1.0, 0.74, 34, '#5d7a3c', 0.32); // the mound of earth
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, q = P(1.0 + Math.cos(a) * 0.5, 1.0 + Math.sin(a) * 0.5, 36 + Math.sin(a) * 1.5); // a ring of cypresses
+      g.fillStyle = Math.sin(a) > 0 ? '#2e4a26' : '#3a5a30'; g.beginPath(); g.ellipse(q[0], q[1] - 5, 1.5, 5.5, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#d8c4a0'; g.fillRect(top.x - 3, top.y - 6, 6, 6); // the small temple on the summit
+    g.fillStyle = '#c9a24a'; g.fillRect(top.x - 4, top.y - 9, 8, 3); for (let k = 0; k < 4; k++) g.fillRect(top.x - 3.5 + k * 2.1, top.y - 12, 1.2, 3); // and Hadrian's gilded quadriga
+    g.fillStyle = '#e8c860'; g.fillRect(top.x - 0.6, top.y - 15, 1.2, 4);
+  },
+
   column(g) {
     shadow(g, 1, 0.6);
     box(g, 0.25, 0.25, 0.75, 0.75, 0, 12, C.marble);
