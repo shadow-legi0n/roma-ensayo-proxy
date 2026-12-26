@@ -666,6 +666,7 @@ export function chooseEvent(s, i) {
     if (c.secede && gone.length) s.flags.secession = gone; // to be won back, as Aurelian did by 274
   }
   if (e.id === 'alaric') s.flags.sack = true; // the Goths' torches: the houses by the Salarian Gate burn
+  if (e.id === 'vandals') s.flags.vandals = { until: s.t + 45 }; // for the eye: the Vandal ships come up the Tiber
   if (e.id === 'fall') s.flags.storyDone = s.t; // AD 476: the story is told
   if (e.id === 'greatfire') s.flags.blaze = true; // whichever answer, the fire has already broken out
   if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome

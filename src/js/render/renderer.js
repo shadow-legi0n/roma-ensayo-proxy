@@ -1986,11 +1986,12 @@ export class Renderer {
     const port = s.b.some(b => b.k === 'port');
     const trade = s.world && port ? s.world.owned.length - 1 : 0;
     const fleet = s.flags.fleet && s.t < s.flags.fleet.until; // the Alexandrian grain fleet, paid to sail
-    const want = Math.min(18, 2 + Math.min(6, s.age) + (port ? 3 : 0) + trade) + (fleet ? 7 : 0);
+    const vand = s.flags.vandals && s.t < s.flags.vandals.until && !fleet; // AD 455: Geiseric's ships come up from Portus, dark-sailed
+    const want = Math.min(18, 2 + Math.min(6, s.age) + (port ? 3 : 0) + trade) + (fleet || vand ? 7 : 0);
     this.boats = this.boats || [];
     while (this.boats.length < want) this.boats.push({ y: Math.random() * N, dir: Math.random() < 0.5 ? 1 : -1, off: (Math.random() - 0.5) * 1.2, sp: 0.4 + Math.random() * 0.5, big: s.age >= 3 && (trade > 0 || Math.random() < 0.5), c: Math.floor(Math.random() * 4) });
     this.boats.length = want;
-    if (fleet) for (let i = want - 7; i < want; i++) { const b = this.boats[i]; b.big = true; b.c = 0; if (!b.fl) { b.fl = 1; b.dir = 1; b.y = -1 - (i - want + 7) * 1.2; b.sp = 0.9; b.off = 0; } } // in line, upstream
+    if (fleet || vand) for (let i = want - 7; i < want; i++) { const b = this.boats[i]; b.big = true; b.c = vand ? 4 : 0; if (!b.fl) { b.fl = 1; b.dir = 1; b.y = -1 - (i - want + 7) * 1.2; b.sp = 0.9; b.off = 0; } } // in line, upstream
     const hid = this.occluder();
     for (const b of this.boats) {
       b.y += b.dir * b.sp * dt;
@@ -2249,7 +2250,7 @@ function boat(g, x, y, dir, big, c, tt) {
   g.rotate(0.46);
   if (big) {
     g.strokeStyle = '#4a3020'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -2); g.lineTo(0, -20); g.stroke();
-    g.fillStyle = ['#f0e6cc', '#e8d4a8', '#c8503c', '#f4ecd8'][c]; g.beginPath(); g.moveTo(-7, -18); g.quadraticCurveTo(0, -14 + Math.sin(tt * 2) * 1.2, 7, -18); g.lineTo(6, -6); g.quadraticCurveTo(0, -3, -6, -6); g.closePath(); g.fill();
+    g.fillStyle = ['#f0e6cc', '#e8d4a8', '#c8503c', '#f4ecd8', '#3a3430'][c]; g.beginPath(); g.moveTo(-7, -18); g.quadraticCurveTo(0, -14 + Math.sin(tt * 2) * 1.2, 7, -18); g.lineTo(6, -6); g.quadraticCurveTo(0, -3, -6, -6); g.closePath(); g.fill();
   } else {
     g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(-2, -4.5, 1.2, 0, 7); g.fill();
     g.fillStyle = ['#e8e0d0', '#b8433a', '#3f6f8f', '#c9a24a'][c]; g.fillRect(-3, -3.5, 2.2, 2.5);
