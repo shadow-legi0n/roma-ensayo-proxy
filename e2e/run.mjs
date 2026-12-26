@@ -1,6 +1,6 @@
 // End-to-end: title -> found a city through the real UI -> raise it through every age -> reload -> continue.
 // Fails on any console error.
-import { chromium } from 'playwright';
+import { chromium, devices } from 'playwright';
 import { serve } from '../serve.mjs';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 mkdirSync('e2e/shots', { recursive: true });
@@ -198,6 +198,30 @@ try {
   await page.waitForTimeout(500);
   if (!(await page.evaluate(() => window.roma.s.b.some(b => b.k === 'circus')))) await fail('a click on the suggested site did not raise the Circus');
   step('Golden Age: the Circus waits for Trajan (AD 103), then rises from the Wonders goal');
+  // a phone: a tap with a tool in hand builds, one finger with none pans the city
+  {
+    const pctx = await browser.newContext({ ...devices['Pixel 5'] }), pp = await pctx.newPage();
+    pp.on('console', m => { if (m.type() === 'error') errors.push('phone: ' + m.text()); }); pp.on('pageerror', e => errors.push('phone: ' + e));
+    await pp.goto(`http://localhost:${PORT}/?lang=en&noprologue`); await pp.waitForSelector('#title button.primary');
+    await pp.evaluate(() => { window.roma.playDemo(5); }); await pp.waitForTimeout(800);
+    await pp.evaluate(() => { const r = window.roma; r.closeModal(); r.s.ev.pending = null; r.closeModal(); r.s.flags.noEvents = true; r.s.res.stone = 5000; r.r.centerOn(26, 26, 1.4); });
+    await pp.waitForTimeout(600);
+    const n0 = await pp.evaluate(() => window.roma.s.b.length);
+    await pp.tap('#cats button:nth-child(3)'); await pp.waitForTimeout(250);
+    await pp.tap('[data-tip="b:well"]'); await pp.waitForTimeout(250);
+    const pt = await pp.evaluate(async () => { const S = await import('./js/sim/sim.js'), r = window.roma, cv = r.r.cv; for (let y = 300; y < 600; y += 23) for (let x = 60; x < 340; x += 23) { if (document.elementFromPoint(x, y) !== cv) continue; const t = r.r.tileAt(x, y); if (t && S.canPlace(r.s, 'well', Math.floor(t.x), Math.floor(t.y)).ok) return { x, y }; } return null; });
+    if (!pt) await fail('phone: no open ground to tap');
+    await pp.touchscreen.tap(pt.x, pt.y); await pp.waitForTimeout(500);
+    if (await pp.evaluate(() => window.roma.s.b.length) !== n0 + 1) await fail('phone: a tap with the Well in hand built nothing');
+    await pp.evaluate(() => window.roma.selectTool(null));
+    const c0 = await pp.evaluate(() => window.roma.r.cam.x), cdp = await pctx.newCDPSession(pp);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    await touch('touchStart', 200, 500); for (let i = 1; i <= 8; i++) await touch('touchMove', 200 + i * 10, 500 + i * 5); await touch('touchEnd');
+    await pp.waitForTimeout(250);
+    if (Math.abs(await pp.evaluate(() => window.roma.r.cam.x) - c0) < 5) await fail('phone: one finger did not pan the city');
+    await pctx.close();
+    step('phone: a tap builds a well, one finger pans');
+  }
   if (errors.length) await fail('console errors');
   console.log('E2E OK');
 } catch (e) { await fail(e.message); }
