@@ -133,7 +133,7 @@ class Game {
     this.audio.start();
     const fresh = !s;
     this.s = s || newGame(753);
-    this.hailed = false; this.lastKing = this.lastEmp = this.lastSeason = undefined; // a new city: no stale 'new king' or 'new season' toasts
+    this.hailed = false; this.palYL = undefined; this.lastKing = this.lastEmp = this.lastSeason = undefined; // a new city: no stale 'new king' or 'new season' toasts
     this.firstEmp = false; clearTimeout(this.proclW); const pr = $('#procl'); if (pr) pr.hidden = true; // nor a band or herald left over from the last city
     const ts = $('#toasts'); if (ts) ts.innerHTML = '';
     // a moment of peace on arrival: no vote or event in the first seconds of a loaded city
@@ -491,7 +491,7 @@ class Game {
     if (s.age < AGE_REQS.length) {
       const p = reqProgress(s);
       const key = JSON.stringify(p.list.map(q => [q.have, q.done, q.b && yearLocked(s, q.b)])) + p.ready + getLang(); // (a work unlocked by its year refreshes the panel)
-      const yl = YEARLOCK.filter(k => yearLocked(s, k)).join(); if (yl !== this.palYL) { const was = this.palYL; this.palYL = yl; if (was !== undefined) this.renderPalette(); } // AD 70: the Colosseum's lock comes off the palette (and the wonders' in their years)
+      const yl = YEARLOCK.filter(k => yearLocked(s, k)).join(); if (yl !== this.palYL) { const was = this.palYL; this.palYL = yl; if (was !== undefined) { this.renderPalette(); if (this.mode === 'play') for (const k of was.split(',').filter(k => k && BUILDINGS[k].age === s.age && !yl.split(',').includes(k) && !s.b.some(b => b.k === k))) { const nm = L(BUILDINGS[k].name); this.toast(t('nowBuild', { n: getLang() === 'en' && !/'s /.test(nm) ? 'the ' + nm : nm, w: L(BUILDINGS[k].yearBy) }), false, 7000); const el = $('#toasts').lastChild; if (el) { el.classList.add('click'); el.onclick = () => { this.cat = BUILDINGS[k].cat; this.renderPalette(); this.selectTool(k); el.remove(); }; } } } } /* a wonder's year has come: say so, and a click takes it in hand */ // AD 70: the Colosseum's lock comes off the palette (and the wonders' in their years)
       if (force || key !== this.goalKey) {
         this.goalKey = key;
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
@@ -579,6 +579,7 @@ class Game {
       else if (s.res.food < 25 && e.rate.food < 0.1) hintK = 'farm';
       else if (e.rate.stone <= 0.05 && s.res.stone < 15 && q && (BUILDINGS[q.b].cost.stone || 0) > s.res.stone && cnt('quarry') === 0) hintK = 'quarry';
       else if (this.shortage(s, e)) hintK = this.shortage(s, e).k;
+      else if (p.list.find(z => !z.done) && p.list.find(z => !z.done).k === 'wonders' && (hintK = WONDERS.find(k => BUILDINGS[k].age <= s.age && !yearLocked(s, k) && !s.b.some(b => b.k === k)))) { /* the next goal is a wonder whose year has come: its tab glows, not the Library's */ }
       else if (q) hintK = q.b;
       else if (this.needGold(s)) hintK = 'market';
       else if (p.list.some(q => !q.done && q.k === 'pop')) hintK = s.res.food < 20 || e.rate.food < 0.2 ? 'farm' : (s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut');
