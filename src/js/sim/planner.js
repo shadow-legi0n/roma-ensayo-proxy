@@ -224,7 +224,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     if (target === 4 && s.age === 4 && !opts.show) s.yearF = Math.max(s.yearF, (62 - A.start) / (A.end - A.start)); // the ready-made Empire opens under Nero in AD 62: the Fire, the Four Emperors and Jerusalem lie ahead, and the Colosseum after them
     s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   }
-  if (target === 6 && opts.show) { place(s, 'caracalla', 26, 34); place(s, 'basilica', 24, 22); place(s, 'aurelian', 31, 27); place(s, 'ecclesia', 18, 22); for (const b of s.b) b.at = Math.min(b.at || 0, s.t - 60); s.yearF = (330 - AGES[6].start) / (AGES[6].end - AGES[6].start); s.year = 330; } // the Tour's Legacy: the late wonders stand, under Constantine
+  if (target === 6 && opts.show) { place(s, 'caracalla', 26, 34); place(s, 'basilica', 24, 22); { const WL = s.b.filter(b => b.k === 'wall').sort((a, b) => (b.x + b.y) - (a.x + a.y))[0]; place(s, 'aurelian', WL ? WL.x - 1 : 31, WL ? WL.y - 1 : 27, null, 4); } /* the Porta Appia on the city's southern wall, as suggested in play */ place(s, 'ecclesia', 18, 22); for (const b of s.b) b.at = Math.min(b.at || 0, s.t - 60); s.yearF = (330 - AGES[6].start) / (AGES[6].end - AGES[6].start); s.year = 330; } // the Tour's Legacy: the late wonders stand, under Constantine
   for (const e of EVENTS) if (e.story && e.y !== undefined && e.y < s.year - 3 && target >= e.age[0]) s.ev.seen[e.id] = s.ev.seen[e.id] || 1; // a ready-made city has lived the chapters before its date
   checkAchievements(s); // and keeps, quietly, the laurels those chapters bring
   if (target === 3 && opts.show) s.flags.triumph = { from: s.t, by: 'sicilia' }; // set last, so the Tour finds it fresh and marches it
