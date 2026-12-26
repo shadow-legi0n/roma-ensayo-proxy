@@ -619,10 +619,20 @@ const DRAW = {
     g.fillStyle = gr; g.fillRect(e.x - e.rx, e.y - 12 - h, e.rx * 2, h);
     g.strokeStyle = 'rgba(120,100,70,0.55)'; g.lineWidth = 0.9;
     for (let i = 0; i < 12; i++) { const y = e.y - 14 - i * 6.3; g.beginPath(); g.moveTo(e.x - e.rx, y); g.lineTo(e.x + e.rx, y - 4); g.stroke(); }
+    // the frieze between the turns: soldiers, ships and the Danube bridge, once painted; tiny figures in faded colour
+    for (let i = 0; i < 12; i++) for (let j = 0; j < 4; j++) {
+      const fx = e.x - e.rx + 1 + j * (e.rx * 2 - 2) / 4 + (i % 2) * 1.2, fy = e.y - 17 - i * 6.3 - (fx - (e.x - e.rx)) / (e.rx * 2) * 4;
+      g.fillStyle = ['rgba(150,70,50,0.55)', 'rgba(70,90,120,0.5)', 'rgba(130,110,70,0.55)'][(i + j) % 3]; g.fillRect(fx, fy - 2.6, 1.1, 2.6);
+    }
+    g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(e.x - e.rx + 1, e.y - 12 - h, 1.4, h); // the morning light down its flank
     box(g, 0.4, 0.4, 0.6, 0.6, 12 + h, 3, C.marble);
-    // statue of Trajan in bronze
-    g.fillStyle = '#6e7c62'; g.fillRect(e.x - 1.6, e.y - 12 - h - 13, 3.2, 10);
-    g.beginPath(); g.arc(e.x, e.y - 12 - h - 14.5, 2, 0, 7); g.fill();
+    { // Trajan in gilded bronze, spear in hand, facing his Forum
+      const sx = e.x, sy = e.y - 12 - h - 3;
+      g.fillStyle = '#7a6230'; g.beginPath(); g.moveTo(sx - 2.4, sy); g.lineTo(sx - 1.6, sy - 9); g.lineTo(sx + 1.6, sy - 9); g.lineTo(sx + 2.4, sy); g.closePath(); g.fill();
+      g.beginPath(); g.arc(sx, sy - 11, 2.1, 0, 7); g.fill();
+      g.fillStyle = '#d9b45a'; g.fillRect(sx - 1.4, sy - 8.5, 1, 7); g.beginPath(); g.arc(sx - 0.6, sy - 11.4, 0.9, 0, 7); g.fill(); // the sun on the gilt
+      g.strokeStyle = '#5c4a24'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(sx + 3, sy + 1); g.lineTo(sx + 3.6, sy - 17); g.stroke();
+    }
   },
 
   circus(g) {
@@ -644,6 +654,16 @@ const DRAW = {
     box(g, 2.75, 0.1, 2.95, 2.9, 0, 14, C.trav);
     box(g, 0.05, 2.7, 2.95, 2.9, 0, 14, C.trav);
     for (let i = 0; i < 14; i++) faceL(g, 0.1 + i * 0.2, 0.2 + i * 0.2, 2.9, 2, 10, 'rgba(60,45,30,0.6)');
+    // a hundred and fifty thousand on the stands: the crowd on every side, in tunics of every colour, and the factions' banners
+    const CROWD = ['#b8433a', '#3f6f8f', '#6f8a3a', '#e8e0d0', '#c9a24a', '#8a5a8a', '#efe6d2'];
+    let r = 7;
+    const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (const [u0, v0, u1, v1] of [[0.1, 0.13, 2.9, 0.27], [0.08, 0.15, 0.22, 2.85], [2.78, 0.15, 2.92, 2.85], [0.1, 2.73, 2.9, 2.87]])
+      for (let i = 0; i < 70; i++) { const q = P(u0 + rnd() * (u1 - u0), v0 + rnd() * (v1 - v0), 14); g.fillStyle = CROWD[(rnd() * CROWD.length) | 0]; g.fillRect(q[0] - 0.6, q[1] - 1.4, 1.2, 1.4); }
+    for (const [u, c] of [[0.6, '#b8433a'], [1.2, '#3f6f8f'], [1.8, '#6f8a3a'], [2.4, '#e8e0d0']]) { // the Reds, Blues, Greens and Whites
+      const q = P(u, 0.18, 14); g.strokeStyle = '#4a3a24'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] - 9); g.stroke();
+      g.fillStyle = c; g.fillRect(q[0], q[1] - 9, 4, 2.6);
+    }
   },
 
   saturn(g) { // the Temple of Saturn: a high podium holding the treasury, a deep Ionic porch of grey granite, gilded acroteria

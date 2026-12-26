@@ -405,7 +405,7 @@ class Game {
   suggestSpots(k) {
     const s = this.s, B = BUILDINGS[k];
     if (!s || !B || B.line) return null;
-    const mono = B.unique && B.size >= 3 && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
+    const mono = B.unique && (B.size >= 3 || B.cat === 'wonder') && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
     if (!mono && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
     const F = mono && s.b.find(b => b.k === 'forum'), P = F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = [];
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
