@@ -1060,3 +1060,18 @@ test('every chapter of the Republic has an answer a poor city can give', () => {
     assert.ok(free, e.id + ' leaves a poor city no choice');
   }
 });
+
+test('the Republic lives its chapters in order, 508 to 280, each in its year', async () => {
+  const { stepEvents } = await import('../src/js/sim/events.js');
+  const s = planCity(2, 753); s.ev.seen = { sibyl: 1, tarquin: 1 }; s.ev.pending = null;
+  const order = [];
+  for (let y = -509; y <= -270; y++) {
+    s.year = y; s.ev.lastAt = -1e9;
+    stepEvents(s, 0.1);
+    const e = s.ev.pending && EVENTS.find(x => x.id === s.ev.pending);
+    if (e && e.story) { order.push(e.id); assert.ok(y >= e.y, e.id + ' came before its year: ' + y); chooseEvent(s, 0); }
+    else s.ev.pending = null;
+  }
+  assert.deepEqual(order, ['cocles', 'secession', 'coriolanus', 'cincinnatus', 'camillus', 'gauls', 'torquatus', 'caudine', 'pyrrhus']);
+  assert.ok(s.flags.keep.veientanus, 'Veii\'s fields are kept');
+});
