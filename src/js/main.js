@@ -786,7 +786,7 @@ class Game {
     if (ek.length) { // the last pages of the kings are read before the Republic is proclaimed
       if (this.modalOpen) return;
       s.ev.pending = ek[0]; this.endKings = true; this.herald = 'ev:' + ek[0];
-      const ey = (EVENTS.find(e => e.id === ek[0]) || {}).y; if (ey !== undefined && s.year < ey) { s.year = ey; this.updateHUD(true); } // the header shows the card's year: 520, then 509
+      const ey = (EVENTS.find(e => e.id === ek[0]) || {}).y; if (ey !== undefined && s.year < ey - 0.5) { s.year = ey - 0.5; this.updateHUD(true); } // the header shows the card's year: 520, then 509
       this.showEvent(); return;
     }
     if (!advanceAge(s)) return;
