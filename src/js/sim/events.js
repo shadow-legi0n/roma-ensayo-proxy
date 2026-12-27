@@ -109,7 +109,7 @@ export const EVENTS = [
       { label: { en: 'Dedicate the spoils', es: 'Consagrar los despojos' }, mark: 'feretrius', triumph: true, fx: { wood: -15, happy: 10 } },
       { label: { en: 'Melt the bronze for tools', es: 'Fundir el bronce para herramientas' }, fx: { stone: 15, happy: -3 } },
     ] },
-  { id: 'sabinae', story: true, y: -750, early: 30, age: [0, 0], once: true, minPop: 15, seen: 'spolia', date: { en: 'c. 750 BC', es: 'c. 750 a. C.' },
+  { id: 'sabinae', story: true, y: -750, early: 30, age: [0, 0], once: true, minPop: 15, seen: 'spolia', date: { en: 'the Consualia, 21 August, c. 750 BC', es: 'las Consualia, 21 de agosto, c. 750 a. C.' },
     title: { en: 'The Feast of Consus', es: 'La fiesta de Conso' },
     text: { en: 'A city of men has no future, and the neighbours will not give their daughters to outlaws. So Romulus proclaims games for the god Consus and invites the Sabines with their families. At his signal, the young men are to seize the Sabine girls. The fathers will come back with spears.',
             es: 'Una ciudad de hombres no tiene futuro, y los vecinos no dan sus hijas a proscritos. Así que Rómulo proclama juegos en honor del dios Conso e invita a los sabinos con sus familias. A su señal, los jóvenes raptarán a las muchachas sabinas. Los padres volverán con lanzas.' },
