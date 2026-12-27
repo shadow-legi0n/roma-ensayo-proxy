@@ -96,6 +96,7 @@ export function costOf(s, k) {
   if (k === 'colosseum' && s.flags.keep && s.flags.keep.spoils) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // paid for with the treasure of Jerusalem (AD 71)
   if (k === 'colosseum' && s.flags.keep && s.flags.keep.aurea) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // Vespasian drains Nero's lake and raises the amphitheatre in its bed
   if (k === 'column' && s.flags.keep && s.flags.keep.dacica) for (const r in c) c[r] = Math.ceil(c[r] * 0.5); // the gold of Dacia (106) pays for Trajan's Forum and its Column
+  if (k === 'woodcutter' && count(s, 'woodcutter') >= 2) c.wood = 8; // the first two are free, so no village is ever stuck without timber
   if (s.flags.etruscanArts && BUILDINGS[k].cat === 'civic') for (const r in c) c[r] = Math.ceil(c[r] * 0.85); // the eagle's choice, kept for good
   return c;
 }
@@ -133,6 +134,11 @@ export function canPlace(s, k, x, y) {
   for (let dy = -1; dy <= sz; dy++) for (let dx = -1; dx <= sz; dx++) {
     const xx = x + dx, yy = y + dy;
     if (inBounds(xx, yy) && m.terr[idx(xx, yy)] === T.WATER) shore = true;
+  }
+  if (k === 'woodcutter') { // woodmen work by the trees: a shed in the open meadow would only take a farm's place
+    let wood = false;
+    for (let dy = -2; dy <= 2 && !wood; dy++) for (let dx = -2; dx <= 2; dx++) if (inBounds(x + dx, y + dy) && m.terr[idx(x + dx, y + dy)] === T.FOREST) { wood = true; break; }
+    if (!wood) return { ok: false, why: 'needForest' };
   }
   if (B.place === 'flat' && slopeAt(s, x, y, sz) > 0.9) return { ok: false, why: 'steep' };
   if (B.place === 'hill' && !hill) return { ok: false, why: 'needHill' };

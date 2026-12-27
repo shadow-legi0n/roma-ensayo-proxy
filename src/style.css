@@ -124,6 +124,8 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
 #tour .btns button { padding: 8px 16px; border-radius: 8px; border: 1px solid #d8b45a; background: #2a180ccc; color: #f7e6b8; font-size: 15px; }
 #tour .dots { display: flex; gap: 6px; justify-content: center; margin-top: 10px; }
 #tour .dots i { width: 9px; height: 9px; border-radius: 50%; background: #ffffff44; }
+#tour .tbar { width: 120px; height: 2px; margin: 8px auto 0; background: #ffffff22; border-radius: 1px; overflow: hidden; }
+#tour .tbar i { display: block; height: 100%; width: 0; background: #e8c07a; }
 #tour .dots i.on { background: #e8b85a; }
 
 @media (max-width: 760px) {

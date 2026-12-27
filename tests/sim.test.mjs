@@ -1005,3 +1005,11 @@ test('trust the Horatii and the Albans settle the Caelian: three free homes ther
   assert.ok(s.res.stone >= stone, 'free');
   assert.equal(deserialize(serialize(s)).b.filter(b => b.alba).length, 3);
 });
+
+test('every chapter of Romulus\' reign has an answer a poor village can give (no grain, wood or stone needed)', () => {
+  const s = newGame(1); s.res = { food: 0, wood: 0, stone: 0, gold: 0 };
+  for (const e of EVENTS.filter(e => e.story && e.age[0] === 0)) {
+    const free = e.choices.some(c => { const fx = c.fxFn ? c.fxFn(s) : c.fx; return ['food', 'wood', 'stone', 'gold'].every(r => !(fx[r] < 0)); });
+    assert.ok(free, e.id + ' leaves a poor village no choice');
+  }
+});

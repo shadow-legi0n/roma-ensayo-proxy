@@ -8,7 +8,7 @@ export const EVENTS = [
     text: { en: 'The Sabines come down from the Capitol and the Romans up from the Palatine, and they fight in the marsh between. Then the Sabine women, Roman wives now, run between the spears with their children in their arms: let them not be made widows or orphans. Livy says the leaders made peace on the spot.',
             es: 'Los sabinos bajan del Capitolio y los romanos suben del Palatino, y luchan en el pantano de en medio. Entonces las sabinas, ya esposas romanas, corren entre las lanzas con sus hijos en brazos: que no las dejen viudas ni huérfanos. Tito Livio dice que los jefes hicieron la paz allí mismo.' },
     choices: [
-      { label: { en: 'One city: share the throne with Titus Tatius', es: 'Una sola ciudad: compartir el trono con Tito Tacio' }, keep: 'tatius', fx: { pop: 8, food: -20, happy: -5 },
+      { label: { en: 'One city: share the throne with Titus Tatius', es: 'Una sola ciudad: compartir el trono con Tito Tacio' }, keep: 'tatius', fx: { pop: 8, happy: -7 },
         lasting: { en: 'Sabine farmers settle the Quirinal: harvests +5%', es: 'los campesinos sabinos pueblan el Quirinal: cosechas +5%' } },
       { label: { en: 'Buy peace with grain', es: 'Comprar la paz con grano' }, fx: { food: -40 } },
       { label: { en: 'Fight it out in the Forum valley', es: 'Decidirlo en el valle del Foro' }, triumph: true, fx: { pop: -6, wood: 15, happy: 8 } },
@@ -26,7 +26,7 @@ export const EVENTS = [
     text: { en: 'Kinsmen of Tatius struck envoys from Laurentum, and when Tatius would not give them up, the Laurentines killed him at the yearly sacrifice in Lavinium. The Sabines of the Quirinal mourn their king and look to Romulus. Livy says he renewed the treaty with Lavinium rather than go to war, perhaps thinking the death deserved.',
             es: 'Unos parientes de Tacio golpearon a los embajadores de Laurento, y como Tacio no quiso entregarlos, los laurentinos lo mataron durante el sacrificio anual en Lavinio. Los sabinos del Quirinal lloran a su rey y miran a Rómulo. Tito Livio dice que renovó el tratado con Lavinio en vez de ir a la guerra, quizá porque juzgó merecida aquella muerte.' },
     choices: [
-      { label: { en: 'Renew the treaty with Lavinium, as Romulus did', es: 'Renovar el tratado con Lavinio, como hizo Rómulo' }, fx: { food: -15, happy: -5 } },
+      { label: { en: 'Renew the treaty with Lavinium, as Romulus did', es: 'Renovar el tratado con Lavinio, como hizo Rómulo' }, fx: { happy: -8 } },
       { label: { en: 'Avenge Tatius with war on Laurentum', es: 'Vengar a Tacio con la guerra contra Laurento' }, fx: { pop: -4, wood: -15, happy: 6 } },
     ] },
   { id: 'flood', age: [0, 6], minPop: 12, date: { en: 'the Tiber rose most winters (great floods in 414 BC, 54 BC, AD 15)', es: 'el Tíber crecía casi cada invierno (grandes crecidas en el 414 a. C., 54 a. C., 15 d. C.)' },
@@ -130,7 +130,7 @@ export const EVENTS = [
     text: { en: 'King Titus Tatius brings the Sabines down on Rome. Tarpeia, daughter of the Capitol\'s commander, opens a gate at night for what the Sabines wear on their left arms. She means their gold bracelets; they crush her under their shields. The Sabines hold the Capitol, and the cliff where she died will be called the Tarpeian Rock.',
             es: 'El rey Tito Tacio lanza a los sabinos contra Roma. Tarpeya, hija del comandante del Capitolio, abre de noche una puerta a cambio de lo que los sabinos llevan en el brazo izquierdo. Ella quiere sus brazaletes de oro; ellos la aplastan bajo sus escudos. Los sabinos toman el Capitolio, y la roca donde murió se llamará la Roca Tarpeya.' },
     choices: [
-      { label: { en: 'Storm the Capitol at once', es: 'Asaltar el Capitolio de inmediato' }, siege: true, fx: { pop: -4, wood: -20, happy: 4 } },
+      { label: { en: 'Storm the Capitol at once', es: 'Asaltar el Capitolio de inmediato' }, siege: true, fx: { pop: -6, happy: 3 } },
       { label: { en: 'Hold the Palatine and let them come', es: 'Defender el Palatino y esperarlos' }, siege: true, fx: { food: -35, happy: -4 } },
     ] },
   { id: 'veii', age: [0, 2], until: -396, minPop: 25, date: { en: 'wars of 8th–5th c. BC; Veii fell 396 BC', es: 'guerras de los siglos VIII–V a. C.; Veyes cayó en el 396 a. C.' },

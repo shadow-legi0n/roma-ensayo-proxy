@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { count, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx, EVENTS } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -201,8 +201,8 @@ class Game {
     const A = AGES[i];
     const el = $('#tour'); el.hidden = false;
     el.innerHTML = `<div class="num">${t('ofAge')} ${ROMAN[i]}</div><h2>${L(A.name)}</h2><div class="yr">${fmtYear(A.start)} – ${fmtYear(A.end)} · ${L(A.motto)}</div><p>${L(A.hist)}</p>
-      <div class="btns"><button data-a="next">${t('next')} ›</button><button data-a="play">${t('playThis')}</button><button data-a="exit">${t('exitTour')}</button></div>
-      <div class="dots">${AGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
+      <div class="btns"><button data-a="next" title="→">${t('next')} ›</button><button data-a="play">${t('playThis')}</button><button data-a="exit">${t('exitTour')}</button></div>
+      <div class="dots">${AGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><div class="tbar"><i></i></div>`;
     el.querySelector('[data-a=next]').onclick = () => { this.audio.start(); this.nextTour(); };
     el.querySelector('[data-a=play]').onclick = () => this.askReplace(() => this.startGame(planCity(i))); // the playable city, its last work left to do
     el.querySelector('[data-a=exit]').onclick = () => { history.replaceState(null, '', location.pathname); this.showTitle(); };
@@ -217,10 +217,11 @@ class Game {
   }
   stepTour(dt) {
     this.tourT += dt;
-    const [a, b] = this.tourPath; const f = Math.min(1, this.tourT / 16);
+    const [a, b] = this.tourPath; const f = Math.min(1, this.tourT / 12);
+    const bar = $('#tour .tbar i'); if (bar) bar.style.width = Math.min(100, this.tourT / 13 * 100).toFixed(1) + '%'; // the Tour moves on by itself, and shows it
     const e = f * f * (3 - 2 * f);
     this.r.centerOn(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e);
-    if (this.tourT > 17) this.nextTour();
+    if (this.tourT > 13) this.nextTour();
   }
 
   // ---------------------------------------------------------------- timelapse (Legacy)
@@ -573,11 +574,13 @@ class Game {
       const foodLeft = e.rate.food < -0.05 ? s.res.food / -e.rate.food : Infinity; // seconds until the granaries are empty
       $('#r-food') && $('#r-food').classList.toggle('warn', foodLeft < 60);
       if (foodLeft < 60 && s.res.food > 0 && (this.foodWarnAt === undefined || performance.now() - this.foodWarnAt > 90000)) { this.foodWarnAt = performance.now(); this.audio.play('error'); this.toast(t('foodLow', { n: Math.ceil(foodLeft) })); }
-      if (hint) hint.textContent = s.res.food <= 0 ? t('starving')
+      const warn = s.res.food <= 0 ? t('starving')
         : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
         : e.staff < 0.6 && s.pop > 12 ? t('idle')
-        : sh ? t('shortOf', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
+        : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
+        : null;
+      if (hint) hint.textContent = warn ? warn + (qb ? ' ' + nextUp() : '') // a warning never hides the next step
         : qb ? nextUp()
         : this.needGold(s) ? t('needGold')
         : s.pop >= e.housing - 0.5 && !(p.list.find(q => q.k === 'pop') || {}).done ? t('homeless')
@@ -1191,7 +1194,7 @@ class Game {
         if (this.herald !== want) { // a herald first: the card follows in a few seconds, never in the middle of a stroke
           this.herald = want; this.heraldAt = pn;
           const kind = want.slice(0, want.indexOf(':'));
-          if (kind === 'ev') { const ev = EVENTS.find(e => e.id === S0.ev.pending); this.toast(t('heraldEvent', { e: ev ? L(ev.title) : '' })); }
+          if (kind === 'ev') { const ev = EVENTS.find(e => e.id === S0.ev.pending); this.toast(t('heraldEvent', { e: ev ? L(ev.title) : '' })); if (ev && ev.story && S0.age <= 1 && this.speed > 1) { this.speed = 1; this.updateHUD(true); } } // a chapter of the kings is read at the pace of a reader, not of the fast-forward
           else if (kind === 'com') this.toast(t('heraldComitia')); // the Senate has its own herald: the senators seen walking to the Curia
         }
         const held = (busy || drawing || aiming) && pn - this.heraldAt < 20000; // but no one may hold the city's business back for long
