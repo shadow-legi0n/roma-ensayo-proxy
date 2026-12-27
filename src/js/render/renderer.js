@@ -149,7 +149,9 @@ export class Renderer {
     this.prevB = cur; this.changedTiles = []; this.terrFull = false;
     this.buildGround();
     this.buildObjects();
-    this.invalidate(rects);
+    const ck = this.circ && this.circ.p ? this.circ.p.x + ',' + this.circ.p.y : '';
+    this.invalidate(this.circKey !== undefined && this.circKey !== ck ? null : rects); // the cleared Circus valley moved: bake the ground afresh
+    this.circKey = ck;
     this.mapVer = v;
   }
 
@@ -216,9 +218,11 @@ export class Renderer {
 
   buildObjects() {
     const s = this.s, m = mapOf(s), objs = [];
+    this.circ = null; const cs = s.age >= 1 && s.age <= 5 && !s.b.some(b => b.k === 'circus') ? this.circusSpot() : null; // the Circus valley is cleared of stray trees
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       const i = idx(x, y), t = m.terr[i];
       if (buildingAt(s, x, y)) continue;
+      if (cs && x >= cs.x - 1 && x < cs.x + 9 && y >= cs.y - 1 && y < cs.y + 5) continue; // felled for the Circus
       const forest = t === T.FOREST;
       const count = forest ? 2 + (hash2(x, y, 4) > 0.5 ? 1 : 0) : (t === T.MEADOW && hash2(x, y, 6) < 0.05) ? 1 : 0;
       for (let k = 0; k < count; k++) {
@@ -571,6 +575,43 @@ export class Renderer {
 
   // The Ludi Romani: a racecourse marked out in the valley of the Murcia, four chariots, a cheering crowd.
   // The track takes the free ground nearest the valley, so a city that has built there still gets its races.
+  // The Circus Maximus as Tarquinius Priscus laid it out (Livy 1.35, c. 600 BC): a sand course with wooden stands in the valley of the
+  // Murcia, kept until the stone Circus rises. It is drawn over the baked ground, so only where no tree or building stands on it or before it.
+  circusOn() { const s = this.s; return s.age >= 1 && s.age <= 5 && s.year >= -616 && !s.b.some(b => b.k === 'circus'); }
+  circusSpot() {
+    const s = this.s, m = mapOf(s);
+    if (this.circ && this.circ.v === this.mapVer) return this.circ.p;
+    const ok = (x0, y0) => { let lo = 99, hi = -99;
+      for (let y = y0 - 1; y < y0 + 4; y++) for (let x = x0 - 1; x < x0 + 8; x++) {
+        if (!inBounds(x, y)) return false;
+        const on = true;
+        if (on && (buildingAt(s, x, y) || m.terr[idx(x, y)] === T.WATER || m.terr[idx(x, y)] === T.MARSH)) return false;
+        if (on) { const e = m.elev[idx(x, y)]; lo = Math.min(lo, e); hi = Math.max(hi, e); }
+      }
+      return hi - lo < 0.8; };
+    let p = null;
+    for (let r = 0; r < 16 && !p; r++) for (let dy = -r; dy <= r && !p; dy++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      if (ok(15 + dx, 30 + dy)) { p = { x: 15 + dx, y: 30 + dy }; break; }
+    }
+    this.circ = { v: this.mapVer, p }; return p;
+  }
+  stadiumPath(g, cx, cy, h, r) { g.beginPath(); let first = true;
+    const add = (x, y) => { const p = this.gp(x, y); first ? g.moveTo(...p) : g.lineTo(...p); first = false; };
+    for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + i / 16 * Math.PI; add(cx + h + Math.cos(a) * r, cy + Math.sin(a) * r); }
+    for (let i = 0; i <= 16; i++) { const a = Math.PI / 2 + i / 16 * Math.PI; add(cx - h + Math.cos(a) * r, cy + Math.sin(a) * r); }
+    g.closePath(); }
+  drawCircusTrack(g) {
+    if (!this.circusOn() || (this.ludi && this.ludi.at)) return; // during the games the races draw their own course here
+    const sp = this.circusSpot(); if (!sp) return;
+    const cx = sp.x + 3.5, cy = sp.y + 1.5, A = 3.0, B = 0.95;
+    this.stadiumPath(g, cx, cy, A - B, B + 0.62); g.fillStyle = '#8a6a42'; g.fill(); // the wooden stands, a dark rim of timber
+    for (let k = 0; k < 3; k++) { this.stadiumPath(g, cx, cy, A - B, B + 0.6 - k * 0.1); g.strokeStyle = k % 2 ? '#a8865a' : '#6e5232'; g.lineWidth = 0.8; g.stroke(); } // the rows of seats
+    this.stadiumPath(g, cx, cy, A - B, B + 0.3); g.fillStyle = '#d8bf8a'; g.fill(); g.strokeStyle = '#a88a5a'; g.lineWidth = 1.2; g.stroke();
+    const s0 = this.gp(cx - A + 0.7, cy), s1 = this.gp(cx + A - 0.7, cy);
+    g.strokeStyle = '#a89068'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(s0[0], s0[1] - 1); g.lineTo(s1[0], s1[1] - 1); g.stroke();
+    for (const q of [s0, s1]) { g.fillStyle = '#c9a24a'; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(q[0] + k * 2.5 - 1.5, q[1]); g.lineTo(q[0] + k * 2.5, q[1] - 6); g.lineTo(q[0] + k * 2.5 + 1.5, q[1]); g.fill(); } }
+  }
   drawLudi(g, dt, tt) {
     const s = this.s, F = s.flags && s.flags.ludi;
     if (!F || F.until <= s.t) { this.ludi = null; return; }
@@ -584,7 +625,7 @@ export class Renderer {
         }
         return hi - lo < 0.8;
       };
-      let best = null;
+      let best = this.circusOn() ? this.circusSpot() : null; // the games run in the Circus once it is laid out
       for (let r = 0; r < 16 && !best; r++) for (let dy = -r; dy <= r && !best; dy++) for (let dx = -r; dx <= r; dx++) {
         if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
         if (free(15 + dx, 30 + dy)) { best = { x: 15 + dx, y: 30 + dy }; break; }
@@ -1345,6 +1386,7 @@ export class Renderer {
     this.drawGoths(g, dt, tt);
     this.drawPlebs(g, dt, tt);
     this.drawLustrum(g, dt, tt);
+    this.drawCircusTrack(g);
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
