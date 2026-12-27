@@ -530,7 +530,7 @@ test('dated events come in their own time: no Spolia Opima under Servius, no Gau
   s.year = -703; assert.equal(inItsTime(s, by('horatii')), false); assert.equal(inItsTime(s, by('calendar')), false, 'Numa\'s calendar waits for the Vestals'); s.ev.seen.vestal = 1; assert.equal(inItsTime(s, by('calendar')), true);
   s.year = -690; assert.equal(inItsTime(s, by('horatii')), false, 'the Horatii wait for their year and for Numa\'s calendar'); s.ev.seen.calendar = 1; s.year = -670; assert.equal(inItsTime(s, by('horatii')), true);
   s.year = -485; assert.equal(inItsTime(s, by('gauls')), false);
-  s.year = -400; assert.equal(inItsTime(s, by('gauls')), true);
+  s.year = -400; assert.equal(inItsTime(s, by('gauls')), false, 'the Gauls wait for their year (390) and for Cincinnatus'); s.ev.seen.cincinnatus = 1; s.year = -390; assert.equal(inItsTime(s, by('gauls')), true);
   s.year = -620; assert.equal(inItsTime(s, by('ludi')), false); s.year = -590; assert.equal(inItsTime(s, by('ludi')), true);
 });
 
@@ -580,7 +580,7 @@ test('Republic events: the Secession keeps tribunes (+4 happiness for good); Cin
   assert.ok(s.flags.keep.tribunes); assert.ok(economy(s).happy >= Math.min(100, h0 + 4) - 0.01);
   s.ev.pending = 'cincinnatus'; chooseEvent(s, 0); assert.ok(s.flags.triumph && s.flags.triumph.by === 'cincinnatus');
   const by = id => EVENTS.find(e => e.id === id);
-  s.year = -330; assert.ok(inItsTime(s, by('caudine'))); assert.ok(!inItsTime(s, by('secession')));
+  s.ev.seen.torquatus = 1; s.year = -321; assert.ok(inItsTime(s, by('caudine'))); assert.ok(!inItsTime(s, by('secession')));
 });
 
 test('no war with Veii after Veii fell (396 BC); Torquatus in his time', () => {
