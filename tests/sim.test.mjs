@@ -944,3 +944,12 @@ test("Romulus' reign comes as chapters in order, the calendar waits for each, an
   const fx = rob.fxFn(newGame(753));
   assert.ok(!fx.gold, 'a Founding city, which has no gold, can make the Robigalia offering');
 });
+
+test('the Kingdom opens as Romulus vanishes in the storm (716 BC), before Numa', () => {
+  const s = newGame(753); s.flags.noEvents = false;
+  runNewcomer(s, 400);
+  assert.equal(s.age, 1);
+  let first = null;
+  for (let i = 0; i < 400 && !first; i++) { step(s, 0.25); if (s.ev.pending) { const e = EVENTS.find(e => e.id === s.ev.pending); if (e.story) first = e.id; else chooseEvent(s, 0); } }
+  assert.equal(first, 'quirinus');
+});
