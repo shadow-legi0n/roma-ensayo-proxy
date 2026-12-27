@@ -19,9 +19,9 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 8 done · resting until Sun 27 14:05 · next visit 9 (BRICK, III Republic; gate hour 67 = Sun 27 18:05)
+Visit 9 (BRICK, III Republic) · doing: outrun chapters read before the Expansion, costly choices, Senate balance · next: gate at hour 67 = Sun 27 18:05 UTC
 
-## Visit 9 works draft (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
+## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
 - [ ] A quick Republic outruns its chapters (Expansion at ~214 s): read the outrun ones before marching out, as the kings' gateway does
 - [ ] Costly, lasting choices in the Republic's chapters (tribunes kept; Veii's fields; Brennus' ransom felt; Caudine shame remembered at 275?)
 - [ ] The Senate and Comitia balanced: decrees that cost, the plebs' discontent if laws fail; bots at paces 1/4/8/15 s

@@ -1044,7 +1044,9 @@ test('the Kingdom ends in 509: the Sibyl and Tarquin\'s fall wait for the procla
   s.year = -509; s.pop = 500; assert.equal(chapterReady(s, tq), false, 'Tarquin\'s fall is the gateway, not a chapter');
   s.flags.noEvents = false; s.ev.seen.sibyl = 1;
   for (let i = 0; i < 4000; i++) { step(s, 0.5); if (s.ev.pending) { assert.notEqual(s.ev.pending, 'tarquin'); chooseEvent(s, 0); } }
-  assert.deepEqual(endOfKings(planCity(2)), [], 'the Republic has no kings to end');
+  { const r = planCity(2); const owed = endOfKings(r); assert.ok(owed.every(id => EVENTS.find(e => e.id === id).age[0] === 2), 'the Republic owes only its own chapters: ' + owed);
+    r.year = -300; r.ev.seen = { torquatus: 1 }; assert.deepEqual(endOfKings(r), ['caudine', 'pyrrhus'], 'a quick Republic reads the wars it outran before the legions march out'); }
+  assert.deepEqual(endOfKings(planCity(3)), [], 'the Expansion owes none');
   assert.ok(tq.choices.length === 3 && tq.choices.every(c => Object.values(c.fx).some(v => v < 0)), 'three answers, each with its cost');
 });
 
