@@ -138,6 +138,13 @@ class Game {
     d.querySelector('[data-y]').focus();
   }
 
+  // the building that cheers the people most for this age, that can still be built (unrest hint)
+  cheer(s) {
+    let best = null, v = 0;
+    for (const [k, B] of Object.entries(BUILDINGS)) if (B.amen && B.age <= s.age && !(B.unique && s.b.some(b => b.k === k)) && !yearLocked(s, k) && B.cat !== 'wonder' && B.amen > v) { v = B.amen; best = k; }
+    return best;
+  }
+
   playDemo(age) { // the test hook calls this directly; the title's buttons ask first
     this.startGame(planCity(age));
     if (age >= 4) this.firstEmp = true; // a ready-made imperial city hails its emperor once the first card (if any) is read
@@ -570,6 +577,7 @@ class Game {
         : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
         : e.staff < 0.6 && s.pop > 12 ? t('idle')
         : sh ? t('shortOf', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
+        : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
         : qb ? nextUp()
         : this.needGold(s) ? t('needGold')
         : s.pop >= e.housing - 0.5 && !(p.list.find(q => q.k === 'pop') || {}).done ? t('homeless')
