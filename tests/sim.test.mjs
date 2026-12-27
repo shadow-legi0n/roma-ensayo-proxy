@@ -526,7 +526,7 @@ test('dated events come in their own time: no Spolia Opima under Servius, no Gau
   const by = id => EVENTS.find(e => e.id === id);
   const s = newGame(753);
   s.year = -601; assert.equal(inItsTime(s, by('spolia')), false); assert.equal(inItsTime(s, by('calendar')), false);
-  s.year = -703; assert.equal(inItsTime(s, by('horatii')), false); assert.equal(inItsTime(s, by('calendar')), true);
+  s.year = -703; assert.equal(inItsTime(s, by('horatii')), false); assert.equal(inItsTime(s, by('calendar')), false, 'Numa\'s calendar waits for the Vestals'); s.ev.seen.vestal = 1; assert.equal(inItsTime(s, by('calendar')), true);
   s.year = -690; assert.equal(inItsTime(s, by('horatii')), true);
   s.year = -485; assert.equal(inItsTime(s, by('gauls')), false);
   s.year = -400; assert.equal(inItsTime(s, by('gauls')), true);

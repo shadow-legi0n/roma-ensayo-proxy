@@ -552,7 +552,7 @@ export const EVENTS = [
       { label: { en: 'Pray to Apollo the Healer', es: 'Rezar a Apolo Sanador' }, fx: { pop: -60, happy: 2 },
         fxFn: s => ({ pop: -Math.round(s.pop * 0.15 * plagueSoft(s)), happy: 2 }) },
     ] },
-  { id: 'calendar', y: -713, age: [1, 1], once: true, minPop: 20, date: { en: 'c. 713 BC', es: 'c. 713 a. C.' },
+  { id: 'calendar', story: true, y: -713, early: 0, age: [1, 1], once: true, seen: 'vestal', date: { en: 'c. 713 BC', es: 'c. 713 a. C.' },
     title: { en: 'Numa\'s Calendar', es: 'El calendario de Numa' },
     text: { en: 'King Numa adds January and February to Romulus\'s ten-month year, so feasts and sowing fall in their right seasons.',
             es: 'El rey Numa añade enero y febrero al año de diez meses de Rómulo, para que fiestas y siembras caigan en su estación.' },
