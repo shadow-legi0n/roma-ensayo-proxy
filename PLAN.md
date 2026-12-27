@@ -23,9 +23,9 @@ Visit 8 (BRICK, II Kingdom) · doing: the Kingdom's end in 509, lasting choices,
 
 ## Visit 8 works (biggest first)
 - [x] The Kingdom's end tied to 509: "Proclaim the Republic" opens Tarquin's fall as its gateway (Lucretia, Brutus, the expulsion), so no player misses it; the Sibyl comes before (520) with the calendar waiting
-- [ ] Lasting choices in the Kingdom: the census's classes (gold), the Sibyl's books consulted in later crises (plague, famine), Numa's Vestals refused weakens the shrine; each with a mark on the map like Tatius' Sabines and the Albans on the Caelian
-- [ ] Kingdom balance: bots at paces 1/4/8/15 s reach the Republic within reason; every chapter is seen by a 12 s-per-action player; no famine; gold enough for the auspices
-- [ ] Kingdom events seen: the Horatii's duel, the rain of stones, Tanaquil's eagle drawn on the map for a moment
+- [x] Lasting choices in the Kingdom (Ostia's salt, the Albans on the Caelian; every chapter has a free answer, none costs nothing): the census's classes (gold), the Sibyl's books consulted in later crises (plague, famine), Numa's Vestals refused weakens the shrine; each with a mark on the map like Tatius' Sabines and the Albans on the Caelian
+- [x] Kingdom balance (bots: ready at 336 s, all chapters in their years; 0 errors EN/ES; fuzz clean; Horatius moved to 508 under the Republic): bots at paces 1/4/8/15 s reach the Republic within reason; every chapter is seen by a 12 s-per-action player; no famine; gold enough for the auspices
+- [x] Kingdom events seen (the duel drawn; eagle and stones already were; Tarquinius Priscus' Circus Maximus laid out, the games run on it): the Horatii's duel, the rain of stones, Tanaquil's eagle drawn on the map for a moment
 - [ ] Gate (hour 60 = Sun 27 11:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 7 works (biggest first)
