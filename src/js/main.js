@@ -1258,7 +1258,7 @@ class Game {
         el.onclick = () => { this.r.glideTo(ev.at.x, ev.at.y - 1, 2.6); el.remove(); };
       }
       else if (ev.type === 'ludi' && this.mode === 'play') {
-        this.audio.play('games'); this.toast(`<span class="wr">${WREATH}</span> ${t('ludi')} <u>${t('watch')}</u>`, true, 14000);
+        this.audio.play('games'); this.toast(`<span class="wr">${WREATH}</span> ${t(ev.consus ? 'consualia' : 'ludi')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const L = this.r.ludi; if (L && L.at) this.r.glideTo(L.at.x + 3.5, L.at.y + 1.5, 2.4); el.remove(); };
       }

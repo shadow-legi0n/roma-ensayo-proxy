@@ -536,7 +536,7 @@ export class Renderer {
         if (free(15 + dx, 30 + dy)) { best = { x: 15 + dx, y: 30 + dy }; break; }
       }
       this.ludi = { from: F.from, at: best, th: [0, 0.4, 0.8, 1.2], sp: [1.0, 0.96, 1.04, 0.92] };
-      if (best) (this.events = this.events || []).push({ type: 'ludi' });
+      if (best) (this.events = this.events || []).push({ type: 'ludi', consus: !!F.consus });
     }
     const L = this.ludi; if (!L.at) return;
     const cx = L.at.x + 3.5, cy = L.at.y + 1.5, A = 3.0, B = 0.95;

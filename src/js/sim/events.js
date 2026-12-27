@@ -114,8 +114,8 @@ export const EVENTS = [
     text: { en: 'A city of men has no future, and the neighbours will not give their daughters to outlaws. So Romulus proclaims games for the god Consus and invites the Sabines with their families. At his signal, the young men are to seize the Sabine girls. The fathers will come back with spears.',
             es: 'Una ciudad de hombres no tiene futuro, y los vecinos no dan sus hijas a proscritos. Así que Rómulo proclama juegos en honor del dios Conso e invita a los sabinos con sus familias. A su señal, los jóvenes raptarán a las muchachas sabinas. Los padres volverán con lanzas.' },
     choices: [
-      { label: { en: 'Give the signal', es: 'Dar la señal' }, fx: { pop: 10, happy: -4 } },
-      { label: { en: 'Ask for brides by treaty, with gifts', es: 'Pedir esposas por tratado, con regalos' }, fx: { food: -30, wood: -25, pop: 4, happy: 3 } },
+      { label: { en: 'Give the signal', es: 'Dar la señal' }, ludi: true, fx: { pop: 10, happy: -4 } },
+      { label: { en: 'Ask for brides by treaty, with gifts', es: 'Pedir esposas por tratado, con regalos' }, ludi: true, fx: { food: -30, wood: -25, pop: 4, happy: 3 } },
     ] },
   { id: 'tarpeia', story: true, y: -749, early: 30, age: [0, 0], once: true, minPop: 15, seen: 'sabinae', date: { en: 'c. 749 BC', es: 'c. 749 a. C.' },
     title: { en: 'Tarpeia Opens the Citadel', es: 'Tarpeya abre la ciudadela' },
@@ -688,7 +688,7 @@ export function chooseEvent(s, i) {
   if (c.keep === 'tatius') s.flags.sabineHuts = 3; // the Sabines come to live on the Quirinal // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer
-  if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };
+  if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45, consus: e.id === 'sabinae' }; // (the Consualia: the races by the altar of Consus where the brides were seized)
   if (c.cut) s.flags.bridgeCut = s.t + 150; // the timber span lies in the river until it is rebuilt
   if (c.triumph) s.flags.triumph = { from: s.t, by: e.id }; // the victors march to the Capitol
   if (e.id === 'secession') s.flags.plebs = { from: s.t }; // the plebs come down from the Sacred Mount
