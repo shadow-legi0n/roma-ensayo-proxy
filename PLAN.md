@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 9 (BRICK, III Republic) · doing: gate 9 (from 18:05 UTC; brief .work/gate9/BRIEF.md) · next: fix its 3 faults, chronicle, rest until Sun 27 21:05
+Visit 9 done · resting until Sun 27 21:05 · next visit 10 (BRICK, IV Expansion); at 21:05 start the hour-84 bell (Mon 28 11:05)
 
 ## Visit 10 works (BRICK, IV Expansion)
 - [ ] The Expansion's history as chapters in their years, calendar waiting (check order 264→31: Mylae/Duilius 260, Hannibal 218–202, Cannae 216, Zama 202, Carthage 146, the Gracchi 133, Marius, Sulla 88/82, Spartacus 73, Caesar 58–44, Actium 31); outrun ones read at the gateway
@@ -34,7 +34,7 @@ Visit 9 (BRICK, III Republic) · doing: gate 9 (from 18:05 UTC; brief .work/gate
 - [x] The Senate balanced: a popular law voted down sets the plebs grumbling; persuade glows when a vote would fail; slow bot re-run
 - [x] Republic events seen on the map: the bridge, the geese, the Volsci, Cincinnatus at his plough (all with Watch ›); the Secession to the Sacred Mount; the Twelve Tables in the Forum
 - [x] Aqueducts draw from the springs (only joined arches carry water and count); one click on the gold route lays the line; famine shows farm spots in any age (long bots found the route vanishing at 11/12)
-- [ ] Gate (hour 67 = Sun 27 18:05); brief: cap every wait at 5 s (gate 8's first tester stalled)
+- [x] Gate (hour 67): consul vote buttons translated as on the card; Escape ends the replay (shorter); ready-made cities say their year, annals spread; hills tell their history
 
 ## Visit 8 works (biggest first)
 - [x] The Kingdom's end tied to 509: "Proclaim the Republic" opens Tarquin's fall as its gateway (Lucretia, Brutus, the expulsion), so no player misses it; the Sibyl comes before (520) with the calendar waiting
