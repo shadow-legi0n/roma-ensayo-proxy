@@ -661,11 +661,12 @@ class Game {
     const c = canAuspice(s), o = s.flags.omen, active = o && o.until > s.t;
     const cost = Object.entries(auspiceCost(s)).map(([k, v]) => `${v} ${t(k)}`).join(', ');
     const status = active ? `<div class="st ${o.kind}">${t(o.kind === 'good' ? 'omenGood' : 'omenBad')} · ${Math.ceil(o.until - s.t)}s</div>` : '';
-    const key = [cost, s.age === 6 && s.year >= 392, c.ok, c.left, active && Math.ceil(o.until - s.t), getLang(), canHoldGames(s).ok, canHoldGames(s).why, gamesOn(s) && Math.ceil(s.flags.games.until - s.t)].join('|');
+    const aq = reqProgress(s).list.find(q => q.k === 'stat' && q.s === 'auspices'), glowA = !!(aq && !aq.done && c.ok); // the goal asks for the auspices: the button glows like a tool
+    const key = [glowA, cost, s.age === 6 && s.year >= 392, c.ok, c.left, active && Math.ceil(o.until - s.t), getLang(), canHoldGames(s).ok, canHoldGames(s).why, gamesOn(s) && Math.ceil(s.flags.games.until - s.t)].join('|');
     if (key === this.omenKey) return;
     this.omenKey = key;
     const gc = canHoldGames(s), arena = gc.why !== 'needArena', gon = gamesOn(s);
-    el.innerHTML = `<button id="auspice" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t(s.age === 6 && s.year >= 392 ? 'prayers' : 'auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`
+    el.innerHTML = `<button id="auspice" class="${glowA ? 'hint' : ''}" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t(s.age === 6 && s.year >= 392 ? 'prayers' : 'auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`
       + (arena ? `<button id="games" ${gc.ok ? '' : 'disabled'} data-tip="games">${t('holdGames')} <small>${gon ? Math.ceil(s.flags.games.until - s.t) + 's' : `${GAMES_COST.gold} ${t('gold')}, ${GAMES_COST.food} ${t('food')}`}</small></button>` : '');
     const gb = $('#games');
     if (gb) gb.onclick = () => { if (holdGames(s).ok) { this.audio.play('games'); this.toast(t(s.year >= 404 ? 'gamesBeginLate' : 'gamesBegin')); this.omenKey = null; this.updateHUD(true); } };
