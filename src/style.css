@@ -100,8 +100,8 @@ body.mapopen #toasts { right: 340px; bottom: 160px; }
 /* Title */
 #title { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(ellipse 34% 40% at 50% 52%, #1a0c04aa, #1a0c0400 100%), radial-gradient(ellipse at center, #0000 45%, #1a0c0477 80%, #120802cc); text-align: center; }
 #title h1 { font-size: clamp(64px, 13vw, 150px); margin: 0; letter-spacing: 0.22em; padding-left: 0.22em; color: #f7e6b8; text-shadow: 0 3px 0 #7a1f19, 0 6px 26px #000c; font-weight: normal; }
-#title .sub { font-size: clamp(17px, 2.4vw, 24px); font-style: italic; color: #f3dfb0; text-shadow: 0 2px 8px #000; margin-top: -6px; }
-#title .tag { font-size: 16px; color: #ead6a8; margin: 6px 0 22px; text-shadow: 0 2px 6px #000; }
+#title .sub { font-size: clamp(17px, 2.4vw, 24px); font-style: italic; color: #f3dfb0; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 2px 10px #000; margin-top: -6px; }
+#title .tag { font-size: 16px; color: #ead6a8; margin: 6px 0 22px; text-shadow: 0 0 3px #000, 0 1px 2px #000, 0 2px 10px #000, 0 0 18px rgba(0,0,0,.6); }
 #title .menu { display: flex; flex-direction: column; gap: 10px; width: min(340px, 86vw); }
 #title .menu button { padding: 13px; font-size: 19px; border-radius: 10px; border: 1px solid #d8b45a; background: linear-gradient(#3a2414ee, #22140ae0); color: #f7e6b8; letter-spacing: 0.5px; }
 #title .menu button.primary { background: linear-gradient(#b8443a, #7a1f19); color: #fff3d0; }
