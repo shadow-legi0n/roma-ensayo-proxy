@@ -218,7 +218,7 @@ export const EVENTS = [
     text: { en: 'King Pyrrhus of Epirus, cousin of Alexander, has crossed to Italy with elephants the Romans have never seen, and beaten them at Heraclea and Asculum, at a cost that made him say: another such victory and I am lost. His envoy Cineas offers peace; old blind Appius Claudius is carried into the Senate to speak against it (Plutarch, Pyrrhus 19–21).',
             es: 'El rey Pirro del Epiro, primo de Alejandro, ha cruzado a Italia con elefantes que los romanos nunca habían visto, y los ha vencido en Heraclea y Ásculo, a un precio que le hizo decir: otra victoria así y estoy perdido. Su enviado Cineas ofrece la paz; el viejo y ciego Apio Claudio se hace llevar al Senado para hablar en contra (Plutarco, Pirro 19–21).' },
     choices: [
-      { label: { en: 'No peace while he stands in Italy: fight on to Beneventum', es: 'Ninguna paz mientras pise Italia: luchar hasta Benevento' }, triumph: true, fx: { pop: -10, gold: 50, happy: 5 } },
+      { label: { en: 'No peace while he stands in Italy: fight on to Beneventum', es: 'Ninguna paz mientras pise Italia: luchar hasta Benevento' }, triumph: true, keep: 'tarentum', lasting: { en: 'Tarentum and the Greek south pay tribute: gold +5%', es: 'Tarento y el sur griego pagan tributo: oro +5%' }, fx: { pop: -10, gold: 50, happy: 5 } },
       { label: { en: 'Accept Cineas\'s terms', es: 'Aceptar las condiciones de Cineas' }, fx: { gold: -30, happy: -5 } },
     ] },
 

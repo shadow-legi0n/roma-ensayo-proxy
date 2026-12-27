@@ -22,10 +22,10 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 9 (BRICK, III Republic) · doing: outrun chapters read before the Expansion, costly choices, Senate balance · next: gate at hour 67 = Sun 27 18:05 UTC
 
 ## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
-- [ ] A quick Republic outruns its chapters (Expansion at ~214 s): read the outrun ones before marching out, as the kings' gateway does
+- [x] A quick Republic outruns its chapters: the outrun ones are read before marching out (Torquatus, Caudium, Pyrrhus), in their years
 - [ ] Costly, lasting choices in the Republic's chapters (tribunes kept; Veii's fields; Brennus' ransom felt; Caudine shame remembered at 275?)
-- [ ] The Senate and Comitia balanced: decrees that cost, the plebs' discontent if laws fail; bots at paces 1/4/8/15 s
-- [ ] Republic events seen on the map: Horatius at the bridge, the geese on the Capitol, Camillus' tunnel
+- [x] The Senate balanced: a popular law voted down sets the plebs grumbling; persuade glows when a vote would fail; slow bot re-run
+- [x] Republic events seen on the map: the bridge, the geese, the Volsci, Cincinnatus at his plough (all with Watch ›)
 - [ ] Gate (hour 67 = Sun 27 18:05); brief: cap every wait at 5 s (gate 8's first tester stalled)
 
 ## Visit 8 works (biggest first)
