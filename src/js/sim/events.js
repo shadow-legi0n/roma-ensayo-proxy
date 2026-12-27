@@ -294,7 +294,7 @@ export const EVENTS = [
     text: { en: 'Gaul is conquered after eight years of war. The Senate orders Caesar to give up his army; to lead it out of his province is treason. At night, at the little river Rubicon, he hesitates, then crosses with a single legion: "Let the die be cast." Pompey and most of the Senate flee Rome.',
             es: 'La Galia está conquistada tras ocho años de guerra. El Senado ordena a César que renuncie a su ejército; sacarlo de su provincia es traición. De noche, ante el riachuelo Rubicón, duda, y luego cruza con una sola legión: «Que la suerte quede echada». Pompeyo y casi todo el Senado huyen de Roma.' },
     choices: [
-      { label: { en: 'Open the gates to Caesar: he will reform the calendar (46 BC)', es: 'Abrir las puertas a César: reformará el calendario (46 a. C.)' }, keep: 'julian', fx: { gold: -40, happy: 5 },
+      { label: { en: 'Open the gates to Caesar: four triumphs, and a new calendar (46 BC)', es: 'Abrir las puertas a César: cuatro triunfos y un calendario nuevo (46 a. C.)' }, keep: 'julian', triumph: true, fx: { gold: -40, happy: 5 },
         lasting: { en: 'for good: the Julian calendar, harvests +5%', es: 'para siempre: el calendario juliano, cosechas +5%' } },
       { label: { en: 'Stand with Pompey and the Senate', es: 'Ponerse del lado de Pompeyo y el Senado' }, fx: { pop: -20, gold: 30, happy: -6 } },
     ] },
@@ -769,6 +769,7 @@ export function chooseEvent(s, i) {
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
   if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; if (c.mark === 'asylum') s.flags.asylumIn = s.t; // and the outlaws come walking in // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
+  if (e.id === 'ides' && c.fx && c.fx.stone) s.flags.pyre = { from: s.t }; // Caesar burned in the Forum (44 BC)
   if (e.id === 'coriolanus' && !c.siege) s.flags.matres = { from: s.t }; // Veturia and Volumnia go out to him (491 BC)
   if (e.id === 'cincinnatus' && c.triumph) s.flags.plough = { from: s.t + 24 }; // sixteen days a dictator, then back to his four acres (after his triumph)
   if (e.id === 'horatii') s.flags.duel = { from: s.t, won: !!c.albans }; // the triplets fight on the field between the cities

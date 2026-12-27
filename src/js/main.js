@@ -1278,6 +1278,11 @@ class Game {
       }
       else if (ev.type === 'clash' && this.mode === 'play') this.audio.play('clash');
       else if (ev.type === 'geese' && this.mode === 'play') this.audio.play('geese');
+      else if (ev.type === 'pyre' && this.mode === 'play') {
+        this.toast(`${t('pyreGo')} <u>${t('watch')}</u>`, true, 12000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { const P = this.r.pyreAt; if (P) this.r.glideTo(P[0], P[1], 2.4); el.remove(); };
+      }
       else if (ev.type === 'matres' && this.mode === 'play') {
         this.toast(`${t('matresGo')} <u>${t('watch')}</u>`, true, 12000);
         const el = $('#toasts').lastChild; el.classList.add('click');

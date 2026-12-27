@@ -240,7 +240,7 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   if (s.age < AGE_REQS.length && s.age > 0) { // the works of its last age are spread over the years it has lived, not all dated to the age's first year
     const A0 = AGES[s.age].start, live = (s.annals || []).filter(a => a.y === A0 && a.key !== 'age'), span = s.year - A0;
     if (span > 4) live.forEach((a, i) => { a.y = Math.round(A0 + span * (i + 1) / (live.length + 1)); });
-    s.flags.readyAt = s.year; // and the player is told the year the city is handed over
+    if (span > 8) s.flags.readyAt = s.year; // and the player is told the year the city is handed over (when it is not the age's first years)
   }
   checkAchievements(s); // and keeps, quietly, the laurels those chapters bring
   if (target === 3 && opts.show) s.flags.triumph = { from: s.t, by: 'sicilia' }; // set last, so the Tour finds it fresh and marches it

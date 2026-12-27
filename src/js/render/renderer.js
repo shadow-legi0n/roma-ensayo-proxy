@@ -545,6 +545,36 @@ export class Renderer {
   // The Horatii and the Curiatii (Livy 1.25): three Romans in red against three Albans in blue on open ground. Two Horatii fall;
   // the third runs, the three wounded Curiatii follow strung out at the pace of their wounds, and he turns and kills each as he comes.
   // Paid off instead of fought, the champions only face each other and go home.
+  // Caesar's funeral (March 44 BC): the crowd heaps the benches and the magistrates' chairs into a pyre in the Forum and burns him there, where the temple of the Deified Julius will stand (Suetonius, Caesar 84).
+  drawPyre(g, tt) {
+    const s = this.s, F = s.flags.pyre; if (!F || s.t - F.from > 45 || s.age !== 3) return;
+    const f = s.b.find(b => b.k === 'forum'); if (!f) return;
+    if (!F.at) { const fs = BUILDINGS.forum.size || 2, m = mapOf(s), cand = [];
+      for (let dy = -1; dy <= fs; dy++) for (let dx = -1; dx <= fs; dx++) if (dx < 0 || dy < 0 || dx >= fs || dy >= fs) cand.push([f.x + dx, f.y + dy]);
+      cand.sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+      const free = cand.filter(([cx, cy]) => inBounds(cx, cy) && !buildingAt(s, cx, cy) && m.terr[idx(cx, cy)] !== T.WATER);
+      F.at = free[2] || free[0] || [f.x + fs, f.y + fs]; }
+    if (!F.told) { F.told = true; (this.events = this.events || []).push({ type: 'pyre' }); }
+    const x = F.at[0] + 0.5, y = F.at[1] + 0.5, el = s.t - F.from, k = clamp(Math.min(el / 3, (45 - el) / 6), 0, 1), hid = this.occluder();
+    this.pyreAt = [x, y];
+    const ring = [];
+    for (let i = 0; i < 18; i++) { const a = i * 0.349 + 0.2, r = 1.05 + (i % 3) * 0.18; ring.push([x + Math.cos(a) * r, y + Math.sin(a) * r * 0.9, i]); }
+    const draw = ([px, py, i]) => { if (hid(px, py) || buildingAt(s, Math.floor(px), Math.floor(py))) return; const q = this.gp(px, py); g.save(); g.translate(q[0], q[1] - (i % 4 === 0 ? Math.abs(Math.sin(tt * 5 + i)) * 1.2 : 0)); g.scale(1.25, 1.25); person(g, 0, 0, i + 3); g.restore(); };
+    g.save(); g.globalAlpha = clamp((45 - el) / 4, 0, 1);
+    ring.filter(r => r[0] + r[1] < x + y).forEach(draw); // those behind the pyre
+    if (!hid(x, y)) { const p = this.gp(x, y);
+      g.save(); g.translate(p[0], p[1]);
+      g.fillStyle = 'rgba(40,30,15,0.35)'; g.beginPath(); g.ellipse(0, 1, 13, 4, 0, 0, 7); g.fill();
+      for (let l = 0; l < 4; l++) { g.fillStyle = l % 2 ? '#6a4a2a' : '#8a6038'; g.fillRect(-10 + l, -3 - l * 3, 20 - l * 2, 3); } // benches and chairs, heaped
+      g.fillStyle = '#efe6d2'; g.fillRect(-6, -16, 12, 3); g.fillStyle = '#7a2a5a'; g.fillRect(-6, -16, 12, 0.9); // the body in its purple-bordered robe
+      for (let i = 0; i < 9; i++) { const ox = ((i * 37) % 19 - 9), ph = tt * 9 + i * 1.7, h = (18 + 10 * Math.sin(ph) + (i % 3) * 6) * k, yy = -10 - (i % 3) * 2;
+        const fg = g.createLinearGradient(0, yy, 0, yy - h); fg.addColorStop(0, 'rgba(255,240,180,0.95)'); fg.addColorStop(0.5, 'rgba(255,150,40,0.9)'); fg.addColorStop(1, 'rgba(200,50,20,0.1)'); g.fillStyle = fg;
+        const tx = ox + Math.sin(ph * 1.3) * 3; g.beginPath(); g.moveTo(ox - 4, yy); g.bezierCurveTo(ox - 7, yy - h * 0.35, ox - 2, yy - h * 0.7, tx, yy - h); g.bezierCurveTo(ox + 3, yy - h * 0.65, ox + 7, yy - h * 0.3, ox + 4, yy); g.fill(); }
+      for (let i = 0; i < 7; i++) { const life = (tt * 0.25 + i / 7) % 1; g.fillStyle = `rgba(80,70,64,${0.35 * (1 - life) * k})`; g.beginPath(); g.arc(Math.sin(i + tt) * 4 + life * 26, -32 - life * 80, 5 + life * 14, 0, 7); g.fill(); } // the smoke leans on the wind
+      g.restore(); }
+    ring.filter(r => r[0] + r[1] >= x + y).forEach(draw); // and those in front
+    g.restore();
+  }
   // Coriolanus (491 BC): his mother Veturia, his wife Volumnia and the matrons of Rome walk out to the Volscian camp, veiled, and come back with Rome spared (Livy 2.40).
   drawMatrons(g, tt) {
     const s = this.s, F = s.flags.matres; if (!F || s.t - F.from > 40 || s.age !== 2) return;
@@ -1518,7 +1548,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawPlough(g, tt); this.drawMatrons(g, tt);
+    this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawPyre(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
