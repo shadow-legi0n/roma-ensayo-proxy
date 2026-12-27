@@ -431,7 +431,7 @@ test('the Cloaca drains the Velabrum into meadow, and the save keeps the new lan
 });
 
 test('Tanaquil\'s eagle: the omen is shown whichever answer, and comes once', () => {
-  const s = planCity(1); s.ev.pending = 'eagle';
+  const s = planCity(1); delete s.ev.seen.eagle; s.ev.pending = 'eagle';
   const before = costOf(s, 'temple').stone, house = costOf(s, 'domus').stone;
   chooseEvent(s, 0);
   assert.equal(s.flags.eagle, s.t);
@@ -527,7 +527,7 @@ test('dated events come in their own time: no Spolia Opima under Servius, no Gau
   const s = newGame(753);
   s.year = -601; assert.equal(inItsTime(s, by('spolia')), false); assert.equal(inItsTime(s, by('calendar')), false);
   s.year = -703; assert.equal(inItsTime(s, by('horatii')), false); assert.equal(inItsTime(s, by('calendar')), false, 'Numa\'s calendar waits for the Vestals'); s.ev.seen.vestal = 1; assert.equal(inItsTime(s, by('calendar')), true);
-  s.year = -690; assert.equal(inItsTime(s, by('horatii')), true);
+  s.year = -690; assert.equal(inItsTime(s, by('horatii')), false, 'the Horatii wait for their year and for Numa\'s calendar'); s.ev.seen.calendar = 1; s.year = -670; assert.equal(inItsTime(s, by('horatii')), true);
   s.year = -485; assert.equal(inItsTime(s, by('gauls')), false);
   s.year = -400; assert.equal(inItsTime(s, by('gauls')), true);
   s.year = -620; assert.equal(inItsTime(s, by('ludi')), false); s.year = -590; assert.equal(inItsTime(s, by('ludi')), true);
