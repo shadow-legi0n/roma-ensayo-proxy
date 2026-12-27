@@ -232,3 +232,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The Secession seen (494 BC):** after the secession chapter, 28 citizens walk from the Forum to a hill north-east (the Sacred Mount), stay, and walk back over 40 s; a toast with 'Watch ›' glides to the road.
 - **Gauls, a costly lasting choice:** holding the walls (people lost) now also keeps Juno Moneta: her temple (vowed 345, dedicated 344 BC) became Rome's mint, so gold is +5% for good. Paying the ransom costs gold now and keeps nothing.
 - **The water's arrival marked:** when 12 joined arches first carry water in the Republic, a cheer and a toast (Appius Claudius, 312 BC) with 'Watch ›' gliding to where the water spouts into the city.
+- **The saepta:** on election days the Campus Martius shows the wooden voting pens and the presiding consul on his tribunal, inside the crowd.

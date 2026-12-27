@@ -1004,6 +1004,14 @@ export class Renderer {
     const hid = this.occluder(), cx = cs ? cs.x + 0.5 : f.x + 1, cy = cs ? cs.y + 0.5 : f.y + 1, fade = C.cand ? 1 : clamp((15 - (s.t - C.at)) / 4, 0, 1);
     const cols = ['#f2eee2', '#f2eee2', '#c0703a', '#4a6a8a', '#8a3a2a', '#e8dcc0', '#6a7a3a'];
     g.save(); g.globalAlpha = fade;
+    if (cs && !hid(cx, cy)) { // the saepta: wooden pens where each century files across its bridge to vote, with the presiding magistrate's platform at the end
+      const L = (x0, y0, x1, y1, h) => { const a = this.gp(x0, y0), b = this.gp(x1, y1); g.beginPath(); g.moveTo(a[0], a[1] - h); g.lineTo(b[0], b[1] - h); g.stroke(); };
+      g.strokeStyle = '#7a5a34'; g.lineWidth = 0.9;
+      for (let i = 0; i <= 4; i++) { const x = cx - 0.8 + i * 0.4; L(x, cy - 0.55, x, cy + 0.55, 2.2); L(x, cy - 0.55, x, cy + 0.55, 4.2);
+        for (let j = 0; j <= 2; j++) { const q = this.gp(x, cy - 0.55 + j * 0.55); g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0], q[1] - 4.6); g.stroke(); } }
+      const T0 = this.gp(cx, cy - 0.85); g.fillStyle = '#b89a6a'; g.fillRect(T0[0] - 7, T0[1] - 5, 14, 5); g.fillStyle = '#8a6a44'; g.fillRect(T0[0] - 7, T0[1] - 1, 14, 1); // the tribunal
+      g.fillStyle = '#f2eee2'; g.fillRect(T0[0] - 1.6, T0[1] - 11, 3.2, 6); g.fillStyle = '#9a2a1a'; g.fillRect(T0[0] - 1.6, T0[1] - 11, 3.2, 0.9); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(T0[0], T0[1] - 12.2, 1.2, 0, 7); g.fill(); // the consul, purple-bordered toga
+    }
     const pts = [];
     for (let k = 0; k < 34; k++) { const a = k * 2.399, r = 1.25 + (k % 5) * 0.22; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.9, k]); }
     pts.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1])); // far to near
