@@ -490,6 +490,7 @@ export class Renderer {
     else { head = len - 1.2 + (el - 17) * 1.3; phase = 'sack'; }
     if (S0.gaul && el > 6 && el < 24) { // Juno's sacred geese on the Capitol, honking and flapping: they woke Manlius (Livy 5.47)
       const al = clamp(Math.min(el - 6, 24 - el) / 1.5, 0, 1); g.globalAlpha = al;
+      if (!S0.honked) { S0.honked = true; (this.events = this.events || []).push({ type: 'geese' }); }
       for (let k = 0; k < 5; k++) {
         const gx = 16.9 + Math.cos(k * 2.4) * 0.6 + Math.sin(tt * 1.7 + k) * 0.12, gy = 23.4 + Math.sin(k * 2.4) * 0.35;
         const p0 = this.gp(gx, gy), fl = Math.sin(tt * 18 + k * 1.3), dir = k % 2 ? 1 : -1;

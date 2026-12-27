@@ -1249,6 +1249,7 @@ class Game {
       }
       else if (ev.type === 'bridgeCut' && this.mode === 'play') this.audio.play('timber');
       else if (ev.type === 'clash' && this.mode === 'play') this.audio.play('clash');
+      else if (ev.type === 'geese' && this.mode === 'play') this.audio.play('geese');
       else if (ev.type === 'senate' && this.mode === 'play') {
         this.toast(`${t('senateGathers')} <u>${t('watch')}</u>`, true, 9000);
         const el = $('#toasts').lastChild; el.classList.add('click');

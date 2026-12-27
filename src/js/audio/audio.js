@@ -191,6 +191,7 @@ export class Audio {
       this.crowd(t + 1.2, 4);
     }
     else if (name === 'march') { this.cornu(t, [50, 57, 62, 57], 0.3); for (let i = 0; i < 12; i++) this.drum(t + 0.3 + i * 0.5, i % 4 ? 0.3 : 0.5); }
+    else if (name === 'geese') { for (let i = 0; i < 14; i++) this.honk(t + i * 0.22 + Math.random() * 0.12); }
     else if (name === 'clash') { // sword on shield along the wall for eight seconds, and the shouting of the men
       for (let i = 0; i < 26; i++) { const d = Math.random() * 7.5; this.bell(t + d, 1800 + Math.random() * 1600, 0.025, 0.18); this.thunk(t + d + 0.02, 160 + Math.random() * 80); }
       this.noise(t, 600, 0.05, 8);
@@ -233,6 +234,13 @@ export class Audio {
     const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.7;
     const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.12, t + 0.8); g.gain.linearRampToValueAtTime(0.08, t + len * 0.6); g.gain.linearRampToValueAtTime(0, t + len);
     n.connect(bp); bp.connect(g); g.connect(this.sfx); n.start(t); n.stop(t + len);
+  }
+  honk(t) { // a goose: a nasal two-part call, up then down
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter(), f0 = 380 + Math.random() * 120;
+    o.type = 'square'; o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 1.35, t + 0.07); o.frequency.linearRampToValueAtTime(f0 * 0.9, t + 0.2);
+    bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 4;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    o.connect(bp); bp.connect(g); g.connect(this.sfx); o.start(t); o.stop(t + 0.24);
   }
   cry(t) { // a vulture's harsh call
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), bp = c.createBiquadFilter();
