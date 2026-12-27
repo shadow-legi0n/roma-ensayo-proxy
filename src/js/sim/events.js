@@ -93,7 +93,7 @@ export const EVENTS = [
       { label: { en: 'Endow the order', es: 'Dotar la orden' }, fx: { stone: -20, happy: 12 } },
       { label: { en: 'Not yet', es: 'Todavía no' }, fx: { happy: -3 } },
     ] },
-  { id: 'asylum', story: true, y: -752, early: 30, age: [0, 0], once: true, minPop: 8, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
+  { id: 'asylum', story: true, y: -752, early: 30, age: [0, 0], once: true, minPop: 10, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
     title: { en: 'The Asylum of Romulus', es: 'El Asilo de Rómulo' },
     text: { en: 'Between the two summits of the Capitoline, Romulus may open a sanctuary for outlaws and runaways, so the empty city fills with men.',
             es: 'Entre las dos cumbres del Capitolio, Rómulo puede abrir un santuario para proscritos y fugitivos, y así llenar de hombres la ciudad vacía.' },
