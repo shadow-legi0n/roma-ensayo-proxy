@@ -644,17 +644,18 @@ export class Renderer {
   // round drums like Caecilia Metella's, gabled stelae, and cypresses.
   // Marks of Romulus' choices on the Capitoline: the grove of the Asylum between its two summits (752 BC),
   // and the oak where he hung King Acron's armour for Jupiter Feretrius, the first temple of Rome. Until something is built there.
+  markClear(x, y) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (buildingAt(this.s, x + dx, y + dy)) return false; return true; }
   drawCapitolMarks(g, tt) {
     const M = this.s.flags && this.s.flags.marks; if (!M) return;
-    const hid = this.occluder();
-    if (M.asylum && !buildingAt(this.s, 16, 21) && !hid(16.5, 21.5)) {
+    const hid = this.occluder(), clear = (x, y) => { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (buildingAt(this.s, x + dx, y + dy)) return false; return true; }; // a later building takes the ground: the mark gives way
+    if (M.asylum && clear(16, 21) && !hid(16.5, 21.5)) {
       const p = this.gp(16.5, 21.5);
       g.strokeStyle = '#6a4a2a'; g.lineWidth = 1; g.beginPath(); // a rough fence of stakes round the grove
       for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, x = p[0] + Math.cos(a) * 13, y = p[1] + Math.sin(a) * 6.5; g.moveTo(x, y); g.lineTo(x, y - 4); }
       g.stroke(); g.beginPath(); g.ellipse(p[0], p[1] - 2.5, 13, 6.5, 0, 0, 7); g.stroke();
       for (const [dx, dy, r] of [[-6, -1, 5], [5, -2, 5.5], [0, 2, 4.5]]) { g.fillStyle = '#3e5a2a'; g.beginPath(); g.arc(p[0] + dx, p[1] + dy - 8, r, 0, 7); g.fill(); g.fillStyle = '#5a7a3a'; g.beginPath(); g.arc(p[0] + dx - 1.2, p[1] + dy - 9.5, r * 0.55, 0, 7); g.fill(); g.fillStyle = '#4a3420'; g.fillRect(p[0] + dx - 0.6, p[1] + dy - 4, 1.2, 4); }
     }
-    if (M.feretrius && !buildingAt(this.s, 17, 23) && !hid(17.5, 23.2)) {
+    if (M.feretrius && clear(17, 23) && !hid(17.5, 23.2)) {
       const p = this.gp(17.5, 23.2), sw = Math.sin(tt * 1.3) * 0.4;
       g.fillStyle = '#4a3420'; g.fillRect(p[0] - 1.2, p[1] - 16, 2.4, 16); // the oak
       g.fillStyle = '#35502a'; g.beginPath(); g.arc(p[0], p[1] - 22, 8, 0, 7); g.arc(p[0] - 6, p[1] - 18, 5, 0, 7); g.arc(p[0] + 6, p[1] - 18, 5, 0, 7); g.fill();
