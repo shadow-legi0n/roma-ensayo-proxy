@@ -1005,6 +1005,29 @@ export class Renderer {
     g.restore();
   }
   // The Columna Rostrata of Duilius (260 BC): once the city has won a land across the sea, a column studded with Carthaginian rams stands at the Forum's corner.
+  // The Twelve Tables (451–450 BC): once the Senate passes them, the laws stand in the Forum on twelve bronze tablets, for all to read (Livy 3.57).
+  drawTables(g) {
+    const s = this.s; this.tablesAt = null; if (s.age < 2 || s.age > 5 || !(s.senate && s.senate.passed.includes('tables'))) return;
+    const f = s.b.find(b => b.k === 'forum'); if (!f) return;
+    if (this.tabKey !== mapVersion(s)) {
+      this.tabKey = mapVersion(s); this.tabSpot = null; const fs = BUILDINGS.forum.size || 2, m = mapOf(s), cand = [];
+      for (let dy = -1; dy <= fs; dy++) for (let dx = -1; dx <= fs; dx++) if (dx < 0 || dy < 0 || dx >= fs || dy >= fs) cand.push([f.x + dx, f.y + dy]);
+      cand.sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
+      const free = cand.filter(([cx, cy]) => inBounds(cx, cy) && !buildingAt(s, cx, cy) && m.terr[idx(cx, cy)] !== T.WATER);
+      this.tabSpot = free[4] || free[free.length - 1] || null; // past the Rostrata's corner and the Greek statues
+    }
+    if (!this.tabSpot) return;
+    const x = this.tabSpot[0] + 0.5, y = this.tabSpot[1] + 0.5; if (this.occluder()(x, y)) return;
+    this.tablesAt = this.tabSpot;
+    const p = this.gp(x, y);
+    g.save(); g.translate(p[0], p[1]); g.scale(1.3, 1.3);
+    g.fillStyle = 'rgba(40,30,15,0.3)'; g.beginPath(); g.ellipse(2, 0, 10, 2.6, 0, 0, 7); g.fill();
+    g.fillStyle = '#6a4a2a'; g.fillRect(-9, -13, 18, 1.2); g.fillRect(-9, -1.5, 1.4, 1.5); g.fillRect(7.6, -1.5, 1.4, 1.5); g.fillRect(-9, -2.2, 18, 1); // the wooden stand
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) { const tx = -8.4 + c * 2.85, ty = -11.6 + r * 4.8;
+      g.fillStyle = '#9a7a3a'; g.fillRect(tx, ty, 2.4, 4); g.fillStyle = '#c8a050'; g.fillRect(tx, ty, 2.4, 0.8); // bronze, catching the light
+      g.fillStyle = 'rgba(60,40,10,0.5)'; for (let l = 0; l < 3; l++) g.fillRect(tx + 0.4, ty + 1.4 + l * 0.8, 1.6, 0.3); } // the lines of the law
+    g.restore();
+  }
   drawRostrata(g) {
     const s = this.s, W = s.world; if (!W || s.age < 3 || s.age > 5) return;
     if (!W.owned.some(id => ['sicilia', 'sardinia', 'hispania', 'africa', 'graecia', 'asia', 'syria', 'aegyptus'].includes(id))) return;
@@ -1443,7 +1466,7 @@ export class Renderer {
     this.drawComitia(g, tt);
     this.drawDrill(g, tt, n);
     this.drawRaces(g, tt, n);
-    this.drawRostrata(g);
+    this.drawRostrata(g); this.drawTables(g);
     this.drawSenators(g, tt);
     this.drawSprings(g, tt); this.drawAqueductWater(g, tt);
     this.drawTombs(g);
