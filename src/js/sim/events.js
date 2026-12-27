@@ -595,7 +595,7 @@ export const EVENTS = [
     choices: [
       { label: { en: 'Hold the census (taxes rise)', es: 'Hacer el censo (suben los impuestos)' }, keep: 'census', fx: { gold: 30, happy: -4 },
         lasting: { en: 'for good: gold +5%', es: 'para siempre: oro +5%' } },
-      { label: { en: 'Postpone it', es: 'Aplazarlo' }, fx: {} },
+      { label: { en: 'Postpone it (no new taxes, and no census to raise them later)', es: 'Aplazarlo (sin nuevos impuestos ni censo para subirlos después)' }, fx: {} },
     ] },
   { id: 'stones', story: true, early: 0, seen: 'horatii', y: -660, age: [1, 1], once: true, minPop: 30, date: { en: 'c. 660 BC (Tullus Hostilius)', es: 'c. 660 a. C. (Tulo Hostilio)' },
     title: { en: 'A Rain of Stones', es: 'Una lluvia de piedras' },
