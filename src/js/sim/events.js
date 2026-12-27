@@ -186,7 +186,7 @@ export const EVENTS = [
             es: 'Cneo Marcio, llamado Coriolano por la ciudad que tomó, solo quería vender grano al pueblo si renunciaba a sus tribunos. Desterrado por ello, se ha pasado a los volscos y lleva su ejército hasta la fosa Cluilia, a cinco millas de Roma. Los enviados del Senado y los sacerdotes han sido rechazados.' },
     choices: [
       { label: { en: 'Send his mother Veturia and his wife to plead, and raise a temple to Fortuna Muliebris where he turned back', es: 'Enviar a su madre Veturia y a su esposa a suplicar, y alzar un templo a la Fortuna Muliebris donde él se volvió' }, fx: { stone: -20, happy: 8 } },
-      { label: { en: 'Meet the Volsci in the field', es: 'Enfrentarse a los volscos en el campo' }, fx: { pop: -8, happy: 3 } },
+      { label: { en: 'Meet the Volsci at the walls', es: 'Esperar a los volscos en las murallas' }, siege: true, fx: { pop: -8, happy: 3 } },
     ] },
   { id: 'cincinnatus', story: true, early: 0, seen: 'coriolanus', y: -458, age: [2, 2], once: true, minPop: 110, date: { en: '458 BC', es: '458 a. C.' },
     title: { en: 'Cincinnatus at the Plough', es: 'Cincinato en el arado' },

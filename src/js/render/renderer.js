@@ -478,7 +478,7 @@ export class Renderer {
         if (inBounds(x | 0, y | 0) && !hid(x, y) && mapOf(s).terr[idx(x | 0, y | 0)] !== T.WATER) spots.push({ x, y });
       }
       this.siege = { from: F.from, src, tgt, core: { x: core.x + 1, y: core.y + 1 }, spots, gaul: F.by === 'gauls', punic: F.by === 'adportas', held: F.held, t: 0 };
-      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', sab, held: F.held, gaul: F.by === 'gauls', punic: F.by === 'adportas', open: !s.b.some(b => b.k === 'wall') });
+      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', sab, held: F.held, gaul: F.by === 'gauls', punic: F.by === 'adportas', volsci: F.by === 'coriolanus', open: !s.b.some(b => b.k === 'wall') });
     }
     const S0 = this.siege; S0.t += dt;
     const el = S0.t, n = 16, dx = S0.tgt.x - S0.src.x, dy = S0.tgt.y - S0.src.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;
