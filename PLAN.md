@@ -26,6 +26,7 @@ Visit 7 (BRICK, I Founding) · doing: Romulus' reign as chapters with costly cho
 - [x] The Sabine war seen: their column comes down from the Quirinal to the Capitol; Tatius' Sabine huts on the Quirinal (+5% harvests); the Asylum grove and Feretrius' oak marked on the Capitoline
 - [x] Age I balance: bots at paces 1/4/5/8/15 s: Age II at 32–77 s for followers, no famine through the first winter; unrest now announced with the building that cheers
 - [x] Robigalia's offering costs what a Founding city has (no gold before the Kingdom)
+- [x] More, while waiting: Tatius killed at Lavinium (745, only if he shared the throne); outlaws walk to the Asylum; Sabine hut tooltips; 2 laurels; missed chapters no longer block a chain; stale cards dropped at a new age; no speed laurel for ready-made; the Kingdom's chapters in order
 - [ ] Gate (hour 53 = Sun 27 04:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 6 works (biggest first)

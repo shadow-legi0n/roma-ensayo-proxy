@@ -994,3 +994,14 @@ test('no "Veni, vidi" for proclaiming the Kingdom from a ready-made Founding', a
   const s = planCity(0); assert.equal(advanceAge(s), true);
   assert.ok(!checkAchievements(s).includes('swift'));
 });
+
+test('trust the Horatii and the Albans settle the Caelian: three free homes there, saved with their mark', () => {
+  const s = planCity(1); s.flags.noEvents = true; s.ev.pending = 'horatii'; delete s.ev.seen.horatii;
+  const n0 = s.b.length, stone = s.res.stone;
+  chooseEvent(s, 0); step(s, 0.1);
+  const al = s.b.filter(b => b.alba);
+  assert.equal(al.length, 3); assert.equal(s.b.length, n0 + 3);
+  assert.ok(al.every(b => Math.hypot(b.x - 28, b.y - 32) < 9), 'on the Caelian');
+  assert.ok(s.res.stone >= stone, 'free');
+  assert.equal(deserialize(serialize(s)).b.filter(b => b.alba).length, 3);
+});

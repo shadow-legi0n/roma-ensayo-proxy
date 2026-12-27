@@ -574,7 +574,7 @@ export const EVENTS = [
     text: { en: 'Rome and Alba Longa will settle their war by a duel of triplets: three Horatii against three Curiatii.',
             es: 'Roma y Alba Longa resolverán su guerra con un duelo de trillizos: tres Horacios contra tres Curiacios.' },
     choices: [
-      { label: { en: 'Trust the Horatii (Alba is absorbed)', es: 'Confiar en los Horacios (Alba es absorbida)' }, triumph: true, fx: { pop: 12, happy: 6, food: -20 } },
+      { label: { en: 'Trust the Horatii (Alba is absorbed, its people settle the Caelian)', es: 'Confiar en los Horacios (Alba es absorbida y su pueblo se asienta en el Celio)' }, triumph: true, albans: true, fx: { pop: 12, happy: 6, food: -20 } },
       { label: { en: 'Pay Alba to keep the peace', es: 'Pagar a Alba por la paz' }, fx: { gold: -30 } },
     ] },
   { id: 'sibyl', story: true, early: 0, seen: 'census', y: -520, age: [1, 2], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
@@ -700,6 +700,7 @@ export function chooseEvent(s, i) {
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
   if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; if (c.mark === 'asylum') s.flags.asylumIn = s.t; // and the outlaws come walking in // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
+  if (c.albans) s.flags.albaHomes = 3; // Tullus pulls down Alba Longa and brings its people to the Caelian (Livy 1.30)
   if (c.keep === 'tatius') s.flags.sabineHuts = 3; // the Sabines come to live on the Quirinal // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer

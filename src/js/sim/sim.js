@@ -397,6 +397,10 @@ export function step(s, dt) {
     const n = s.flags.sabineHuts; delete s.flags.sabineHuts;
     for (let i = 0; i < n; i++) { const p = nearestFree(s, 'hut', 21, 14, 7, (x, y) => { const c = canPlace(s, 'hut', x, y); return c.ok || c.why === 'cost'; }); if (p) { build(s, 'hut', p.x, p.y, { free: true }); s.b[s.b.length - 1].sab = 1; } }
   }
+  if (s.flags.albaHomes) { // the Albans settle the Caelian: their homes stand there, free
+    const n = s.flags.albaHomes; delete s.flags.albaHomes;
+    for (let i = 0; i < n; i++) { const p = nearestFree(s, 'domus', 28, 32, 8, (x, y) => { const c = canPlace(s, 'domus', x, y); return c.ok || c.why === 'cost'; }); if (p) { build(s, 'domus', p.x, p.y, { free: true }); s.b[s.b.length - 1].alba = 1; } }
+  }
   const yf0 = s.yearF;
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : 1 / 0.97; // the Legacy's years simply walk on, through its chapters, to AD 476 itself
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
