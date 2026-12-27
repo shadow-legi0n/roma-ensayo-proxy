@@ -147,6 +147,7 @@ class Game {
 
   playDemo(age) { // the test hook calls this directly; the title's buttons ask first
     this.startGame(planCity(age));
+    if (this.s.flags.readyAt !== undefined && age > 0) this.toast(t('readyAt', { y: fmtYear(this.s.year), a: L(AGES[this.s.age].name) }), false, 9000); // why the clock is not at the age's first year
     if (age >= 4) this.firstEmp = true; // a ready-made imperial city hails its emperor once the first card (if any) is read
   }
 
@@ -232,7 +233,7 @@ class Game {
     this.mode = 'timelapse'; this.r.replay = true;
     this.tl = makeReplay(this.s.log);
     this.tlT = 0; this.tlAge = 0;
-    this.tlDur = Math.max(24, Math.min(75, this.tl.total * 0.12));
+    this.tlDur = Math.max(20, Math.min(45, this.tl.total * 0.1));
     this.r.setState(this.tl.s);
     this.r.selected = null; this.r.ghost = null;
     this.tlDay = this.r.dayLen; this.r.dayLen = 9; this.r.autoDay = true;
@@ -773,7 +774,7 @@ class Game {
       return `<div class="cand"><div>${bust(i, i % 2 ? '#b89a6a' : '#a8865a')}</div><b>${PN(c.n)}</b><i>${L(c.epi)}</i><div class="trait"><b>${L(tr.name)}</b>: ${L(tr.desc)}</div></div>`; };
     this.modal(`<div class="date">${t('comitiaTitle')} · ${fmtYear(s.year)}</div><h2>${t('electConsul')}</h2><p>${t('comitiaText')}</p>
       <div class="cands">${card(C.cand[0])}${card(C.cand[1])}</div>
-      <div class="choices two"><button data-v="0">${t('voteFor', { n: PN(CONSULS[C.cand[0]].n.split(' ').pop()) })}</button><button data-v="1">${t('voteFor', { n: PN(CONSULS[C.cand[1]].n.split(' ').pop()) })}</button></div>`, card => {
+      <div class="choices two"><button data-v="0">${t('voteFor', { n: PN(CONSULS[C.cand[0]].n).split(' ').filter(w => !w.endsWith('.')).join(' ') })}</button><button data-v="1">${t('voteFor', { n: PN(CONSULS[C.cand[1]].n).split(' ').filter(w => !w.endsWith('.')).join(' ') })}</button></div>`, card => {
       card.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
         const c = elect(s, +b.dataset.v); if (!c) return this.closeModal();
         const ayes = 97 + Math.floor(Math.random() * 60); // of the 193 centuries
@@ -907,6 +908,7 @@ class Game {
     window.addEventListener('keydown', e => {
       if (e.target.tagName === 'INPUT') return;
       this.keys.add(e.key.toLowerCase());
+      if (this.mode === 'timelapse' && e.key === 'Escape') { e.preventDefault(); this.endTimelapse(); return; } // the replay folds like every dialog
       if (this.mode === 'tour' && !$('#tour').hidden) { if (e.key === 'Escape') { e.preventDefault(); $('#tour [data-a=exit]')?.click(); return; } if (e.key === 'ArrowRight') { $('#tour [data-a=next]')?.click(); return; } } // the Tour: Escape leaves it, → goes on
       if (this.modalOpen && this.modalKind) { // a window that asks nothing: Escape closes it, and its own key (H, L) toggles it
         const k0 = e.key.toLowerCase();

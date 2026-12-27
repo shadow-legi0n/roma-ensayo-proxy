@@ -21,6 +21,13 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 ## NOW
 Visit 9 (BRICK, III Republic) · doing: gate 9 (from 18:05 UTC; brief .work/gate9/BRIEF.md) · next: fix its 3 faults, chronicle, rest until Sun 27 21:05
 
+## Visit 10 works (BRICK, IV Expansion)
+- [ ] The Expansion's history as chapters in their years, calendar waiting (check order 264→31: Mylae/Duilius 260, Hannibal 218–202, Cannae 216, Zama 202, Carthage 146, the Gracchi 133, Marius, Sulla 88/82, Spartacus 73, Caesar 58–44, Actium 31); outrun ones read at the gateway
+- [ ] Enemies strike back at provinces (revolts; Mithridates 88 BC orders the Asian Vespers): costly, lasting choices
+- [ ] Expansion balance: slow bots (4/8 s) from the ready-made Expansion and from a Republic run reach the Empire in reason; 0 errors EN/ES; fuzz clean
+- [ ] Expansion events seen on the map (Caesar in Gaul; the Gracchi; Spartacus' road), with Watch ›
+- [ ] Gate (hour 74 = Mon 28 01:05); brief: cap every wait at 5 s
+
 ## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
 - [x] A quick Republic outruns its chapters: the outrun ones are read before marching out (Torquatus, Caudium, Pyrrhus), in their years
 - [x] Costly, lasting choices in the Republic's chapters: tribunes (+4 happy), Veii's fields (+5% food), Torquatus (+5% stone), Tarentum (+5% gold), holding the walls vs Brennus keeps Juno Moneta (+5% gold); every chapter costs something either way

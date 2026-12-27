@@ -237,6 +237,11 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   s.flags.marks = target >= 1 ? { asylum: 1, feretrius: 1, quirinus: 1 } : { asylum: 1, feretrius: 1 }; (s.flags.keep = s.flags.keep || {}).tatius = true; // Romulus' reign as Livy tells it: the Asylum opened, Acron's spoils on the oak, Tatius' Sabines on the Quirinal
   if (target === 0) for (let i = 0; i < 3; i++) { const p = nearestFree(s, 'hut', 21, 14, 7, (x, y) => { const c = canPlace(s, 'hut', x, y); return c.ok || c.why === 'cost'; }); if (p) { build(s, 'hut', p.x, p.y, { free: true }); s.b[s.b.length - 1].sab = 1; } } // Tatius' Sabines on the Quirinal, standing from the first frame
   for (const e of EVENTS) if (e.story && e.y !== undefined && e.y < s.year - 3 && target >= e.age[0]) s.ev.seen[e.id] = s.ev.seen[e.id] || 1; // a ready-made city has lived the chapters before its date
+  if (s.age < AGE_REQS.length && s.age > 0) { // the works of its last age are spread over the years it has lived, not all dated to the age's first year
+    const A0 = AGES[s.age].start, live = (s.annals || []).filter(a => a.y === A0 && a.key !== 'age'), span = s.year - A0;
+    if (span > 4) live.forEach((a, i) => { a.y = Math.round(A0 + span * (i + 1) / (live.length + 1)); });
+    s.flags.readyAt = s.year; // and the player is told the year the city is handed over
+  }
   checkAchievements(s); // and keeps, quietly, the laurels those chapters bring
   if (target === 3 && opts.show) s.flags.triumph = { from: s.t, by: 'sicilia' }; // set last, so the Tour finds it fresh and marches it
   return s;
