@@ -617,8 +617,8 @@ export const EVENTS = [
     ] },
   { id: 'stones', story: true, early: 0, seen: 'horatii', y: -660, age: [1, 1], once: true, minPop: 30, date: { en: 'c. 660 BC (Tullus Hostilius)', es: 'c. 660 a. C. (Tulo Hostilio)' },
     title: { en: 'A Rain of Stones', es: 'Una lluvia de piedras' },
-    text: { en: 'Word comes from the Alban Mount, now Roman ground: stones have fallen from the sky like hail, and a great voice from the grove on the summit demanded the old Alban rites. The king\'s warlike reign has neglected the gods; the pontiffs call for nine days of sacrifice (Livy 1.31).',
-            es: 'Llegan noticias del monte Albano, ya tierra romana: han caído piedras del cielo como granizo, y una gran voz desde el bosque de la cumbre ha reclamado los viejos ritos albanos. El belicoso reinado del rey ha descuidado a los dioses; los pontífices piden nueve días de sacrificios (Tito Livio 1.31).' },
+    text: { en: 'Word comes from the Alban Mount: stones have fallen from the sky like hail, and a great voice from the grove on the summit demanded the old Alban rites. The king\'s warlike reign has neglected the gods; the pontiffs call for nine days of sacrifice (Livy 1.31).',
+            es: 'Llegan noticias del monte Albano: han caído piedras del cielo como granizo, y una gran voz desde el bosque de la cumbre ha reclamado los viejos ritos albanos. El belicoso reinado del rey ha descuidado a los dioses; los pontífices piden nueve días de sacrificios (Tito Livio 1.31).' },
     choices: [
       { label: { en: 'Hold a nine-day rite (novendiale sacrum)', es: 'Celebrar un rito de nueve días (novendiale sacrum)' }, fx: { food: -20, happy: 6 } },
       { label: { en: 'Gather the stones for building', es: 'Recoger las piedras para construir' }, portent: true, fx: { stone: 25, happy: -6 } },
