@@ -658,9 +658,10 @@ export function stepEvents(s, dt) {
   }
   if (s.ev.pending || s.flags.noEvents) return;
   // the chapters of a story come as soon as their year does, a little after the last card, not when fortune's wheel happens to stop
-  if (s.t - (s.ev.lastAt ?? -1e9) > 25) {
+  { // the Founding is short (a newcomer proclaims the Kingdom in two or three minutes), so Romulus' chapters come closer together, and fortune waits for them
     const st = EVENTS.filter(e => e.story && chapterReady(s, e) && inItsTime(s, e)).sort((a, b) => (a.y ?? 0) - (b.y ?? 0))[0]; // the earliest chapter first
-    if (st) { s.ev.pending = st.id; return; }
+    if (st && s.t - (s.ev.lastAt ?? -1e9) > (s.age === 0 ? 18 : 25)) { s.ev.pending = st.id; return; }
+    if (st && s.age === 0) return;
   }
   s.ev.next -= dt;
   if (s.ev.next > 0) return;
