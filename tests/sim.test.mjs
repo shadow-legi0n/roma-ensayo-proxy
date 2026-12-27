@@ -969,3 +969,11 @@ test('a chapter missed for good does not block the ones after it: no shrine, no 
   s.year = -670; assert.equal(passed(s, 'calendar'), true, 'by 670 BC Numa\'s time is long gone');
   assert.equal(inItsTime(s, EVENTS.find(e => e.id === 'horatii')), true);
 });
+
+test('a Founding card still waiting when the Kingdom is proclaimed is dropped, not shown out of its time', () => {
+  const s = planCity(0); s.ev.pending = 'spolia'; delete s.ev.seen.spolia;
+  assert.equal(advanceAge(s), true);
+  assert.equal(s.ev.pending, null);
+  const k = planCity(0); k.ev.pending = 'harvest';
+  advanceAge(k); assert.equal(k.ev.pending, 'harvest', 'a card of no date may still come');
+});

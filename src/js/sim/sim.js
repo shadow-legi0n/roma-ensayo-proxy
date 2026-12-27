@@ -483,6 +483,8 @@ export function advanceAge(s) {
   s.yearF = 0;
   s.year = AGES[s.age].start;
   s.log.push([Math.round(s.t), 'a', s.age, 0, 0, Math.round(s.year)]);
+  { const pe = s.ev && s.ev.pending && EVENTS.find(e => e.id === s.ev.pending); // a card waiting from the age before that no longer fits (the Spolia of 752 BC in 716) is dropped unread
+    if (pe && (s.age > pe.age[1] || (pe.y !== undefined && s.year > pe.y + 35))) s.ev.pending = null; }
   if (s.age === 6) s.flags.legacyAt = s.t;
   if (s.age === 2) s.flags.exile = s.t; // 509 BC: the Tarquins are driven out of the city (for the eye)
   if (s.age === 3) grantItaly(s); // 264 BC: Italy is Roman; the wars now are beyond it
