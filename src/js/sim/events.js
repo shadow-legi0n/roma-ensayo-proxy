@@ -270,7 +270,8 @@ export const EVENTS = [
     text: { en: 'The tribune Tiberius Gracchus would give the public land, grabbed by the rich, back to landless farmers who once filled the legions. Senators with clubs are already gathering on the Capitol.',
             es: 'El tribuno Tiberio Graco quiere devolver la tierra pública, acaparada por los ricos, a los campesinos sin tierra que antes llenaban las legiones. Senadores armados con garrotes se reúnen ya en el Capitolio.' },
     choices: [
-      { label: { en: 'Pass the land law', es: 'Aprobar la ley agraria' }, fx: { happy: 9, gold: -40, food: 30 } },
+      { label: { en: 'Pass the land law', es: 'Aprobar la ley agraria' }, keep: 'agraria', fx: { happy: 9, gold: -40, food: 30 },
+        lasting: { en: 'for good: the poor farm the public land, +3 happiness', es: 'para siempre: los pobres cultivan la tierra pública, +3 felicidad' } },
       { label: { en: 'Stand with the Senate', es: 'Ponerse del lado del Senado' }, fx: { happy: -8, gold: 30 } },
     ] },
   { id: 'mylae', story: true, early: 6, y: -260, age: [3, 3], once: true, minPop: 150, date: { en: '260 BC (Polybius 1.20–23)', es: '260 a. C. (Polibio 1.20–23)' },
