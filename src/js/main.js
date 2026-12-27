@@ -448,7 +448,8 @@ class Game {
     const s = this.s, B = BUILDINGS[k];
     if (!s || !B || B.line) return null;
     const mono = B.unique && (B.size >= 3 || B.cat === 'wonder') && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
-    if (!mono && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
+    const hungry = k === 'farm' && s.age > 0 && economy(s).rate.food < 0; // a starving city is shown where new fields would do best, in any age
+    if (!mono && !hungry && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
     const WL = mono && k === 'aurelian' && s.b.filter(b => b.k === 'wall').sort((a, b) => (b.x + b.y) - (a.x + a.y))[0]; // the Porta Appia stands on the city's wall where the Appian Way leaves it, to the south
     const F = mono && s.b.find(b => b.k === 'forum'), P = WL ? { x: WL.x - 1, y: WL.y - 1 } : F && k === 'mausoleum' ? { x: Math.round(riverX(F.y + 6)) + 3, y: F.y + 6 } : F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = []; // Hadrian's tomb by the Tiber
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
