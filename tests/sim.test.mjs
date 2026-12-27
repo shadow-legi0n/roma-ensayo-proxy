@@ -977,3 +977,14 @@ test('a Founding card still waiting when the Kingdom is proclaimed is dropped, n
   const k = planCity(0); k.ev.pending = 'harvest';
   advanceAge(k); assert.equal(k.ev.pending, 'harvest', 'a card of no date may still come');
 });
+
+test('Tatius dies at Lavinium only in a city that shared the throne with him, after the Sabine peace', async () => {
+  const { chapterReady, inItsTime } = await import('../src/js/sim/events.js');
+  const e = EVENTS.find(x => x.id === 'tatius');
+  const s = newGame(1); s.pop = 30; s.year = -744; s.ev.seen.sabines = 1;
+  assert.equal(chapterReady(s, e), false, 'no Tatius, no death of Tatius');
+  s.flags.keep = { tatius: true };
+  assert.equal(chapterReady(s, e) && inItsTime(s, e), true);
+  s.year = -748; assert.equal(inItsTime(s, e), false, 'not before its year');
+  assert.ok(e.choices.every(c => Object.values(c.fx).some(v => v < 0)), 'each answer costs something');
+});

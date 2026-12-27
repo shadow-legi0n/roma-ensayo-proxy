@@ -21,6 +21,14 @@ export const EVENTS = [
       { label: { en: 'Hold a great feast', es: 'Celebrar un gran festín' }, fx: { food: -25, happy: 14 } },
       { label: { en: 'A modest rite', es: 'Un rito modesto' }, fx: { happy: 3 } },
     ] },
+  { id: 'tatius', story: true, y: -745, early: 0, age: [0, 0], once: true, minPop: 18, seen: 'sabines', keepReq: 'tatius', date: { en: 'c. 745 BC (Livy 1.14)', es: 'c. 745 a. C. (Tito Livio 1.14)' },
+    title: { en: 'Titus Tatius Is Killed at Lavinium', es: 'Tito Tacio muere en Lavinio' },
+    text: { en: 'Kinsmen of Tatius struck envoys from Laurentum, and when Tatius would not give them up, the Laurentines killed him at the yearly sacrifice in Lavinium. The Sabines of the Quirinal mourn their king and look to Romulus. Livy says he renewed the treaty with Lavinium rather than go to war, perhaps thinking the death deserved.',
+            es: 'Unos parientes de Tacio golpearon a los embajadores de Laurento, y como Tacio no quiso entregarlos, los laurentinos lo mataron durante el sacrificio anual en Lavinio. Los sabinos del Quirinal lloran a su rey y miran a Rómulo. Tito Livio dice que renovó el tratado con Lavinio en vez de ir a la guerra, quizá porque juzgó merecida aquella muerte.' },
+    choices: [
+      { label: { en: 'Renew the treaty with Lavinium, as Romulus did', es: 'Renovar el tratado con Lavinio, como hizo Rómulo' }, fx: { food: -15, happy: -5 } },
+      { label: { en: 'Avenge Tatius with war on Laurentum', es: 'Vengar a Tacio con la guerra contra Laurento' }, fx: { pop: -4, wood: -15, happy: 6 } },
+    ] },
   { id: 'flood', age: [0, 6], minPop: 12, date: { en: 'the Tiber rose most winters (great floods in 414 BC, 54 BC, AD 15)', es: 'el Tíber crecía casi cada invierno (grandes crecidas en el 414 a. C., 54 a. C., 15 d. C.)' },
     title: { en: 'The Tiber floods', es: 'El Tíber se desborda' },
     text: { en: 'Pater Tiberinus rises over his banks and the lowlands are under water.',
@@ -636,7 +644,7 @@ export function passed(s, id) {
 // may this story chapter come now? (the Empire's calendar waits only for chapters that can)
 export function chapterReady(s, e) {
   return s.age >= e.age[0] && s.age <= e.age[1] && !(s.ev.seen && s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
-    && (!e.need || s.b.some(b => b.k === e.need)) && (!e.land || !!(s.world && s.world.owned.includes(e.land)))
+    && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && (!e.land || !!(s.world && s.world.owned.includes(e.land)))
     && (!e.seen || passed(s, e.seen));
 }
 export function inItsTime(s, e) {
@@ -659,7 +667,7 @@ export function stepEvents(s, dt) {
   const r = mulberryLike(s);
   const pool = EVENTS.filter(e => s.age >= e.age[0] && s.age <= e.age[1]
     && (!e.once || !s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
-    && (!e.need || s.b.some(b => b.k === e.need)) && s.ev.last !== e.id
+    && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && s.ev.last !== e.id
     && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4)) // festivals keep their season (see seasonOf)
     && inItsTime(s, e));
   s.ev.next = (75 + r * 60) * (s.age === 2 || s.age === 3 ? 1.4 : 1); // where the Senate and the Comitia also call, fortune calls less often
