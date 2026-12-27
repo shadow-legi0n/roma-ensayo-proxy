@@ -69,7 +69,7 @@ Founding whole: terrain, economy, title, saves, music, ES/EN, tests, seasons, ar
 
 ## Backlog
 - I Founding: hut interiors at night (porters carrying stone, logs and grain home: done early)
-- II Kingdom: Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), the House of the Vestals beside the shrine (BRICK; done early: the Regia, the Cloaca drains visibly, kings' choices with lasting cost, Kingdom laurels)
+- II Kingdom (BRICK v8 first): its dated events become chapters in order with the calendar waiting (bot saw 'Numa and the Vestals, c. 715 BC' in 688, the Eagle of 616 in 631), each choice costing; Circus Maximus buildable from Tarquinius Priscus (wooden stands → marble), the House of the Vestals beside the shrine (BRICK; done early: the Regia, the Cloaca drains visibly, kings' choices with lasting cost, Kingdom laurels)
 - III Republic: Comitia on the Campus Martius (crowd, saepta); Punic wars on the map (done early: consuls of famous years named, the Tarquins expelled)
 - IV Expansion (BRICK v10): enemies strike back at provinces (revolts, Mithridates 88 BC); more provinces needed or years must be lived; Caesar in Gaul on the map (done: siege engines, Hannibal's road and at the gates, Scipio, spoils, story order)
 - V Empire (BRICK v11): Boudica's revolt strikes Britannia (AD 60); Dacia under Trajan; emperors' choices that cost (Nero's Golden House on the map, Vespasian's urine tax); the plague felt in production; insulae collapse; the annona grain fleet from Egypt to Ostia (done v4: chapters, proclamations, arena games, naumachia, vigiles, the Great Fire, Britannia inset)

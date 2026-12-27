@@ -85,7 +85,7 @@ export const EVENTS = [
       { label: { en: 'Worship Quirinus on his hill', es: 'Venerar a Quirino en su colina' }, mark: 'quirinus', fx: { stone: -25, happy: 8 } },
       { label: { en: 'Search the senators\' houses', es: 'Registrar las casas de los senadores' }, fx: { food: 40, wood: 30, happy: -6 } },
     ] },
-  { id: 'vestal', y: -715, age: [0, 1], once: true, minPop: 20, need: 'shrine', date: { en: 'c. 715 BC', es: 'c. 715 a. C.' },
+  { id: 'vestal', story: true, y: -715, early: 0, age: [1, 1], once: true, seen: 'quirinus', need: 'shrine', date: { en: 'c. 715 BC', es: 'c. 715 a. C.' },
     title: { en: 'Numa and the Vestals', es: 'Numa y las vestales' },
     text: { en: 'The peaceful king Numa Pompilius asks that six Vestal Virgins keep the hearth of Rome alight forever.',
             es: 'El pacífico rey Numa Pompilio pide que seis vírgenes vestales mantengan encendido para siempre el hogar de Roma.' },
