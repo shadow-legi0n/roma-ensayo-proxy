@@ -876,6 +876,18 @@ export class Renderer {
   }
   // Water in the aqueducts: glints running along the channel toward the city, and where the arcade ends nearest the
   // centre it pours down into a basin (a lacus) where the women fill their jars.
+  // The springs in the eastern hills that feed the aqueducts (the Aqua Appia's sources lay some eight miles east of Rome)
+  drawSprings(g, tt) {
+    const s = this.s; if (s.age < 2 || s.age > 5) return;
+    const p0 = this.gp(45.5, 20.5), hid = this.occluder(); if (hid(45.5, 20.5) || buildingAt(s, 45, 20)) return;
+    g.save(); g.translate(p0[0], p0[1]); g.scale(1.5, 1.5); const p = [0, 0];
+    g.fillStyle = 'rgba(40,30,15,0.2)'; g.beginPath(); g.ellipse(p[0], p[1] + 1, 15, 6, 0, 0, 7); g.fill();
+    g.fillStyle = '#4a86a8'; g.beginPath(); g.ellipse(p[0], p[1], 11, 4.6, 0, 0, 7); g.fill(); // the pool
+    g.fillStyle = 'rgba(200,235,250,0.55)'; for (let i = 0; i < 3; i++) { const a = tt * 0.8 + i * 2.1; g.beginPath(); g.ellipse(p[0] + Math.cos(a) * 5, p[1] + Math.sin(a) * 1.6, 2.4, 0.8, 0, 0, 7); g.fill(); } // ripples where the water wells up
+    for (const [dx, dy, r, c] of [[-11, -1, 4, '#9a9284'], [-8, -4, 3, '#b0a898'], [9, -2, 3.6, '#a29a8a'], [12, 1, 2.6, '#8e8678'], [0, -5, 2.6, '#b8b0a0']]) { g.fillStyle = c; g.beginPath(); g.ellipse(p[0] + dx, p[1] + dy, r, r * 0.7, 0, 0, 7); g.fill(); } // its stones
+    g.fillStyle = '#3e5a2a'; g.beginPath(); g.arc(p[0] - 13, p[1] - 6, 4, 0, 7); g.arc(p[0] + 14, p[1] - 4, 3.4, 0, 7); g.fill(); // reeds and bushes
+    g.restore();
+  }
   drawAqueductWater(g, tt) {
     const s = this.s; if (s.age < 2) return;
     if (this.aqKey !== mapVersion(s)) {
@@ -1433,7 +1445,7 @@ export class Renderer {
     this.drawRaces(g, tt, n);
     this.drawRostrata(g);
     this.drawSenators(g, tt);
-    this.drawAqueductWater(g, tt);
+    this.drawSprings(g, tt); this.drawAqueductWater(g, tt);
     this.drawTombs(g);
     this.drawCapitolMarks(g, tt);
     this.drawExile(g, dt, tt);
