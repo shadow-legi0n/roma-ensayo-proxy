@@ -231,6 +231,8 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
   }
   if (target === 6 && !opts.show && s.age === 6) { s.yearF = 1.5 / (AGES[6].end - AGES[6].start); s.year = 181; } // the ready-made Legacy opens under Commodus (Marcus died in March 180): one hail, not two
   if (target === 6 && opts.show) { place(s, 'caracalla', 26, 34); place(s, 'basilica', 24, 22); { const WL = s.b.filter(b => b.k === 'wall').sort((a, b) => (b.x + b.y) - (a.x + a.y))[0]; place(s, 'aurelian', WL ? WL.x - 1 : 31, WL ? WL.y - 1 : 27, null, 4); } /* the Porta Appia on the city's southern wall, as suggested in play */ place(s, 'ecclesia', 18, 22); for (const b of s.b) b.at = Math.min(b.at || 0, s.t - 60); s.yearF = (330 - AGES[6].start) / (AGES[6].end - AGES[6].start); s.year = 330; } // the Tour's Legacy: the late wonders stand, under Constantine
+  s.flags.marks = { asylum: 1, feretrius: 1 }; (s.flags.keep = s.flags.keep || {}).tatius = true; // Romulus' reign as Livy tells it: the Asylum opened, Acron's spoils on the oak, Tatius' Sabines on the Quirinal
+  if (target === 0) s.flags.sabineHuts = 3;
   for (const e of EVENTS) if (e.story && e.y !== undefined && e.y < s.year - 3 && target >= e.age[0]) s.ev.seen[e.id] = s.ev.seen[e.id] || 1; // a ready-made city has lived the chapters before its date
   checkAchievements(s); // and keeps, quietly, the laurels those chapters bring
   if (target === 3 && opts.show) s.flags.triumph = { from: s.t, by: 'sicilia' }; // set last, so the Tour finds it fresh and marches it
