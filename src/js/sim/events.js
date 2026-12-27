@@ -279,7 +279,7 @@ export const EVENTS = [
     text: { en: 'Rome has never had a war fleet. A Carthaginian quinquereme runs aground, and the Romans copy it plank by plank: a hundred and twenty ships in sixty days, rowers trained on benches set up on the beach. The consul Gaius Duilius fits the prows with the corvus, a boarding bridge with an iron spike, and meets Carthage off Mylae.',
             es: 'Roma nunca ha tenido una flota de guerra. Una quinquerreme cartaginesa encalla, y los romanos la copian tabla a tabla: ciento veinte naves en sesenta días, con los remeros entrenándose en bancos montados en la playa. El cónsul Cayo Duilio arma las proas con el corvus, un puente de abordaje con un garfio de hierro, y sale al encuentro de Cartago frente a Milas.' },
     choices: [
-      { label: { en: 'Build the fleet and board them: the first sea triumph', es: 'Construir la flota y abordarlos: el primer triunfo naval' }, triumph: true, fx: { wood: -60, gold: -20, happy: 7 } },
+      { label: { en: 'Build the fleet and board them: the first sea triumph', es: 'Construir la flota y abordarlos: el primer triunfo naval' }, triumph: true, mark: 'rostrata', fx: { wood: -60, gold: -20, happy: 7 } },
       { label: { en: 'Stay a land power and fight on in Sicily', es: 'Seguir siendo una potencia de tierra y luchar en Sicilia' }, fx: { pop: -12, happy: -3 } },
     ] },
   { id: 'mithridates', story: true, seen: 'marius', early: 6, y: -88, age: [3, 3], once: true, minPop: 220, date: { en: '88 BC (Appian, Mithridatic Wars 22–23)', es: '88 a. C. (Apiano, Guerras mitridáticas 22–23)' },

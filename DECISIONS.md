@@ -246,3 +246,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The march's pages are counted:** chapters read at an age's gateway show how many are left before the new age (up to 8 in the Expansion).
 - **Scenes outlast news:** when the toast stack is full, plain news gives way before a 'Watch ›' scene (Caesar's pyre was pushed out by the Empire's arrival toasts); a scene told twice shows one toast.
 - **The Gracchi's land law lasts:** passing it keeps +3 happiness for good (the poor farm the public land, 133 BC); standing with the Senate keeps the gold.
+- **Duilius' column for Mylae:** the Columna Rostrata now rises after the victory at Mylae (260 BC), for which it was raised, as well as once a land across the sea is won.

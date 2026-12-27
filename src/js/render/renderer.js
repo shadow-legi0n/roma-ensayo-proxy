@@ -1098,7 +1098,7 @@ export class Renderer {
   }
   drawRostrata(g) {
     const s = this.s, W = s.world; if (!W || s.age < 3 || s.age > 5) return;
-    if (!W.owned.some(id => ['sicilia', 'sardinia', 'hispania', 'africa', 'graecia', 'asia', 'syria', 'aegyptus'].includes(id))) return;
+    if (!W.owned.some(id => ['sicilia', 'sardinia', 'hispania', 'africa', 'graecia', 'asia', 'syria', 'aegyptus'].includes(id)) && !(s.flags.marks && s.flags.marks.rostrata)) return; // (or Duilius' own victory at Mylae, 260 BC, for which it was raised)
     const f = s.b.find(b => b.k === 'forum'); if (!f) return;
     if (this.rostKey !== mapVersion(s)) { // the first open tile around the Forum, nearest its front
       this.rostKey = mapVersion(s); this.rostrataAt = null; const fs = BUILDINGS.forum.size || 2, m = mapOf(s), cand = [];
