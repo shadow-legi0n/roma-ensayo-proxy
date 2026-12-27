@@ -953,3 +953,10 @@ test('the Kingdom opens as Romulus vanishes in the storm (716 BC), before Numa',
   for (let i = 0; i < 400 && !first; i++) { step(s, 0.25); if (s.ev.pending) { const e = EVENTS.find(e => e.id === s.ev.pending); if (e.story) first = e.id; else chooseEvent(s, 0); } }
   assert.equal(first, 'quirinus');
 });
+
+test('an old Kingdom save that never read Romulus\' last chapter keeps its calendar running', () => {
+  const s = newGame(753); runNewcomer(s, 400); assert.equal(s.age, 1);
+  s.flags.noEvents = true; s.yearF = 0.3; s.year = Math.round(-716 + 207 * 0.3); delete s.ev.seen.quirinus; s.flags.noEvents = false; s.ev.lastAt = s.t; s.ev.next = 1e9;
+  const y0 = s.year; for (let i = 0; i < 40; i++) { step(s, 0.5); if (s.ev.pending) chooseEvent(s, 0); }
+  assert.ok(s.year >= y0, 'never backwards'); assert.ok(!s.ev.seen.quirinus, 'a chapter long past is not told');
+});

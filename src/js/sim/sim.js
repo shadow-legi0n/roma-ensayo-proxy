@@ -408,7 +408,7 @@ export function step(s, dt) {
     if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start))); // never backwards
   }
   if (s.age <= 1 && !s.flags.noEvents) { // Romulus' reign waits at each of its chapters (asylum 752, Consus 750, Tarpeia and the women 749) until it is read: no "c. 750 BC" in 724
-    const ch = EVENTS.filter(e => e.story && e.age[0] === s.age && e.y !== undefined && !(s.ev.seen && s.ev.seen[e.id]) && (!e.seen || (s.ev.seen && s.ev.seen[e.seen]))).reduce((m, e) => Math.min(m, e.y), Infinity);
+    const ch = EVENTS.filter(e => e.story && e.age[0] === s.age && e.y !== undefined && s.year <= e.y + 35 && !(s.ev.seen && s.ev.seen[e.id]) && (!e.seen || (s.ev.seen && s.ev.seen[e.seen]))).reduce((m, e) => Math.min(m, e.y), Infinity);
     if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start)));
   }
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
