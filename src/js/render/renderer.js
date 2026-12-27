@@ -747,6 +747,14 @@ export class Renderer {
     for (const [, x, y] of cand) if (this.markClear(x, y)) { this.qs = { x, y }; break; }
     return this.qs;
   }
+  campusSpot() { // an open meadow tile on the Campus Martius, between the Capitol, the Quirinal and the river bend
+    const v = mapVersion(this.s); if (this.csKey === v) return this.cs; this.csKey = v; this.cs = null;
+    const m = mapOf(this.s), cand = [];
+    for (let y = 13; y <= 21; y++) for (let x = 13; x <= 20; x++) { const d = Math.hypot(x + 0.5 - 16, y + 0.5 - 17); if (d < 3.5 && m.terr[y * N + x] === T.MEADOW) cand.push([d, x, y]); }
+    cand.sort((a, b) => a[0] - b[0]);
+    for (const [, x, y] of cand) if (this.markClear(x, y)) { this.cs = { x, y }; break; }
+    return this.cs;
+  }
   markClear(x, y) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (buildingAt(this.s, x + dx, y + dy)) return false; return true; }
   drawCapitolMarks(g, tt) {
     const M = this.s.flags && this.s.flags.marks; if (!M) return;
@@ -765,6 +773,17 @@ export class Renderer {
       g.fillStyle = '#e8dcc0'; g.fillRect(p[0] - 6, p[1] - 9, 12, 2.2);
       g.fillStyle = '#f0a040'; g.beginPath(); g.moveTo(p[0] - 2.5, p[1] - 9); g.quadraticCurveTo(p[0] + fl, p[1] - 17, p[0] + 2.5, p[1] - 9); g.fill();
       g.fillStyle = '#ffe08a'; g.beginPath(); g.moveTo(p[0] - 1.2, p[1] - 9); g.quadraticCurveTo(p[0] + fl * 0.6, p[1] - 13.5, p[0] + 1.2, p[1] - 9); g.fill();
+    }
+    const cs = M.campus && this.campusSpot();
+    if (cs && !hid(cs.x + 0.5, cs.y + 0.5)) { // the altar of Mars on the Campus Martius, the field of the Tarquins given to the god (509 BC)
+      const p = this.gp(cs.x + 0.5, cs.y + 0.5), fl = Math.sin(tt * 9) * 0.8;
+      g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(p[0], p[1], 10, 4, 0, 0, 7); g.fill();
+      g.fillStyle = '#d8ccb0'; g.fillRect(p[0] - 6, p[1] - 6, 12, 6); g.fillStyle = '#b8ac90'; g.fillRect(p[0] + 1, p[1] - 6, 5, 6);
+      g.fillStyle = '#e8dcc0'; g.fillRect(p[0] - 7, p[1] - 8, 14, 2.2);
+      g.fillStyle = '#f0a040'; g.beginPath(); g.moveTo(p[0] - 3, p[1] - 8); g.quadraticCurveTo(p[0] + fl, p[1] - 16, p[0] + 3, p[1] - 8); g.fill();
+      g.strokeStyle = '#5a3e22'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(p[0] + 10, p[1] + 1); g.lineTo(p[0] + 10, p[1] - 22); g.stroke(); // the spear of Mars beside it
+      g.fillStyle = '#c0c0c8'; g.beginPath(); g.moveTo(p[0] + 8.6, p[1] - 22); g.lineTo(p[0] + 10, p[1] - 28); g.lineTo(p[0] + 11.4, p[1] - 22); g.fill();
+      g.fillStyle = '#a02020'; g.beginPath(); g.moveTo(p[0] + 10, p[1] - 21); g.lineTo(p[0] + 13.5, p[1] - 19); g.lineTo(p[0] + 10, p[1] - 17.5); g.fill(); // a red ribbon
     }
     if (M.feretrius && clear(17, 23) && !hid(17.5, 23.2)) {
       const p = this.gp(17.5, 23.2), sw = Math.sin(tt * 1.3) * 0.4;
