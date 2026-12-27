@@ -19,7 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 7 (BRICK, I Founding) · doing: Romulus' reign as chapters with costly choices · next: gate at hour 53 = Sun 27 04:05 UTC
+Visit 7 done · resting until Sun 27 07:05 · next visit 8 (BRICK, II Kingdom)
+
+## Visit 8 works (biggest first)
+- [ ] The Kingdom's end tied to 509: "Proclaim the Republic" opens Tarquin's fall as its gateway (Lucretia, Brutus, the expulsion), so no player misses it; the Sibyl comes before (520) with the calendar waiting
+- [ ] Lasting choices in the Kingdom: the census's classes (gold), the Sibyl's books consulted in later crises (plague, famine), Numa's Vestals refused weakens the shrine; each with a mark on the map like Tatius' Sabines and the Albans on the Caelian
+- [ ] Kingdom balance: bots at paces 1/4/8/15 s reach the Republic within reason; every chapter is seen by a 12 s-per-action player; no famine; gold enough for the auspices
+- [ ] Kingdom events seen: the Horatii's duel, the rain of stones, Tanaquil's eagle drawn on the map for a moment
+- [ ] Gate (hour 60 = Sun 27 11:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 7 works (biggest first)
 - [x] Romulus' reign as chapters in order, each a choice that costs: the asylum (752), the Sabine women (750), Tarpeia opens the Capitol (749), the women part the armies and Titus Tatius shares the throne, Romulus vanishes in the storm (716)
@@ -27,7 +34,7 @@ Visit 7 (BRICK, I Founding) · doing: Romulus' reign as chapters with costly cho
 - [x] Age I balance: bots at paces 1/4/5/8/15 s: Age II at 32–77 s for followers, no famine through the first winter; unrest now announced with the building that cheers
 - [x] Robigalia's offering costs what a Founding city has (no gold before the Kingdom)
 - [x] More, while waiting: Tatius killed at Lavinium (745, only if he shared the throne); outlaws walk to the Asylum; Sabine hut tooltips; 2 laurels; missed chapters no longer block a chain; stale cards dropped at a new age; no speed laurel for ready-made; the Kingdom's chapters in order
-- [ ] Gate (hour 53 = Sun 27 04:05): fresh subagent plays live URL, 3 worst faults fixed
+- [x] Gate (hour 53): free woodcutters anywhere → by the forest, first two free; chapters at ▶▶▶ → reader's pace, always a free answer; Next: kept beside warnings; Tour moves on in 13 s with a bar
 
 ## Visit 6 works (biggest first)
 - [x] The Legacy's history as chapters, 193–476, calendar waiting; 17 emperors with coins; 3 wonders in their years (Caracalla 212, Aurelian Walls 271, Maxentius 308); goals ending at 476 with the timelapse
