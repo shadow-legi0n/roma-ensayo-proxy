@@ -22,6 +22,7 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 8 (BRICK, II Kingdom) · doing: the Kingdom's end in 509, lasting choices, marks on the map · next: gate at hour 60 = Sun 27 11:05 UTC
 
 ## Visit 9 works draft (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
+- [ ] A quick Republic outruns its chapters (Expansion at ~214 s): read the outrun ones before marching out, as the kings' gateway does
 - [ ] Costly, lasting choices in the Republic's chapters (tribunes kept; Veii's fields; Brennus' ransom felt; Caudine shame remembered at 275?)
 - [ ] The Senate and Comitia balanced: decrees that cost, the plebs' discontent if laws fail; bots at paces 1/4/8/15 s
 - [ ] Republic events seen on the map: Horatius at the bridge, the geese on the Capitol, Camillus' tunnel
@@ -32,6 +33,7 @@ Visit 8 (BRICK, II Kingdom) · doing: the Kingdom's end in 509, lasting choices,
 - [x] Lasting choices in the Kingdom (Ostia's salt, the Albans on the Caelian; every chapter has a free answer, none costs nothing): the census's classes (gold), the Sibyl's books consulted in later crises (plague, famine), Numa's Vestals refused weakens the shrine; each with a mark on the map like Tatius' Sabines and the Albans on the Caelian
 - [x] Kingdom balance (bots: ready at 336 s, all chapters in their years; 0 errors EN/ES; fuzz clean; Horatius moved to 508 under the Republic): bots at paces 1/4/8/15 s reach the Republic within reason; every chapter is seen by a 12 s-per-action player; no famine; gold enough for the auspices
 - [x] Kingdom events seen (the duel drawn; eagle and stones already were; Tarquinius Priscus' Circus Maximus laid out, the games run on it): the Horatii's duel, the rain of stones, Tanaquil's eagle drawn on the map for a moment
+- [x] More while waiting: fuller texts from Livy; duel and bridge 'Watch ›'; the gateway reads the reigns a quick city outran (Ostia, eagle, census); the Campus Martius altar and Comitia; Juno's geese; Coriolanus and Camillus (Republic, early)
 - [ ] Gate (hour 60 = Sun 27 11:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 7 works (biggest first)

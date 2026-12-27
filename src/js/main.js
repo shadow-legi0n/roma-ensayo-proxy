@@ -787,7 +787,7 @@ class Game {
     if (ek.length) { // the last pages of the kings are read before the Republic is proclaimed
       if (this.modalOpen) return;
       s.ev.pending = ek[0]; this.endKings = true; this.herald = 'ev:' + ek[0];
-      const ey = (EVENTS.find(e => e.id === ek[0]) || {}).y; if (ey !== undefined && s.year < ey - 0.5) { s.year = ey - 0.5; this.updateHUD(true); } // the header shows the card's year: 520, then 509
+      const ey = (EVENTS.find(e => e.id === ek[0]) || {}).y; if (ey !== undefined && s.year < ey - 0.5) { const A1 = AGES[s.age]; s.year = ey - 0.5; s.yearF = Math.max(s.yearF, (ey - 1 - A1.start) / (A1.end - A1.start)); this.updateHUD(true); } // and the calendar stays there between the cards (no '563 to 509' leap) // the header shows the card's year: 520, then 509
       this.showEvent(); return;
     }
     if (!advanceAge(s)) return;
@@ -940,9 +940,13 @@ class Game {
     }
     const k = this.tool, sz = BUILDINGS[k].size;
     const { x, y } = this.anchor(tile, sz);
-    const r = build(this.s, k, x, y);
+    let r = build(this.s, k, x, y);
+    if (!r.ok && r.why !== 'cost' && this.r.suggest) { // a click just beside a gold arrow means the arrow's spot
+      const sp = this.r.suggest.find(p => p.sz === sz && Math.max(Math.abs(p.x - sz / 2 - x), Math.abs(p.y - sz / 2 - y)) <= 1);
+      if (sp) { const r2 = build(this.s, k, sp.x - sz / 2, sp.y - sz / 2); if (r2.ok) r = r2; }
+    }
     if (r.ok) { this.audio.play('build'); this.lastBuild = performance.now(); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
-    else if (this.drag.painted.size === 1) { this.audio.play('error'); this.toast(r.why === 'notYetY' ? this.whyYear(k) : t('why.' + r.why)); }
+    else if (this.drag.painted.size === 1) { this.audio.play('error'); const tp = $('#tip'); if (!(tp && !tp.hidden && tp.querySelector('.bad'))) this.toast(r.why === 'notYetY' ? this.whyYear(k) : t('why.' + r.why)); } // the pointer's tip already says why: no second notice (touch screens, with no tip, still get the toast)
   }
 
   lineTiles(a, b) {
@@ -1163,7 +1167,7 @@ class Game {
     const a = achById(id); if (!a) return;
     const all = this.laurels(); all[id] = all[id] || Date.now(); STORE.setItem('roma.laurels', JSON.stringify(all));
     this.audio.play('laurel');
-    this.toast(`<span class="wr">${WREATH}</span> <b>${L(a.name)}</b> · ${L(a.desc)}`, true);
+    this.toast(`<span class="wr">${WREATH}</span> ${t('laurelWon')}: <b>${L(a.name)}</b> · <i>${L(a.desc)}</i>`, true, 7000); // won, not a task: its deed is shown as done
   }
   showLaurels() {
     const mine = this.s.ach || {}, all = this.laurels();
