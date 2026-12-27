@@ -227,3 +227,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The springs drawn:** a pool with stones and welling ripples at tile (45,20), beside the gold route's start, from the Republic to the Empire, with a tooltip (Frontinus 1.5 on the Aqua Appia).
 - **One click lays the gold route:** a click (not a drag) on the suggested route with the aqueduct tool builds the whole route from the springs, as far as the stone allows; the route hides only once 12 arches carry water.
 - **The Twelve Tables seen:** once the Senate passes them, twelve bronze tablets on a wooden stand stand by the Forum (a free tile around it, past the Rostrata and spoils), with a tooltip (Livy 3.57; Cicero, De legibus 2.59).
+- **Fault found by the long bot:** the gold route vanished when fewer than 6 of its tiles were left, stranding a city at 11/12 watered arches; it now stays while its tiles are all the goal needs.

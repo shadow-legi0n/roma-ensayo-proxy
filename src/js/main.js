@@ -435,7 +435,7 @@ class Game {
       const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
       for (let k = (i ? 1 : 0); k <= n; k++) { const x = Math.round(x0 + (x1 - x0) * k / n), y = Math.round(y0 + (y1 - y0) * k / n); const c = canPlace(s, 'aqueduct', x, y); if (c.ok || c.why === 'cost') out.push({ x, y }); }
     }
-    return out.length >= 6 ? out : null;
+    return out.length >= Math.min(6, 12 - watered(s).size) ? out : null; // (its last few tiles too, when they are all the goal still needs)
   }
   // where a building of this size goes for the tile under the cursor: its middle tile, or a glowing site's own corner when the cursor is on it
   // (an even footprint has no middle tile, so a click anywhere on the site must take it)
