@@ -450,7 +450,8 @@ class Game {
     if (!s || !B || B.line) return null;
     const mono = B.unique && (B.size >= 3 || B.cat === 'wonder') && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
     const hungry = k === 'farm' && s.age > 0 && economy(s).rate.food < 0; // a starving city is shown where new fields would do best, in any age
-    if (!mono && !hungry && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
+    const shore = B.place === 'shore' && !s.b.some(b => b.k === k); // the first river port: where on the bank it may stand is not obvious
+    if (!mono && !hungry && !shore && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
     const WL = mono && k === 'aurelian' && s.b.filter(b => b.k === 'wall').sort((a, b) => (b.x + b.y) - (a.x + a.y))[0]; // the Porta Appia stands on the city's wall where the Appian Way leaves it, to the south
     const F = mono && s.b.find(b => b.k === 'forum'), P = WL ? { x: WL.x - 1, y: WL.y - 1 } : F && k === 'mausoleum' ? { x: Math.round(riverX(F.y + 6)) + 3, y: F.y + 6 } : F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = []; // Hadrian's tomb by the Tiber
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
@@ -458,7 +459,7 @@ class Game {
     const seen = (x, y) => { const p = this.tileToScreen(x, y); const t = this.r.tileAt(p.x, p.y); if (t.x !== x || t.y !== y) return false; /* hidden behind higher ground */ return p.x > 30 && p.x < W - 30 && p.y > 60 && p.y < H - 30 && !hide.some(r => p.x > r.left - 24 && p.x < r.right + 24 && p.y - 40 > r.top - 24 && p.y - 50 < r.bottom + 24); };
     const clear = (x, y) => { const p = this.tileToScreen(x, y); return p.y < H - 20 && p.x > 20 && p.x < W - 20 && !hide.some(r => p.x > r.left - 12 && p.x < r.right + 12 && p.y + 12 > r.top && p.y - 12 < r.bottom); }; // a footprint's bottom corner, out from under the panels
     for (let y = 6; y < 44; y++) for (let x = 6; x < 44; x++) {
-      const d = Math.hypot(x - P.x, y - P.y); if (d > (mono ? 14 : 11)) continue;
+      const d = Math.hypot(x - P.x, y - P.y); if (d > (mono || shore ? 14 : 11)) continue;
       const cp = canPlace(s, k, x, y); // a spot that only lacks the means is still a good spot to show
       if (!(cp.ok || cp.why === 'cost')) continue;
       if (!anywhere && (!seen(x, y) || (B.size > 1 && !clear(x + B.size, y + B.size)))) continue; // the whole footprint in view, not just its top // the whole footprint in view, not just its top
