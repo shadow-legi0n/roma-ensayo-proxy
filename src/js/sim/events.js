@@ -149,7 +149,7 @@ export const EVENTS = [
             es: 'Sexto, el hijo del rey, ha ultrajado a Lucrecia; ella lo ha denunciado ante su padre y su esposo y se ha dado muerte. Lucio Junio Bruto sacó el puñal de la herida y juró que ningún rey volvería a gobernar Roma. Mientras Tarquinio el Soberbio asedia Ardea, el pueblo le cierra las puertas, y dos cónsules, elegidos cada año, gobernarán en su lugar. ¿Qué se hace con los bienes del rey?' },
     choices: [
       { label: { en: 'Give the king\'s goods to the people to plunder', es: 'Entregar los bienes del rey al saqueo del pueblo' }, fx: { gold: -25, happy: 12 } },
-      { label: { en: 'Reap his field by the Tiber and throw the grain into the river (it will become the Tiber Island; the field, the Campus Martius)', es: 'Segar su campo junto al Tíber y arrojar el grano al río (será la isla Tiberina; el campo, el Campo de Marte)' }, mark: 'campus', fx: { food: -40, happy: 6 } },
+      { label: { en: 'Reap his field by the Tiber and throw the grain into the river (the tale says it grew into the Tiber Island; his field becomes the Campus Martius)', es: 'Segar su campo junto al Tíber y arrojar el grano al río (dicen que de él nació la isla Tiberina; su campo será el Campo de Marte)' }, mark: 'campus', fx: { food: -40, happy: 6 } },
       { label: { en: 'Return his goods to his envoys, as the Senate first voted', es: 'Devolver sus bienes a sus enviados, como votó primero el Senado' }, fx: { gold: 30, happy: -12 } },
     ] },
   { id: 'gauls', y: -390, age: [2, 2], once: true, minPop: 120, date: { en: '18 July 390 BC (Allia)', es: '18 de julio del 390 a. C. (Alia)' },
@@ -706,6 +706,7 @@ export function chooseEvent(s, i) {
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
   if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; if (c.mark === 'asylum') s.flags.asylumIn = s.t; // and the outlaws come walking in // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
+  if (e.id === 'horatii') s.flags.duel = { from: s.t, won: !!c.albans }; // the triplets fight on the field between the cities
   if (c.albans) s.flags.albaHomes = 3; // Tullus pulls down Alba Longa and brings its people to the Caelian (Livy 1.30)
   if (c.keep === 'tatius') s.flags.sabineHuts = 3; // the Sabines come to live on the Quirinal // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues

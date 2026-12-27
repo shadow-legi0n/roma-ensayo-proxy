@@ -522,6 +522,53 @@ export class Renderer {
     g.strokeStyle = '#5a4630'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(p[0] - dir, p[1] - 1); g.lineTo(p[0] + dir * 4, p[1] - 13); g.stroke();
   }
 
+  // The Horatii and the Curiatii (Livy 1.25): three Romans in red against three Albans in blue on open ground. Two Horatii fall;
+  // the third runs, the three wounded Curiatii follow strung out at the pace of their wounds, and he turns and kills each as he comes.
+  // Paid off instead of fought, the champions only face each other and go home.
+  drawDuel(g, dt, tt) {
+    const s = this.s, F = s.flags && s.flags.duel;
+    if (!F || s.t - F.from > 26) { this.duel = null; return; }
+    if (!this.duel || this.duel.from !== F.from) {
+      const hid = this.occluder(), m = mapOf(s), ok = (x, y) => inBounds(x | 0, y | 0) && m.terr[idx(x | 0, y | 0)] !== T.WATER && !hid(x, y) && !s.b.some(b => x >= b.x - 0.3 && x <= b.x + BUILDINGS[b.k].size + 0.3 && y >= b.y - 0.3 && y <= b.y + BUILDINGS[b.k].size + 0.3);
+      let c = null;
+      for (let r = 0; r < 12 && !c; r++) for (let dy = -r; dy <= r && !c; dy++) for (let dx = -r; dx <= r && !c; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = 30.5 + dx, y = 38.5 + dy; let all = true;
+        for (let a = -4.6; a <= 3.2 && all; a += 0.4) for (const v of [-0.6, 0, 0.6]) if (!ok(x + a, y + v)) { all = false; break; }
+        if (all) c = { x, y };
+      }
+      this.duel = { from: F.from, c: c || { x: 30.5, y: 38.5 }, won: F.won, t: 0, told: false };
+    }
+    const D0 = this.duel; D0.t += dt;
+    const t = D0.t, C = D0.c, g0 = g.globalAlpha;
+    g.globalAlpha = g0 * clamp((26 - t) / 3, 0, 1) * clamp(t / 1, 0, 1);
+    const RED = '#a8322a', BLUE = '#3d6a8a';
+    const at = (a, v) => ({ x: C.x + a, y: C.y + v });
+    const fallen = (x, y, col) => { if (this.occluder()(x, y)) return; const p = this.gp(x, y); g.fillStyle = '#5a3a28'; g.beginPath(); g.ellipse(p[0], p[1] - 1, 4.5, 1.4, 0, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.ellipse(p[0] + 4, p[1], 2.2, 1, 0, 0, 7); g.fill(); };
+    const meet = Math.min(1, t / 3), front = 3 - 2.4 * meet; // the lines close from three tiles apart
+    if (!D0.won) { // a peace bought: they stand, salute and turn away
+      for (let i = 0; i < 3; i++) { const v = (i - 1) * 0.6, back = clamp((t - 9) / 6, 0, 1) * 2.5;
+        this.warrior(g, ...Object.values(at(-front - back, v)), RED, false, tt, i, t > 9 ? -1 : 1); this.warrior(g, ...Object.values(at(front + back, v)), BLUE, false, tt, i + 3, t > 9 ? 1 : -1); }
+      g.globalAlpha = g0; return;
+    }
+    const kill = [12.5, 15.8, 21.5], speed = [0.85, 0.6, 0.35];
+    for (let i = 0; i < 3; i++) { // the Horatii
+      const v = (i - 1) * 0.6;
+      if (i < 2) { const dead = t > (i ? 6.5 : 5); const p = at(-front + (t > 3 && !dead ? Math.sin(tt * 7 + i) * 0.08 : 0), v); if (dead) fallen(p.x, p.y, RED); else this.warrior(g, p.x, p.y, RED, false, tt, i, 1); continue; }
+      const a = t < 7 ? -front : t < 11 ? -0.6 - (t - 7) * 0.9 : -4.2;
+      const p = at(a + (t > 3 && t < 7 ? Math.sin(tt * 7) * 0.08 : 0), t < 7 ? v : v * Math.max(0, 1 - (t - 7) / 4));
+      this.warrior(g, p.x, p.y, RED, false, tt, 2, t >= 7 && t < 11 ? -1 : 1);
+    }
+    for (let i = 0; i < 3; i++) { // the Curiatii, wounded, each slower than the last
+      const v = (i - 1) * 0.6, a = t < 7 ? front : Math.max(-3.85, 0.6 - (t - 7) * speed[i]);
+      const p = at(a + (t > 3 && t < 7 ? Math.sin(tt * 6 + i) * 0.08 : 0), t < 7 ? v : v * Math.max(0, 1 - (t - 7) / 6));
+      if (t > kill[i]) fallen(p.x, p.y, BLUE); else this.warrior(g, p.x, p.y, BLUE, false, tt, i + 3, -1);
+    }
+    if ((t > 3 && t < 3.2) || kill.some(k => t > k - 0.6 && t - dt <= k - 0.6)) (this.events = this.events || []).push({ type: 'clash' });
+    if (t > 22 && !D0.told) { D0.told = true; (this.events = this.events || []).push({ type: 'duel' }); }
+    g.globalAlpha = g0;
+  }
+
   // The Ludi Romani: a racecourse marked out in the valley of the Murcia, four chariots, a cheering crowd.
   // The track takes the free ground nearest the valley, so a city that has built there still gets its races.
   drawLudi(g, dt, tt) {
@@ -1300,6 +1347,7 @@ export class Renderer {
     this.drawLustrum(g, dt, tt);
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
+    this.drawDuel(g, dt, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
