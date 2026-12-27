@@ -545,6 +545,23 @@ export class Renderer {
   // The Horatii and the Curiatii (Livy 1.25): three Romans in red against three Albans in blue on open ground. Two Horatii fall;
   // the third runs, the three wounded Curiatii follow strung out at the pace of their wounds, and he turns and kills each as he comes.
   // Paid off instead of fought, the champions only face each other and go home.
+  // The Secession of the plebs (494 BC): the people walk out of the city to the Sacred Mount, three miles off, sit there, and come back.
+  drawSecession(g, tt) {
+    const s = this.s, F = s.flags.mons; if (!F || s.t - F.from > 40 || s.age !== 2) return;
+    const f = s.b.find(b => b.k === 'forum'), A = f ? [f.x + 1, f.y + 1] : [21, 28], B = [Math.min(44, A[0] + 16), Math.max(4, A[1] - 16)], el = s.t - F.from;
+    if (!F.told) { F.told = true; (this.events = this.events || []).push({ type: 'mons' }); }
+    this.monsAt = B; this.monsMid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+    const go = clamp(el / 13, 0, 1), back = clamp((el - 26) / 12, 0, 1), f0 = go - back, fade = clamp(Math.min(el, 40 - el) / 2, 0, 1), hid = this.occluder();
+    g.save(); g.globalAlpha = fade;
+    for (let k = 0; k < 28; k++) {
+      const lag = Math.floor(k / 4) * 0.025, side = ((k % 4) - 1.5) * 0.3, row = (Math.floor(k / 4) - 3) * 0.3 * (1 - Math.abs(f0 * 2 - 1)) + (Math.floor(k / 4) - 3) * 0.32 * clamp(f0 * 2 - 1, 0, 1); // a column on the road, a crowd on the hill
+      const t = clamp(f0 + (back > 0 ? lag : -lag), 0, 1), x = A[0] + (B[0] - A[0]) * t + side + row, y = A[1] + (B[1] - A[1]) * t + side - row;
+      if (hid(x, y)) continue;
+      const p = this.gp(x, y), walking = (go > 0 && go < 1) || (back > 0 && back < 1);
+      g.save(); g.translate(p[0], p[1] - (walking ? Math.abs(Math.sin(tt * 8 + k)) * 0.8 : 0)); g.scale(1.35, 1.35); person(g, 0, 0, k + 1); g.restore();
+    }
+    g.restore();
+  }
   // Cincinnatus at his plough (458 BC): the dictator gives up his power after sixteen days and goes home to plough his four acres.
   drawPlough(g, tt) {
     const s = this.s, F = s.flags.plough; if (!F || s.t < F.from || s.t > F.from + 40) { this.ploughFarm = null; return; }
@@ -1480,7 +1497,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawPlough(g, tt);
+    this.drawPlough(g, tt); this.drawSecession(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);

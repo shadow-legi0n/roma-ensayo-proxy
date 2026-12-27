@@ -735,6 +735,7 @@ export function chooseEvent(s, i) {
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
   if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; if (c.mark === 'asylum') s.flags.asylumIn = s.t; // and the outlaws come walking in // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
+  if (e.id === 'secession') s.flags.mons = { from: s.t }; // the plebs walk out to the Sacred Mount, and come back (494 BC)
   if (e.id === 'cincinnatus' && c.triumph) s.flags.plough = { from: s.t + 24 }; // sixteen days a dictator, then back to his four acres (after his triumph)
   if (e.id === 'horatii') s.flags.duel = { from: s.t, won: !!c.albans }; // the triplets fight on the field between the cities
   if (c.albans) s.flags.albaHomes = 3; // Tullus pulls down Alba Longa and brings its people to the Caelian (Livy 1.30)

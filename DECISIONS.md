@@ -229,3 +229,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The Twelve Tables seen:** once the Senate passes them, twelve bronze tablets on a wooden stand stand by the Forum (a free tile around it, past the Rostrata and spoils), with a tooltip (Livy 3.57; Cicero, De legibus 2.59).
 - **Fault found by the long bot:** the gold route vanished when fewer than 6 of its tiles were left, stranding a city at 11/12 watered arches; it now stays while its tiles are all the goal needs.
 - **Famine help in every age:** when the city's food rate is negative, the farm tool shows gold arrows at the best visible farm spots in any age (before: only in the Founding). Found while a long bot starved in the Republic.
+- **The Secession seen (494 BC):** after the secession chapter, 28 citizens walk from the Forum to a hill north-east (the Sacred Mount), stay, and walk back over 40 s; a toast with 'Watch ›' glides to the road.
