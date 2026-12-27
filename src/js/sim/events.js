@@ -684,7 +684,7 @@ export function chooseEvent(s, i) {
   if (c.fleet) s.flags.fleet = { until: s.t + 45 }; // the grain ships come up the Tiber, for the eye
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
-  if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
+  if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; if (c.mark === 'asylum') s.flags.asylumIn = s.t; // and the outlaws come walking in // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
   if (c.keep === 'tatius') s.flags.sabineHuts = 3; // the Sabines come to live on the Quirinal // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer

@@ -264,9 +264,15 @@ export class Renderer {
       if (LOADS[w.k] && Math.random() < 0.5) this.walkers.push({ x: w.x + 0.5, y: w.y + BUILDINGS[w.k].size + 0.1, tx: h.x + 0.5, ty: h.y + 0.9, sp, c, to: h, load: LOADS[w.k] }); // already on the way home with the day's yield
       else this.walkers.push({ x: h.x + 0.5, y: h.y + 0.9, tx: w.x + 0.5, ty: w.y + BUILDINGS[w.k].size + 0.1, sp, c, to: w });
     }
-    if (this.walkers.length > want) this.walkers.length = want;
+    const nAsy = this.walkers.reduce((n, w) => n + (w.asy ? 1 : 0), 0);
+    if (this.walkers.length > want + nAsy) this.walkers.length = want + nAsy;
+    if (s.flags.asylumIn !== undefined && this.asyFrom !== s.flags.asylumIn && s.t - s.flags.asylumIn < 5) { // the Asylum opened: outlaws and runaways walk in from the hills to the grove, then into the village
+      this.asyFrom = s.flags.asylumIn;
+      for (let i = 0; i < 8; i++) this.walkers.unshift({ x: 27 + i * 0.7, y: 4 + (i % 3) * 0.6, tx: 16.5 + (i % 3 - 1) * 0.4, ty: 21.5, sp: 0.7 + (i % 4) * 0.05, c: i % 2 ? 4 : 5, to: null, asy: 1 });
+    }
     for (const w of this.walkers) {
       const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx, dy);
+      if (d < 0.1 && w.asy) { w.gone = 1; continue; } // an outlaw reaches the grove of the Asylum
       if (d < 0.1) {
         // from a quarry, woodcutter or farm a worker goes home with its yield on the shoulder
         const from = w.to, carry = from && LOADS[from.k];
@@ -282,6 +288,7 @@ export class Renderer {
       const ix = Math.floor(w.x), iy = Math.floor(w.y);
       if (inBounds(ix, iy) && m.terr[idx(ix, iy)] === T.WATER) { w.x = w.tx; w.y = w.ty; }
     }
+    if (this.walkers.some(w => w.gone)) this.walkers = this.walkers.filter(w => !w.gone);
   }
 
   // Small figures are drawn over the baked scene, so one inside a building, or just behind one, would show
