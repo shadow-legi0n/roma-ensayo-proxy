@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { count, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { count, watered, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx, EVENTS, endOfKings } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -423,6 +423,10 @@ class Game {
     return this.r.tileAt(x, y);
   }
 
+  aqHint(meanwhile) { // the water must come from the springs: arches that stand apart from them are dry
+    const s = this.s, dry = count(s, 'aqueduct') - watered(s).size;
+    return t(dry > 0 ? 'aqDry' : meanwhile ? 'aqMeanwhile' : 'aqNext', { n: dry });
+  }
   // A first aqueduct: a dashed gold route from the springs in the eastern hills, over the wall, to the baths quarter
   aqueductRoute() {
     const s = this.s; if (!s || s.b.filter(b => b.k === 'aqueduct').length >= 12) return null;
@@ -559,7 +563,7 @@ class Game {
         if (q.k === 'stat' && q.s === 'decrees') { // the Senate sits on its own: say when, and what else to do meanwhile
           if (!s.b.some(b => b.k === 'curia')) return t('nextGoal', { n: L(BUILDINGS.curia.name) });
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
-          return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) }) : '');
+          return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + (other.b === 'aqueduct' ? this.aqHint(true) : t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) })) : '');
         }
         if (q.k === 'year') return t(s.age === 6 ? 'nextYear6' : 'nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
         if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
@@ -568,6 +572,7 @@ class Game {
         }
         if (q.k === 'count' && BUILDINGS[q.b].unique && !yearLocked(s, q.b)) return t('nextWonderNow', { n: L(BUILDINGS[q.b].name), c: Object.entries(costOf(s, q.b)).map(([r, v]) => `${v} ${t(r)}`).join(', ') }); // its year has come: build it now, and what it costs
         if (q.k === 'count' && yearLocked(s, q.b)) return t('nextLocked', { n: L(BUILDINGS[q.b].name), y: fmtYear(BUILDINGS[q.b].yearFrom) }); // nothing to do for it yet but let the years pass
+        if (q.k === 'count' && q.b === 'aqueduct') return this.aqHint(false);
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) + (yearLocked(s, q.b) ? ` (${fmtYear(BUILDINGS[q.b].yearFrom)})` : '') : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
       const qb = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), sh = this.shortage(s, e);

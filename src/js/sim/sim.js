@@ -246,6 +246,26 @@ function nearB(s, b, r, k) {
   return false;
 }
 
+// The arches that carry water: those joined, arch to arch, to the springs in the eastern hills (any arch at x >= SPRING_X),
+// as the Aqua Appia drew its water from springs eight miles east of the city. An arch standing alone carries nothing;
+// the channel leaps a gap of one tile (a road or a house it arches over).
+export const SPRING_X = 42;
+const wetCache = new WeakMap();
+export function watered(s) {
+  const v = mapVersion(s), c = wetCache.get(s); if (c && c.v === v) return c.set;
+  const arch = new Map(); for (const b of s.b) if (b.k === 'aqueduct') arch.set(b.y * N + b.x, b);
+  const set = new Set(), q = [];
+  for (const [i, b] of arch) if (b.x >= SPRING_X) { set.add(i); q.push(i); }
+  while (q.length) { const i = q.pop(), x = i % N, y = (i / N) | 0;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const j = (y + dy) * N + x + dx; if (arch.has(j) && !set.has(j) && x + dx >= 0 && x + dx < N) { set.add(j); q.push(j); } } }
+  wetCache.set(s, { v, set }); return set;
+}
+function nearWater(s, b, r) { // a home or field within reach of an arch that carries water
+  const sz = BUILDINGS[b.k].size, wet = watered(s); if (!wet.size) return false;
+  for (let dy = -r; dy < sz + r; dy++) for (let dx = -r; dx < sz + r; dx++) { const x = b.x + dx, y = b.y + dy; if (x >= 0 && y >= 0 && x < N && y < N && wet.has(y * N + x)) return true; }
+  return false;
+}
+
 // Tiles sheltered by a closed circuit of walls (the Tiber may close one side), as a Uint8Array.
 export function enclosure(s) {
   const d = D(s);
@@ -274,7 +294,7 @@ export function houseCap(s, b) {
   if (!cap) return 0;
   if (inWalls(s, b)) cap += 1; // families settle where the walls keep them safe
   if (nearB(s, b, 1, 'road')) cap += 2;
-  if (nearB(s, b, 3, 'aqueduct')) cap += 4;
+  if (nearWater(s, b, 3)) cap += 4;
   return cap;
 }
 
@@ -298,7 +318,7 @@ export function bonusParts(s, b) {
     if (t === T.SAND) out.push(['sand', 0.7]);
     if (isFloodplain(s, b.x, b.y)) out.push(flooding(s) && !s.b.some(c => c.k === 'cloaca') ? ['flooded', 0] : ['alluvial', 1.25]);
     if (nearB(s, b, 3, 'warehouse')) out.push(['horrea', 1.25]);
-    if (nearB(s, b, 1, 'aqueduct')) out.push(['irrigated', 1.15]);
+    if (nearWater(s, b, 1)) out.push(['irrigated', 1.15]);
     if (s.age > 0) out.push(['ploughs', 1 + 0.3 * s.age]); // better ploughs, villae rusticae, crop rotation
     const se = seasonOf(s).i; if (SEASON_FARM[se] !== 1) out.push(['season' + se, SEASON_FARM[se]]);
   }
@@ -472,7 +492,7 @@ export function step(s, dt) {
 
 export function reqValue(s, q) {
   if (q.k === 'pop') return Math.floor(s.pop);
-  if (q.k === 'count') return count(s, q.b);
+  if (q.k === 'count') return q.b === 'aqueduct' ? watered(s).size : count(s, q.b); // only arches that carry water count
   if (q.k === 'wonders') return wonders(s);
   if (q.k === 'stat') return s.stats[q.s] || 0;
   if (q.k === 'year') return Math.max(0, s.year - AGES[s.age].start); // the years lived in the age

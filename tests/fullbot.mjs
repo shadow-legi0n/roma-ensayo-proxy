@@ -18,8 +18,12 @@ function tryBuild(s, k, pred, r = 20) {
   const p = nearestFree(s, k, C.x, C.y, r, (x, y) => canPlace(s, k, x, y).ok && (!pred || pred(x, y)));
   return p ? build(s, k, p.x, p.y).ok : false;
 }
+const AQ_ROUTE = (() => { const pts = [[44, 21], [37, 21], [37, 25], [33, 25]], out = []; // the gold route the game shows, from the springs
+  for (let i = 0; i < pts.length - 1; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); for (let k = i ? 1 : 0; k <= n; k++) out.push([Math.round(x0 + (x1 - x0) * k / n), Math.round(y0 + (y1 - y0) * k / n)]); }
+  return out; })();
 function tryLine(s, k) {
   if (!canAfford(s, k)) return false;
+  if (k === 'aqueduct') for (const [x, y] of AQ_ROUTE) if (canPlace(s, k, x, y).ok && build(s, k, x, y).ok) return true;
   if (count(s, k) && tryBuild(s, k, adjSame(s, k), 24)) return true;
   return tryBuild(s, k, null, 24);
 }

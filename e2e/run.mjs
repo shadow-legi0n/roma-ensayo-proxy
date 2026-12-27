@@ -89,7 +89,7 @@ try {
       if (await page.$('#world:not([hidden])')) await fail('Escape did not fold the map'); else step('Escape folds the map');
     }
     await settle();
-    for (let i = 0; i < 20 && await page.evaluate(() => window.roma.s.age) !== age; i++) {
+    for (let i = 0; i < 60 && await page.evaluate(() => window.roma.s.age) !== age; i++) { // (the Republic may first read the wars a quick city outran)
       if (await page.$('#advance') && !await page.$('#modal:not([hidden])')) await page.click('#advance', { timeout: 1500 }).catch(() => {}); // the Kingdom's last cards may take the button away mid-press
       await page.waitForTimeout(300);
       await settle();

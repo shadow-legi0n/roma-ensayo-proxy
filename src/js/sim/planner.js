@@ -1,5 +1,5 @@
 // A city planner: raises a handsome city up to a target age. Used by demo cities, the Tour and tests.
-import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices, homesInWalls, demolish } from './sim.js';
+import { newGame, build, canPlace, nearestFree, step, advanceAge, reqProgress, economy, mapOf, count, takeAuspices, homesInWalls, demolish, reqValue } from './sim.js';
 import { AGE_REQS, BUILDINGS, AGES } from './data.js';
 import { senateState, DECREES } from './senate.js';
 import { worldState, grantItaly, conquests, conquestYear } from './world.js';
@@ -131,7 +131,9 @@ export function topUp(s) {
   for (const q of reqs) {
     if (q.k === 'count') {
       let guard = 0;
-      while (count(s, q.b) < q.n && guard++ < 40) {
+      const have = () => reqValue(s, q); // (for aqueducts: the arches that carry water)
+      if (q.b === 'aqueduct' && have() < q.n) line(s, 'aqueduct', [[47, 21], [37, 21], [37, 25], [33, 25]]); // from the springs, as the planner draws it
+      while (have() < q.n && guard++ < 40) {
         const B = BUILDINGS[q.b];
         if (B.line) { const y = 8 + ((guard * 7) % 34), x = 14 + ((guard * 5) % 20); line(s, q.b, [[x, y], [Math.min(46, x + 8), y]]); }
         else if (!place(s, q.b, 24, 24)) break;

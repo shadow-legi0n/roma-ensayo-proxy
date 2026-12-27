@@ -2,7 +2,7 @@
 import { TW, TH, EH, OX, OY, WORLD_W, WORLD_H, iso, tileElev, screenToTile, cornerHeights } from './iso.js';
 import { renderTerrain, rerenderRegion, makeCanvas, waterTiles } from './terrain.js';
 import { sprite, treeSprite, S, person } from './sprites.js';
-import { isFloodplain, enclosure, isGate, seasonOf, mapOf, mapVersion, buildingAt } from '../sim/sim.js';
+import { isFloodplain, enclosure, isGate, seasonOf, mapOf, mapVersion, buildingAt, watered } from '../sim/sim.js';
 import { BUILDINGS } from '../sim/data.js';
 import { openDecrees } from '../sim/senate.js';
 import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
@@ -880,7 +880,7 @@ export class Renderer {
     const s = this.s; if (s.age < 2) return;
     if (this.aqKey !== mapVersion(s)) {
       this.aqKey = mapVersion(s);
-      const set = new Set(); for (const b of s.b) if (b.k === 'aqueduct') set.add(b.y * N + b.x);
+      const set = watered(s); // only arches joined to the springs carry water
       const has = (x, y) => set.has(y * N + x), C = [21, 28];
       const tiles = [], ends = [];
       for (const i of set) {
