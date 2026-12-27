@@ -1,6 +1,6 @@
 // Black-figure scenes on a terracotta band, drawn in SVG, to head the events: war, feast, river, rite, omen, chariot race, eagle, sickness.
 const K = '#1e1610', CLAY = '#c8703a';
-const KIND = { pertinax: 'march', antoniniana: 'senate', millennium: 'chariot', valerian: 'war', aurelian: 'wall', tetrarchy: 'senate', milvian: 'bridge', constantinople: 'galley', altar: 'rite', ravenna: 'river', alaric: 'blaze', vandals: 'galley', fall: 'eagle', sabines: 'war', sabinae: 'feast', tarpeia: 'war', tatius: 'rite', ostia: 'galley', coriolanus: 'senate', camillus: 'war', quirinus: 'omen', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'chariot', stones: 'omen', eagle: 'eagle', tarquin: 'senate', spolia: 'war',
+const KIND = { pertinax: 'march', antoniniana: 'senate', millennium: 'chariot', valerian: 'war', aurelian: 'wall', tetrarchy: 'senate', milvian: 'bridge', constantinople: 'galley', altar: 'rite', ravenna: 'river', alaric: 'blaze', vandals: 'galley', fall: 'eagle', sabines: 'war', sabinae: 'feast', tarpeia: 'war', tatius: 'rite', ostia: 'galley', coriolanus: 'plea', camillus: 'war', quirinus: 'omen', veii: 'war', gauls: 'war', horatii: 'war', cocles: 'war', ludi: 'chariot', stones: 'omen', eagle: 'eagle', tarquin: 'senate', spolia: 'war',
   lupercalia: 'feast', harvest: 'feast', robigalia: 'feast', calendar: 'feast',
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick',
   secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war',
@@ -77,6 +77,7 @@ export function vaseSVG(id, forced) {
       : `<path d="M40,${B - 20} l26,-34 l26,34 z M70,${B - 30} l20,-26 l20,26 z" fill="none" stroke="${K}" stroke-width="1.6"/><path d="M58,${B - 44} l8,-10 l8,10" fill="${K}"/>`) + warrior(380, B, -1);
   else if (kind === 'galley') scene = `<g transform="translate(230,${B - 18})"><path d="M-80,0 h150 l20,-6 l-6,10 q-10,12 -40,12 h-110 q-20,0 -24,-16 z"/><path d="M-70,10 l-10,18 M-50,10 l-10,18 M-30,10 l-10,18 M-10,10 l-10,18 M10,10 l-10,18 M30,10 l-10,18 M50,10 l-10,18" stroke="${K}" stroke-width="2"/><path d="M0,0 v-58" stroke="${K}" stroke-width="3"/><path d="M-30,-54 h60 q4,20 0,40 h-60 q-4,-20 0,-40 z"/><circle cx="74" cy="0" r="3" fill="${CLAY}"/></g>` + wave(B - 2);
   else if (kind === 'king') scene = king(230, B) + man(130, B, 1, 1) + man(330, B, -1, 1);
+  else if (kind === 'plea') scene = toga(150, B, 1) + toga(195, B, 1) + warrior(320, B, -1) + warrior(370, B, -1); // Veturia and Volumnia before Coriolanus and his Volsci
   else if (kind === 'senate') scene = [120, 170, 220, 270, 320].map((x, i) => toga(x, B, i < 2 ? 1 : -1)).join('') + `<rect x="200" y="${B - 70}" width="40" height="8" rx="2"/>`;
   else if (kind === 'march') scene = warrior(110, B, 1) + warrior(200, B, 1) + warrior(290, B, 1) + `<path d="M380,${B} V${B - 66}" stroke="${K}" stroke-width="2"/><path d="M370,${B - 70} q10,-12 20,0 q-10,-4 -20,0 z"/><rect x="372" y="${B - 62}" width="16" height="12"/>`;
   else if (kind === 'laurel') scene = wreath(230, B - 52) + `<circle cx="230" cy="${B - 20}" r="4"/>` + man(120, B, 1, 1) + man(340, B, -1, 1);
