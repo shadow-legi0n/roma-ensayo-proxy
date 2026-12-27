@@ -425,7 +425,7 @@ class Game {
 
   aqHint(meanwhile) { // the water must come from the springs: arches that stand apart from them are dry
     const s = this.s, dry = count(s, 'aqueduct') - watered(s).size;
-    return t(dry > 0 ? 'aqDry' : meanwhile ? 'aqMeanwhile' : 'aqNext', { n: dry });
+    return t(dry > 1 ? 'aqDry' : dry === 1 ? 'aqDry1' : meanwhile ? 'aqMeanwhile' : 'aqNext', { n: dry });
   }
   // A first aqueduct: a dashed gold route from the springs in the eastern hills, over the wall, to the baths quarter
   aqueductRoute() {
