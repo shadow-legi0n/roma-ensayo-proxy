@@ -1091,3 +1091,11 @@ test('a popular law voted down sets the plebs grumbling, and the grudge fades', 
   for (let i = 0; i < 600; i++) step(s, 1);
   assert.ok(Math.abs(s.flags.happyMod || 0) < 1, 'and it fades within minutes');
 });
+
+test('Gauls: holding the walls keeps Juno Moneta (gold +5% for good); paying does not', async () => {
+  const { economy } = await import('../src/js/sim/sim.js');
+  const a = planCity(2), b = planCity(2), g0 = economy(a).rate.gold;
+  a.ev.pending = 'gauls'; chooseEvent(a, 1); b.ev.pending = 'gauls'; chooseEvent(b, 0);
+  assert.ok(a.flags.keep.moneta); assert.ok(!(b.flags.keep && b.flags.keep.moneta));
+  assert.ok(economy(a).rate.gold > g0 * 1.02, 'the mint adds gold');
+});

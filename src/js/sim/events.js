@@ -167,7 +167,8 @@ export const EVENTS = [
             es: 'Los senones de Breno han derrotado a las legiones en el Alia, y los supervivientes han huido a Veyes. La ciudad queda abierta: los viejos senadores esperan en sus sillas en el Foro, los jóvenes defienden el Capitolio. Una noche los galos trepan por el acantilado, y solo las ocas sagradas de Juno, respetadas en la hambruna, despiertan a tiempo a Marco Manlio (Tito Livio 5.38–47).' },
     choices: [
       { label: { en: 'Pay the ransom (−gold). "Vae victis!"', es: 'Pagar el rescate (−oro). «¡Ay de los vencidos!»' }, fx: { gold: -80, happy: -5 } },
-      { label: { en: 'Hold the walls (stronger with 20+ sections)', es: 'Defender las murallas (más fuerte con 20+ tramos)' }, siege: true, fx: { pop: -20, happy: 2 },
+      { label: { en: 'Hold the walls (stronger with 20+ sections)', es: 'Defender las murallas (más fuerte con 20+ tramos)' }, siege: true, fx: { pop: -20, happy: 2 }, keep: 'moneta',
+        lasting: { en: 'Juno\'s geese are honoured: her temple as Moneta (344 BC) becomes Rome\'s mint, gold +5%', es: 'Se honra a los gansos de Juno: su templo como Moneta (344 a. C.) será la ceca de Roma, oro +5%' },
         fxFn: s => wallCount(s) >= 20 ? { pop: -3, happy: 8 } : { pop: -25, happy: -8 } },
     ] },
 
