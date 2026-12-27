@@ -545,20 +545,33 @@ export class Renderer {
   // The Horatii and the Curiatii (Livy 1.25): three Romans in red against three Albans in blue on open ground. Two Horatii fall;
   // the third runs, the three wounded Curiatii follow strung out at the pace of their wounds, and he turns and kills each as he comes.
   // Paid off instead of fought, the champions only face each other and go home.
-  // The Secession of the plebs (494 BC): the people walk out of the city to the Sacred Mount, three miles off, sit there, and come back.
-  drawSecession(g, tt) {
-    const s = this.s, F = s.flags.mons; if (!F || s.t - F.from > 40 || s.age !== 2) return;
-    const f = s.b.find(b => b.k === 'forum'), A = f ? [f.x + 1, f.y + 1] : [21, 28], B = [Math.min(44, A[0] + 16), Math.max(4, A[1] - 16)], el = s.t - F.from;
-    if (!F.told) { F.told = true; (this.events = this.events || []).push({ type: 'mons' }); }
-    this.monsAt = B; this.monsMid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+  // Coriolanus (491 BC): his mother Veturia, his wife Volumnia and the matrons of Rome walk out to the Volscian camp, veiled, and come back with Rome spared (Livy 2.40).
+  drawMatrons(g, tt) {
+    const s = this.s, F = s.flags.matres; if (!F || s.t - F.from > 40 || s.age !== 2) return;
+    const f = s.b.find(b => b.k === 'forum'), A = f ? [f.x + 1, f.y + 1] : [21, 28], el = s.t - F.from;
+    if (!F.to) { // out to open country: the first free meadow along the roads south and east, 8 to 14 tiles off
+      const m = mapOf(s), ok = (x, y) => inBounds(x, y) && !buildingAt(s, x, y) && m.terr[idx(x, y)] !== T.WATER && m.terr[idx(x, y)] !== T.MARSH && m.terr[idx(x, y)] !== T.FOREST;
+      F.to = [Math.min(44, A[0] + 10), Math.min(44, A[1] + 10)];
+      search: for (let d = 8; d <= 14; d++) for (const [dx, dy] of [[1, 1], [1, 0], [0, 1], [1, -1], [-1, 1]]) { const x = A[0] + dx * d, y = A[1] + dy * d;
+        if (ok(x, y) && ok(x - dx, y - dy) && ok(x + 1, y) && ok(x, y + 1)) { F.to = [x + 0.5, y + 0.5]; break search; } }
+    }
+    const B = F.to;
+    if (!F.told) { F.told = true; (this.events = this.events || []).push({ type: 'matres' }); }
+    this.matresMid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
     const go = clamp(el / 13, 0, 1), back = clamp((el - 26) / 12, 0, 1), f0 = go - back, fade = clamp(Math.min(el, 40 - el) / 2, 0, 1), hid = this.occluder();
+    const dress = ['#2a2a3a', '#5a3a5a', '#8a3a2a', '#e8dcc0', '#3a4a6a', '#6a5a3a']; // the first two in mourning dark: mother and wife
     g.save(); g.globalAlpha = fade;
-    for (let k = 0; k < 28; k++) {
-      const lag = Math.floor(k / 4) * 0.025, side = ((k % 4) - 1.5) * 0.3, row = (Math.floor(k / 4) - 3) * 0.3 * (1 - Math.abs(f0 * 2 - 1)) + (Math.floor(k / 4) - 3) * 0.32 * clamp(f0 * 2 - 1, 0, 1); // a column on the road, a crowd on the hill
-      const t = clamp(f0 + (back > 0 ? lag : -lag), 0, 1), x = A[0] + (B[0] - A[0]) * t + side + row, y = A[1] + (B[1] - A[1]) * t + side - row;
+    for (let k = 0; k < 14; k++) {
+      const lag = Math.floor(k / 2) * 0.03, side = ((k % 2) - 0.5) * 0.3;
+      const t = clamp(f0 + (back > 0 ? lag : -lag), 0, 1), x = A[0] + (B[0] - A[0]) * t + side, y = A[1] + (B[1] - A[1]) * t - side;
       if (hid(x, y)) continue;
-      const p = this.gp(x, y), walking = (go > 0 && go < 1) || (back > 0 && back < 1);
-      g.save(); g.translate(p[0], p[1] - (walking ? Math.abs(Math.sin(tt * 8 + k)) * 0.8 : 0)); g.scale(1.35, 1.35); person(g, 0, 0, k + 1); g.restore();
+      const p = this.gp(x, y), walking = (go > 0 && go < 1) || (back > 0 && back < 1), dir = back > 0 ? -1 : 1;
+      g.save(); g.translate(p[0], p[1] - (walking ? Math.abs(Math.sin(tt * 6 + k)) * 0.6 : 0)); g.scale(1.35 * dir, 1.35);
+      g.fillStyle = 'rgba(40,30,15,0.22)'; g.beginPath(); g.ellipse(0.4, 0, 2, 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = dress[k < 2 ? k : 2 + (k % 4)]; g.beginPath(); g.moveTo(-1.7, 0); g.lineTo(-1.1, -5.4); g.lineTo(1.1, -5.4); g.lineTo(1.7, 0); g.fill();
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0.2, -6.4, 1.1, 0, 7); g.fill();
+      g.fillStyle = k < 2 ? '#1a1a24' : '#efe6d2'; g.beginPath(); g.arc(-0.2, -6.7, 1.35, Math.PI * 0.95, Math.PI * 2.1); g.lineTo(-1.5, -4.6); g.fill(); // the palla drawn over the head
+      g.restore();
     }
     g.restore();
   }
@@ -1505,7 +1518,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawPlough(g, tt); this.drawSecession(g, tt);
+    this.drawPlough(g, tt); this.drawMatrons(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
