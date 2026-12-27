@@ -243,3 +243,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Lost provinces are named:** when a chapter's answer costs provinces (Mithridates in 88 BC, the Legacy's breakaways), a toast names them and opens the map to win them back.
 - **The river port shows where it may stand:** a building that must stand on the shore gets gold arrows on the bank in any age until the first one stands (a slow bot coming from the Republic stalled at 'Next: River Port' for nine minutes).
 - **…and brings the bank into view:** picking the first river port's tool when no bank is on screen moves the camera to its best spot, as wonders already did.
+- **The march's pages are counted:** chapters read at an age's gateway show how many are left before the new age (up to 8 in the Expansion).
