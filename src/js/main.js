@@ -580,7 +580,7 @@ class Game {
         : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
         : null;
-      if (hint) hint.textContent = warn ? warn + (qb ? ' ' + nextUp() : '') // a warning never hides the next step
+      if (hint) hint.textContent = warn ? warn + (qb && s.res.food > 0 && foodLeft >= 60 ? ' ' + nextUp() : '') // a warning never hides the next step (a famine's own words are the next step: farms)
         : qb ? nextUp()
         : this.needGold(s) ? t('needGold')
         : s.pop >= e.housing - 0.5 && !(p.list.find(q => q.k === 'pop') || {}).done ? t('homeless')

@@ -1013,3 +1013,21 @@ test('every chapter of Romulus\' reign has an answer a poor village can give (no
     assert.ok(free, e.id + ' leaves a poor village no choice');
   }
 });
+
+test('woodcutters stand by the forest, and only the first two are free', async () => {
+  const { T, idx, inBounds } = await import('../src/js/sim/map.js');
+  const { mapOf } = await import('../src/js/sim/sim.js');
+  const s = newGame(3); s.res.wood = 500; const m = mapOf(s);
+  let far = null, nearT = null;
+  for (let y = 2; y < 46 && !(far && nearT); y++) for (let x = 2; x < 46; x++) {
+    if (m.terr[idx(x, y)] === T.WATER || m.terr[idx(x, y)] === T.FOREST || m.terr[idx(x, y)] === T.MARSH) continue;
+    let f = false; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (inBounds(x + dx, y + dy) && m.terr[idx(x + dx, y + dy)] === T.FOREST) f = true;
+    if (!f && !far) far = [x, y]; if (f && !nearT && canPlace(s, 'woodcutter', x, y).ok) nearT = [x, y];
+  }
+  assert.equal(canPlace(s, 'woodcutter', ...far).why, 'needForest');
+  assert.deepEqual(costOf(s, 'woodcutter'), {});
+  const spots = []; for (let y = 0; y < 48 && spots.length < 3; y++) for (let x = 0; x < 48 && spots.length < 3; x++) if (canPlace(s, 'woodcutter', x, y).ok && !spots.some(([a, b]) => Math.abs(a - x) < 2 && Math.abs(b - y) < 2)) spots.push([x, y]);
+  build(s, 'woodcutter', ...spots[0]); build(s, 'woodcutter', ...spots[1]);
+  assert.equal(count(s, 'woodcutter'), 2);
+  assert.deepEqual(costOf(s, 'woodcutter'), { wood: 8 });
+});
