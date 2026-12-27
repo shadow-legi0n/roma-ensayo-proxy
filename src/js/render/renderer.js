@@ -1375,7 +1375,7 @@ export class Renderer {
         person(g, p[0], p[1], 4); g.strokeStyle = '#d9a43a'; g.lineWidth = 1; g.beginPath(); g.moveTo(p[0] + dir, p[1] - 6); g.lineTo(p[0] + dir * 7, p[1] - 10); g.stroke();
         continue;
       }
-      if ((k === 2 || k === 3) && ['zama', 'africa', 'hispania', 'sicilia', 'sardinia', 'delenda', 'britannia'].includes(T0.by)) { // spoils of Carthage: captured war elephants led on foot (Metellus brought a hundred to Rome in 250 BC)
+      if ((k === 2 || k === 3) && ['zama', 'africa', 'hispania', 'sicilia', 'sardinia', 'delenda', 'britannia', 'pyrrhus'].includes(T0.by)) { // captured war elephants led on foot: Pyrrhus' four in Curius Dentatus' triumph (275 BC), the first Rome saw; Metellus brought a hundred from Carthage in 250 BC
         g.save(); g.translate(p[0], p[1]); g.scale(dir * 1.5, 1.5);
         g.fillStyle = 'rgba(40,30,10,0.3)'; g.beginPath(); g.ellipse(0, 1, 8, 2, 0, 0, 7); g.fill();
         g.fillStyle = '#8a8580'; const sw = Math.sin(tt * 4 + k) * 0.8;

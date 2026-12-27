@@ -233,3 +233,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Gauls, a costly lasting choice:** holding the walls (people lost) now also keeps Juno Moneta: her temple (vowed 345, dedicated 344 BC) became Rome's mint, so gold is +5% for good. Paying the ransom costs gold now and keeps nothing.
 - **The water's arrival marked:** when 12 joined arches first carry water in the Republic, a cheer and a toast (Appius Claudius, 312 BC) with 'Watch ›' gliding to where the water spouts into the city.
 - **The saepta:** on election days the Campus Martius shows the wooden voting pens and the presiding consul on his tribunal, inside the crowd.
+- **Pyrrhus' elephants in the triumph:** a triumph after beating Pyrrhus leads captured elephants, as Curius Dentatus' did in 275 BC, the first elephants Rome saw.
