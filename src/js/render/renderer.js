@@ -488,6 +488,21 @@ export class Renderer {
     else if (el < 17) { head = len - 1.2 + Math.sin(el * 3) * 0.15; phase = 'fight'; if (!S0.clash) { S0.clash = true; (this.events = this.events || []).push({ type: 'clash' }); } }
     else if (S0.held) { head = len - 1.2 - (el - 17) * 2.2; phase = 'flee'; }
     else { head = len - 1.2 + (el - 17) * 1.3; phase = 'sack'; }
+    if (S0.gaul && el > 6 && el < 24) { // Juno's sacred geese on the Capitol, honking and flapping: they woke Manlius (Livy 5.47)
+      const al = clamp(Math.min(el - 6, 24 - el) / 1.5, 0, 1); g.globalAlpha = al;
+      for (let k = 0; k < 5; k++) {
+        const gx = 16.9 + Math.cos(k * 2.4) * 0.6 + Math.sin(tt * 1.7 + k) * 0.12, gy = 23.4 + Math.sin(k * 2.4) * 0.35;
+        const p0 = this.gp(gx, gy), fl = Math.sin(tt * 18 + k * 1.3), dir = k % 2 ? 1 : -1;
+        g.save(); g.translate(p0[0], p0[1]); g.scale(1.5, 1.5); const p = [0, 0];
+        g.fillStyle = 'rgba(0,0,0,0.18)'; g.beginPath(); g.ellipse(p[0], p[1], 3.2, 1.2, 0, 0, 7); g.fill();
+        g.fillStyle = '#f4f0e6'; g.beginPath(); g.ellipse(p[0], p[1] - 3, 3.2, 2, 0, 0, 7); g.fill(); // body
+        g.strokeStyle = '#f4f0e6'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(p[0] + dir * 2, p[1] - 3.5); g.lineTo(p[0] + dir * 3, p[1] - 7.5); g.stroke(); // neck up, honking
+        g.fillStyle = '#e8902a'; g.beginPath(); g.moveTo(p[0] + dir * 3, p[1] - 8); g.lineTo(p[0] + dir * 5, p[1] - 7.6 + fl * 0.5); g.lineTo(p[0] + dir * 3, p[1] - 7); g.fill(); // beak, open and shut
+        g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(p[0] - 1, p[1] - 4); g.lineTo(p[0] - dir * 1.5, p[1] - 7 - fl * 2.5); g.lineTo(p[0] + 1.5, p[1] - 4); g.fill(); // a beating wing
+        g.restore();
+      }
+      g.globalAlpha = 1;
+    }
     const fade = clamp((30 - el) / 3, 0, 1); g.globalAlpha = fade;
     const sh = S0.gaul ? ['#3d6a8a', '#5a7a3a', '#8a6a3a'] : S0.punic ? ['#6a3a7a', '#e8dcc0', '#2a1a12'] : ['#2a1a12', '#b8602a', '#c8902a'];
     for (let k = 0; k < n; k++) {

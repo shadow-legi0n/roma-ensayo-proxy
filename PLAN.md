@@ -21,6 +21,12 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 ## NOW
 Visit 8 (BRICK, II Kingdom) · doing: the Kingdom's end in 509, lasting choices, marks on the map · next: gate at hour 60 = Sun 27 11:05 UTC
 
+## Visit 9 works draft (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
+- [ ] Costly, lasting choices in the Republic's chapters (tribunes kept; Veii's fields; Brennus' ransom felt; Caudine shame remembered at 275?)
+- [ ] The Senate and Comitia balanced: decrees that cost, the plebs' discontent if laws fail; bots at paces 1/4/8/15 s
+- [ ] Republic events seen on the map: Horatius at the bridge, the geese on the Capitol, Camillus' tunnel
+- [ ] Gate (hour 67 = Sun 27 18:05)
+
 ## Visit 8 works (biggest first)
 - [x] The Kingdom's end tied to 509: "Proclaim the Republic" opens Tarquin's fall as its gateway (Lucretia, Brutus, the expulsion), so no player misses it; the Sibyl comes before (520) with the calendar waiting
 - [x] Lasting choices in the Kingdom (Ostia's salt, the Albans on the Caelian; every chapter has a free answer, none costs nothing): the census's classes (gold), the Sibyl's books consulted in later crises (plague, famine), Numa's Vestals refused weakens the shrine; each with a mark on the map like Tatius' Sabines and the Albans on the Caelian
@@ -36,13 +42,8 @@ Visit 8 (BRICK, II Kingdom) · doing: the Kingdom's end in 509, lasting choices,
 - [x] More, while waiting: Tatius killed at Lavinium (745, only if he shared the throne); outlaws walk to the Asylum; Sabine hut tooltips; 2 laurels; missed chapters no longer block a chain; stale cards dropped at a new age; no speed laurel for ready-made; the Kingdom's chapters in order
 - [x] Gate (hour 53): free woodcutters anywhere → by the forest, first two free; chapters at ▶▶▶ → reader's pace, always a free answer; Next: kept beside warnings; Tour moves on in 13 s with a bar
 
-## Visit 6 works (biggest first)
-- [x] The Legacy's history as chapters, 193–476, calendar waiting; 17 emperors with coins; 3 wonders in their years (Caracalla 212, Aurelian Walls 271, Maxentius 308); goals ending at 476 with the timelapse
-- [x] A bot plays the ready-made Legacy to its end; faults fixed (sites in view, hails after chapters, emperor gaps)
-- [x] Laurels and help for the Legacy; the map: Dacia given up, Gallic Empire and Palmyra break away (260), won back
-- [x] The end: 476 card, the timelapse, the keepsake card read well; Alaric's sack burns; Christian basilicas (313)
-- [x] Golden Age → Legacy in one go; Spanish bot; Tour's Legacy; Senate decrees (274, 301, 438); Goths (410) and Vandals (455) seen; balance (gold over stone)
-- [ ] Gate (hour 46 = Sat 26 21:05): fresh subagent plays live URL, 3 worst faults fixed
+## Visit 6 (done)
+Legacy whole: chapters 193–476, emperors with coins, 3 wonders, crisis on the map, the 476 timelapse, gate fixed
 
 ## Visit 5 (done)
 Golden Age whole: chapters 97–169, wonders in their years, Mausoleum, Dacia, decrees, phones/tablets, gate fixed
