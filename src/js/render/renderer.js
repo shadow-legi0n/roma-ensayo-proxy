@@ -547,7 +547,7 @@ export class Renderer {
   // Paid off instead of fought, the champions only face each other and go home.
   // Caesar's funeral (March 44 BC): the crowd heaps the benches and the magistrates' chairs into a pyre in the Forum and burns him there, where the temple of the Deified Julius will stand (Suetonius, Caesar 84).
   drawPyre(g, tt) {
-    const s = this.s, F = s.flags.pyre; if (!F || s.t - F.from > 45 || s.age !== 3) return;
+    const s = this.s, F = s.flags.pyre; if (!F || s.t - F.from > 45 || s.age < 3 || s.age > 4) return; // (read at the march, it burns as the Empire opens)
     const f = s.b.find(b => b.k === 'forum'); if (!f) return;
     if (!F.at) { const fs = BUILDINGS.forum.size || 2, m = mapOf(s), cand = [];
       for (let dy = -1; dy <= fs; dy++) for (let dx = -1; dx <= fs; dx++) if (dx < 0 || dy < 0 || dx >= fs || dy >= fs) cand.push([f.x + dx, f.y + dy]);

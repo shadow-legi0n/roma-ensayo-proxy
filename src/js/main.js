@@ -1163,14 +1163,14 @@ class Game {
 
   toast(msg, html, ms) {
     if (!msg) return;
-    const same = !html && [...$('#toasts').children].find(e => !e.classList.contains('gold') && e.textContent === msg); // the same words again (a second click on a taken tile): one toast, brought last and held a little longer
+    const same = [...$('#toasts').children].find(e => html ? e.classList.contains('gold') && e.innerHTML === msg : !e.classList.contains('gold') && e.textContent === msg); // (a scene told twice, e.g. two triumphs at a gateway: one toast) // the same words again (a second click on a taken tile): one toast, brought last and held a little longer
     if (same) { clearTimeout(same._t); $('#toasts').appendChild(same); same._t = setTimeout(() => same.remove(), ms || 4200); return; }
     const el = document.createElement('div'); el.className = 'toast' + (html ? ' gold' : '');
     if (html) el.innerHTML = msg; else el.textContent = msg;
     $('#toasts').appendChild(el);
     el._t = setTimeout(() => el.remove(), ms || (html ? 6000 : 4200));
     const cap = innerWidth < 760 ? 2 : 4; // phones keep the map in view
-    while ($('#toasts').children.length > cap) $('#toasts').firstChild.remove();
+    while ($('#toasts').children.length > cap) { const T = $('#toasts'), plain = [...T.children].find(e => !e.classList.contains('click')); (plain || T.firstChild).remove(); } // a 'Watch ›' scene outlasts plain news
   }
 
   drainFeed() {
