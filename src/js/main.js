@@ -6,7 +6,7 @@ import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withd
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
 import { makeReplay } from './sim/replay.js';
-import { hillAt, riverX } from './sim/map.js';
+import { hillAt, riverX, N as MAP_N } from './sim/map.js';
 import { Renderer } from './render/renderer.js';
 import { buildIcon } from './render/sprites.js';
 import { clamp } from './sim/util.js';
@@ -474,6 +474,12 @@ class Game {
     const s = this.s; if (!s || this.mode !== 'play') return;
     const e = this.econ || economy(s);
     const A = AGES[s.age];
+    if (s.age === 2 && !s.flags.appia && s.b.length && watered(s).size >= 12) { // Appius Claudius' water reaches the city (312 BC)
+      s.flags.appia = 1; const W = watered(s), aq = s.b.filter(b => b.k === 'aqueduct' && W.has(b.y * MAP_N + b.x)).sort((a, b) => a.x - b.x)[0];
+      this.audio.play('cheer'); this.toast(`${t('appiaFlows')} <u>${t('watch')}</u>`, true, 12000);
+      const el = $('#toasts').lastChild; el.classList.add('click');
+      el.onclick = () => { if (aq) this.r.glideTo(aq.x + 0.5, aq.y + 0.5, 1.6); el.remove(); };
+    }
     $('#age-num').textContent = ROMAN[s.age];
     $('#age-name').textContent = L(A.name);
     const ru = rulerAt(s.year);

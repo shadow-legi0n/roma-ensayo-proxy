@@ -23,9 +23,10 @@ Visit 9 (BRICK, III Republic) · doing: outrun chapters read before the Expansio
 
 ## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
 - [x] A quick Republic outruns its chapters: the outrun ones are read before marching out (Torquatus, Caudium, Pyrrhus), in their years
-- [ ] Costly, lasting choices in the Republic's chapters (tribunes kept; Veii's fields; Brennus' ransom felt; Caudine shame remembered at 275?)
+- [x] Costly, lasting choices in the Republic's chapters: tribunes (+4 happy), Veii's fields (+5% food), Torquatus (+5% stone), Tarentum (+5% gold), holding the walls vs Brennus keeps Juno Moneta (+5% gold); every chapter costs something either way
 - [x] The Senate balanced: a popular law voted down sets the plebs grumbling; persuade glows when a vote would fail; slow bot re-run
-- [x] Republic events seen on the map: the bridge, the geese, the Volsci, Cincinnatus at his plough (all with Watch ›)
+- [x] Republic events seen on the map: the bridge, the geese, the Volsci, Cincinnatus at his plough (all with Watch ›); the Secession to the Sacred Mount; the Twelve Tables in the Forum
+- [x] Aqueducts draw from the springs (only joined arches carry water and count); one click on the gold route lays the line; famine shows farm spots in any age (long bots found the route vanishing at 11/12)
 - [ ] Gate (hour 67 = Sun 27 18:05); brief: cap every wait at 5 s (gate 8's first tester stalled)
 
 ## Visit 8 works (biggest first)
