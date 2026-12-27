@@ -929,3 +929,17 @@ test('AD 410: the sack burns houses by the gate and sends the Goths in; AD 455 b
   s.ev.pending = 'vandals'; chooseEvent(s, 0);
   assert.ok(s.flags.vandals && s.flags.vandals.until > s.t);
 });
+
+test("Romulus' reign comes as chapters in order, the calendar waits for each, and Tatius' farmers stay", async () => {
+  const { newcomerTurn } = await import('./bot.mjs');
+  const s = newGame(753); const order = [];
+  for (let t = 0; t < 600 && order.length < 5; t++) {
+    if (t % 8 === 0) newcomerTurn(s);
+    for (let k = 0; k < 4; k++) { step(s, 0.25); if (s.ev.pending) { const e = EVENTS.find(e => e.id === s.ev.pending); if (e.story) { order.push(e.id); assert.ok(s.year <= e.y + 1, `${e.id} told in ${s.year}, its year is ${e.y}`); } chooseEvent(s, 0); } }
+  }
+  assert.deepEqual(order, ['asylum', 'spolia', 'sabinae', 'tarpeia', 'sabines']);
+  assert.ok(s.flags.keep && s.flags.keep.tatius, 'sharing the throne with Tatius is a lasting choice');
+  const rob = EVENTS.find(e => e.id === 'robigalia').choices[0];
+  const fx = rob.fxFn(newGame(753));
+  assert.ok(!fx.gold, 'a Founding city, which has no gold, can make the Robigalia offering');
+});

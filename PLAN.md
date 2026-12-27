@@ -19,7 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 6 done · resting until Sun 27 00:05 · next visit 7 (BRICK, I Founding)
+Visit 7 (BRICK, I Founding) · doing: Romulus' reign as chapters with costly choices · next: gate at hour 53 = Sun 27 04:05 UTC
+
+## Visit 7 works (biggest first)
+- [ ] Romulus' reign as chapters in order, each a choice that costs: the asylum (752), the Sabine women (750), Tarpeia opens the Capitol (749), the women part the armies and Titus Tatius shares the throne, Romulus vanishes in the storm (716)
+- [ ] The Sabine war seen: their column comes down from the Quirinal to the Capitol; lasting choices (co-king Tatius, the Tarpeian Rock)
+- [ ] Age I balance: bots measure the pace to Age II, starvation and idle time; the first winter bites but never kills a newcomer's city
+- [ ] Robigalia's offering costs what a Founding city has (no gold before the Kingdom)
+- [ ] Gate (hour 53 = Sun 27 04:05): fresh subagent plays live URL, 3 worst faults fixed
 
 ## Visit 6 works (biggest first)
 - [x] The Legacy's history as chapters, 193–476, calendar waiting; 17 emperors with coins; 3 wonders in their years (Caracalla 212, Aurelian Walls 271, Maxentius 308); goals ending at 476 with the timelapse

@@ -454,8 +454,9 @@ export class Renderer {
     const s = this.s, F = s.flags && s.flags.siege;
     if (!F || s.t - F.from > 30) { this.siege = null; return; }
     if (!this.siege || this.siege.from !== F.from) {
-      const src = { x: 30, y: 1 }; let tgt = null, d = 1e9;
-      for (const b of s.b) if (b.k === 'wall') { const e = Math.hypot(b.x - src.x, b.y - src.y); if (e < d) { d = e; tgt = { x: b.x + 0.5, y: b.y + 0.5 }; } }
+      const sab = F.by === 'tarpeia'; // the Sabines come down from the Quirinal onto the Capitol, which Tarpeia opened
+      const src = sab ? { x: 21, y: 4 } : { x: 30, y: 1 }; let tgt = sab ? { x: 17.5, y: 21 } : null, d = 1e9;
+      if (!sab) for (const b of s.b) if (b.k === 'wall') { const e = Math.hypot(b.x - src.x, b.y - src.y); if (e < d) { d = e; tgt = { x: b.x + 0.5, y: b.y + 0.5 }; } }
       const core = s.b.find(b => b.k === 'forum') || s.b.find(b => BUILDINGS[b.k].house) || { x: 21, y: 28 };
       if (!tgt) tgt = { x: core.x + 0.5, y: core.y + 0.5 };
       // where raiders can be seen once inside: open ground and streets near the heart of the city
@@ -466,7 +467,7 @@ export class Renderer {
         if (inBounds(x | 0, y | 0) && !hid(x, y) && mapOf(s).terr[idx(x | 0, y | 0)] !== T.WATER) spots.push({ x, y });
       }
       this.siege = { from: F.from, src, tgt, core: { x: core.x + 1, y: core.y + 1 }, spots, gaul: F.by === 'gauls', punic: F.by === 'adportas', held: F.held, t: 0 };
-      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', held: F.held, gaul: F.by === 'gauls', punic: F.by === 'adportas', open: !s.b.some(b => b.k === 'wall') });
+      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'siege', sab, held: F.held, gaul: F.by === 'gauls', punic: F.by === 'adportas', open: !s.b.some(b => b.k === 'wall') });
     }
     const S0 = this.siege; S0.t += dt;
     const el = S0.t, n = 16, dx = S0.tgt.x - S0.src.x, dy = S0.tgt.y - S0.src.y, len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len;

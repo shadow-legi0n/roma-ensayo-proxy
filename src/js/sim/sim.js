@@ -329,7 +329,7 @@ export function economy(s) {
   const rate = {};
   const tr = traitOf(s) || {};
   const keep = s.flags.keep || {}; // lasting choices from the kings' events
-  const kept = { food: (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1), gold: keep.census ? 1.05 : 1, stone: keep.torquatus ? 1.05 : 1 }; // Manlian discipline (340 BC) drives the quarry gangs
+  const kept = { food: (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1), gold: keep.census ? 1.05 : 1, stone: keep.torquatus ? 1.05 : 1 }; // Manlian discipline (340 BC) drives the quarry gangs
   const sick = s.flags.plague && s.t < s.flags.plague.until ? 0.85 : 1; // while the plague lingers, fewer hands come to work
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick;
   rate.food -= s.pop * FOOD_PER_POP;
@@ -402,6 +402,10 @@ export function step(s, dt) {
     const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e) && s.year <= e.y + 35 && (e.until === undefined || s.year <= e.until)) // a lapsed chapter never holds the calendar
       .reduce((m, e) => Math.min(m, e.y), Infinity);
     if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start))); // never backwards
+  }
+  if (s.age === 0 && !s.flags.noEvents) { // Romulus' reign waits at each of its chapters (asylum 752, Consus 750, Tarpeia and the women 749) until it is read: no "c. 750 BC" in 724
+    const ch = EVENTS.filter(e => e.story && e.age[0] === 0 && e.y !== undefined && !(s.ev.seen && s.ev.seen[e.id]) && (!e.seen || (s.ev.seen && s.ev.seen[e.seen]))).reduce((m, e) => Math.min(m, e.y), Infinity);
+    if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start)));
   }
   s.year = Math.round(A.start + (A.end - A.start) * s.yearF);
   stepEvents(s, dt);
