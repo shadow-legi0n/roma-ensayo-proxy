@@ -545,6 +545,24 @@ export class Renderer {
   // The Horatii and the Curiatii (Livy 1.25): three Romans in red against three Albans in blue on open ground. Two Horatii fall;
   // the third runs, the three wounded Curiatii follow strung out at the pace of their wounds, and he turns and kills each as he comes.
   // Paid off instead of fought, the champions only face each other and go home.
+  // Cincinnatus at his plough (458 BC): the dictator gives up his power after sixteen days and goes home to plough his four acres.
+  drawPlough(g, tt) {
+    const s = this.s, F = s.flags.plough; if (!F || s.t < F.from || s.t > F.from + 40) { this.ploughFarm = null; return; }
+    if (!this.ploughFarm || !s.b.includes(this.ploughFarm)) {
+      const farms = s.b.filter(b => b.k === 'farm'); if (!farms.length) return;
+      this.ploughFarm = farms[Math.floor(farms.length / 2)];
+      (this.events = this.events || []).push({ type: 'plough' });
+    }
+    const b = this.ploughFarm, el = s.t - F.from, fade = clamp(Math.min(el, 40 - el) / 2, 0, 1);
+    const lap = (el * 0.12) % 2, f = lap < 1 ? lap : 2 - lap, dir = lap < 1 ? 1 : -1; // up and back along the furrow
+    const x = b.x + 0.15 + f * 0.7, y = b.y + 0.5, p = this.gp(x, y), bob = Math.abs(Math.sin(tt * 5)) * 0.6;
+    g.save(); g.globalAlpha = fade; g.translate(p[0], p[1]); g.scale(1.4 * dir, 1.4);
+    g.fillStyle = '#5e4630'; g.beginPath(); g.ellipse(6, -4 - bob, 4, 2.4, 0, 0, 7); g.fill(); // the ox
+    g.fillRect(3.4, -3, 1, 3); g.fillRect(7.6, -3, 1, 3); g.beginPath(); g.ellipse(10.2, -5 - bob, 1.6, 1.3, 0, 0, 7); g.fill();
+    g.strokeStyle = '#4a3220'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(3, -4); g.lineTo(-2, -1); g.lineTo(-1, 1); g.moveTo(-2, -1); g.lineTo(-4, -4); g.stroke(); // the plough and its handle
+    g.fillStyle = '#f2eee2'; g.fillRect(-6, -6.5 - bob * 0.5, 2.8, 5.5); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(-4.6, -7.6 - bob * 0.5, 1.2, 0, 7); g.fill(); // the old man in his tunic
+    g.restore();
+  }
   drawDuel(g, dt, tt) {
     const s = this.s, F = s.flags && s.flags.duel;
     if (!F || s.t - F.from > 26) { this.duel = null; return; }
@@ -1427,6 +1445,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
+    this.drawPlough(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);

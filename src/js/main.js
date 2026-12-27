@@ -1258,6 +1258,11 @@ class Game {
       }
       else if (ev.type === 'clash' && this.mode === 'play') this.audio.play('clash');
       else if (ev.type === 'geese' && this.mode === 'play') this.audio.play('geese');
+      else if (ev.type === 'plough' && this.mode === 'play') {
+        this.toast(`${t('ploughBack')} <u>${t('watch')}</u>`, true, 14000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { const B = this.r.ploughFarm; if (B) this.r.glideTo(B.x + 0.5, B.y + 0.5, 3); el.remove(); };
+      }
       else if (ev.type === 'senate' && this.mode === 'play') {
         this.toast(`${t('senateGathers')} <u>${t('watch')}</u>`, true, 9000);
         const el = $('#toasts').lastChild; el.classList.add('click');
