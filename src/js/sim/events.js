@@ -21,7 +21,7 @@ export const EVENTS = [
       { label: { en: 'Hold a great feast', es: 'Celebrar un gran festín' }, fx: { food: -25, happy: 14 } },
       { label: { en: 'A modest rite', es: 'Un rito modesto' }, fx: { happy: 3 } },
     ] },
-  { id: 'flood', age: [0, 6], minPop: 12, date: { en: 'recurring; great floods 414 BC, 54 BC', es: 'recurrente; grandes crecidas 414 a. C., 54 a. C.' },
+  { id: 'flood', age: [0, 6], minPop: 12, date: { en: 'the Tiber rose most winters (great floods in 414 BC, 54 BC, AD 15)', es: 'el Tíber crecía casi cada invierno (grandes crecidas en el 414 a. C., 54 a. C., 15 d. C.)' },
     title: { en: 'The Tiber floods', es: 'El Tíber se desborda' },
     text: { en: 'Pater Tiberinus rises over his banks and the lowlands are under water.',
             es: 'El padre Tíber sale de su cauce y las tierras bajas quedan anegadas.' },
