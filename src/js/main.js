@@ -658,7 +658,7 @@ class Game {
     const c = canAuspice(s), o = s.flags.omen, active = o && o.until > s.t;
     const cost = Object.entries(auspiceCost(s)).map(([k, v]) => `${v} ${t(k)}`).join(', ');
     const status = active ? `<div class="st ${o.kind}">${t(o.kind === 'good' ? 'omenGood' : 'omenBad')} · ${Math.ceil(o.until - s.t)}s</div>` : '';
-    const key = [c.ok, c.left, active && Math.ceil(o.until - s.t), getLang(), canHoldGames(s).ok, canHoldGames(s).why, gamesOn(s) && Math.ceil(s.flags.games.until - s.t)].join('|');
+    const key = [cost, s.age === 6 && s.year >= 392, c.ok, c.left, active && Math.ceil(o.until - s.t), getLang(), canHoldGames(s).ok, canHoldGames(s).why, gamesOn(s) && Math.ceil(s.flags.games.until - s.t)].join('|');
     if (key === this.omenKey) return;
     this.omenKey = key;
     const gc = canHoldGames(s), arena = gc.why !== 'needArena', gon = gamesOn(s);
