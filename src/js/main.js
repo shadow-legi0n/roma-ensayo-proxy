@@ -1247,7 +1247,11 @@ class Game {
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const D = this.r.duel; if (D) this.r.glideTo(D.c.x - 1, D.c.y, 2.4); el.remove(); };
       }
-      else if (ev.type === 'bridgeCut' && this.mode === 'play') this.audio.play('timber');
+      else if (ev.type === 'bridgeCut' && this.mode === 'play') {
+        this.audio.play('timber'); this.toast(`${t('bridgeCut')} <u>${t('watch')}</u>`, true, 12000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { const B = this.r.bridge; if (B && B.x0 >= 0) this.r.glideTo((B.x0 + B.x1) / 2 + 0.5, 31.5, 2.6); el.remove(); };
+      }
       else if (ev.type === 'clash' && this.mode === 'play') this.audio.play('clash');
       else if (ev.type === 'geese' && this.mode === 'play') this.audio.play('geese');
       else if (ev.type === 'senate' && this.mode === 'play') {
