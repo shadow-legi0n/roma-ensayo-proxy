@@ -98,7 +98,7 @@ export const EVENTS = [
     text: { en: 'Between the two summits of the Capitoline, Romulus may open a sanctuary for outlaws and runaways, so the empty city fills with men.',
             es: 'Entre las dos cumbres del Capitolio, Rómulo puede abrir un santuario para proscritos y fugitivos, y así llenar de hombres la ciudad vacía.' },
     choices: [
-      { label: { en: 'Open the Asylum', es: 'Abrir el Asilo' }, fx: { pop: 6, happy: -6 } },
+      { label: { en: 'Open the Asylum', es: 'Abrir el Asilo' }, mark: 'asylum', fx: { pop: 6, happy: -6 } },
       { label: { en: 'Keep the city for its founders', es: 'Reservar la ciudad a sus fundadores' }, fx: { happy: 5 } },
     ] },
   { id: 'spolia', story: true, y: -752, early: 30, age: [0, 1], once: true, minPop: 12, seen: 'asylum', date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
@@ -106,7 +106,7 @@ export const EVENTS = [
     text: { en: 'Romulus has slain King Acron of Caenina in single combat. He may hang the armour on an oak for Jupiter Feretrius, the first temple of Rome.',
             es: 'Rómulo ha matado en combate singular al rey Acrón de Caenina. Puede colgar su armadura en un roble para Júpiter Feretrio: el primer templo de Roma.' },
     choices: [
-      { label: { en: 'Dedicate the spoils', es: 'Consagrar los despojos' }, triumph: true, fx: { wood: -15, happy: 10 } },
+      { label: { en: 'Dedicate the spoils', es: 'Consagrar los despojos' }, mark: 'feretrius', triumph: true, fx: { wood: -15, happy: 10 } },
       { label: { en: 'Melt the bronze for tools', es: 'Fundir el bronce para herramientas' }, fx: { stone: 15, happy: -3 } },
     ] },
   { id: 'sabinae', story: true, y: -750, early: 30, age: [0, 0], once: true, minPop: 15, seen: 'spolia', date: { en: 'c. 750 BC', es: 'c. 750 a. C.' },
@@ -684,6 +684,7 @@ export function chooseEvent(s, i) {
   if (c.fleet) s.flags.fleet = { until: s.t + 45 }; // the grain ships come up the Tiber, for the eye
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
+  if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
   if (c.keep === 'tatius') s.flags.sabineHuts = 3; // the Sabines come to live on the Quirinal // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer
