@@ -542,6 +542,7 @@ export class Renderer {
         if (all) c = { x, y };
       }
       this.duel = { from: F.from, c: c || { x: 30.5, y: 38.5 }, won: F.won, t: 0, told: false };
+      if (s.t - F.from < 3) (this.events = this.events || []).push({ type: 'duelStart', won: F.won });
     }
     const D0 = this.duel; D0.t += dt;
     const t = D0.t, C = D0.c, g0 = g.globalAlpha;
