@@ -738,7 +738,7 @@ class Game {
           if (n >= 60) {
             clearInterval(tick);
             this.audio.play(r.passed ? 'age' : 'omenBad');
-            card.querySelector('.choices').innerHTML = `<div class="verdict ${r.passed ? 'yes' : 'no'}">${r.passed ? t('passed') : t('rejected')} · ${r.ayes}–${60 - r.ayes}</div><div style="text-align:center"><button class="go">${t('close')}</button></div>`;
+            card.querySelector('.choices').innerHTML = `<div class="verdict ${r.passed ? 'yes' : 'no'}">${r.passed ? t('passed') : t('rejected')} · ${r.ayes}–${60 - r.ayes}</div>${!r.passed && s.senate && s.senate.grumble ? `<p class="small bad" style="text-align:center">${t('plebsGrumble', { n: s.senate.grumble })}</p>` : ''}<div style="text-align:center"><button class="go">${t('close')}</button></div>`;
             card.querySelector('.go').onclick = () => { this.closeModal(); this.renderPalette(); this.updateHUD(true); }; // prices may have changed (a decree, a consul)
           }
         }, 70);

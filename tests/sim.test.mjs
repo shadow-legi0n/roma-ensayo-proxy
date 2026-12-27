@@ -1080,3 +1080,14 @@ test('the Republic lives its chapters in order, 508 to 280, each in its year', a
   assert.deepEqual(order, ['cocles', 'secession', 'coriolanus', 'cincinnatus', 'camillus', 'gauls', 'torquatus', 'caudine', 'pyrrhus']);
   assert.ok(s.flags.keep.veientanus, 'Veii\'s fields are kept');
 });
+
+test('a popular law voted down sets the plebs grumbling, and the grudge fades', async () => {
+  const S = await import('../src/js/sim/senate.js');
+  const s = planCity(2); const st = S.senateState(s);
+  let r = null;
+  for (let i = 0; i < 400 && !(r && !r.passed); i++) { st.motion = 'hortensia'; s.flags.happyMod = 0; s.rng = (i * 2654435761) >>> 0; s.t += 1.7; r = S.vote(s); if (r && r.passed) { st.passed = st.passed.filter(x => x !== 'hortensia'); } }
+  assert.ok(r && !r.passed, 'some roll fails the Lex Hortensia');
+  assert.ok(s.flags.happyMod <= -7 && st.grumble >= 7, 'the plebs grumble: ' + s.flags.happyMod);
+  for (let i = 0; i < 600; i++) step(s, 1);
+  assert.ok(Math.abs(s.flags.happyMod || 0) < 1, 'and it fades within minutes');
+});

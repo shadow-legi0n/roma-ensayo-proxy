@@ -194,7 +194,11 @@ export function vote(s) {
     for (const r in d.cost) s.res[r] -= d.cost[r];
     S.passed.push(d.id);
     s.stats.decrees = S.passed.length;
-  } else S.failed.push(d.id);
+  } else {
+    S.failed.push(d.id);
+    const h = (d.fx && d.fx.happy) || 0; // a law the people wanted, voted down: the plebs grumble in the streets for a while
+    if (h >= 5) { const g = Math.round(h * 0.6); s.flags.happyMod = (s.flags.happyMod || 0) - g; S.grumble = g; } else S.grumble = 0;
+  }
   (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'decree', args: { id: d.id, passed } });
   S.motion = null; S.next = s.t + (s.age === 6 ? (passed ? 25 : 20) : (passed ? 80 : 45)); // a law that fails comes back soon, amended (in the Legacy, where a decade passes in seconds, the Senate rests less)
   return { passed, ayes, votes };
