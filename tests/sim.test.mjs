@@ -1036,7 +1036,10 @@ test('woodcutters stand by the forest, and only the first two are free', async (
 test('the Kingdom ends in 509: the Sibyl and Tarquin\'s fall wait for the proclamation, never come by chance', async () => {
   const { endOfKings, chapterReady } = await import('../src/js/sim/events.js');
   const s = planCity(1);
-  assert.deepEqual(endOfKings(s), ['sibyl', 'tarquin']);
+  assert.deepEqual(endOfKings(s), ['census', 'sibyl', 'tarquin'], 'the ready-made city (582) has Servius\' census still to read');
+  s.ev.seen.census = 1; assert.deepEqual(endOfKings(s), ['sibyl', 'tarquin']);
+  const q = newGame(2); q.age = 1; q.year = -660; q.ev.seen = { horatii: 1 };
+  assert.deepEqual(endOfKings(q), ['stones', 'ostia', 'eagle', 'census', 'sibyl', 'tarquin'], 'a quick city that outran its kings reads their reigns before the end, in order');
   const tq = EVENTS.find(e => e.id === 'tarquin');
   s.year = -509; s.pop = 500; assert.equal(chapterReady(s, tq), false, 'Tarquin\'s fall is the gateway, not a chapter');
   s.flags.noEvents = false; s.ev.seen.sibyl = 1;

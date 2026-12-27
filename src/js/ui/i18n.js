@@ -99,7 +99,7 @@ export function t(path, args) {
   return v ?? path;
 }
 export function L(obj) { return obj ? (obj[lang] || obj.en) : ''; }
-export function fmtYear(y) { return y < 0 ? t('yearBC', { y: -y }) : t('yearAD', { y }); }
+export function fmtYear(y) { y = Math.round(y); if (y === 0) y = 1; return y < 0 ? t('yearBC', { y: -y }) : t('yearAD', { y }); }
 // Proper names of kings and emperors, as Spanish writes them
 const PN_ES = {
   'P. Valerius Publicola': 'P. Valerio Publícola', 'L. Quinctius Cincinnatus': 'L. Quincio Cincinato', 'M. Furius Camillus': 'M. Furio Camilo', 'Ap. Claudius Caecus': 'Ap. Claudio el Ciego', "M'. Curius Dentatus": "M'. Curio Dentato", 'C. Duilius': 'C. Duilio', 'Q. Fabius Maximus': 'Q. Fabio Máximo', 'C. Flaminius': 'C. Flaminio', 'P. Cornelius Scipio': 'P. Cornelio Escipión', 'M. Porcius Cato': 'M. Porcio Catón', 'C. Marius': 'C. Mario', 'L. Cornelius Sulla': 'L. Cornelio Sila', 'Cn. Pompeius Magnus': 'Cn. Pompeyo Magno', 'M. Tullius Cicero': 'M. Tulio Cicerón', 'C. Iulius Caesar': 'C. Julio César',

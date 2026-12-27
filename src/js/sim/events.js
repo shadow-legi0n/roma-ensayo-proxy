@@ -675,7 +675,11 @@ export function chapterReady(s, e) {
 }
 // The Kingdom ends as it ended in 509 BC: proclaiming the Republic first opens the Sibyl's books (if they were never offered) and Tarquin's fall
 export function endOfKings(s) {
-  return s.age === 1 ? ['sibyl', 'tarquin'].filter(id => !(s.ev.seen && s.ev.seen[id])) : [];
+  if (s.age !== 1) return [];
+  const seen = id => s.ev.seen && s.ev.seen[id];
+  const late = EVENTS.filter(e => e.story && e.age[0] === 1 && !e.gate && e.id !== 'sibyl' && e.y !== undefined && e.y > s.year - 35 && !seen(e.id) && (!e.keepReq || (s.flags.keep && s.flags.keep[e.keepReq])))
+    .sort((a, b) => a.y - b.y).map(e => e.id); // the reigns a quick city has outrun are read before the end, in order (Ostia, Tanaquil's eagle, the census)
+  return [...late, ...['sibyl', 'tarquin'].filter(id => !seen(id))];
 }
 export function inItsTime(s, e) {
   return (e.y === undefined || (s.year >= e.y - (e.early ?? 30) && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after) && (e.until === undefined || s.year <= e.until)
