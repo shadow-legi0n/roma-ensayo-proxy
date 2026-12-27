@@ -644,6 +644,13 @@ export class Renderer {
   // round drums like Caecilia Metella's, gabled stelae, and cypresses.
   // Marks of Romulus' choices on the Capitoline: the grove of the Asylum between its two summits (752 BC),
   // and the oak where he hung King Acron's armour for Jupiter Feretrius, the first temple of Rome. Until something is built there.
+  quirinusSpot() { // an open tile on the Quirinal for the altar, found again whenever the city changes
+    const v = mapVersion(this.s); if (this.qsKey === v) return this.qs; this.qsKey = v; this.qs = null;
+    const cand = []; for (let y = 9; y <= 17; y++) for (let x = 17; x <= 25; x++) { const d = Math.hypot(x + 0.5 - 21.5, y + 0.5 - 12.5); if (d < 3.2) cand.push([d, x, y]); }
+    cand.sort((a, b) => a[0] - b[0]);
+    for (const [, x, y] of cand) if (this.markClear(x, y)) { this.qs = { x, y }; break; }
+    return this.qs;
+  }
   markClear(x, y) { for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (buildingAt(this.s, x + dx, y + dy)) return false; return true; }
   drawCapitolMarks(g, tt) {
     const M = this.s.flags && this.s.flags.marks; if (!M) return;
@@ -654,6 +661,14 @@ export class Renderer {
       for (let i = 0; i <= 12; i++) { const a = i / 12 * Math.PI * 2, x = p[0] + Math.cos(a) * 13, y = p[1] + Math.sin(a) * 6.5; g.moveTo(x, y); g.lineTo(x, y - 4); }
       g.stroke(); g.beginPath(); g.ellipse(p[0], p[1] - 2.5, 13, 6.5, 0, 0, 7); g.stroke();
       for (const [dx, dy, r] of [[-6, -1, 5], [5, -2, 5.5], [0, 2, 4.5]]) { g.fillStyle = '#3e5a2a'; g.beginPath(); g.arc(p[0] + dx, p[1] + dy - 8, r, 0, 7); g.fill(); g.fillStyle = '#5a7a3a'; g.beginPath(); g.arc(p[0] + dx - 1.2, p[1] + dy - 9.5, r * 0.55, 0, 7); g.fill(); g.fillStyle = '#4a3420'; g.fillRect(p[0] + dx - 0.6, p[1] + dy - 4, 1.2, 4); }
+    }
+    const qs = M.quirinus && this.quirinusSpot();
+    if (qs && !hid(qs.x + 0.5, qs.y + 0.5)) { // the altar of Quirinus, Romulus made a god, on his hill (wherever the hill is still open)
+      const p = this.gp(qs.x + 0.5, qs.y + 0.5), fl = Math.sin(tt * 11) * 0.8;
+      g.fillStyle = '#d8ccb0'; g.fillRect(p[0] - 5, p[1] - 7, 10, 7); g.fillStyle = '#b8ac90'; g.fillRect(p[0] + 1, p[1] - 7, 4, 7);
+      g.fillStyle = '#e8dcc0'; g.fillRect(p[0] - 6, p[1] - 9, 12, 2.2);
+      g.fillStyle = '#f0a040'; g.beginPath(); g.moveTo(p[0] - 2.5, p[1] - 9); g.quadraticCurveTo(p[0] + fl, p[1] - 17, p[0] + 2.5, p[1] - 9); g.fill();
+      g.fillStyle = '#ffe08a'; g.beginPath(); g.moveTo(p[0] - 1.2, p[1] - 9); g.quadraticCurveTo(p[0] + fl * 0.6, p[1] - 13.5, p[0] + 1.2, p[1] - 9); g.fill();
     }
     if (M.feretrius && clear(17, 23) && !hid(17.5, 23.2)) {
       const p = this.gp(17.5, 23.2), sw = Math.sin(tt * 1.3) * 0.4;

@@ -82,7 +82,7 @@ export const EVENTS = [
     text: { en: 'Reviewing his army by the Goat\'s Marsh, Romulus is wrapped in a sudden storm cloud and is seen no more. The senators who stood nearest say he was taken up to heaven; some whisper that they tore him apart. Then Proculus Julius swears that Romulus came down to him as the god Quirinus: let Rome be the capital of the world.',
             es: 'Pasando revista a su ejército junto a la Laguna de la Cabra, Rómulo queda envuelto en una nube de tormenta y no se le vuelve a ver. Los senadores que estaban más cerca dicen que subió al cielo; algunos murmuran que lo despedazaron. Entonces Próculo Julio jura que Rómulo bajó a él como el dios Quirino: que Roma sea la capital del mundo.' },
     choices: [
-      { label: { en: 'Worship Quirinus on his hill', es: 'Venerar a Quirino en su colina' }, fx: { stone: -25, happy: 8 } },
+      { label: { en: 'Worship Quirinus on his hill', es: 'Venerar a Quirino en su colina' }, mark: 'quirinus', fx: { stone: -25, happy: 8 } },
       { label: { en: 'Search the senators\' houses', es: 'Registrar las casas de los senadores' }, fx: { food: 40, wood: 30, happy: -6 } },
     ] },
   { id: 'vestal', y: -715, age: [0, 1], once: true, minPop: 20, need: 'shrine', date: { en: 'c. 715 BC', es: 'c. 715 a. C.' },

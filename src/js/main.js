@@ -1018,6 +1018,7 @@ class Game {
       if (this.r.tombs && this.r.tombs.some(o => o.x === tile.x && o.y === tile.y)) { tip.innerHTML = `<h4>${t('tombsT')}</h4>${t('tombs')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const Mk = this.s.flags.marks; // Romulus' marks on the Capitoline (see drawCapitolMarks)
       if (Mk && !b && Mk.asylum && this.r.markClear && this.r.markClear(16, 21) && Math.hypot(tile.x + 0.5 - 16.5, tile.y + 0.5 - 21.5) < 1) { tip.innerHTML = `<h4>${t('asylumT')}</h4>${t('asylumH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+      if (Mk && !b && Mk.quirinus && this.r.qs && tile.x === this.r.qs.x && tile.y === this.r.qs.y) { tip.innerHTML = `<h4>${t('quirinusT')}</h4>${t('quirinusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       if (Mk && !b && Mk.feretrius && this.r.markClear && this.r.markClear(17, 23) && Math.hypot(tile.x + 0.5 - 17.5, tile.y + 0.5 - 23.2) < 1) { tip.innerHTML = `<h4>${t('feretriusT')}</h4>${t('feretriusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const h = hillAt(tile.x, tile.y);
       const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
