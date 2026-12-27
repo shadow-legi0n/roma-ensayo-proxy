@@ -392,7 +392,8 @@ test('Horatius: cutting the bridge leaves it down for a while; the event waits f
   const s = newGame(753); s.pop = 60; s.age = 1; s.year = -700;
   const ok = e => e.id === 'cocles' && inItsTime(s, e);
   assert.equal(EVENTS.filter(ok).length, 0);
-  s.year = -530; assert.equal(EVENTS.filter(ok).length, 1);
+  s.year = -530; assert.equal(EVENTS.filter(ok).length, 0, 'not before 508 BC: Horatius held the bridge for the young Republic');
+  s.year = -508; assert.equal(EVENTS.filter(ok).length, 1);
   s.ev.pending = 'cocles'; chooseEvent(s, 0);
   assert.ok(s.flags.bridgeCut > s.t);
 });

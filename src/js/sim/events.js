@@ -631,7 +631,7 @@ export const EVENTS = [
         lasting: { en: 'for good: civic buildings cost 15% less', es: 'para siempre: los edificios cívicos cuestan un 15% menos' } },
       { label: { en: 'Let him settle quietly as a citizen', es: 'Dejarlo asentarse tranquilo como ciudadano' }, fx: { pop: 3, happy: 3 } },
     ] },
-  { id: 'cocles', y: -508, age: [1, 2], once: true, minPop: 55, date: { en: '508 BC', es: '508 a. C.' },
+  { id: 'cocles', y: -508, early: 0, age: [2, 2], once: true, minPop: 55, date: { en: '508 BC', es: '508 a. C.' },
     title: { en: 'Horatius at the Bridge', es: 'Horacio en el puente' },
     text: { en: 'Lars Porsenna\'s Etruscans storm the Janiculum and rush for the Pons Sublicius. One man, Horatius Cocles, stands at its far end.',
             es: 'Los etruscos de Lars Porsena toman el Janículo y corren hacia el Pons Sublicius. Un solo hombre, Horacio Cocles, se planta en su extremo.' },

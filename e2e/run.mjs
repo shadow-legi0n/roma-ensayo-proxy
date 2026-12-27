@@ -90,7 +90,7 @@ try {
     }
     await settle();
     for (let i = 0; i < 20 && await page.evaluate(() => window.roma.s.age) !== age; i++) {
-      if (await page.$('#advance') && !await page.$('#modal:not([hidden])')) await press('#advance');
+      if (await page.$('#advance') && !await page.$('#modal:not([hidden])')) await page.click('#advance', { timeout: 1500 }).catch(() => {}); // the Kingdom's last cards may take the button away mid-press
       await page.waitForTimeout(300);
       await settle();
     }
