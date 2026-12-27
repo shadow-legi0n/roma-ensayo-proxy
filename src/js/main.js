@@ -429,7 +429,7 @@ class Game {
   }
   // A first aqueduct: a dashed gold route from the springs in the eastern hills, over the wall, to the baths quarter
   aqueductRoute() {
-    const s = this.s; if (!s || s.b.filter(b => b.k === 'aqueduct').length >= 12) return null;
+    const s = this.s; if (!s || watered(s).size >= 12) return null; // (only arches that carry water count)
     const pts = [[44, 21], [37, 21], [37, 25], [33, 25]], out = [];
     for (let i = 0; i < pts.length - 1; i++) {
       const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
@@ -965,7 +965,9 @@ class Game {
   }
 
   buildLine() {
-    const tiles = this.lineTiles(this.drag.start, this.drag.end);
+    let tiles = this.lineTiles(this.drag.start, this.drag.end);
+    const R = this.tool === 'aqueduct' && this.r.suggestLine; // a click (not a drag) on the gold route lays the whole route, from the springs, as far as the stone allows
+    if (R && tiles.length === 1 && R.some(p => p.x === tiles[0].x && p.y === tiles[0].y)) tiles = R;
     let n = 0, why = null;
     for (const p of tiles) { const r = build(this.s, this.tool, p.x, p.y); if (r.ok) n++; else if (r.why !== 'occupied') why = why || r.why; }
     if (n) this.audio.play('build'); else { this.audio.play('error'); if (why) this.toast(t('why.' + why)); }
