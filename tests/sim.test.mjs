@@ -1044,3 +1044,11 @@ test('the Kingdom ends in 509: the Sibyl and Tarquin\'s fall wait for the procla
   assert.deepEqual(endOfKings(planCity(2)), [], 'the Republic has no kings to end');
   assert.ok(tq.choices.length === 3 && tq.choices.every(c => Object.values(c.fx).some(v => v < 0)), 'three answers, each with its cost');
 });
+
+test('every chapter of the kings has an answer a poor city can give', () => {
+  const s = newGame(1); s.age = 1; s.res = { food: 0, wood: 0, stone: 0, gold: 0 };
+  for (const e of EVENTS.filter(e => (e.story || e.gate) && e.age[0] === 1)) {
+    const free = e.choices.some(c => { const fx = c.fxFn ? c.fxFn(s) : c.fx; return ['food', 'wood', 'stone', 'gold'].every(r => !(fx[r] < 0)); });
+    assert.ok(free, e.id + ' leaves a poor city no choice');
+  }
+});

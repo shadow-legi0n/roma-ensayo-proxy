@@ -99,7 +99,7 @@ export const EVENTS = [
             es: 'El pacífico rey Numa Pompilio pide que seis vírgenes vestales mantengan encendido para siempre el hogar de Roma.' },
     choices: [
       { label: { en: 'Endow the order', es: 'Dotar la orden' }, fx: { stone: -20, happy: 12 } },
-      { label: { en: 'Not yet', es: 'Todavía no' }, fx: { happy: -3 } },
+      { label: { en: 'Not yet: let the households keep the fire', es: 'Todavía no: que cada casa guarde el fuego' }, fx: { happy: -7 } },
     ] },
   { id: 'asylum', story: true, y: -752, early: 30, age: [0, 0], once: true, minPop: 10, date: { en: 'c. 752 BC', es: 'c. 752 a. C.' },
     title: { en: 'The Asylum of Romulus', es: 'El Asilo de Rómulo' },
@@ -568,7 +568,7 @@ export const EVENTS = [
     choices: [
       { label: { en: 'Adopt the twelve months', es: 'Adoptar los doce meses' }, keep: 'calendar', fx: { gold: -20, happy: 2 },
         lasting: { en: 'for good: harvests +5%', es: 'para siempre: cosechas +5%' } },
-      { label: { en: 'Keep the old ways', es: 'Mantener las costumbres' }, fx: { happy: -2 } },
+      { label: { en: 'Keep the old ten months (the seasons drift from the months; no better harvests)', es: 'Mantener los diez meses (las estaciones se desfasan de los meses; sin mejores cosechas)' }, fx: { happy: -5 } },
     ] },
   { id: 'horatii', story: true, early: 0, seen: 'calendar', y: -670, age: [1, 1], once: true, minPop: 30, date: { en: 'c. 670 BC', es: 'c. 670 a. C.' },
     title: { en: 'The Horatii and the Curiatii', es: 'Los Horacios y los Curiacios' },
@@ -576,7 +576,7 @@ export const EVENTS = [
             es: 'Roma y Alba Longa resolverán su guerra con un duelo de trillizos: tres Horacios contra tres Curiacios.' },
     choices: [
       { label: { en: 'Trust the Horatii (Alba is absorbed, its people settle the Caelian)', es: 'Confiar en los Horacios (Alba es absorbida y su pueblo se asienta en el Celio)' }, triumph: true, albans: true, fx: { pop: 12, happy: 6, food: -20 } },
-      { label: { en: 'Pay Alba to keep the peace', es: 'Pagar a Alba por la paz' }, fx: { gold: -30 } },
+      { label: { en: 'Make a treaty with Alba instead: no duel, no glory', es: 'Pactar con Alba: sin duelo y sin gloria' }, fx: { happy: -6 } },
     ] },
   { id: 'sibyl', story: true, early: 0, seen: 'census', y: -520, age: [1, 1], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
     title: { en: 'The Sibylline Books', es: 'Los Libros Sibilinos' },
