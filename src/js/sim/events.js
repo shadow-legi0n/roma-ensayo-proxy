@@ -683,7 +683,8 @@ export function chooseEvent(s, i) {
   if (c.sat) s.flags.saturnalia = { until: s.t + 90 }; // candles in every window, for the eye
   if (c.fleet) s.flags.fleet = { until: s.t + 45 }; // the grain ships come up the Tiber, for the eye
   if (c.collapse) s.flags.collapse = true; // the sim takes one insula down (see step)
-  if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true; // a choice that stays with the city
+  if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
+  if (c.keep === 'tatius') s.flags.sabineHuts = 3; // the Sabines come to live on the Quirinal // a choice that stays with the city
   if (c.arts) s.flags.etruscanArts = true; // Etruscan builders stay: Vulca's school made the Capitol's statues
   if (e.id === 'eagle') s.flags.eagle = s.t; // the omen plays out over the city, whichever answer
   if (c.ludi) s.flags.ludi = { from: s.t, until: s.t + 45 };

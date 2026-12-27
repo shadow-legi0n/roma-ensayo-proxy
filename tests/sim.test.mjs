@@ -939,6 +939,7 @@ test("Romulus' reign comes as chapters in order, the calendar waits for each, an
   }
   assert.deepEqual(order, ['asylum', 'spolia', 'sabinae', 'tarpeia', 'sabines']);
   assert.ok(s.flags.keep && s.flags.keep.tatius, 'sharing the throne with Tatius is a lasting choice');
+  assert.ok(s.b.filter(b => b.sab && b.k === 'hut' && Math.hypot(b.x - 21, b.y - 14) < 8).length === 3, 'the Sabines settle the Quirinal in three huts');
   const rob = EVENTS.find(e => e.id === 'robigalia').choices[0];
   const fx = rob.fxFn(newGame(753));
   assert.ok(!fx.gold, 'a Founding city, which has no gold, can make the Robigalia offering');

@@ -393,6 +393,10 @@ export function step(s, dt) {
   const A = AGES[s.age];
   if (s.age >= 3 && s.world && !ITALY.every(id => s.world.owned.includes(id))) grantItaly(s); // a save from before the Expansion opened with Italy held
   if (s.age >= 4 && s.world && !s.flags.secession && !(s.ev && s.ev.seen && s.ev.seen.valerian) && s.world.owned.length < REGIONS.filter(R => R.date <= AGES[4].start).length) grantHistory(s, AGES[4].start); /* (not once the provinces have broken away, AD 260) */ // an Empire saved before it was granted its provinces
+  if (s.flags.sabineHuts) { // Titus Tatius' people settle the Quirinal: their huts stand there, free, as Rome's own
+    const n = s.flags.sabineHuts; delete s.flags.sabineHuts;
+    for (let i = 0; i < n; i++) { const p = nearestFree(s, 'hut', 21, 14, 7, (x, y) => { const c = canPlace(s, 'hut', x, y); return c.ok || c.why === 'cost'; }); if (p) { build(s, 'hut', p.x, p.y, { free: true }); s.b[s.b.length - 1].sab = 1; } }
+  }
   const yf0 = s.yearF;
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : 1 / 0.97; // the Legacy's years simply walk on, through its chapters, to AD 476 itself
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
