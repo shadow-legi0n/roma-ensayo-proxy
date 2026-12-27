@@ -1031,3 +1031,15 @@ test('woodcutters stand by the forest, and only the first two are free', async (
   assert.equal(count(s, 'woodcutter'), 2);
   assert.deepEqual(costOf(s, 'woodcutter'), { wood: 8 });
 });
+
+test('the Kingdom ends in 509: the Sibyl and Tarquin\'s fall wait for the proclamation, never come by chance', async () => {
+  const { endOfKings, chapterReady } = await import('../src/js/sim/events.js');
+  const s = planCity(1);
+  assert.deepEqual(endOfKings(s), ['sibyl', 'tarquin']);
+  const tq = EVENTS.find(e => e.id === 'tarquin');
+  s.year = -509; s.pop = 500; assert.equal(chapterReady(s, tq), false, 'Tarquin\'s fall is the gateway, not a chapter');
+  s.flags.noEvents = false; s.ev.seen.sibyl = 1;
+  for (let i = 0; i < 4000; i++) { step(s, 0.5); if (s.ev.pending) { assert.notEqual(s.ev.pending, 'tarquin'); chooseEvent(s, 0); } }
+  assert.deepEqual(endOfKings(planCity(2)), [], 'the Republic has no kings to end');
+  assert.ok(tq.choices.length === 3 && tq.choices.every(c => Object.values(c.fx).some(v => v < 0)), 'three answers, each with its cost');
+});

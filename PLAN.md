@@ -19,10 +19,10 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 7 done · resting until Sun 27 07:05 · next visit 8 (BRICK, II Kingdom)
+Visit 8 (BRICK, II Kingdom) · doing: the Kingdom's end in 509, lasting choices, marks on the map · next: gate at hour 60 = Sun 27 11:05 UTC
 
 ## Visit 8 works (biggest first)
-- [ ] The Kingdom's end tied to 509: "Proclaim the Republic" opens Tarquin's fall as its gateway (Lucretia, Brutus, the expulsion), so no player misses it; the Sibyl comes before (520) with the calendar waiting
+- [x] The Kingdom's end tied to 509: "Proclaim the Republic" opens Tarquin's fall as its gateway (Lucretia, Brutus, the expulsion), so no player misses it; the Sibyl comes before (520) with the calendar waiting
 - [ ] Lasting choices in the Kingdom: the census's classes (gold), the Sibyl's books consulted in later crises (plague, famine), Numa's Vestals refused weakens the shrine; each with a mark on the map like Tatius' Sabines and the Albans on the Caelian
 - [ ] Kingdom balance: bots at paces 1/4/8/15 s reach the Republic within reason; every chapter is seen by a 12 s-per-action player; no famine; gold enough for the auspices
 - [ ] Kingdom events seen: the Horatii's duel, the rain of stones, Tanaquil's eagle drawn on the map for a moment

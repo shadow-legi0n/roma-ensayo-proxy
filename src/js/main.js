@@ -1,7 +1,7 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { count, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
-import { eventById, chooseEvent, choiceFx, EVENTS } from './sim/events.js';
+import { eventById, chooseEvent, choiceFx, EVENTS, endOfKings } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
@@ -782,6 +782,12 @@ class Game {
 
   doAdvance() {
     const s = this.s, y0 = Math.round(s.year);
+    const ek = reqProgress(s).ready ? endOfKings(s) : [];
+    if (ek.length) { // the last pages of the kings are read before the Republic is proclaimed
+      if (this.modalOpen) return;
+      s.ev.pending = ek[0]; this.endKings = true; this.herald = 'ev:' + ek[0];
+      this.showEvent(); return;
+    }
     if (!advanceAge(s)) return;
     this.r.suggest = null; // the first-step arrows belong to the Founding
     if (s.age === 4) this.firstEmp = true; // Augustus is hailed once the age's card is read
@@ -825,7 +831,7 @@ class Game {
     const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); };
     const any = e.choices.some(can);
     this.modal(`${vaseSVG(e.id)}<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${[fxStr(choiceFx(s, c)), ((ls) => ls.length ? t('loseLand', { r: ls.map(id => L(regionById(id).name)).join(', ') }) : '')([].concat(c.loseLand || []).filter(id => s.world && s.world.owned.includes(id))), c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? ` · <b class="lasting">${L(c.lasting)}</b>` : ''}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
-      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); this.renderPalette(); if (tl) setTimeout(() => this.startTimelapse(), 400); })); // AD 476: the story ends with the city rising again from its first hut
+      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); this.renderPalette(); if (this.endKings && s.age === 1) { this.endKings = !!endOfKings(s).length; setTimeout(() => this.doAdvance(), 350); } if (tl) setTimeout(() => this.startTimelapse(), 400); })); // AD 476: the story ends with the city rising again from its first hut
   }
 
   // ---------------------------------------------------------------- input

@@ -143,13 +143,14 @@ export const EVENTS = [
       { label: { en: 'Hold the walls (better with 10+ wall sections)', es: 'Defender las murallas (mejor con 10+ tramos)' }, siege: true, fx: { food: -10, happy: -6 },
         fxFn: s => wallCount(s) >= 10 ? { happy: 4 } : { food: -10 - 2 * (10 - wallCount(s)), happy: -6 } },
     ] },
-  { id: 'tarquin', story: true, early: 0, seen: 'sibyl', y: -509, age: [1, 1], once: true, minPop: 60, date: { en: '509 BC', es: '509 a. C.' },
-    title: { en: 'Lucretia and the Fall of Tarquin', es: 'Lucrecia y la caída de Tarquinio' },
-    text: { en: 'The outrage of Sextus Tarquinius against Lucretia sets the city ablaze. Lucius Junius Brutus swears on her dagger that no king shall rule Rome again.',
-            es: 'El ultraje de Sexto Tarquinio contra Lucrecia enciende la ciudad. Lucio Junio Bruto jura sobre su puñal que ningún rey volverá a gobernar Roma.' },
+  { id: 'tarquin', gate: true, y: -509, age: [1, 1], once: true, date: { en: '509 BC (Livy 1.57–2.5)', es: '509 a. C. (Tito Livio 1.57–2.5)' },
+    title: { en: 'Lucretia, Brutus and the End of the Kings', es: 'Lucrecia, Bruto y el fin de los reyes' },
+    text: { en: 'Sextus, the king\'s son, has outraged Lucretia; she has named him to her father and husband and died by her own hand. Lucius Junius Brutus drew the dagger from her wound and swore that no king would rule Rome again. While Tarquin the Proud besieges Ardea, the people shut the gates against him, and two consuls, chosen each year, will rule in his place. What becomes of the king\'s property?',
+            es: 'Sexto, el hijo del rey, ha ultrajado a Lucrecia; ella lo ha denunciado ante su padre y su esposo y se ha dado muerte. Lucio Junio Bruto sacó el puñal de la herida y juró que ningún rey volvería a gobernar Roma. Mientras Tarquinio el Soberbio asedia Ardea, el pueblo le cierra las puertas, y dos cónsules, elegidos cada año, gobernarán en su lugar. ¿Qué se hace con los bienes del rey?' },
     choices: [
-      { label: { en: 'Expel the Tarquins', es: 'Expulsar a los Tarquinios' }, fx: { happy: 12, gold: -20 } },
-      { label: { en: 'Stand by the king', es: 'Apoyar al rey' }, fx: { gold: 40, happy: -15 } },
+      { label: { en: 'Give the king\'s goods to the people to plunder', es: 'Entregar los bienes del rey al saqueo del pueblo' }, fx: { gold: -25, happy: 12 } },
+      { label: { en: 'Reap his field by the Tiber and throw the grain into the river (it will become the Tiber Island; the field, the Campus Martius)', es: 'Segar su campo junto al Tíber y arrojar el grano al río (será la isla Tiberina; el campo, el Campo de Marte)' }, mark: 'campus', fx: { food: -40, happy: 6 } },
+      { label: { en: 'Return his goods to his envoys, as the Senate first voted', es: 'Devolver sus bienes a sus enviados, como votó primero el Senado' }, fx: { gold: 30, happy: -12 } },
     ] },
   { id: 'gauls', y: -390, age: [2, 2], once: true, minPop: 120, date: { en: '18 July 390 BC (Allia)', es: '18 de julio del 390 a. C. (Alia)' },
     title: { en: 'Brennus and the Gauls', es: 'Breno y los galos' },
@@ -577,7 +578,7 @@ export const EVENTS = [
       { label: { en: 'Trust the Horatii (Alba is absorbed, its people settle the Caelian)', es: 'Confiar en los Horacios (Alba es absorbida y su pueblo se asienta en el Celio)' }, triumph: true, albans: true, fx: { pop: 12, happy: 6, food: -20 } },
       { label: { en: 'Pay Alba to keep the peace', es: 'Pagar a Alba por la paz' }, fx: { gold: -30 } },
     ] },
-  { id: 'sibyl', story: true, early: 0, seen: 'census', y: -520, age: [1, 2], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
+  { id: 'sibyl', story: true, early: 0, seen: 'census', y: -520, age: [1, 1], once: true, minPop: 40, date: { en: 'c. 520 BC', es: 'c. 520 a. C.' },
     title: { en: 'The Sibylline Books', es: 'Los Libros Sibilinos' },
     text: { en: 'An old woman offers Tarquin nine books of prophecy for a vast price. Refused, she burns three and asks the same for six.',
             es: 'Una anciana ofrece a Tarquinio nueve libros de profecías por un precio enorme. Rechazada, quema tres y pide lo mismo por seis.' },
@@ -643,9 +644,13 @@ export function passed(s, id) {
 // A dated deed comes in its own time (from 30 years before its date to 35 after): no Romulus under Servius, no Gauls in 485 BC.
 // may this story chapter come now? (the Empire's calendar waits only for chapters that can)
 export function chapterReady(s, e) {
-  return s.age >= e.age[0] && s.age <= e.age[1] && !(s.ev.seen && s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
+  return !e.gate && s.age >= e.age[0] && s.age <= e.age[1] && !(s.ev.seen && s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
     && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && (!e.land || !!(s.world && s.world.owned.includes(e.land)))
     && (!e.seen || passed(s, e.seen));
+}
+// The Kingdom ends as it ended in 509 BC: proclaiming the Republic first opens the Sibyl's books (if they were never offered) and Tarquin's fall
+export function endOfKings(s) {
+  return s.age === 1 ? ['sibyl', 'tarquin'].filter(id => !(s.ev.seen && s.ev.seen[id])) : [];
 }
 export function inItsTime(s, e) {
   return (e.y === undefined || (s.year >= e.y - (e.early ?? 30) && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after) && (e.until === undefined || s.year <= e.until)
@@ -668,7 +673,7 @@ export function stepEvents(s, dt) {
   const r = mulberryLike(s);
   const pool = EVENTS.filter(e => s.age >= e.age[0] && s.age <= e.age[1]
     && (!e.once || !s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
-    && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && s.ev.last !== e.id
+    && !e.gate && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && s.ev.last !== e.id
     && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4)) // festivals keep their season (see seasonOf)
     && inItsTime(s, e));
   s.ev.next = (75 + r * 60) * (s.age === 2 || s.age === 3 ? 1.4 : 1); // where the Senate and the Comitia also call, fortune calls less often
