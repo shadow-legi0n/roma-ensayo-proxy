@@ -949,12 +949,12 @@ export class Renderer {
       g.restore();
     }
   }
-  // Election day: the citizens crowd the Forum, togas and tunics, arms raised for their man, until the result is known.
+  // Election day: the citizens crowd the Campus Martius (or the Forum, if the field is built over), togas and tunics, arms raised for their man, until the result is known.
   drawComitia(g, tt) {
     const s = this.s, C = s.comitia;
     if (!C || !(C.cand || s.t - C.at < 15)) return;
-    const f = s.b.find(b => b.k === 'forum'); if (!f) return;
-    const hid = this.occluder(), cx = f.x + 1, cy = f.y + 1, fade = C.cand ? 1 : clamp((15 - (s.t - C.at)) / 4, 0, 1);
+    const cs = this.campusSpot(), f = s.b.find(b => b.k === 'forum'); if (!cs && !f) return; // the centuries vote on the Campus Martius; if it is all built over, in the Forum
+    const hid = this.occluder(), cx = cs ? cs.x + 0.5 : f.x + 1, cy = cs ? cs.y + 0.5 : f.y + 1, fade = C.cand ? 1 : clamp((15 - (s.t - C.at)) / 4, 0, 1);
     const cols = ['#f2eee2', '#f2eee2', '#c0703a', '#4a6a8a', '#8a3a2a', '#e8dcc0', '#6a7a3a'];
     g.save(); g.globalAlpha = fade;
     const pts = [];
@@ -962,6 +962,7 @@ export class Renderer {
     pts.sort((p, q) => (p[0] + p[1]) - (q[0] + q[1])); // far to near
     for (const [x, y, k] of pts) {
       const o = buildingAt(s, Math.floor(x), Math.floor(y));
+      const tr = mapOf(s).terr[Math.floor(y) * N + Math.floor(x)]; if (tr === T.WATER || tr === T.MARSH) continue; // no one votes in the reeds
       if (hid(x, y) || (o && o.k !== 'road' && o.k !== 'forum') || (o && o.k === 'forum' && y - o.y < 0.75)) continue; // no one stands on a roof (the basilica fills the Forum's back)
       const p = this.gp(x, y), dir = (x - cx) - (y - cy) > 0 ? -1 : 1, cheer = !C.cand && (k % 3 === 0), bob = cheer ? Math.abs(Math.sin(tt * 7 + k)) * 1.5 : Math.abs(Math.sin(tt * 2 + k)) * 0.3;
       g.save(); g.translate(p[0], p[1] - bob); g.scale(1.25 * dir, 1.25);
