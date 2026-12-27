@@ -1052,3 +1052,11 @@ test('every chapter of the kings has an answer a poor city can give', () => {
     assert.ok(free, e.id + ' leaves a poor city no choice');
   }
 });
+
+test('every chapter of the Republic has an answer a poor city can give', () => {
+  const s = newGame(1); s.age = 2; s.res = { food: 0, wood: 0, stone: 0, gold: 0 };
+  for (const e of EVENTS.filter(e => e.story && e.age[0] === 2)) {
+    const free = e.choices.some(c => { const fx = c.fxFn ? c.fxFn(s) : c.fx; return ['food', 'wood', 'stone', 'gold'].every(r => !(fx[r] < 0)); });
+    assert.ok(free, e.id + ' leaves a poor city no choice');
+  }
+});

@@ -163,12 +163,12 @@ export const EVENTS = [
     ] },
   { id: 'gauls', story: true, early: 0, seen: 'camillus', y: -390, age: [2, 2], once: true, minPop: 120, date: { en: '18 July 390 BC (Allia)', es: '18 de julio del 390 a. C. (Alia)' },
     title: { en: 'Brennus and the Gauls', es: 'Breno y los galos' },
-    text: { en: 'The Senones rout the legions at the Allia and march on Rome. The sacred geese of Juno wake the defenders of the Capitol.',
-            es: 'Los senones derrotan a las legiones en el Alia y marchan sobre Roma. Los gansos sagrados de Juno despiertan a los defensores del Capitolio.' },
+    text: { en: 'The Senones under Brennus have routed the legions at the Allia, and the survivors fled to Veii. The city lies open: the old senators wait in their chairs in the Forum, the young hold the Capitol. One night the Gauls climb the cliff, and only the sacred geese of Juno, spared in the famine, wake Marcus Manlius in time (Livy 5.38–47).',
+            es: 'Los senones de Breno han derrotado a las legiones en el Alia, y los supervivientes han huido a Veyes. La ciudad queda abierta: los viejos senadores esperan en sus sillas en el Foro, los jóvenes defienden el Capitolio. Una noche los galos trepan por el acantilado, y solo las ocas sagradas de Juno, respetadas en la hambruna, despiertan a tiempo a Marco Manlio (Tito Livio 5.38–47).' },
     choices: [
       { label: { en: 'Pay the ransom (−gold). "Vae victis!"', es: 'Pagar el rescate (−oro). «¡Ay de los vencidos!»' }, fx: { gold: -80, happy: -5 } },
-      { label: { en: 'Hold the walls (stronger with 20+ sections)', es: 'Defender las murallas (más fuerte con 20+ tramos)' }, siege: true, fx: { pop: -20, food: -40 },
-        fxFn: s => wallCount(s) >= 20 ? { pop: -3, happy: 8 } : { pop: -20, food: -40, wood: -40, happy: -6 } },
+      { label: { en: 'Hold the walls (stronger with 20+ sections)', es: 'Defender las murallas (más fuerte con 20+ tramos)' }, siege: true, fx: { pop: -20, happy: 2 },
+        fxFn: s => wallCount(s) >= 20 ? { pop: -3, happy: 8 } : { pop: -25, happy: -8 } },
     ] },
 
   { id: 'secession', story: true, early: 0, seen: 'cocles', y: -494, age: [2, 2], once: true, minPop: 90, date: { en: '494 BC', es: '494 a. C.' },
@@ -178,7 +178,7 @@ export const EVENTS = [
     choices: [
       { label: { en: 'Grant them tribunes of the plebs, sacred and inviolable', es: 'Concederles tribunos de la plebe, sagrados e inviolables' }, keep: 'tribunes', fx: { gold: -40, happy: 4 },
         lasting: { en: 'for good: +4 happiness', es: 'para siempre: +4 felicidad' } },
-      { label: { en: 'Send Menenius and his fable; they come back grumbling', es: 'Enviar a Menenio con su fábula; vuelven refunfuñando' }, fx: { happy: -8, food: -30 } },
+      { label: { en: 'Send Menenius and his fable; they come back grumbling', es: 'Enviar a Menenio con su fábula; vuelven refunfuñando' }, fx: { happy: -10 } },
     ] },
   { id: 'coriolanus', story: true, early: 0, seen: 'secession', y: -491, age: [2, 2], once: true, minPop: 60, date: { en: '491–488 BC (Livy 2.39–40)', es: '491–488 a. C. (Tito Livio 2.39–40)' },
     title: { en: 'Coriolanus at the Gates', es: 'Coriolano ante las puertas' },
@@ -650,8 +650,8 @@ export const EVENTS = [
     ] },
   { id: 'cocles', story: true, y: -508, early: 0, age: [2, 2], once: true, minPop: 55, date: { en: '508 BC', es: '508 a. C.' },
     title: { en: 'Horatius at the Bridge', es: 'Horacio en el puente' },
-    text: { en: 'Lars Porsenna\'s Etruscans storm the Janiculum and rush for the Pons Sublicius. One man, Horatius Cocles, stands at its far end.',
-            es: 'Los etruscos de Lars Porsena toman el Janículo y corren hacia el Pons Sublicius. Un solo hombre, Horacio Cocles, se planta en su extremo.' },
+    text: { en: 'Lars Porsenna, king of Clusium, has come to restore the Tarquins. His Etruscans storm the Janiculum and rush down for the Pons Sublicius, the only bridge into the city. One man, Horatius Cocles, stands at its far end and holds them, calling to the Romans behind him to break the bridge (Livy 2.10).',
+            es: 'Lars Porsena, rey de Clusio, ha venido a devolver el trono a los Tarquinios. Sus etruscos toman el Janículo y bajan corriendo hacia el puente Sublicio, el único que entra en la ciudad. Un hombre, Horacio Cocles, se planta en su extremo y los contiene mientras grita a los romanos que derriben el puente (Tito Livio 2.10).' },
     choices: [
       { label: { en: 'Cut the bridge down behind him', es: 'Derribar el puente tras él' }, cut: true, fx: { wood: -25, happy: 10 } },
       { label: { en: 'Send Mucius Scaevola into the Etruscan camp', es: 'Enviar a Mucio Escévola al campamento etrusco' }, fx: { pop: -1, happy: 6, gold: 10 } },
