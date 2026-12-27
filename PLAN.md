@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 9 (BRICK, III Republic) · doing: outrun chapters read before the Expansion, costly choices, Senate balance · next: gate at hour 67 = Sun 27 18:05 UTC
+Visit 9 (BRICK, III Republic) · doing: gate 9 (from 18:05 UTC; brief .work/gate9/BRIEF.md) · next: fix its 3 faults, chronicle, rest until Sun 27 21:05
 
 ## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
 - [x] A quick Republic outruns its chapters: the outrun ones are read before marching out (Torquatus, Caudium, Pyrrhus), in their years

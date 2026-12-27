@@ -234,3 +234,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The water's arrival marked:** when 12 joined arches first carry water in the Republic, a cheer and a toast (Appius Claudius, 312 BC) with 'Watch ›' gliding to where the water spouts into the city.
 - **The saepta:** on election days the Campus Martius shows the wooden voting pens and the presiding consul on his tribunal, inside the crowd.
 - **Pyrrhus' elephants in the triumph:** a triumph after beating Pyrrhus leads captured elephants, as Curius Dentatus' did in 275 BC, the first elephants Rome saw.
+- **Phones keep the hint:** the folded goals panel shows the hint clamped to two lines (it hid it entirely).
