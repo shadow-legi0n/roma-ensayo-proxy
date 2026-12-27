@@ -960,3 +960,12 @@ test('an old Kingdom save that never read Romulus\' last chapter keeps its calen
   const y0 = s.year; for (let i = 0; i < 40; i++) { step(s, 0.5); if (s.ev.pending) chooseEvent(s, 0); }
   assert.ok(s.year >= y0, 'never backwards'); assert.ok(!s.ev.seen.quirinus, 'a chapter long past is not told');
 });
+
+test('a chapter missed for good does not block the ones after it: no shrine, no Vestals, but the Horatii still come', async () => {
+  const { passed, inItsTime } = await import('../src/js/sim/events.js');
+  const s = planCity(1); s.b = s.b.filter(b => b.k !== 'shrine');
+  delete s.ev.seen.vestal; delete s.ev.seen.calendar; delete s.ev.seen.horatii;
+  s.year = -700; assert.equal(passed(s, 'vestal'), false, 'the Vestals can still come while their time lasts');
+  s.year = -670; assert.equal(passed(s, 'calendar'), true, 'by 670 BC Numa\'s time is long gone');
+  assert.equal(inItsTime(s, EVENTS.find(e => e.id === 'horatii')), true);
+});

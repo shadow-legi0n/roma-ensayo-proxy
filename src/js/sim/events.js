@@ -625,16 +625,23 @@ export const EVENTS = [
     ] },
 ];
 
+// The chapter before is behind us when it was read, or when its time has gone by (35 years after its date): a Kingdom whose shrine
+// was pulled down misses Numa's Vestals, but the Horatii still fight.
+export function passed(s, id) {
+  if (s.ev && s.ev.seen && s.ev.seen[id]) return true;
+  const p = EVENTS.find(e => e.id === id);
+  return !!(p && p.y !== undefined && s.year > p.y + 35);
+}
 // A dated deed comes in its own time (from 30 years before its date to 35 after): no Romulus under Servius, no Gauls in 485 BC.
 // may this story chapter come now? (the Empire's calendar waits only for chapters that can)
 export function chapterReady(s, e) {
   return s.age >= e.age[0] && s.age <= e.age[1] && !(s.ev.seen && s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
     && (!e.need || s.b.some(b => b.k === e.need)) && (!e.land || !!(s.world && s.world.owned.includes(e.land)))
-    && (!e.seen || !!(s.ev.seen && s.ev.seen[e.seen]));
+    && (!e.seen || passed(s, e.seen));
 }
 export function inItsTime(s, e) {
   return (e.y === undefined || (s.year >= e.y - (e.early ?? 30) && s.year <= e.y + 35)) && (e.after === undefined || s.year >= e.after) && (e.until === undefined || s.year <= e.until)
-    && (!e.seen || !!(s.ev && s.ev.seen && s.ev.seen[e.seen])); // one chapter after another: no Cannae before Hannibal
+    && (!e.seen || passed(s, e.seen)); // one chapter after another: no Cannae before Hannibal
 }
 export function stepEvents(s, dt) {
   if (s.flags.happyMod) {
