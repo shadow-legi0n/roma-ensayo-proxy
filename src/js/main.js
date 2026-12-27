@@ -719,8 +719,8 @@ class Game {
         <div class="hemiwrap">${dots(null, 0)}</div>
         <div class="support"><span>${t('support')}</span><div class="bar"><i style="width:${sup}%"></i><em></em></div><b>${sup}%</b></div>${(() => { const c = s.age < 4 && consulOf(s), ct = c && CONSUL_TRAITS[c.trait]; return ct && ct.senate ? `<div class="fx" style="text-align:right;margin-top:-4px">${t('consul')} ${PN(c.n)}: <b class="${ct.senate > 0 ? 'good' : 'bad'}">${ct.senate > 0 ? '+' : '−'}${Math.abs(ct.senate)}%</b></div>` : ''; })()}
         <div class="choices">
-          <button data-a="vote" ${afford ? '' : 'disabled'}>${t('putToVote')}${afford ? '' : `<span class="fx">${t('why.cost')}: ${cost}</span>`}</button>
-          <button data-a="persuade" ${S.persuade >= 3 || s.res.gold < persuadeCost(s) ? 'disabled' : ''}>${t('persuade')} <span class="fx">−${persuadeCost(s)} ${t('gold')}, +12% ${t('support')}</span></button>
+          <button data-a="vote" ${afford ? '' : 'disabled'}>${t('putToVote')}${afford ? (sup < 52 ? `<span class="fx bad">${t('likelyFail')}</span>` : '') : `<span class="fx">${t('why.cost')}: ${cost}</span>`}</button>
+          <button data-a="persuade" class="${sup < 60 && S.persuade < 3 && s.res.gold >= persuadeCost(s) ? 'hint' : ''}" ${S.persuade >= 3 || s.res.gold < persuadeCost(s) ? 'disabled' : ''}>${t('persuade')} <span class="fx">−${persuadeCost(s)} ${t('gold')}, +12% ${t('support')}</span></button>
           <button data-a="withdraw">${t('withdraw')}</button>
         </div>`;
       card.querySelector('[data-a=persuade]').onclick = () => { if (persuade(s)) { this.audio.play('coin'); render(); } };
