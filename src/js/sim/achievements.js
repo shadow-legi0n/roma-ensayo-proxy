@@ -5,7 +5,7 @@ const seen = (s, id) => !!(s.ev && s.ev.seen && s.ev.seen[id]);
 const won = (s, id) => !!(s.world && s.world.owned.includes(id) && !(s.world.given || []).includes(id)); // conquered, not handed over by the years that passed
 export const ACHIEVEMENTS = [
   { id: 'founder', test: s => n(s, 'hut') >= 2, name: { en: 'Ab Urbe Condita', es: 'Ab Urbe Condita' }, desc: { en: 'Build your first hut on the Palatine.', es: 'Construye tu primera choza en el Palatino.' } },
-  { id: 'swift', test: s => s.age >= 1 && s.stats.kingdomAt !== undefined && s.stats.kingdomAt <= 300, name: { en: 'Veni, Vidi', es: 'Veni, vidi' }, desc: { en: 'Proclaim the Kingdom within 5 minutes.', es: 'Proclama el Reino en menos de 5 minutos.' } },
+  { id: 'swift', test: s => s.age >= 1 && s.stats.kingdomAt !== undefined && s.stats.kingdomAt <= 300 && !(s.flags && s.flags.readyMade), name: { en: 'Veni, Vidi', es: 'Veni, vidi' }, desc: { en: 'Proclaim the Kingdom within 5 minutes.', es: 'Proclama el Reino en menos de 5 minutos.' } },
   { id: 'vultures', test: s => (s.stats.goodOmens || 0) >= 1, name: { en: 'Twelve Vultures', es: 'Doce buitres' }, desc: { en: 'Receive a favourable auspice.', es: 'Recibe un auspicio favorable.' } },
   { id: 'sabines', test: s => seen(s, 'sabines'), name: { en: 'Peace with the Sabines', es: 'Paz con los sabinos' }, desc: { en: 'Resolve the Sabine war.', es: 'Resuelve la guerra sabina.' } },
   { id: 'quirites', test: s => !!(s.flags && s.flags.keep && s.flags.keep.tatius) && s.b.some(b => b.sab), name: { en: 'Quirites', es: 'Quirites' }, desc: { en: 'Share the throne with Titus Tatius, and the Sabines settle the Quirinal.', es: 'Comparte el trono con Tito Tacio, y los sabinos se asientan en el Quirinal.' } },

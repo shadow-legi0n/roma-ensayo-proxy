@@ -988,3 +988,9 @@ test('Tatius dies at Lavinium only in a city that shared the throne with him, af
   s.year = -748; assert.equal(inItsTime(s, e), false, 'not before its year');
   assert.ok(e.choices.every(c => Object.values(c.fx).some(v => v < 0)), 'each answer costs something');
 });
+
+test('no "Veni, vidi" for proclaiming the Kingdom from a ready-made Founding', async () => {
+  const { checkAchievements } = await import('../src/js/sim/achievements.js');
+  const s = planCity(0); assert.equal(advanceAge(s), true);
+  assert.ok(!checkAchievements(s).includes('swift'));
+});
