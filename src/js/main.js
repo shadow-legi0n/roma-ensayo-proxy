@@ -1066,7 +1066,7 @@ class Game {
       if (br && br.x0 >= 0 && tile.y === 31 && tile.x >= br.x0 - 1 && tile.x <= br.x1 + 1 && (this.s.age > 1 || (this.s.age === 1 && this.s.year >= -642))) {
         tip.innerHTML = `<h4>${this.s.age >= 3 ? 'Pons Aemilius' : 'Pons Sublicius'}</h4>${t(this.s.age >= 3 ? 'pontAem' : 'pontSub')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
       }
-      if (h && !buildingAt(this.s, tile.x, tile.y)) { tip.innerHTML = `<h4>${L(h.name)}</h4>`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+      if (h && !buildingAt(this.s, tile.x, tile.y)) { tip.innerHTML = `<h4>${L(h.name)}</h4>${t('hill_' + h.id)}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
     }
     tip.hidden = true;
   }
