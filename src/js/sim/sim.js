@@ -355,7 +355,7 @@ export function economy(s) {
   const rate = {};
   const tr = traitOf(s) || {};
   const keep = s.flags.keep || {}; // lasting choices from the kings' events
-  const kept = { food: (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1) * (keep.veientanus ? 1.05 : 1), gold: (keep.moneta ? 1.05 : 1) * (keep.census ? 1.05 : 1) * (keep.ostia ? 1.05 : 1) * (keep.tarentum ? 1.05 : 1), stone: keep.torquatus ? 1.05 : 1 }; // Manlian discipline (340 BC) drives the quarry gangs
+  const kept = { food: (keep.julian ? 1.05 : 1) * (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1) * (keep.veientanus ? 1.05 : 1), gold: (keep.moneta ? 1.05 : 1) * (keep.census ? 1.05 : 1) * (keep.ostia ? 1.05 : 1) * (keep.tarentum ? 1.05 : 1), stone: keep.torquatus ? 1.05 : 1 }; // Manlian discipline (340 BC) drives the quarry gangs
   const sick = s.flags.plague && s.t < s.flags.plague.until ? 0.85 : 1; // while the plague lingers, fewer hands come to work
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick;
   rate.food -= s.pop * FOOD_PER_POP;
@@ -432,7 +432,7 @@ export function step(s, dt) {
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
   if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, (s.age === 4 || s.age === 5 ? 0.4 : s.age === 6 ? 1.2 : 1.5) / Math.max(1, Math.abs(A.end - A.start)))); // (the Empire's years walk, between its chapters) // the years run forward, a year and a half each second at most, never in a rush
   if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * (s.age === 4 ? 0.05 : s.age === 5 ? 0.08 : 0.025) / 60); // (in the Empire about ten seconds a year, so Vespasian's Colosseum comes within minutes) // and time passes on its own, so reigns change even while the goals wait
-  if ((s.age >= 4 || s.age === 2) && !s.flags.noEvents) { // the Republic's, the Empire's (and the Golden Age's) calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
+  if (s.age >= 2 && !s.flags.noEvents) { // the Republic's, the Empire's (and the Golden Age's) calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
     const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e) && s.year <= e.y + 35 && (e.until === undefined || s.year <= e.until)) // a lapsed chapter never holds the calendar
       .reduce((m, e) => Math.min(m, e.y), Infinity);
     if (ch < Infinity) s.yearF = Math.min(s.yearF, Math.max(yf0, (ch + 0.4 - A.start) / (A.end - A.start))); // never backwards

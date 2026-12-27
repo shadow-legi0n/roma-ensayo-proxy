@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 9 done · resting until Sun 27 21:05 · next visit 10 (BRICK, IV Expansion); at 21:05 start the hour-84 bell (Mon 28 11:05)
+Visit 10 (BRICK, IV Expansion) · doing: chapters in order, provinces strike back, balance · next: gate at hour 74 = Mon 28 01:05 UTC
 
 ## Visit 10 works (BRICK, IV Expansion)
 - [ ] The Expansion's history as chapters in their years, calendar waiting (check order 264→31: Mylae/Duilius 260, Hannibal 218–202, Cannae 216, Zama 202, Carthage 146, the Gracchi 133, Marius, Sulla 88/82, Spartacus 73, Caesar 58–44, Actium 31); outrun ones read at the gateway

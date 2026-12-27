@@ -642,8 +642,11 @@ test('the Expansion opens with Italy Roman and is dated by its wars; an old save
   assert.ok(s.year <= -255, 'the ready-made Expansion stands at the start of the Punic Wars: ' + s.year);
   assert.equal(W.conquests(s.world), 0);
   s.world.owned.push('hispania'); // Ilipa, 206 BC
-  for (let i = 0; i < 200; i++) step(s, 1);
-  assert.ok(s.year >= -212 && s.year <= -190, 'the year follows the latest conquest: ' + s.year);
+  const { chooseEvent } = await import('../src/js/sim/events.js');
+  let held = null; for (let i = 0; i < 40; i++) { step(s, 1); if (s.ev.pending === 'mylae') { held = held ?? s.year; break; } }
+  assert.ok(held !== null && held <= -255, 'the calendar waits at Mylae before walking on to the conquest: ' + held);
+  for (let i = 0; i < 400 && s.year < -208; i++) { step(s, 1); if (s.ev.pending) chooseEvent(s, 0); }
+  assert.ok(s.year >= -212 && s.year <= -190, 'the year follows the latest conquest, its chapters read: ' + s.year);
   // a save from before: Italy conquered as its three provinces, stats.provinces = 3
   const o = planCity(3); o.world.owned = ['latium', 'etruria', 'samnium', 'magna']; o.stats.provinces = 3; o.world.legions = 2;
   const reg = { sicilia: 1 }; o.world.campaign = { id: 'sicilia', k: 2, t0: o.t, t1: o.t, p: 1 }; W.stepWorld(o);
@@ -668,7 +671,7 @@ test('the story chapters of the late Republic come in the order of their years',
   const { planCity } = await import('../src/js/sim/planner.js');
   const { stepEvents } = await import('../src/js/sim/events.js');
   const s = planCity(3, 753); s.year = -60; s.ev.lastAt = -1e9; s.ev.pending = null;
-  for (const id of ['hannibal', 'cannae', 'zama', 'delenda', 'gracchi', 'marius']) s.ev.seen[id] = 1;
+  for (const id of ['mylae', 'hannibal', 'cannae', 'zama', 'delenda', 'gracchi', 'marius', 'mithridates']) s.ev.seen[id] = 1;
   stepEvents(s, 0.1);
   assert.equal(s.ev.pending, 'spartacus');
 });
@@ -682,7 +685,7 @@ test('a law whose moment passed two generations ago is not raised again', async 
 test('the Empire holds the lands its card says were won, and no consul stands before his deeds', async () => {
   const { candidatesFor, CONSULS } = await import('../src/js/sim/comitia.js');
   const { REGIONS, conquests } = await import('../src/js/sim/world.js');
-  const s = planCity(3, 753); s.world.owned.push('sicilia', 'sardinia', 'cisalpina'); s.stats.provinces = 3;
+  const s = planCity(3, 753); s.world.owned.push('sicilia', 'sardinia', 'cisalpina', 'africa'); s.stats.provinces = 4; s.year = -146; // Carthage has fallen
   advanceAge(s);
   assert.equal(s.age, 4);
   for (const R of REGIONS.filter(R => R.date <= -27)) assert.ok(s.world.owned.includes(R.id), R.id + ' should be Roman in 27 BC');
@@ -1046,7 +1049,7 @@ test('the Kingdom ends in 509: the Sibyl and Tarquin\'s fall wait for the procla
   for (let i = 0; i < 4000; i++) { step(s, 0.5); if (s.ev.pending) { assert.notEqual(s.ev.pending, 'tarquin'); chooseEvent(s, 0); } }
   { const r = planCity(2); const owed = endOfKings(r); assert.ok(owed.every(id => EVENTS.find(e => e.id === id).age[0] === 2), 'the Republic owes only its own chapters: ' + owed);
     r.year = -300; r.ev.seen = { torquatus: 1 }; assert.deepEqual(endOfKings(r), ['caudine', 'pyrrhus'], 'a quick Republic reads the wars it outran before the legions march out'); }
-  assert.deepEqual(endOfKings(planCity(3)), [], 'the Expansion owes none');
+  { const x = endOfKings(planCity(3)); assert.equal(x[0], 'mylae'); assert.equal(x[x.length - 1], 'ides', 'the Expansion owes its wars, from Mylae to the Ides of March, before the Empire: ' + x); }
   assert.ok(tq.choices.length === 3 && tq.choices.every(c => Object.values(c.fx).some(v => v < 0)), 'three answers, each with its cost');
 });
 

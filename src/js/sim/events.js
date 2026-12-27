@@ -224,7 +224,7 @@ export const EVENTS = [
     ] },
 
   // The Expansion (264–27 BC): the wars with Carthage, then the Republic's long crisis
-  { id: 'hannibal', story: true, early: 6, y: -218, age: [3, 3], once: true, minPop: 150, date: { en: '218 BC', es: '218 a. C.' },
+  { id: 'hannibal', story: true, seen: 'mylae', early: 6, y: -218, age: [3, 3], once: true, minPop: 150, date: { en: '218 BC', es: '218 a. C.' },
     title: { en: 'Hannibal Crosses the Alps', es: 'Aníbal cruza los Alpes' },
     text: { en: 'From New Carthage in Spain, Hannibal marches over the Pyrenees, across the Rhône and through the snows of the Alps with some 26,000 men and his elephants, and comes down into the Po valley. The Senate must answer.',
             es: 'Desde Cartago Nova, en Hispania, Aníbal cruza los Pirineos, el Ródano y las nieves de los Alpes con unos 26 000 hombres y sus elefantes, y baja al valle del Po. El Senado debe responder.' },
@@ -257,7 +257,7 @@ export const EVENTS = [
       { label: { en: 'A triumph for Scipio Africanus', es: 'Un triunfo para Escipión el Africano' }, triumph: true, fx: { gold: 90, happy: 8 } },
       { label: { en: 'Demand a crushing indemnity', es: 'Exigir una indemnización aplastante' }, fx: { gold: 160, happy: -2 } },
     ] },
-  { id: 'delenda', story: true, early: 6, y: -150, age: [3, 3], once: true, minPop: 180, date: { en: '150 BC', es: '150 a. C.' },
+  { id: 'delenda', story: true, seen: 'zama', early: 6, y: -150, age: [3, 3], once: true, minPop: 180, date: { en: '150 BC', es: '150 a. C.' },
     title: { en: 'Carthago Delenda Est', es: 'Carthago delenda est' },
     text: { en: 'Old Cato drops fresh figs from Carthage on the Senate floor: they were picked three days ago, so close is the enemy. Every speech he makes, on any subject, ends the same way: "Carthage must be destroyed."',
             es: 'El viejo Catón deja caer en el Senado higos frescos de Cartago: fueron cogidos hace tres días, tan cerca está el enemigo. Cada discurso suyo, sobre cualquier asunto, termina igual: «Cartago debe ser destruida».' },
@@ -265,7 +265,7 @@ export const EVENTS = [
       { label: { en: 'Agree with Cato: a third war', es: 'Dar la razón a Catón: una tercera guerra' }, triumph: true, fx: { gold: 70, pop: -12, happy: 4 } },
       { label: { en: 'Side with Scipio Nasica: a rival keeps Rome sharp', es: 'Ponerse de parte de Escipión Nasica: un rival mantiene alerta a Roma' }, fx: { gold: 30, happy: -3 } },
     ] },
-  { id: 'gracchi', story: true, early: 6, y: -133, age: [3, 3], once: true, minPop: 200, date: { en: '133 BC', es: '133 a. C.' },
+  { id: 'gracchi', story: true, seen: 'delenda', early: 6, y: -133, age: [3, 3], once: true, minPop: 200, date: { en: '133 BC', es: '133 a. C.' },
     title: { en: 'The Law of Tiberius Gracchus', es: 'La ley de Tiberio Graco' },
     text: { en: 'The tribune Tiberius Gracchus would give the public land, grabbed by the rich, back to landless farmers who once filled the legions. Senators with clubs are already gathering on the Capitol.',
             es: 'El tribuno Tiberio Graco quiere devolver la tierra pública, acaparada por los ricos, a los campesinos sin tierra que antes llenaban las legiones. Senadores armados con garrotes se reúnen ya en el Capitolio.' },
@@ -273,7 +273,40 @@ export const EVENTS = [
       { label: { en: 'Pass the land law', es: 'Aprobar la ley agraria' }, fx: { happy: 9, gold: -40, food: 30 } },
       { label: { en: 'Stand with the Senate', es: 'Ponerse del lado del Senado' }, fx: { happy: -8, gold: 30 } },
     ] },
-  { id: 'marius', story: true, early: 6, y: -107, age: [3, 3], once: true, minPop: 200, date: { en: '107 BC', es: '107 a. C.' },
+  { id: 'mylae', story: true, early: 6, y: -260, age: [3, 3], once: true, minPop: 150, date: { en: '260 BC (Polybius 1.20–23)', es: '260 a. C. (Polibio 1.20–23)' },
+    title: { en: 'Duilius at Mylae', es: 'Duilio en Milas' },
+    text: { en: 'Rome has never had a war fleet. A Carthaginian quinquereme runs aground, and the Romans copy it plank by plank: a hundred and twenty ships in sixty days, rowers trained on benches set up on the beach. The consul Gaius Duilius fits the prows with the corvus, a boarding bridge with an iron spike, and meets Carthage off Mylae.',
+            es: 'Roma nunca ha tenido una flota de guerra. Una quinquerreme cartaginesa encalla, y los romanos la copian tabla a tabla: ciento veinte naves en sesenta días, con los remeros entrenándose en bancos montados en la playa. El cónsul Cayo Duilio arma las proas con el corvus, un puente de abordaje con un garfio de hierro, y sale al encuentro de Cartago frente a Milas.' },
+    choices: [
+      { label: { en: 'Build the fleet and board them: the first sea triumph', es: 'Construir la flota y abordarlos: el primer triunfo naval' }, triumph: true, fx: { wood: -60, gold: -20, happy: 7 } },
+      { label: { en: 'Stay a land power and fight on in Sicily', es: 'Seguir siendo una potencia de tierra y luchar en Sicilia' }, fx: { pop: -12, happy: -3 } },
+    ] },
+  { id: 'mithridates', story: true, seen: 'marius', early: 6, y: -88, age: [3, 3], once: true, minPop: 220, date: { en: '88 BC (Appian, Mithridatic Wars 22–23)', es: '88 a. C. (Apiano, Guerras mitridáticas 22–23)' },
+    title: { en: 'The Asian Vespers', es: 'Las Vísperas asiáticas' },
+    text: { en: 'Mithridates VI of Pontus sends secret letters to every city of Asia: on the thirtieth day, kill every Roman and Italian, women and children too. Some eighty thousand die in a day. Greece goes over to him, and Athens opens its gates. The Senate gives the war to Sulla; the people give it to Marius. Sulla marches his legions on Rome, the first Roman ever to do so.',
+            es: 'Mitrídates VI del Ponto envía cartas secretas a todas las ciudades de Asia: el trigésimo día, matad a todo romano e itálico, también a mujeres y niños. Unos ochenta mil mueren en un solo día. Grecia se pasa a su lado, y Atenas le abre las puertas. El Senado da la guerra a Sula; el pueblo, a Mario. Sula marcha con sus legiones sobre Roma, el primer romano que lo hace.' },
+    choices: [
+      { label: { en: 'Send Sulla east, even at the cost of civil war', es: 'Enviar a Sula a Oriente, aunque cueste una guerra civil' }, fx: { pop: -18, gold: -60, happy: -6 } },
+      { label: { en: 'Buy peace from the king (Asia and Greece are lost until your legions retake them)', es: 'Comprar la paz al rey (Asia y Grecia se pierden hasta que tus legiones las recuperen)' }, loseLand: ['asia', 'graecia'], fx: { gold: -20, happy: -4 } },
+    ] },
+  { id: 'rubicon', story: true, seen: 'pirates', early: 6, y: -49, age: [3, 3], once: true, minPop: 250, date: { en: '10 January 49 BC (Suetonius, Caesar 31–33)', es: '10 de enero del 49 a. C. (Suetonio, César 31–33)' },
+    title: { en: 'The Die Is Cast', es: 'La suerte está echada' },
+    text: { en: 'Gaul is conquered after eight years of war. The Senate orders Caesar to give up his army; to lead it out of his province is treason. At night, at the little river Rubicon, he hesitates, then crosses with a single legion: "Let the die be cast." Pompey and most of the Senate flee Rome.',
+            es: 'La Galia está conquistada tras ocho años de guerra. El Senado ordena a César que renuncie a su ejército; sacarlo de su provincia es traición. De noche, ante el riachuelo Rubicón, duda, y luego cruza con una sola legión: «Que la suerte quede echada». Pompeyo y casi todo el Senado huyen de Roma.' },
+    choices: [
+      { label: { en: 'Open the gates to Caesar: he will reform the calendar (46 BC)', es: 'Abrir las puertas a César: reformará el calendario (46 a. C.)' }, keep: 'julian', fx: { gold: -40, happy: 5 },
+        lasting: { en: 'for good: the Julian calendar, harvests +5%', es: 'para siempre: el calendario juliano, cosechas +5%' } },
+      { label: { en: 'Stand with Pompey and the Senate', es: 'Ponerse del lado de Pompeyo y el Senado' }, fx: { pop: -20, gold: 30, happy: -6 } },
+    ] },
+  { id: 'ides', story: true, seen: 'rubicon', early: 4, y: -44, age: [3, 3], once: true, minPop: 250, date: { en: '15 March 44 BC (Suetonius, Caesar 80–82)', es: '15 de marzo del 44 a. C. (Suetonio, César 80–82)' },
+    title: { en: 'The Ides of March', es: 'Los idus de marzo' },
+    text: { en: 'Dictator for life, Caesar goes to the Senate meeting in Pompey\'s theatre, though a seer warned him of this day. Some sixty senators, Brutus and Cassius among them, close around him; he falls, with twenty-three wounds, at the foot of Pompey\'s statue. The people, reading his will, find he has left each of them three hundred sesterces.',
+            es: 'Dictador perpetuo, César acude a la sesión del Senado en el teatro de Pompeyo, aunque un adivino le advirtió de este día. Unos sesenta senadores, entre ellos Bruto y Casio, lo rodean; cae con veintitrés heridas al pie de la estatua de Pompeyo. El pueblo, al leer su testamento, descubre que ha dejado a cada uno trescientos sestercios.' },
+    choices: [
+      { label: { en: 'Burn his body in the Forum and raise a temple to the Deified Julius (29 BC)', es: 'Quemar su cuerpo en el Foro y alzar un templo al Divino Julio (29 a. C.)' }, fx: { stone: -40, gold: -30, happy: 8 } },
+      { label: { en: 'An amnesty for the assassins, as Cicero urges', es: 'Una amnistía para los asesinos, como pide Cicerón' }, fx: { gold: 20, happy: -6 } },
+    ] },
+  { id: 'marius', story: true, seen: 'gracchi', early: 6, y: -107, age: [3, 3], once: true, minPop: 200, date: { en: '107 BC', es: '107 a. C.' },
     title: { en: 'Marius Opens the Legions', es: 'Mario abre las legiones' },
     text: { en: 'Gaius Marius, consul and a new man, enlists the head-count: citizens with no property, armed and paid by the state, each carrying his own kit on a forked pole. "Marius\'s mules", the soldiers call themselves.',
             es: 'Cayo Mario, cónsul y hombre nuevo, recluta a los proletarios: ciudadanos sin propiedad, armados y pagados por el Estado, cada uno con su equipo a cuestas en una pértiga. «Mulas de Mario», se llaman a sí mismos.' },
@@ -282,7 +315,7 @@ export const EVENTS = [
         lasting: { en: 'for good: legions cost a quarter less', es: 'para siempre: las legiones cuestan un cuarto menos' } },
       { label: { en: 'Keep the old property rule', es: 'Mantener el requisito de propiedad' }, fx: { gold: 20, happy: -3 } },
     ] },
-  { id: 'pirates', story: true, early: 6, y: -67, age: [3, 3], once: true, minPop: 220, date: { en: '67 BC', es: '67 a. C.' },
+  { id: 'pirates', story: true, seen: 'spartacus', early: 6, y: -67, age: [3, 3], once: true, minPop: 220, date: { en: '67 BC', es: '67 a. C.' },
     title: { en: 'Pompey and the Pirates', es: 'Pompeyo y los piratas' },
     text: { en: 'Cilician pirates seize grain ships and kidnap senators; young Caesar himself was once held for ransom. The Lex Gabinia would give Pompey command of every sea and coast for three years. He needs three months.',
             es: 'Los piratas cilicios capturan barcos de grano y secuestran a senadores; el propio joven César fue retenido por rescate. La ley Gabinia daría a Pompeyo el mando de todos los mares y costas durante tres años. Le bastan tres meses.' },
@@ -291,7 +324,7 @@ export const EVENTS = [
         lasting: { en: 'for good: +15% tribute from the provinces', es: 'para siempre: +15% de tributo de las provincias' } },
       { label: { en: 'One man must not hold so much power', es: 'Un solo hombre no debe tener tanto poder' }, fx: { food: -50, happy: -4 } },
     ] },
-  { id: 'spartacus', story: true, early: 6, y: -73, age: [3, 3], once: true, minPop: 220, date: { en: '73–71 BC', es: '73–71 a. C.' },
+  { id: 'spartacus', story: true, seen: 'mithridates', early: 6, y: -73, age: [3, 3], once: true, minPop: 220, date: { en: '73–71 BC', es: '73–71 a. C.' },
     title: { en: 'Spartacus', es: 'Espartaco' },
     text: { en: 'Seventy gladiators break out of a school at Capua, led by the Thracian Spartacus. Two years later 70,000 runaway slaves have beaten consular armies the length of Italy.',
             es: 'Setenta gladiadores escapan de una escuela de Capua, guiados por el tracio Espartaco. Dos años después, 70 000 esclavos fugitivos han vencido a ejércitos consulares a lo largo de Italia.' },
@@ -676,7 +709,7 @@ export function chapterReady(s, e) {
 }
 // The Kingdom ends as it ended in 509 BC: proclaiming the Republic first opens the Sibyl's books (if they were never offered) and Tarquin's fall
 export function endOfKings(s) {
-  if (s.age !== 1 && s.age !== 2) return []; // the Kingdom's last pages before the Republic; the Republic's wars before the legions march out
+  if (s.age < 1 || s.age > 3) return []; // the Kingdom's last pages before the Republic; the Republic's wars before the legions march out; the Republic's fall before the Empire
   const seen = id => s.ev.seen && s.ev.seen[id];
   const late = EVENTS.filter(e => e.story && e.age[0] === s.age && !e.gate && e.id !== 'sibyl' && e.y !== undefined && e.y > s.year - 35 && !seen(e.id) && (!e.keepReq || (s.flags.keep && s.flags.keep[e.keepReq])))
     .sort((a, b) => a.y - b.y).map(e => e.id); // the reigns a quick city has outrun are read before the end, in order (Ostia, Tanaquil's eagle, the census)

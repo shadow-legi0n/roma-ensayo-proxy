@@ -540,13 +540,13 @@ class Game {
         const doneNow = p.list.filter(q => q.done).map(q => q.k + (q.b || '')).join();
         if (this.goalDone !== undefined && this.goalAge === s.age && doneNow.length > this.goalDone.length) {
           const q = p.list.find(q => q.done && !this.goalDone.split(',').includes(q.k + (q.b || '')));
-          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'year' ? `${t(s.age === 6 ? 'req.year6' : 'req.year')} (${fmtYear(q.y)})` : q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + (q.s || q.k))}`)); }
+          if (q) { this.audio.play('coin'); this.toast('✔ ' + (q.k === 'year' ? `${t(s.age === 6 ? 'req.year6' : s.age === 3 ? 'req.year3' : 'req.year')} (${fmtYear(q.y)})` : q.k === 'count' ? `${q.n} × ${L(BUILDINGS[q.b].name)}` : `${q.n} ${t('req.' + (q.s || q.k))}`)); }
           if (p.ready) { this.audio.play('event'); }
         }
         this.goalDone = doneNow; this.goalAge = s.age;
         const next = AGES[s.age + 1], last = !next;
         g.innerHTML = (last ? `<h3>${t('legacyGoals')}<b>${L(AGES[6].motto)}</b></h3>` : `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>`) + p.list.map(q => {
-          const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : q.k === 'year' && last ? t('req.year6') : t('req.' + q.k);
+          const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : q.k === 'year' && last ? t('req.year6') : q.k === 'year' && s.age === 3 ? t('req.year3') : t('req.' + q.k);
           return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}${q.k === 'year' ? ` title="${t(last ? 'req.year6Tip' : 'req.yearTip')}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'year' ? fmtYear(q.y) : `${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}`}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready && !last ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>` + (last ? `<button class="tl-btn small">${t('timelapse')}</button>` : '');
         { const tb = g.querySelector('.tl-btn'); if (tb) tb.onclick = () => this.startTimelapse(); } // the Legacy: the city's own story can be watched at any time
@@ -573,7 +573,7 @@ class Game {
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
           return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + (other.b === 'aqueduct' ? this.aqHint(true) : t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) })) : '');
         }
-        if (q.k === 'year') return t(s.age === 6 ? 'nextYear6' : 'nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
+        if (q.k === 'year') return t(s.age === 6 ? 'nextYear6' : s.age === 3 ? 'nextYear3' : 'nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
         if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
           const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
           if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
@@ -610,7 +610,7 @@ class Game {
     this.updateOmen();
     $('#b-world').hidden = s.age < 3;
     { const nq = s.age >= 3 ? reqProgress(s).list.find(q => !q.done && q.k !== 'pop') : null; // the next goal is a war: the globe glows
-      $('#b-world').classList.toggle('hint', !!(nq && nq.k === 'stat' && nq.s === 'provinces' && !(this.world && this.world.isOpen))); }
+      $('#b-world').classList.toggle('hint', !!(nq && ((nq.k === 'stat' && nq.s === 'provinces') || (nq.k === 'year' && s.age === 3)) && !(this.world && this.world.isOpen))); }
     if (s.world && s.world.result) {
       const r = s.world.result; s.world.result = null;
       const R = regionById(r.id);
@@ -846,7 +846,7 @@ class Game {
     const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); };
     const any = e.choices.some(can);
     this.modal(`${vaseSVG(e.id)}<h2>${L(e.title)}</h2><div class="date">${L(e.date)}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${[fxStr(choiceFx(s, c)), ((ls) => ls.length ? t('loseLand', { r: ls.map(id => L(regionById(id).name)).join(', ') }) : '')([].concat(c.loseLand || []).filter(id => s.world && s.world.owned.includes(id))), c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? ` · <b class="lasting">${L(c.lasting)}</b>` : ''}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
-      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); this.renderPalette(); if (this.endKings && (s.age === 1 || s.age === 2)) { this.endKings = !!endOfKings(s).length; setTimeout(() => this.doAdvance(), 350); } if (tl) setTimeout(() => this.startTimelapse(), 400); })); // AD 476: the story ends with the city rising again from its first hut
+      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; chooseEvent(s, +b.dataset.i); this.closeModal(); this.updateHUD(true); this.renderPalette(); if (this.endKings && s.age >= 1 && s.age <= 3) { this.endKings = !!endOfKings(s).length; setTimeout(() => this.doAdvance(), 350); } if (tl) setTimeout(() => this.startTimelapse(), 400); })); // AD 476: the story ends with the city rising again from its first hut
   }
 
   // ---------------------------------------------------------------- input
