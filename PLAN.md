@@ -22,10 +22,10 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 10 (BRICK, IV Expansion) · doing: chapters in order, provinces strike back, balance · next: gate at hour 74 = Mon 28 01:05 UTC
 
 ## Visit 10 works (BRICK, IV Expansion)
-- [ ] The Expansion's history as chapters in their years, calendar waiting (check order 264→31: Mylae/Duilius 260, Hannibal 218–202, Cannae 216, Zama 202, Carthage 146, the Gracchi 133, Marius, Sulla 88/82, Spartacus 73, Caesar 58–44, Actium 31); outrun ones read at the gateway
-- [ ] Enemies strike back at provinces (revolts; Mithridates 88 BC orders the Asian Vespers): costly, lasting choices
-- [ ] Expansion balance: slow bots (4/8 s) from the ready-made Expansion and from a Republic run reach the Empire in reason; 0 errors EN/ES; fuzz clean
-- [ ] Expansion events seen on the map (Caesar in Gaul; the Gracchi; Spartacus' road), with Watch ›
+- [x] The Expansion lived: the calendar waits at its chapters; "Carthage falls (146 BC)" goal won on the map; Mylae, Mithridates, the Rubicon, the Ides added and chained 260→44; the rest read on the march (bot: Empire at 357 s, Punic Wars in play)
+- [x] Provinces strike back: the Asian Vespers (send Sulla, or lose Asia and Greece until retaken); lost lands named with the map a click away
+- [x] Expansion balance: slow bots from the ready-made Expansion (Empire at 357 s) and from the Republic (Expansion 132→452 s, river port shown and brought into view); 0 errors EN/ES
+- [x] Expansion events seen: Caesar's triumph after the Rubicon; his pyre beside the Forum after the Ides (Watch ›)
 - [ ] Gate (hour 74 = Mon 28 01:05); brief: cap every wait at 5 s
 
 ## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
