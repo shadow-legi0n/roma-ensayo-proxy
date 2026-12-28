@@ -75,8 +75,9 @@ button { font-family: var(--serif); cursor: pointer; }
 
 /* Toasts */
 #toasts { position: fixed; right: 12px; bottom: 140px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; z-index: 30; pointer-events: none; } /* above the map of Mare Nostrum (25), below cards (40) */
-body.mapopen #toasts { right: 340px; bottom: 160px; }
-@media (max-width: 1100px) { body.mapopen #toasts { right: 276px; } }
+body.mapopen #toasts { right: 12px; bottom: 16px; max-width: 296px; } /* in the panel's empty foot, off the map */
+body.mapopen #toasts > * { max-width: 296px; }
+@media (max-width: 1100px) { body.mapopen #toasts, body.mapopen #toasts > * { right: 12px; max-width: 240px; } }
 @media (max-width: 760px) { body.mapopen #toasts { right: 12px; left: 12px; bottom: auto; top: calc(45vh - 10px); transform: translateY(-100%); } }
 .toast { background: var(--dark); border-left: 3px solid var(--gold); padding: 7px 12px; border-radius: 6px; max-width: 340px; font-size: 14px; animation: tin 0.3s ease-out; }
 @keyframes tin { from { transform: translateX(30px); opacity: 0; } }

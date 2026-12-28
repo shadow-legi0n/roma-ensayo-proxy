@@ -248,3 +248,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The Gracchi's land law lasts:** passing it keeps +3 happiness for good (the poor farm the public land, 133 BC); standing with the Senate keeps the gold.
 - **Duilius' column for Mylae:** the Columna Rostrata now rises after the victory at Mylae (260 BC), for which it was raised, as well as once a land across the sea is won.
 - **'Carthage falls' explains itself:** its goal row has a tooltip (the Expansion's years run with its wars; Carthage and Corinth fell in 146 BC) and a click opens the map.
+- **News off the map:** with the map of Mare Nostrum open on wider screens, toasts sit in the side panel's empty foot instead of over Egypt and the compass.
