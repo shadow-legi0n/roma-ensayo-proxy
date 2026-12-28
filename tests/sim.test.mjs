@@ -1195,3 +1195,12 @@ test('frontier raids: hold with a legion (win or lose the legion and the land), 
   assert.ok(held > 0 && lost > 0 && held > lost, `held ${held}, lost ${lost}`);
   const d = base(); d.world.owned = d.world.owned.filter(id => id !== 'britannia'); assert.equal(raidTarget(d), null, 'no frontier province, no raid');
 });
+
+test('a card that costs happiness is felt even in a city brimming with temples', () => {
+  const s = planCity(6); s.flags.happyMod = 0;
+  assert.equal(Math.round(economy(s).happy), 100);
+  s.flags.happyMod = -12;
+  assert.ok(economy(s).happy <= 88.5, 'Alaric at the gates (−12) must show');
+  s.flags.happyMod = 10;
+  assert.equal(Math.round(economy(s).happy), 100);
+});

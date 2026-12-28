@@ -69,6 +69,8 @@ button { font-family: var(--serif); cursor: pointer; }
 /* Tooltip */
 #tip { position: fixed; z-index: 50; width: max-content; max-width: min(300px, calc(100vw - 12px)); box-sizing: border-box; background: var(--parch); color: var(--ink); border: 2px solid #b8943f; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; pointer-events: none; box-shadow: 0 6px 18px #0007; }
 #tip h4 { margin: 0 0 3px; font-size: 16px; color: #7a1f19; }
+#tip.shake { animation: tipShake .4s ease; }
+@keyframes tipShake { 0%,100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }
 #tip .hist { font-style: italic; margin-top: 6px; padding-top: 5px; border-top: 1px solid #b8943f66; font-size: 12.5px; }
 #tip .date { color: #8a5a20; font-weight: bold; font-style: normal; }
 #tip .bad { color: #a8322a; font-weight: bold; }
@@ -90,6 +92,7 @@ body.mapopen #toasts > * { max-width: 296px; }
 @keyframes pop { from { transform: scale(0.85); opacity: 0; } }
 #modal h2 { margin: 0; font-size: 28px; color: #7a1f19; letter-spacing: 1px; }
 #modal .date { color: #8a5a20; font-size: 14px; margin-bottom: 8px; }
+#modal .tally { margin: 6px 0 10px; padding: 6px 10px; border-left: 3px solid #b8862a; background: rgba(184,134,42,0.1); font-style: italic; color: #5a3a10; }
 #modal p { line-height: 1.45; font-size: 16px; }
 #modal ol { padding-left: 22px; line-height: 1.6; }
 #modal .choices { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }

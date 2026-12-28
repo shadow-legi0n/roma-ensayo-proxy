@@ -38,28 +38,14 @@ Visit 13 (BRICK, VII Legacy) · doing: Legacy choices that cost, barbarians stri
 - [x] More: the Antonine Wall (142) chapter and map line; lost provinces show the enemy's thrust on the map; plague named in the advice; arrows for any goal building, brought into view (bot Kingdom→Expansion in 300 s); Legacy chapters last (begun early); toasts above the bar on small laptops
 - [x] Gate (hour 88): retry tester (the first stalled); fixed bar prices after choices, chapters in 8 s once the year waits, wonders need a street (73025c1); Golden→Legacy 223 s
 
-## Visit 11 works (BRICK, V Empire) — biggest first
-- [x] Augustus' reign lived (a city entering from the Expansion, 27 BC): Marble (28 BC, Luna +10% stone), the Ara Pacis (13 BC, +3 happy, drawn with tooltip), Augustus' death (AD 14, Divus: omens), Sejanus (31), Caligula's horse (39), Portus (42, +5% food); the Rhine held (−25% upkeep), latrine tax (+5% gold)
-- [x] Provinces strike back: Claudius wins Britain (43) so Boudica (60) really threatens it; a land won in the telling is announced with the map a click away
-- [x] Empire events seen: Sejanus' statue dragged to the Tiber (Watch ›); the Ara Pacis on open ground
-- [x] Balance: fires no longer endless (ordinary spread halved); 'Hold the games' glows and is named (a bot sat 500 s); lived Empire 27 BC→AD 79 in ~5 min at ▶▶▶, 0 errors
-- [x] Lived Empire unstuck (bot idled 12 min): hints and glow pass over the Colosseum waiting for AD 70 to the Palace (gold arrow on its hill) and Vigiles; shortfall named; quarry advised for wonders; ready-made Empire keeps history's answers (Ara Pacis, Britain since 43)
-- [x] Gate (hour 81): great works refused across the Tiber, hint says 'the bar below'; the roofless named after a fire (homes glow); phone bar fades at its edge and scrolls to the glowing card; disabled side buttons opaque
+## Visit 11 (done)
+Empire BRICK: Augustus' reign lived, Britain and Boudica, Sejanus seen, fires calmed, games named, lived Empire unstuck, gate fixed
 
-## Visit 10 works (BRICK, IV Expansion)
-- [x] The Expansion lived: the calendar waits at its chapters; "Carthage falls (146 BC)" goal won on the map; Mylae, Mithridates, the Rubicon, the Ides added and chained 260→44; the rest read on the march (bot: Empire at 357 s, Punic Wars in play)
-- [x] Provinces strike back: the Asian Vespers (send Sulla, or lose Asia and Greece until retaken); lost lands named with the map a click away
-- [x] Expansion balance: slow bots from the ready-made Expansion (Empire at 357 s) and from the Republic (Expansion 132→452 s, river port shown and brought into view); 0 errors EN/ES
-- [x] Expansion events seen: Caesar's triumph after the Rubicon; his pyre beside the Forum after the Ides (Watch ›)
-- [x] Gate (hour 74): first conquest winnable (all legions sent, odds advice, 2.5/legion); ▶▶▶ calmer (sessions in real time), goal 'Carthage falls (win Africa)'; Tour Next instant, Watch › a button with rings
+## Visit 10 (done)
+Expansion BRICK: calendar waits at chapters, Carthage falls on the map, Asian Vespers costs lands, Caesar's triumph and pyre, gate fixed
 
-## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
-- [x] A quick Republic outruns its chapters: the outrun ones are read before marching out (Torquatus, Caudium, Pyrrhus), in their years
-- [x] Costly, lasting choices in the Republic's chapters: tribunes (+4 happy), Veii's fields (+5% food), Torquatus (+5% stone), Tarentum (+5% gold), holding the walls vs Brennus keeps Juno Moneta (+5% gold); every chapter costs something either way
-- [x] The Senate balanced: a popular law voted down sets the plebs grumbling; persuade glows when a vote would fail; slow bot re-run
-- [x] Republic events seen on the map: the bridge, the geese, the Volsci, Cincinnatus at his plough (all with Watch ›); the Secession to the Sacred Mount; the Twelve Tables in the Forum
-- [x] Aqueducts draw from the springs (only joined arches carry water and count); one click on the gold route lays the line; famine shows farm spots in any age (long bots found the route vanishing at 11/12)
-- [x] Gate (hour 67): consul vote buttons translated as on the card; Escape ends the replay (shorter); ready-made cities say their year, annals spread; hills tell their history
+## Visit 9 (done)
+Republic BRICK: outrun chapters read before the march, lasting choices, Senate balanced, events seen, aqueduct springs, gate fixed
 
 ## Visit 8 (done)
 Kingdom BRICK: chapters in order, kings' lasting choices, Regia, Cloaca, Circus from Priscus, Kingdom laurels; gate fixed

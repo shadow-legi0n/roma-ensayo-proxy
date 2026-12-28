@@ -370,7 +370,7 @@ export function economy(s) {
   rate.food -= s.pop * FOOD_PER_POP;
   const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;
   const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe + (keep.tribunes ? 4 : 0) + (keep.agraria ? 3 : 0) + (keep.pax ? 3 : 0) + (keep.adoptio ? 3 : 0) + (keep.saeculum ? 2 : 0) + (keep.stilicho ? 2 : 0) + (keep.curiaIulia ? 2 : 0) + (keep.urbs ? 2 : 0); // the tribunes, kept since the Secession
-  const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy + fun - (s.res.food <= 0 ? 25 : 0), 0, 100);
+  const happy = clamp(Math.min(100, 50 + 3 * amen - 0.33 * s.pop + dfx.happy + fun - (s.res.food <= 0 ? 25 : 0)) + (s.flags.happyMod || 0), 0, 100); // a card's mood (a sack, a debased coin) is felt even by a city brimming with temples and baths: it falls from the city's own content, capped at 100
   return { housing, jobs, workforce, staff, rate, amen, happy };
 }
 
