@@ -590,8 +590,10 @@ class Game {
         if (q.k === 'year') return t(s.age === 6 ? 'nextYear6' : s.age === 3 ? 'nextYear3' : 'nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
         if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
           const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
+          if (k && !yearLocked(s, k)) { const c = costOf(s, k), miss = Object.entries(c).filter(([r, v]) => (s.res[r] || 0) < v).map(([r, v]) => `${Math.ceil(v - (s.res[r] || 0))} ${t(r)}`); return miss.length ? t('nextWonderShort', { n: L(BUILDINGS[k].name), w: miss.join(', ') }) : t('nextWonderNow', { n: L(BUILDINGS[k].name), c: Object.entries(c).map(([r, v]) => `${v} ${t(r)}`).join(', ') }); } // its year has come: build it now, or what is still missing
           if (k) return t('nextGoal', { n: L(BUILDINGS[k].name) + (yearLocked(s, k) ? ` (${fmtYear(BUILDINGS[k].yearFrom)})` : '') });
         }
+        if (q.k === 'count' && BUILDINGS[q.b].unique && !yearLocked(s, q.b) && Object.entries(costOf(s, q.b)).some(([r, v]) => (s.res[r] || 0) < v)) return t('nextWonderShort', { n: L(BUILDINGS[q.b].name), w: Object.entries(costOf(s, q.b)).filter(([r, v]) => (s.res[r] || 0) < v).map(([r, v]) => `${Math.ceil(v - (s.res[r] || 0))} ${t(r)}`).join(', ') });
         if (q.k === 'count' && BUILDINGS[q.b].unique && !yearLocked(s, q.b)) return t('nextWonderNow', { n: L(BUILDINGS[q.b].name), c: Object.entries(costOf(s, q.b)).map(([r, v]) => `${v} ${t(r)}`).join(', ') }); // its year has come: build it now, and what it costs
         if (q.k === 'count' && yearLocked(s, q.b)) return t('nextLocked', { n: L(BUILDINGS[q.b].name), y: fmtYear(BUILDINGS[q.b].yearFrom) }); // nothing to do for it yet but let the years pass
         if (q.k === 'count' && q.b === 'aqueduct') return this.aqHint(false);
