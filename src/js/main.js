@@ -380,7 +380,7 @@ class Game {
     this.canvas.classList.toggle('tool', !!k);
     if (k) { this.r.selected = null; $('#info').hidden = true; }
     this.r.suggest = k ? this.suggestSpots(k) : null;
-    if (k && BUILDINGS[k] && ((BUILDINGS[k].unique && BUILDINGS[k].cat === 'wonder') || BUILDINGS[k].place === 'shore') && !this.s.b.some(b => b.k === k)) { // (and the first river port: the bank may be out of view) // a monument's best site lies out of view: bring it into view, then show it
+    if (k && BUILDINGS[k] && ((BUILDINGS[k].unique && (BUILDINGS[k].cat === 'wonder' || BUILDINGS[k].place === 'hill')) || BUILDINGS[k].place === 'shore') && !this.s.b.some(b => b.k === k)) { // (and the first river port: the bank may be out of view) // a monument's best site lies out of view: bring it into view, then show it
       const best = this.suggestSpots(k, true), c = best && best[0], v = this.r.suggest && this.r.suggest[0];
       if (c && (!v || Math.hypot(v.x - c.x, v.y - c.y) > 3)) { this.r.centerOn(c.x, c.y); this.r.suggest = this.suggestSpots(k); }
     }
@@ -460,7 +460,7 @@ class Game {
   suggestSpots(k, anywhere) {
     const s = this.s, B = BUILDINGS[k];
     if (!s || !B || B.line) return null;
-    const mono = B.unique && (B.size >= 3 || B.cat === 'wonder') && !s.b.some(b => b.k === k); // a great monument not yet raised: one good site near the Forum
+    const mono = B.unique && (B.size >= 3 || B.cat === 'wonder' || B.place === 'hill') && !s.b.some(b => b.k === k); // (and a one-of-a-kind work bound to a hill, like the emperors' Palace: where it may stand is not obvious) // a great monument not yet raised: one good site near the Forum
     const hungry = k === 'farm' && s.age > 0 && economy(s).rate.food < 0; // a starving city is shown where new fields would do best, in any age
     const shore = B.place === 'shore' && !s.b.some(b => b.k === k); // the first river port: where on the bank it may stand is not obvious
     if (!mono && !hungry && !shore && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
@@ -599,7 +599,7 @@ class Game {
         if (q.k === 'count' && q.b === 'aqueduct') return this.aqHint(false);
         return t(q.k === 'count' && BUILDINGS[q.b].line ? 'nextLine' : 'nextGoal', { n: q.k === 'count' ? L(BUILDINGS[q.b].name) + (yearLocked(s, q.b) ? ` (${fmtYear(BUILDINGS[q.b].yearFrom)})` : '') : q.k === 'stat' ? t('req.' + q.s) : t('req.' + q.k) }); };
       // the same order as the glowing card below, so the words and the glow never point two ways
-      const qb = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), sh = this.shortage(s, e);
+      const qbs = p.list.filter(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), qb = qbs.find(q => !yearLocked(s, q.b)) || qbs[0], /* (a work waiting for its year glows only when nothing else can be built) */ sh = this.shortage(s, e);
       const foodLeft = e.rate.food < -0.05 ? s.res.food / -e.rate.food : Infinity; // seconds until the granaries are empty
       $('#r-food') && $('#r-food').classList.toggle('warn', foodLeft < 60);
       if (foodLeft < 60 && s.res.food > 0 && (this.foodWarnAt === undefined || performance.now() - this.foodWarnAt > 90000)) { this.foodWarnAt = performance.now(); this.audio.play('error'); this.toast(t('foodLow', { n: Math.ceil(foodLeft) })); }
@@ -639,7 +639,7 @@ class Game {
     let hintK = null;
     if (s.age < AGE_REQS.length || (s.age === 6 && !s.flags.storyDone)) {
       const p = reqProgress(s);
-      const q = p.list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age);
+      const qs = p.list.filter(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), q = qs.find(q => !yearLocked(s, q.b)) || qs[0]; // the glow, like the words, passes over a work still waiting for its year
       const cnt = k => s.b.filter(b => b.k === k).length;
       if (e.rate.wood <= 0.05 && s.res.wood < 25) hintK = 'woodcutter';
       else if (s.res.food < 25 && e.rate.food < 0.1) hintK = 'farm';
