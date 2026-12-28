@@ -283,3 +283,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Small laptops (761–1280 px): news toasts sit above the build bar** (at 1100×700 a toast covered the 'Demolish' tab).
 - **Provinces struck back are seen on the map:** when a chapter loses a land (Mithridates, Boudica, the Marcomanni, the breakaway of 260, the Goths), a dark red thrust comes from beyond the frontier into it for a minute, with a pulsing ring; Britain's crosses the inset.
 - **The plague explained in the advice while it lasts** ('Plague in the city: production −15% for 58 s more'), so a halved food income has a reason in front of the player.
+- **Gold arrows for whatever the next goal asks for** (an insula in a crowded Republic: a bot found no room near the Palatine for 240 s); the roofless advice speaks of burnt ground only after a fire.

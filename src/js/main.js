@@ -468,7 +468,8 @@ class Game {
     const mono = B.unique && (B.size >= 3 || B.cat === 'wonder' || B.place === 'hill') && !s.b.some(b => b.k === k); // (and a one-of-a-kind work bound to a hill, like the emperors' Palace: where it may stand is not obvious) // a great monument not yet raised: one good site near the Forum
     const hungry = k === 'farm' && s.age > 0 && economy(s).rate.food < 0; // a starving city is shown where new fields would do best, in any age
     const shore = B.place === 'shore' && !s.b.some(b => b.k === k); // the first river port: where on the bank it may stand is not obvious
-    if (!mono && !hungry && !shore && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
+    const goal = s.age > 0 && reqProgress(s).list.some(q => !q.done && q.k === 'count' && q.b === k); // a building the next goal asks for: where it fits is shown, even in a crowded city
+    if (!mono && !hungry && !shore && !goal && (s.age > 0 || s.b.filter(b => b.k === k).length >= 3)) return null;
     const WL = mono && k === 'aurelian' && s.b.filter(b => b.k === 'wall').sort((a, b) => (b.x + b.y) - (a.x + a.y))[0]; // the Porta Appia stands on the city's wall where the Appian Way leaves it, to the south
     const F = mono && s.b.find(b => b.k === 'forum'), P = WL ? { x: WL.x - 1, y: WL.y - 1 } : F && k === 'mausoleum' ? { x: Math.round(riverX(F.y + 6)) + 3, y: F.y + 6 } : F ? { x: F.x + 1, y: F.y + 1 } : { x: 21, y: 28 }, out = []; // Hadrian's tomb by the Tiber
     const hide = ['#goals', '#palette', '#hud', '#omen'].map(q => $(q)).filter(e => e && !e.hidden).map(e => e.getBoundingClientRect());
@@ -613,7 +614,7 @@ class Game {
         : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
         : e.staff < 0.6 && s.pop > 12 ? t('idle')
         : s.flags.plague && s.t < s.flags.plague.until ? t('plagueNow', { n: Math.ceil(s.flags.plague.until - s.t) }) /* the sickness explains the slow work */
-        : s.pop > e.housing * 1.2 + 20 ? t('roofless', { n: Math.round(s.pop - e.housing), b: L(BUILDINGS[s.age >= 2 ? 'insula' : 'domus'].name) }) /* after a great fire the homeless are named, and the way back */
+        : s.pop > e.housing * 1.2 + 20 ? t(s.flags.greatFireAt !== undefined || Object.keys(s.fire || {}).length ? 'rooflessFire' : 'roofless', { n: Math.round(s.pop - e.housing), b: L(BUILDINGS[s.age >= 2 ? 'insula' : 'domus'].name) }) /* after a great fire the homeless are named, and the way back */
         : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
         : null;
