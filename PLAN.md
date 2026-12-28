@@ -19,7 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 13 (BRICK, VII Legacy) · doing: Legacy choices that cost, barbarians strike provinces · next: gate at hour 95 = Mon 28 22:05 UTC
+Visit 13 done · resting until Tue 29 01:05 UTC · next visit 14 (MARBLE, I Founding); at 01:05 start the hour-112 bell (Tue 29 15:05)
+
+## Visit 14 · MARBLE · I Founding · Tue 29 01:05 → gate hour 102 = Tue 29 05:05 UTC
+- [ ] Founding light: the age's own palette (pale dawn mist on the Tiber marsh, golden dusk, deep blue night); huts glow from within at night (hearth light through doors, sparks from smoke holes)
+- [ ] Founding music: its own pastoral voice (reed pipe over a drone, frame drum at dusk), distinct from the Kingdom's; night quieter, crickets and frogs by the marsh
+- [ ] Founding spectacle: Romulus' augury staged at the start (twelve vultures over the Palatine; the auspice flight exists, make it an opening); Romulus' plough cutting the sacred furrow (pomerium) as the first walls rise; shepherds' Parilia bonfire on 21 April
+- [ ] Founding polish: screenshots day/dusk/night on desktop and phone; 60 fps at 4× throttle; a newcomer reaches Age II within 5 min
+- [ ] Gate (hour 102 = 05:05 UTC): fresh tester plays title + Founding 5 minutes; fix the 3 worst
 
 ## Visit 13 · BRICK · VII Legacy · Mon 28 18:05 → gate hour 95 = Mon 28 22:05 UTC
 - [x] Legacy choices that cost (civitas gold +10%, muri walls −33%, chiRho odds +5%): audit the 13 chapters (pertinax…fall); antoniniana 212 and the debased coin (gold now, prices later); aurelian 271 walls (stone now, fires/raids later); ravenna 402 (court leaves: gold vs happiness); alaric 410 Britain let go; a new chapter: Abritus 251 (Decius falls to the Goths)
@@ -28,15 +35,10 @@ Visit 13 (BRICK, VII Legacy) · doing: Legacy choices that cost, barbarians stri
 - [x] Legacy laurels for late deeds (Gothicus, Africa Recepta); GOALCUP and the old-save fixture of a BRICK Legacy city
 - [x] Frontier raids (Empire→Legacy): a legion can hold a province, or pay, or lose it; the Crisis debases the coin (235–284); Caesar in Gaul on the map; Hadrian's Wall abandoned after 410
 - [x] More: the Lateran rises after 312; Rome empties after 410/439 (abandoned homes); Stilicho's walls last; honest late dates; the open map clears its invitations
-- [ ] Gate (hour 95 = 22:05 UTC): fresh tester plays title + Legacy 5 minutes; fix the 3 worst
+- [x] Gate (hour 95): card moods felt in rich cities (happiness was stuck at 100%); a refused great work offers good ground; the fall tallies the late works; ▶▶ or ▶▶▶ (721495d)
 
-## Visit 12 works (BRICK, VI Golden) — biggest first
-- [x] Choices that cost and last (most were in since v5: adoptio, dacica, limes, vallum): the 900th birthday games kept (+2 happy) and held in the arena; Galen a chapter before the plague
-- [x] Provinces strike back: the Marcomanni (169): raise II and III Italica (+2 legions, Dacia +50%), tax and one legion, or give up Dacia
-- [x] Golden balance: ready-made Golden → Legacy 341 s with all chapters in order; lived from the Empire; hint names the Library before wonders whose years have not come; 0 errors
-- [x] Golden events seen: Marcus Aurelius' gilded horseman before the Capitol from 176 (tooltip); Trajan's Dacian triumph; birthday games; laurels Italicae, Saeculum, Medicus
-- [x] More: the Antonine Wall (142) chapter and map line; lost provinces show the enemy's thrust on the map; plague named in the advice; arrows for any goal building, brought into view (bot Kingdom→Expansion in 300 s); Legacy chapters last (begun early); toasts above the bar on small laptops
-- [x] Gate (hour 88): retry tester (the first stalled); fixed bar prices after choices, chapters in 8 s once the year waits, wonders need a street (73025c1); Golden→Legacy 223 s
+## Visit 12 (done)
+Golden BRICK: lasting choices, the Marcomanni strike Dacia, Golden balance, Marcus' horseman, Antonine Wall, plague advice, gate fixed (73025c1)
 
 ## Visit 11 (done)
 Empire BRICK: Augustus' reign lived, Britain and Boudica, Sejanus seen, fires calmed, games named, lived Empire unstuck, gate fixed
