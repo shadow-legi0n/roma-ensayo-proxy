@@ -1140,3 +1140,12 @@ test('the Marcomanni strike back: two Italian legions guard Dacia (+50%), or Dac
   const c = mk(); chooseEvent(c, 2); assert.ok(!c.world.owned.includes('dacia'), 'Dacia given up');
   const h = planCity(5); h.flags.keep = {}; h.ev.pending = 'roma900'; chooseEvent(h, 0); assert.ok(h.flags.keep.saeculum); assert.ok(h.flags.games && h.flags.games.until > h.t, 'the games are held at once in the arena');
 });
+
+test('the Antonine Wall (142) farms the Lowlands: Britannia pays a quarter more', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const s = planCity(5); s.flags.keep = {}; if (!s.world.owned.includes('britannia')) s.world.owned.push('britannia');
+  const before = W.worldIncome(s).food + W.worldIncome(s).gold + W.worldIncome(s).wood + W.worldIncome(s).stone;
+  s.ev.pending = 'antonina'; chooseEvent(s, 0); assert.ok(s.flags.keep.antonina);
+  const after = W.worldIncome(s).food + W.worldIncome(s).gold + W.worldIncome(s).wood + W.worldIncome(s).stone;
+  assert.ok(after > before, 'tribute grows');
+});

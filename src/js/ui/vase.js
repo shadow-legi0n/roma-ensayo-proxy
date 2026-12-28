@@ -6,7 +6,7 @@ const KIND = { pertinax: 'march', antoniniana: 'senate', millennium: 'chariot', 
   secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war',
   hannibal: 'elephant', adportas: 'elephant', cannae: 'war', zama: 'elephant', delenda: 'senate', gracchi: 'senate', marius: 'march', pirates: 'galley', spartacus: 'war', mylae: 'galley', mithridates: 'war', rubicon: 'march', ides: 'senate',
   divus: 'eagle', incitatus: 'chariot', marmor: 'rite', arapacis: 'laurel', sejanus: 'senate', portus: 'galley', teutoburg: 'war', boudica: 'war', insula: 'blaze', annona: 'galley', saturnalia: 'feast', pecunia: 'scribe', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley',
-  nerva: 'senate', dacia: 'bridge', parthia: 'march', vallum: 'wall', roma900: 'bonfire', marcomanni: 'war',
+  nerva: 'senate', dacia: 'bridge', parthia: 'march', vallum: 'wall', antonina: 'wall', roma900: 'bonfire', marcomanni: 'war',
   alimenta: 'feast', antinous: 'river', galen: 'scribe' };
 
 const meander = y => { let d = ''; for (let x = 6; x < 460; x += 16) d += `M${x},${y + 8}v-6h10v6h-4v-3h-3`; return `<path d="${d}" fill="none" stroke="${K}" stroke-width="1.6"/>`; };
