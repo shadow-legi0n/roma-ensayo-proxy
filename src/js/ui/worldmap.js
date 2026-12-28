@@ -60,6 +60,8 @@ const CITIES = [
 const HANNIBAL = [[-1.0, 37.6], [-0.9, 38.6], [-0.6, 39.6], [0.4, 40.6], [2.4, 42.3], [4.0, 43.5], [4.8, 44.2], [6.2, 44.9], [7.0, 45.3], [7.7, 45.1], [9.4, 45.0], [11.0, 44.3], [12.1, 43.2], [13.6, 42.2], [15.4, 41.5], [16.1, 41.3]];
 const SCIPIO = [[15.1, 37.1], [13.6, 37.4], [12.4, 37.6], [11.6, 37.4], [10.8, 37.1], [10.2, 36.6], [9.9, 36.3], [9.6, 36.0]]; // from Syracuse and Lilybaeum to Utica, then inland to Zama
 const clamp01 = v => Math.max(0, Math.min(1, v));
+const CAESAR = [[6.15, 46.2], [5.2, 46.6], [4.04, 46.92], [6.0, 47.24], [4.6, 48.6], [3.9, 49.4], [2.6, 48.2], [3.12, 45.71], [3.9, 46.8], [4.5, 47.54]]; // Caesar in Gaul, 58–52 BC: Genava, Bibracte, Vesontio, the Aisne, Gergovia, Alesia
+const CBATTLES = [{ n: 'Bibracte 58', lon: 4.04, lat: 46.92, at: 0.2, dx: -7, dy: 10, al: 'right' }, { n: 'Axona 57', lon: 3.9, lat: 49.4, at: 0.5, dx: 7, dy: 2 }, { n: 'Gergovia 52', lon: 3.12, lat: 45.71, at: 0.8, dx: -7, dy: 4, al: 'right' }, { n: 'Alesia 52', lon: 4.5, lat: 47.54, at: 0.99, dx: 8, dy: -3 }];
 const HBATTLES = [{ n: 'Trebia 218', lon: 9.5, lat: 45.0, at: 0.6 }, { n: 'Trasimenus 217', lon: 12.1, lat: 43.15, at: 0.8 }, { n: 'Cannae 216', lon: 16.1, lat: 41.3, at: 0.99 }];
 // Sea lanes for overseas routes: a waypoint between Rome and each province.
 const LANE = { sicilia: [[12.0, 39.5]], sardinia: [[11.0, 41.0]], hispania: [[8.0, 39.5], [2.0, 38.5]], africa: [[12.0, 39.5], [11.0, 37.6]],
@@ -422,6 +424,26 @@ export class WorldMap {
       }
       g.textAlign = 'center';
       elephant(g, hx, hy - 3, this.time, f < 1);
+    }
+    // Caesar's Gallic War, 58–52 BC: when Gaul is won in the Expansion, his march from Geneva to Alesia is drawn over a minute and a half, his battles marked (Gergovia, his one defeat, in grey)
+    if (W.flash && W.flash.won && W.flash.id === 'gallia' && s.age === 3 && s.year >= -100 && s.t >= W.flash.at && s.t - W.flash.at < 90) {
+      const cz = la => 43.9 + (la - 45.7) * 0.6, route = CAESAR.map(p => proj(p[0], cz(p[1]))), /* (northern Gaul lies above the map's frame: its latitudes are drawn compressed, as Britain is drawn in its inset) */ f = clamp01((s.t - W.flash.at - 3) / 30), fade = clamp01((90 - (s.t - W.flash.at)) / 10);
+      const lens = []; let tot = 0; for (let i = 1; i < route.length; i++) { const l = Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]); lens.push(l); tot += l; }
+      g.globalAlpha = fade; let d = f * tot, i; g.strokeStyle = 'rgba(150,30,30,0.9)'; g.lineWidth = 2.2; g.setLineDash([6, 4]); g.lineDashOffset = -this.time * 8;
+      g.beginPath(); g.moveTo(...route[0]);
+      for (i = 0; i < lens.length && d > lens[i]; i++) { g.lineTo(...route[i + 1]); d -= lens[i]; }
+      let hx = route[route.length - 1][0], hy = route[route.length - 1][1];
+      if (i < lens.length) { const k = d / lens[i]; hx = route[i][0] + (route[i + 1][0] - route[i][0]) * k; hy = route[i][1] + (route[i + 1][1] - route[i][1]) * k; g.lineTo(hx, hy); }
+      g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+      g.font = 'italic 10px Georgia, serif'; g.textAlign = 'left';
+      for (const B of CBATTLES) {
+        if (f < B.at) continue; const [bx, by] = proj(B.lon, cz(B.lat)), lost = B.n.startsWith('Gergovia');
+        g.strokeStyle = lost ? '#6a6a6a' : '#8c1e1e'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(bx - 4, by - 4); g.lineTo(bx + 4, by + 4); g.moveTo(bx + 4, by - 4); g.lineTo(bx - 4, by + 4); g.stroke();
+        g.textAlign = B.al || 'left'; g.lineWidth = 3; g.strokeStyle = 'rgba(240,225,190,0.85)'; g.strokeText(B.n, bx + B.dx, by + B.dy); g.fillStyle = lost ? '#4a4a4a' : '#5a1414'; g.fillText(B.n, bx + B.dx, by + B.dy);
+      }
+      g.textAlign = 'center';
+      g.fillStyle = '#8c1e1e'; g.beginPath(); g.arc(hx, hy - 3, 3.2, 0, 7); g.fill(); g.fillStyle = '#e8c060'; g.fillRect(hx - 0.6, hy - 13, 1.2, 9); g.beginPath(); g.moveTo(hx, hy - 15); g.lineTo(hx - 3, hy - 11); g.lineTo(hx + 3, hy - 11); g.closePath(); g.fill(); // the eagle at the head of the column
+      g.globalAlpha = 1;
     }
     // Scipio's crossing, 204–202 BC: from Sicily to Africa, the road ends at Zama where Hannibal was beaten
     const Sc = s.flags && s.flags.scipio;
