@@ -1149,3 +1149,11 @@ test('the Antonine Wall (142) farms the Lowlands: Britannia pays a quarter more'
   const after = W.worldIncome(s).food + W.worldIncome(s).gold + W.worldIncome(s).wood + W.worldIncome(s).stone;
   assert.ok(after > before, 'tribute grows');
 });
+
+test('Legacy chapters last: Severus\' oil (+5% food), the millennium coins (+5% gold), Leo spares the city (fires halved)', async () => {
+  const { fireRisk } = await import('../src/js/sim/empire.js');
+  const base = () => { const s = planCity(6); s.flags.keep = {}; s.flags.noEvents = false; return s; };
+  const a = base(), fa = economy(a).rate.food; a.ev.pending = 'pertinax'; chooseEvent(a, 0); assert.ok(a.flags.keep.oleum && economy(a).rate.food > fa);
+  const b = base(), gb = economy(b).rate.gold; b.ev.pending = 'millennium'; chooseEvent(b, 0); assert.ok(b.flags.keep.philippus && economy(b).rate.gold > gb);
+  const c = base(), r0 = fireRisk(c); c.ev.pending = 'vandals'; chooseEvent(c, 0); assert.ok(c.flags.keep.leo && fireRisk(c) < r0);
+});

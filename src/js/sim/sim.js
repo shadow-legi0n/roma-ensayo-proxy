@@ -356,12 +356,12 @@ export function economy(s) {
   const rate = {};
   const tr = traitOf(s) || {};
   const keep = s.flags.keep || {}; // lasting choices from the kings' events
-  const kept = { food: (keep.julian ? 1.05 : 1) * (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1) * (keep.veientanus ? 1.05 : 1) * (keep.portus ? 1.05 : 1), gold: (keep.moneta ? 1.05 : 1) * (keep.census ? 1.05 : 1) * (keep.ostia ? 1.05 : 1) * (keep.tarentum ? 1.05 : 1) * (keep.vectigal ? 1.05 : 1), stone: (keep.torquatus ? 1.05 : 1) * (keep.luna ? 1.1 : 1) }; // Manlian discipline (340 BC) drives the quarry gangs
+  const kept = { food: (keep.julian ? 1.05 : 1) * (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1) * (keep.veientanus ? 1.05 : 1) * (keep.portus ? 1.05 : 1) * (keep.oleum ? 1.05 : 1), gold: (keep.philippus ? 1.05 : 1) * (keep.byzantium ? 1.05 : 1) * (keep.moneta ? 1.05 : 1) * (keep.census ? 1.05 : 1) * (keep.ostia ? 1.05 : 1) * (keep.tarentum ? 1.05 : 1) * (keep.vectigal ? 1.05 : 1), stone: (keep.torquatus ? 1.05 : 1) * (keep.luna ? 1.1 : 1) }; // Manlian discipline (340 BC) drives the quarry gangs
   const sick = s.flags.plague && s.t < s.flags.plague.until ? 0.85 : 1; // while the plague lingers, fewer hands come to work
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick;
   rate.food -= s.pop * FOOD_PER_POP;
   const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;
-  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe + (keep.tribunes ? 4 : 0) + (keep.agraria ? 3 : 0) + (keep.pax ? 3 : 0) + (keep.adoptio ? 3 : 0) + (keep.saeculum ? 2 : 0); // the tribunes, kept since the Secession
+  const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe + (keep.tribunes ? 4 : 0) + (keep.agraria ? 3 : 0) + (keep.pax ? 3 : 0) + (keep.adoptio ? 3 : 0) + (keep.saeculum ? 2 : 0) + (keep.curiaIulia ? 2 : 0) + (keep.urbs ? 2 : 0); // the tribunes, kept since the Secession
   const happy = clamp(50 + 3 * amen - 0.33 * s.pop + (s.flags.happyMod || 0) + dfx.happy + fun - (s.res.food <= 0 ? 25 : 0), 0, 100);
   return { housing, jobs, workforce, staff, rate, amen, happy };
 }
@@ -379,7 +379,7 @@ export function canAuspice(s) {
 export function takeAuspices(s) {
   const c = canAuspice(s); if (!c.ok) return c;
   const cost = auspiceCost(s); for (const r in cost) s.res[r] -= cost[r];
-  let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0) + (s.flags.keep && s.flags.keep.sibyl ? 0.1 : 0) + (s.flags.keep && s.flags.keep.divus ? 0.1 : 0) + (decreeEffects(s).omen || 0); // the Sibylline books; plebeian augurs (Lex Ogulnia)
+  let p = 0.55 + (s.b.some(b => b.k === 'temple') ? 0.2 : 0) + (s.happy > 70 ? 0.1 : 0) + (s.flags.keep && s.flags.keep.sibyl ? 0.1 : 0) + (s.flags.keep && s.flags.keep.symmachus ? 0.1 : 0) + (s.flags.keep && s.flags.keep.divus ? 0.1 : 0) + (decreeEffects(s).omen || 0); // the Sibylline books; plebeian augurs (Lex Ogulnia)
   const good = !s.stats.auspices || rand(s) < p; // Romulus's twelve vultures: the first sign is always good
   s.flags.omen = { kind: good ? 'good' : 'bad', until: s.t + AUSPICE_LEN, birds: good ? 12 : 6 };
   if (good) s.stats.goodOmens = (s.stats.goodOmens || 0) + 1;
