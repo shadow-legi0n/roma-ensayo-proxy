@@ -1176,3 +1176,10 @@ test('Legacy laurels for winning back: Gothicus (Greece after Abritus) and Afric
   s.world.owned.push('graecia', 'africa'); const got = checkAchievements(s);
   assert.ok(got.includes('gothicus'), 'Gothicus'); assert.ok(got.includes('africaRecepta'), 'Africa Recepta');
 });
+
+test('the Crisis of the Third Century: gold −30% from 235 to 284 in the Legacy, not before or after', () => {
+  const s = planCity(6); s.flags.noEvents = true;
+  const at = y => { s.yearF = (y - AGES[6].start) / (AGES[6].end - AGES[6].start); s.year = y; return economy(s).rate.gold; };
+  const g0 = at(230), g1 = at(250), g2 = at(290);
+  assert.ok(g1 < g0 * 0.8 && g1 < g2 * 0.8, `gold ${g0} → ${g1} → ${g2}`);
+});

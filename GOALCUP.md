@@ -58,7 +58,7 @@ node serve.mjs dist 8080
 
 ## Not yet
 - Small figures (walkers, carts, sheep) are drawn over the scene rather than depth-sorted; those that would stand inside or just behind a building are hidden instead, so one may vanish for a moment as it passes behind a house.
-- Rome's enemies strike at your provinces only in the telling: Mithridates in Asia, Boudica in Britain, the Marcomanni on the Danube, the breakaway of 260 and the Goths in the Legacy; they are cards with lands lost (the enemy's thrust into the lost land is drawn on the map for a minute), not battles fought there.
+- Rome's enemies strike at your provinces only in the telling: Mithridates in Asia, Boudica in Britain, the Marcomanni on the Danube, the Goths at Abritus, the breakaway of 260, Alaric and the Vandals in Africa; they are cards with lands lost (the enemy's thrust into the lost land is drawn on the map for a minute), not battles fought there.
 - The Legacy's three wonders are goals, but the story reaches AD 476 whether or not they are raised.
 
 ## Records
