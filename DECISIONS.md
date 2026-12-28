@@ -274,3 +274,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Marcus Aurelius on horseback (c. AD 176) drawn** before the Temple of Jupiter from 176 on, gilded, his hand held out; tooltip: it survived because it was taken for Constantine; Michelangelo set it on the Capitoline in 1538.
 - **Galen (162) is a chapter, not a chance:** a bot's Golden Age missed him (a random event with a 3-year window), though his choice softens the plague of 165; now he always comes before it.
 - **Rome's 900th birthday games are held** in the arena the moment they are chosen (crowd, banners, gladiators; counts as games held).
+- **Golden Age opening points at what can be done:** 'Next: Circus Maximus (AD 103)' gave way to the Library (1/2) that can be built now; the wonders goal is passed over while no wonder's year has come.
