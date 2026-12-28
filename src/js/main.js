@@ -596,6 +596,7 @@ class Game {
           const left = s.senate ? Math.max(0, Math.ceil(s.senate.next - s.t)) : 0, other = p.list.find(z => !z.done && z.k === 'count');
           return (left > 300 ? t('nextDecreeLater') : left < 1 ? t('senateSoon') : t('nextDecree', { n: left })) + (other ? ' ' + (other.b === 'aqueduct' ? this.aqHint(true) : t(BUILDINGS[other.b].line ? 'meanwhileLine' : 'meanwhile', { b: L(BUILDINGS[other.b].name) })) : '');
         }
+        if (q.k === 'year') { const lk = open.filter(z => z.k === 'count' && BUILDINGS[z.b] && yearLocked(s, z.b)).sort((u, v) => BUILDINGS[u.b].yearFrom - BUILDINGS[v.b].yearFrom)[0]; if (lk) return t('nextLocked', { n: L(BUILDINGS[lk.b].name), y: fmtYear(BUILDINGS[lk.b].yearFrom) }); } // a work whose year is coming is named before the far end of the age
         if (q.k === 'year') return t(s.age === 6 ? 'nextYear6' : s.age === 3 ? 'nextYear3' : 'nextYear', { y: fmtYear(q.y) }); // the age's history must be lived
         if (q.k === 'wonders') { // name the next wonder whose year has come, or the one that waits, with its year
           const left = WONDERS.filter(k => !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
