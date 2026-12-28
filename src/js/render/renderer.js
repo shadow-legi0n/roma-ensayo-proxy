@@ -1194,7 +1194,7 @@ export class Renderer {
     g.fillStyle = 'rgba(255,240,190,0.7)'; g.fillRect(X - 3, Y - 14.6, 4, 0.8); // sun on the gilding
   }
   drawLateran(g) { // the Lateran basilica (begun c. 312–324): Constantine gives the Laterani's palace by the walls to the bishop of Rome after the Milvian Bridge; a long brick hall, clerestory and apse, timber roof
-    const s = this.s; this.lateranAt = null; if (s.age < 6 || !(s.ev && s.ev.seen && s.ev.seen.milvian)) return;
+    const s = this.s; this.lateranAt = null; if (s.age < 6 || !(s.ev && s.ev.seen && s.ev.seen.milvian) || s.b.some(b => b.k === 'ecclesia')) return; // (once the city raises its own Christian Basilica, that is the Lateran)
     const C = s.b.find(b => b.k === 'colosseum') || s.b.find(b => b.k === 'forum'); if (!C) return;
     if (this.latKey !== mapVersion(s)) {
       this.latKey = mapVersion(s); this.latSpot = null; const m = mapOf(s), cand = [];
