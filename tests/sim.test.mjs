@@ -1138,5 +1138,5 @@ test('the Marcomanni strike back: two Italian legions guard Dacia (+50%), or Dac
   assert.ok(a.flags.keep.italica && a.world.legions === L0 + 2, 'two legions raised and kept');
   assert.ok(W.worldIncome(a).gold > base, 'Dacia pays more under their guard');
   const c = mk(); chooseEvent(c, 2); assert.ok(!c.world.owned.includes('dacia'), 'Dacia given up');
-  const h = planCity(5); h.flags.keep = {}; h.ev.pending = 'roma900'; chooseEvent(h, 0); assert.ok(h.flags.keep.saeculum);
+  const h = planCity(5); h.flags.keep = {}; h.ev.pending = 'roma900'; chooseEvent(h, 0); assert.ok(h.flags.keep.saeculum); assert.ok(h.flags.games && h.flags.games.until > h.t, 'the games are held at once in the arena');
 });

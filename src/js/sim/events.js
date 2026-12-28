@@ -541,7 +541,7 @@ export const EVENTS = [
     text: { en: 'On the Parilia of AD 148, Antoninus Pius celebrates nine hundred years since Romulus ploughed his furrow round the Palatine. His coins show the she-wolf and the twins, and Aeneas carrying his father out of Troy. His reign is so peaceful that its historians find little to write.',
             es: 'En las Parilia del 148 d. C., Antonino Pío celebra novecientos años desde que Rómulo trazó su surco alrededor del Palatino. Sus monedas muestran a la loba y los gemelos, y a Eneas sacando a su padre de Troya. Su reinado es tan pacífico que sus historiadores apenas hallan qué escribir.' },
     choices: [
-      { label: { en: 'Games for the nine hundredth year', es: 'Juegos por los novecientos años' }, keep: 'saeculum', fx: { gold: -200, food: -100, happy: 6 },
+      { label: { en: 'Games for the nine hundredth year', es: 'Juegos por los novecientos años' }, keep: 'saeculum', games: true, fx: { gold: -200, food: -100, happy: 6 },
         lasting: { en: 'for good: the new age is hailed on the coins, +2 happiness', es: 'para siempre: la nueva era se celebra en las monedas, +2 felicidad' } },
       { label: { en: 'Coins and a quiet sacrifice', es: 'Monedas y un sacrificio sencillo' }, fx: { gold: -40, happy: 4 } },
     ] },
@@ -857,6 +857,7 @@ export function chooseEvent(s, i) {
   if (e.id === 'vesuvius') s.flags.vesuvius = { from: s.t, until: s.t + 40 }; // ash falls as far as Rome
   if (c.games) s.flags.games = { from: s.t, until: s.t + 120, naval: e.id === 'hundreddays' }; // the arena is full (not counted as the city's own games)
   if (c.legion && s.world) s.world.legions += c.legion; // a legion levied at once
+  if (c.games && s.b.some(b => b.k === 'colosseum') && !(s.flags.games && s.flags.games.until > s.t)) { s.flags.games = { from: s.t, until: s.t + 120 }; s.stats.games = (s.stats.games || 0) + 1; } // the games the chapter pays for are held at once, in the arena (GAMES_LEN)
   if (e.id === 'hannibal') s.flags.hannibal = { from: s.t }; // his march is drawn on the map of Mare Nostrum
   if (e.id === 'zama') s.flags.scipio = { from: s.t }; // and Scipio's crossing to Africa, 204–202 BC
   s.ev.seen[e.id] = (s.ev.seen[e.id] || 0) + 1;

@@ -273,3 +273,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The Marcomanni strike back (169):** raise II and III Italica from the palace auction (+2 legions; Dacia yields +50% for good), a war tax with one legion, or buy peace and give up Dacia until retaken. The 900th birthday games (148) keep +2 happiness ('saeculum').
 - **Marcus Aurelius on horseback (c. AD 176) drawn** before the Temple of Jupiter from 176 on, gilded, his hand held out; tooltip: it survived because it was taken for Constantine; Michelangelo set it on the Capitoline in 1538.
 - **Galen (162) is a chapter, not a chance:** a bot's Golden Age missed him (a random event with a 3-year window), though his choice softens the plague of 165; now he always comes before it.
+- **Rome's 900th birthday games are held** in the arena the moment they are chosen (crowd, banners, gladiators; counts as games held).
