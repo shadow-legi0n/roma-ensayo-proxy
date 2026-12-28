@@ -21,6 +21,13 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 ## NOW
 Visit 10 (BRICK, IV Expansion) · doing: gate 10 (from 01:05 UTC; brief .work/gate10/BRIEF.md) · next: fix its 3 faults, chronicle, rest until Mon 28 04:05
 
+## Visit 11 works draft (BRICK, V Empire) — biggest first
+- [ ] Emperors' choices that cost and last: Augustus' census and the Ara Pacis, Nero's Golden House vs rebuilding for the people (64), Vespasian's tax; each a free answer
+- [ ] Provinces strike back under the Empire: Boudica (60, exists: check it is met and seen); Teutoburg (AD 9, exists): make its choices cost and last
+- [ ] Empire balance: slow bots from the ready-made Expansion and the ready-made Empire, EN/ES; fuzz; phone
+- [ ] Empire events seen: what a chapter tells, drawn in the city (Watch ›)
+- [ ] Gate (hour 81 = Mon 28 08:05)
+
 ## Visit 10 works (BRICK, IV Expansion)
 - [x] The Expansion lived: the calendar waits at its chapters; "Carthage falls (146 BC)" goal won on the map; Mylae, Mithridates, the Rubicon, the Ides added and chained 260→44; the rest read on the march (bot: Empire at 357 s, Punic Wars in play)
 - [x] Provinces strike back: the Asian Vespers (send Sulla, or lose Asia and Greece until retaken); lost lands named with the map a click away
@@ -44,32 +51,14 @@ Visit 10 (BRICK, IV Expansion) · doing: gate 10 (from 01:05 UTC; brief .work/ga
 - [x] More while waiting: fuller texts from Livy; duel and bridge 'Watch ›'; the gateway reads the reigns a quick city outran (Ostia, eagle, census); the Campus Martius altar and Comitia; Juno's geese; Coriolanus and Camillus (Republic, early)
 - [x] Gate (hour 60; retried 11:55 after a stalled tester): arrow near-miss → builds on the arrow; gateway years held (no 563→509 leap); laurels read as won, no doubled refusals
 
-## Visit 7 works (biggest first)
-- [x] Romulus' reign as chapters in order, each a choice that costs: the asylum (752), the Sabine women (750), Tarpeia opens the Capitol (749), the women part the armies and Titus Tatius shares the throne, Romulus vanishes in the storm (716)
-- [x] The Sabine war seen: their column comes down from the Quirinal to the Capitol; Tatius' Sabine huts on the Quirinal (+5% harvests); the Asylum grove and Feretrius' oak marked on the Capitoline
-- [x] Age I balance: bots at paces 1/4/5/8/15 s: Age II at 32–77 s for followers, no famine through the first winter; unrest now announced with the building that cheers
-- [x] Robigalia's offering costs what a Founding city has (no gold before the Kingdom)
-- [x] More, while waiting: Tatius killed at Lavinium (745, only if he shared the throne); outlaws walk to the Asylum; Sabine hut tooltips; 2 laurels; missed chapters no longer block a chain; stale cards dropped at a new age; no speed laurel for ready-made; the Kingdom's chapters in order
-- [x] Gate (hour 53): free woodcutters anywhere → by the forest, first two free; chapters at ▶▶▶ → reader's pace, always a free answer; Next: kept beside warnings; Tour moves on in 13 s with a bar
+## Visit 7 (done)
+Founding in BRICK: Romulus' reign as costly chapters 752→716, the Sabine war seen, balance at five paces, gate fixed
 
 ## Visit 6 (done)
 Legacy whole: chapters 193–476, emperors with coins, 3 wonders, crisis on the map, the 476 timelapse, gate fixed
 
 ## Visit 5 (done)
 Golden Age whole: chapters 97–169, wonders in their years, Mausoleum, Dacia, decrees, phones/tablets, gate fixed
-
-## Visit 5 works (biggest first)
-- [x] The Golden Age's history as chapters, calendar waiting: Nerva adopts Trajan (97), the Dacian Wars (101–106), Trajan's Column (113), Mesopotamia (116) given up by Hadrian (117), Hadrian's Wall (122), the Pantheon (c. 126), Antinous (130), Antoninus' peace (138), the Antonine Plague (165), the Marcomanni (167), Marcus' Meditations (c. 170)
-- [x] Wonders in their years: Circus rebuilt in stone by Trajan (103), Column (113), Pantheon (from 118); the ready-made Golden Age opens under Trajan (AD 98) with its wonders still to raise
-- [x] Dacia on the map (minAge 5): Trajan's province, its gold; a laurel (Dacicus)
-- [x] Laurels for the age's deeds (Optimus Princeps, the Pantheon, a library)
-- [x] Chariot races in the Circus Maximus (the age's living spectacle); Hadrian's Wall drawn on the map
-- [x] Balance: a bot plays the ready-made age through (found: Pantheon site one tile off, Legacy skipping 4 chapters, Colosseum text on locked wonders): fixed; the age is lived to AD 170; senators no longer walk to an empty Curia; title shows the crowned age
-- [x] Help section for the Golden Age; every wonder's suggested site; Column frieze, Circus crowd
-- [x] The Senate sits under the emperors: 7 decrees in their reigns; Golden Age fortune (alimenta, Antinous, Galen); built wonders shown raised
-- [x] Hadrian's Mausoleum (134), a fourth wonder by the Tiber; decrees bounded by their reigns; Commodus hailed after Marcus
-- [x] Phones sideways and tablets laid out; e2e opens every frozen save and taps/pans on a phone
-- [x] Gate (hour 39): reached the Legacy, 0 errors; fixed: legions marching on Dacia won in the telling, emperor band over the phone controls and the map, tooltips squeezed or over the goals
 
 ## Visit 4 (done)
 Empire whole: chapters AD 9–80 in order, emperors proclaimed, arena games and sea fight, vigiles, Great Fire, insula collapse, Britannia, Colosseum from AD 70, gate fixed

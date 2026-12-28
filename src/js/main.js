@@ -444,6 +444,11 @@ class Game {
     const sg = (this.r.suggest || []).find(c => c.sz === sz && tile.x >= c.x - sz / 2 && tile.x < c.x + sz / 2 && tile.y >= c.y - sz / 2 && tile.y < c.y + sz / 2);
     return sg ? { x: sg.x - sz / 2, y: sg.y - sz / 2 } : { x: tile.x - Math.floor((sz - 1) / 2), y: tile.y - Math.floor((sz - 1) / 2) };
   }
+  whyText(k, why) { // why a tile refuses: for a cost, what is missing and how much
+    if (why === 'notYetY') return this.whyYear(k);
+    if (why === 'cost' && BUILDINGS[k]) { const c = costOf(this.s, k), miss = Object.entries(c).filter(([r, v]) => (this.s.res[r] || 0) < v).map(([r, v]) => `${Math.ceil(v - (this.s.res[r] || 0))} ${t(r)}`); if (miss.length) return t('why.costMiss', { w: miss.join(', ') }); }
+    return t('why.' + why);
+  }
   whyYear(k) { const B = BUILDINGS[k]; return t('why.notYetY', { w: L(B.yearBy), y: fmtYear(B.yearFrom) }); } // a work that waits for its year: who raised it, and when
   suggestSpots(k, anywhere) {
     const s = this.s, B = BUILDINGS[k];
@@ -966,7 +971,7 @@ class Game {
       if (sp) { const r2 = build(this.s, k, sp.x - sz / 2, sp.y - sz / 2); if (r2.ok) r = r2; }
     }
     if (r.ok) { this.audio.play('build'); this.lastBuild = performance.now(); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
-    else if (this.drag.painted.size === 1) { this.audio.play('error'); const tp = $('#tip'); if (!(tp && !tp.hidden && tp.querySelector('.bad'))) this.toast(r.why === 'notYetY' ? this.whyYear(k) : t('why.' + r.why)); } // the pointer's tip already says why: no second notice (touch screens, with no tip, still get the toast)
+    else if (this.drag.painted.size === 1) { this.audio.play('error'); const tp = $('#tip'); if (!(tp && !tp.hidden && tp.querySelector('.bad'))) this.toast(this.whyText(k, r.why)); } // the pointer's tip already says why: no second notice (touch screens, with no tip, still get the toast)
   }
 
   lineTiles(a, b) {
@@ -1024,7 +1029,7 @@ class Game {
       this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
     }
     if (this.tool && gt && !gt.ok && gt.why) {
-      tip.innerHTML = `<span class="bad">${this.r.ghost.tiles[0].why === 'notYetY' ? this.whyYear(this.tool) : t('why.' + this.r.ghost.tiles[0].why)}</span>`;
+      tip.innerHTML = `<span class="bad">${this.whyText(this.tool, this.r.ghost.tiles[0].why)}</span>`;
       this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
     }
     if (!this.tool) {
