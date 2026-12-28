@@ -275,3 +275,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Galen (162) is a chapter, not a chance:** a bot's Golden Age missed him (a random event with a 3-year window), though his choice softens the plague of 165; now he always comes before it.
 - **Rome's 900th birthday games are held** in the arena the moment they are chosen (crowd, banners, gladiators; counts as games held).
 - **Golden Age opening points at what can be done:** 'Next: Circus Maximus (AD 103)' gave way to the Library (1/2) that can be built now; the wonders goal is passed over while no wonder's year has come.
+- **Golden Age laurels:** Legiones Italicae (raise II and III Italica, 165), Saeculum Novum (the 900th birthday games, 148), Medicus Caesaris (Galen in the palace, 162).
