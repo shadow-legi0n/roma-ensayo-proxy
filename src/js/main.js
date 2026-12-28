@@ -1,7 +1,7 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { inCrisis, count, watered, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
-import { eventById, chooseEvent, choiceFx, EVENTS, endOfKings, raidOdds } from './sim/events.js';
+import { eventById, chooseEvent, choiceFx, EVENTS, endOfKings, raidOdds, raidTarget } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
@@ -871,10 +871,11 @@ class Game {
   showEvent() {
     const s = this.s, e = eventById(s.ev.pending);
     if (!e) { s.ev.pending = null; return; }
+    if (e.id === 'raid' && !(s.ev.raidOn && s.world && s.world.owned.includes(s.ev.raidOn))) { s.ev.raidOn = raidTarget(s); if (!s.ev.raidOn) { s.ev.pending = null; return; } } // the raided province must still be the city's
     this.audio.play('event');
     const fxStr = fx => Object.entries(fx).map(([k, v]) => k === 'flood' ? t('floodFx', { n: v }) : `${v > 0 ? '+' : '−'}${Math.abs(v)} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
     const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]) && !(c.defend && !(s.world && s.world.legions >= 1)); }; // (no legion at hand: none can be sent)
-    const RP = e.id === 'raid' && s.ev.raidOn ? regionById(s.ev.raidOn) : null, sub = x => RP ? x.replaceAll('{p}', L(RP.name)).replaceAll('{o}', Math.round(raidOdds(s, RP.id) * 100)) : x; // the raided province, and the chance a legion holds it
+    const RP = e.id === 'raid' && s.ev.raidOn ? regionById(s.ev.raidOn) : null, sub = x => RP ? x.replaceAll('{p}', L(RP.name)).replaceAll('{o}', Math.round(raidOdds(s, RP.id) * 100)) : x.replaceAll('{p}', t('theFrontier')).replace(/ \(\{o\}[^)]*\)/, ''); // the raided province, and the chance a legion holds it
     const any = e.choices.some(can);
     const gl = this.endKings ? endOfKings(s).length : 0; // the march's pages: how many are left before the new age
     this.modal(`${vaseSVG(e.id)}<h2>${sub(L(e.title))}</h2><div class="date">${L(e.date)}${gl > 1 ? ` · <b>${t('pagesLeft', { n: gl - 1 })}</b>` : gl === 1 ? ` · <b>${t('pageLast')}</b>` : ''}</div><p>${sub(L(e.text))}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${sub(L(c.label))}<span class="fx">${[fxStr(choiceFx(s, c)), ((ls) => ls.length ? t('loseLand', { r: ls.map(id => L(regionById(id).name)).join(', ') }) : '')([].concat(c.loseLand || []).filter(id => s.world && s.world.owned.includes(id))), c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? `${fxStr(choiceFx(s, c)) || c.legion ? ' · ' : ''}<b class="lasting">${sub(L(c.lasting))}</b>` : ''}${any && !can(c) ? ' · ' + t(c.defend && !(s.world && s.world.legions >= 1) ? 'why.noLegion' : 'why.cost') : ''}</span></button>`).join('')}</div>`,
