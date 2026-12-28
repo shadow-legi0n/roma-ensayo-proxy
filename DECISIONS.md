@@ -277,3 +277,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Golden Age opening points at what can be done:** 'Next: Circus Maximus (AD 103)' gave way to the Library (1/2) that can be built now; the wonders goal is passed over while no wonder's year has come.
 - **Golden Age laurels:** Legiones Italicae (raise II and III Italica, 165), Saeculum Novum (the 900th birthday games, 148), Medicus Caesaris (Galen in the palace, 162).
 - **A random fortune not twice within five minutes:** a lived Golden Age saw the Tiber flood four times in fifteen minutes (the late ages' pool is small); each chance event now rests 300 s.
+- **On a phone, choosing a great work comes closer to its site** (zoom 1.6, centred): the Circus Maximus's site was a speck at the edge of a 390 px screen.

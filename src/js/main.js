@@ -384,6 +384,7 @@ class Game {
     if (k && BUILDINGS[k] && ((BUILDINGS[k].unique && (BUILDINGS[k].cat === 'wonder' || BUILDINGS[k].place === 'hill')) || BUILDINGS[k].place === 'shore') && !this.s.b.some(b => b.k === k)) { // (and the first river port: the bank may be out of view) // a monument's best site lies out of view: bring it into view, then show it
       const best = this.suggestSpots(k, true), c = best && best[0], v = this.r.suggest && this.r.suggest[0];
       if (c && (!v || Math.hypot(v.x - c.x, v.y - c.y) > 3)) { this.r.centerOn(c.x, c.y); this.r.suggest = this.suggestSpots(k); }
+      else if (c && this.canvas.clientWidth < 700 && this.r.cam.z < 1.3) { this.r.cam.z = 1.6; this.r.centerOn(c.x, c.y); this.r.suggest = this.suggestSpots(k); } // on a phone the site is a speck: come closer
     }
     this.r.suggestLine = k === 'aqueduct' ? this.aqueductRoute() : null;
     if (this.r.suggestLine && !this.routeShown) { // the first time, bring the route into view if it lies off the screen
