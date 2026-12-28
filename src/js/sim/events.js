@@ -794,13 +794,13 @@ export function stepEvents(s, dt) {
   const r = mulberryLike(s);
   const pool = EVENTS.filter(e => s.age >= e.age[0] && s.age <= e.age[1]
     && (!e.once || !s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
-    && !e.gate && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && s.ev.last !== e.id
+    && !e.gate && !(s.ev.at && s.ev.at[e.id] !== undefined && s.t - s.ev.at[e.id] < 300 && s.t >= s.ev.at[e.id]) && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && s.ev.last !== e.id
     && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4)) // festivals keep their season (see seasonOf)
     && inItsTime(s, e));
   s.ev.next = (75 + r * 60) * (s.age === 2 || s.age === 3 ? 1.4 : 1); // where the Senate and the Comitia also call, fortune calls less often
   if (!pool.length) return;
   const e = pool[Math.floor(mulberryLike(s) * pool.length)];
-  s.ev.pending = e.id;
+  s.ev.pending = e.id; (s.ev.at = s.ev.at || {})[e.id] = s.t; // the same fortune (the Tiber in flood) not twice within five minutes
 }
 
 function mulberryLike(s) {

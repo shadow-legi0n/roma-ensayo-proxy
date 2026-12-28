@@ -21,11 +21,11 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 ## NOW
 Visit 12 (BRICK, VI Golden) · doing: choices that cost under Trajan, Hadrian and the Antonines; provinces strike back · next: gate at hour 88 = Mon 28 15:05 UTC
 
-## Visit 12 works (BRICK, VI Golden) — draft, biggest first
-- [ ] Choices that cost and last under Trajan, Hadrian and the Antonines: Dacian gold (106), the Wall (122) or abandon Trajan's east (117), the Antonine Plague (165) felt and fought
-- [ ] Provinces strike back: the Marcomanni cross the Danube (166–180) on the map; Dacia held or lost
-- [ ] Golden balance: slow bots from the ready-made Golden Age and from a lived Empire; wonders built in their years, never stuck on the shortfall
-- [ ] Golden events seen: Trajan's triumph, the Column's spiral rising, Hadrian's Pantheon dome, Marcus on horseback
+## Visit 12 works (BRICK, VI Golden) — biggest first
+- [x] Choices that cost and last (most were in since v5: adoptio, dacica, limes, vallum): the 900th birthday games kept (+2 happy) and held in the arena; Galen a chapter before the plague
+- [x] Provinces strike back: the Marcomanni (169): raise II and III Italica (+2 legions, Dacia +50%), tax and one legion, or give up Dacia
+- [x] Golden balance: ready-made Golden → Legacy 341 s with all chapters in order; lived from the Empire; hint names the Library before wonders whose years have not come; 0 errors
+- [x] Golden events seen: Marcus Aurelius' gilded horseman before the Capitol from 176 (tooltip); Trajan's Dacian triumph; birthday games; laurels Italicae, Saeculum, Medicus
 - [ ] Gate (hour 88 = Mon 28 15:05)
 
 ## Visit 11 works (BRICK, V Empire) — biggest first
