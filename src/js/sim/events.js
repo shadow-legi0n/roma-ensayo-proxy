@@ -661,7 +661,8 @@ export const EVENTS = [
     text: { en: 'With Alaric\'s Goths loose in Italy, the boy emperor Honorius moves his court from Milan to Ravenna, safe behind its marshes and open to the sea. Rome is left with its Senate, its walls, which Stilicho has just raised to twice their height, and its people.',
             es: 'Con los godos de Alarico sueltos por Italia, el joven emperador Honorio traslada su corte de Milán a Rávena, a salvo tras sus pantanos y abierta al mar. A Roma le quedan su Senado, sus murallas, que Estilicón acaba de elevar al doble, y su pueblo.' },
     choices: [
-      { label: { en: 'Rome stands by her walls', es: 'Roma se queda tras sus murallas' }, fx: { stone: -100, happy: 4 } },
+      { label: { en: 'Rome stands by her walls', es: 'Roma se queda tras sus murallas' }, keep: 'stilicho', fx: { stone: -100, happy: 4 },
+        lasting: { en: 'for good: the walls at twice their height, +2 happiness', es: 'para siempre: las murallas al doble de altura, +2 felicidad' } },
       { label: { en: 'Pay Stilicho for a legion to guard Italy', es: 'Pagar a Estilicón una legión que guarde Italia' }, legion: 1, fx: { gold: -200, happy: -3 } },
     ] },
   { id: 'alaric', story: true, early: 0, y: 410, age: [6, 6], once: true, minPop: 200, date: { en: '24 August AD 410', es: '24 de agosto del 410 d. C.' },
