@@ -1,5 +1,5 @@
 // ROMA — boot, title, input, HUD and the game loop.
-import { count, watered, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
+import { inCrisis, count, watered, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
 import { eventById, chooseEvent, choiceFx, EVENTS, endOfKings } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
@@ -616,6 +616,7 @@ class Game {
         : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
         : e.staff < 0.6 && s.pop > 12 ? t('idle')
         : s.flags.plague && s.t < s.flags.plague.until ? t('plagueNow', { n: Math.ceil(s.flags.plague.until - s.t) }) /* the sickness explains the slow work */
+        : inCrisis(s) && !p.ready ? t('crisisNow') /* the debased coin explains the thin treasury */
         : s.pop > e.housing * 1.2 + 20 ? t(s.flags.greatFireAt !== undefined || Object.keys(s.fire || {}).length ? 'rooflessFire' : 'roofless', { n: Math.round(s.pop - e.housing), b: L(BUILDINGS[s.age >= 2 ? 'insula' : 'domus'].name) }) /* after a great fire the homeless are named, and the way back */
         : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })

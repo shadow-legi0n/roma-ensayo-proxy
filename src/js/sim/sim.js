@@ -316,6 +316,7 @@ export function flooding(s) { return !!(s.flags.flood && s.flags.flood.until > s
 
 // Production factors of a building, each a [key, multiplier]; bonusOf is their product. The keys name the reason
 // (shown in the info panel), so the player can see why a farm by the river outyields one on the sand.
+export function inCrisis(s) { return s.age === 6 && s.year >= 235 && s.year < 284; }
 export function bonusParts(s, b) {
   const B = BUILDINGS[b.k], out = [];
   if (b.k === 'woodcutter') { const n = Math.min(1, near(s, b, 2, t => t === T.FOREST) / 3); if (n > 0) out.push(['forest', 1 + 0.6 * n]); }
@@ -364,7 +365,8 @@ export function economy(s) {
   const keep = s.flags.keep || {}; // lasting choices from the kings' events
   const kept = { food: (keep.julian ? 1.05 : 1) * (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1) * (keep.veientanus ? 1.05 : 1) * (keep.portus ? 1.05 : 1) * (keep.oleum ? 1.05 : 1), gold: (keep.philippus ? 1.05 : 1) * (keep.civitas ? 1.1 : 1) * (keep.byzantium ? 1.05 : 1) * (keep.moneta ? 1.05 : 1) * (keep.census ? 1.05 : 1) * (keep.ostia ? 1.05 : 1) * (keep.tarentum ? 1.05 : 1) * (keep.vectigal ? 1.05 : 1), stone: (keep.torquatus ? 1.05 : 1) * (keep.luna ? 1.1 : 1) }; // Manlian discipline (340 BC) drives the quarry gangs
   const sick = s.flags.plague && s.t < s.flags.plague.until ? 0.85 : 1; // while the plague lingers, fewer hands come to work
-  for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick;
+  const crisis = inCrisis(s) ? 0.7 : 1; // the Crisis of the Third Century (235–284): the silver coin debased to a few per cent, taxes paid in kind
+  for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick * (r === 'gold' ? crisis : 1);
   rate.food -= s.pop * FOOD_PER_POP;
   const safe = s.age >= 1 && homesInWalls(s) >= 6 ? 4 : 0;
   const fun = (tr.happy || 0) + (gamesOn(s) ? 15 : 0) + safe + (keep.tribunes ? 4 : 0) + (keep.agraria ? 3 : 0) + (keep.pax ? 3 : 0) + (keep.adoptio ? 3 : 0) + (keep.saeculum ? 2 : 0) + (keep.stilicho ? 2 : 0) + (keep.curiaIulia ? 2 : 0) + (keep.urbs ? 2 : 0); // the tribunes, kept since the Secession
