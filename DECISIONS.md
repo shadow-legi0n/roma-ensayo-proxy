@@ -261,3 +261,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Fire spread halved outside the Great Fire:** the balance bot lost a building a second to an endless blaze in an unguarded block of insulae (each burning insula lit each neighbour two times in three); ordinary fires now spread at half the Great Fire's rate, so blocks burn in patches. The Great Fire's first forty seconds keep the old fury.
 - **'Hold the games' glows when it is the goal,** and the hint names it (a bot sat 500 s on "Next: Games held.").
 - **Augustus' funeral seen (AD 14):** the pyre burns on the Campus Martius with the crowd round it; if he is made a god, an eagle rises from the flames (Cassius Dio 56.42), with 'Watch ›'.
+- **Empire laurels:** Pax Augusta (carve the altar), Divus Augustus (deify him), Britannicus (hold Britain through Boudica's revolt).
