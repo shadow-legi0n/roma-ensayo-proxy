@@ -247,3 +247,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Scenes outlast news:** when the toast stack is full, plain news gives way before a 'Watch ›' scene (Caesar's pyre was pushed out by the Empire's arrival toasts); a scene told twice shows one toast.
 - **The Gracchi's land law lasts:** passing it keeps +3 happiness for good (the poor farm the public land, 133 BC); standing with the Senate keeps the gold.
 - **Duilius' column for Mylae:** the Columna Rostrata now rises after the victory at Mylae (260 BC), for which it was raised, as well as once a land across the sea is won.
+- **'Carthage falls' explains itself:** its goal row has a tooltip (the Expansion's years run with its wars; Carthage and Corinth fell in 146 BC) and a click opens the map.

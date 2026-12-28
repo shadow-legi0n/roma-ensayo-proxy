@@ -548,7 +548,7 @@ class Game {
         const next = AGES[s.age + 1], last = !next;
         g.innerHTML = (last ? `<h3>${t('legacyGoals')}<b>${L(AGES[6].motto)}</b></h3>` : `<h3>${t('goals')}<b>${ROMAN[s.age + 1]} · ${L(next.name)}</b></h3>`) + p.list.map(q => {
           const label = q.k === 'count' ? L(BUILDINGS[q.b].name) : q.k === 'stat' ? t('req.' + q.s) : q.k === 'year' && last ? t('req.year6') : q.k === 'year' && s.age === 3 ? t('req.year3') : t('req.' + q.k);
-          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}${q.k === 'year' ? ` title="${t(last ? 'req.year6Tip' : 'req.yearTip')}"` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'year' ? fmtYear(q.y) : `${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}`}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
+          return `<div class="goal ${q.done ? 'done' : ''} ${q === p.list.find(z => !z.done) ? 'next' : ''}" ${q.b ? `data-tip="b:${q.b}"` : ''} ${q.s ? `data-s="${q.s}"` : ''}${q.k === 'wonders' ? ' data-w="1"' : ''}${q.k === 'year' ? ` title="${t(last ? 'req.year6Tip' : s.age === 3 ? 'req.year3Tip' : 'req.yearTip')}"${s.age === 3 ? ' data-map="1"' : ''}` : ''}><span>${q.done ? '✔' : '○'}</span><span>${label}</span><span>${q.k === 'year' ? fmtYear(q.y) : `${q.k === 'pop' ? q.have : Math.min(q.have, q.n)}/${q.n}`}</span><div class="bar"><i style="width:${Math.min(100, q.have / q.n * 100)}%"></i></div></div>`;
         }).join('') + (p.ready && !last ? `<button id="advance">${t('proclaim')[s.age + 1] || t('advance') + ' ' + L(next.name)}</button>` : '') + `<div class="hint"></div>` + (last ? `<button class="tl-btn small">${t('timelapse')}</button>` : '');
         { const tb = g.querySelector('.tl-btn'); if (tb) tb.onclick = () => this.startTimelapse(); } // the Legacy: the city's own story can be watched at any time
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
@@ -556,6 +556,7 @@ class Game {
         g.querySelector('h3').onclick = () => g.classList.toggle('mini');
         g.querySelectorAll('.goal[data-s=provinces]').forEach(el => el.onclick = () => this.openWorld());
         g.querySelectorAll('.goal[data-s=auspices]').forEach(el => el.onclick = () => { const b = $('#auspice'); if (b && !b.disabled) b.click(); });
+        g.querySelectorAll('.goal[data-map]').forEach(el => el.onclick = () => $('#b-world').click()); // Carthage falls on the map
         g.querySelectorAll('.goal[data-w]').forEach(el => el.onclick = () => { // the next wonder whose year has come (or a word on when the first will)
           const left = WONDERS.filter(k => BUILDINGS[k].age <= s.age && !s.b.some(b => b.k === k)), k = left.find(k => !yearLocked(s, k)) || left[0];
           if (k) { this.cat = 'wonder'; this.selectTool(k); }
