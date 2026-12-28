@@ -396,7 +396,10 @@ class Game {
 
   // the next goal waits more than a minute on wood or stone at the present rate: point to the workshop that makes it
   shortage(s, e) {
-    const q = reqProgress(s).list.find(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age); if (!q) return null;
+    const L = reqProgress(s).list, qs = L.filter(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age);
+    let q = qs.find(q => !yearLocked(s, q.b)); // a work still waiting for its year is not yet short of anything
+    if (!q && L.some(z => !z.done && z.k === 'wonders')) { const w = WONDERS.find(k => BUILDINGS[k].age <= s.age && !yearLocked(s, k) && !s.b.some(b => b.k === k)); if (w) q = { b: w, n: 1, have: 0 }; } // nor is a wonder; the next one whose year has come is
+    if (!q) return null;
     const B = BUILDINGS[q.b], n = B.line ? Math.max(1, q.n - q.have) : 1;
     for (const [r, k] of [['stone', 'quarry'], ['wood', 'woodcutter']]) {
       const need = (costOf(s, q.b)[r] || 0) * n - s.res[r];
