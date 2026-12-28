@@ -1164,7 +1164,7 @@ export class Renderer {
     g.strokeStyle = '#f8f4ea'; g.lineWidth = 1; g.beginPath(); g.moveTo(c[3][0], c[3][1] - H); g.lineTo(c[2][0], c[2][1] - H); g.lineTo(c[1][0], c[1][1] - H); g.stroke(); // sun on the cornice
   }
   drawMarcus(g) { // the gilded bronze of Marcus Aurelius on horseback (c. AD 176), raised near the Capitol; it survived because it was taken for Constantine
-    const s = this.s; this.marcusAt = null; if (s.age < 5 || s.year < 176) return;
+    const s = this.s; this.marcusAt = null; if (s.age < 5 || (s.year < 176 && !(s.ev && s.ev.seen && s.ev.seen.marcomanni))) return; /* (raised for the German wars of 166–180: seen once their chapter is read) */
     const T0 = s.b.find(b => b.k === 'temple'); if (!T0) return;
     if (this.marKey !== mapVersion(s)) {
       this.marKey = mapVersion(s); this.marSpot = null; const m = mapOf(s), cand = [];
