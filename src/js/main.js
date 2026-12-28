@@ -386,6 +386,7 @@ class Game {
       if (c && (!v || Math.hypot(v.x - c.x, v.y - c.y) > 3)) { this.r.centerOn(c.x, c.y); this.r.suggest = this.suggestSpots(k); }
       else if (c && this.canvas.clientWidth < 700 && this.r.cam.z < 1.3) { this.r.cam.z = 1.6; this.r.centerOn(c.x, c.y); this.r.suggest = this.suggestSpots(k); } // on a phone the site is a speck: come closer
     }
+    else if (k && BUILDINGS[k] && !this.r.suggest && this.s.age > 0 && reqProgress(this.s).list.some(q => !q.done && q.k === 'count' && q.b === k)) { const best = this.suggestSpots(k, true); if (best) { this.r.centerOn(best[0].x, best[0].y); this.r.suggest = this.suggestSpots(k); } } // a goal's building with no site in view: bring the nearest good one into view
     this.r.suggestLine = k === 'aqueduct' ? this.aqueductRoute() : null;
     if (this.r.suggestLine && !this.routeShown) { // the first time, bring the route into view if it lies off the screen
       this.routeShown = true;
@@ -492,6 +493,7 @@ class Game {
 
   updateHUD(force) {
     const s = this.s; if (!s || this.mode !== 'play') return;
+    if (this.tool && !this.r.suggest && !this.drag && performance.now() - (this.sugAt || 0) > 2000) { this.sugAt = performance.now(); this.r.suggest = this.suggestSpots(this.tool); } // after a pan or a build, the arrows find the sites now in view
     const e = this.econ || economy(s);
     const A = AGES[s.age];
     if (s.age === 2 && !s.flags.appia && s.b.length && watered(s).size >= 12) { // Appius Claudius' water reaches the city (312 BC)
