@@ -264,3 +264,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Empire laurels:** Pax Augusta (carve the altar), Divus Augustus (deify him), Britannicus (hold Britain through Boudica's revolt).
 - **Nero's Golden House drawn:** built on the ashes, it shows its lake, a gilded portico and the crowned bronze Colossus on open meadow (with a dated tooltip); once the Colosseum is built the lake is gone, as Vespasian drained it for the amphitheatre.
 - **A goal waiting for its year gives way in the hint:** in a lived Empire (27 BC) 'Next: Colosseum (AD 70)' hid the Imperial Palace and the Vigiles that could be built at once; a bot idled 740 s. The hint now names the first goal that can be done now.
+- **Ready-made Empire and later keep history's answers:** Luna's marble, the Altar of Peace (drawn), Augustus deified, Claudius' harbour, and Britain a province since 43 (so Boudica can strike in 60–62).

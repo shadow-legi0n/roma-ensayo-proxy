@@ -242,6 +242,10 @@ export function planCity(target, seed = 753, opts = {}) { // opts.show: the Tour
     if (span > 4) live.forEach((a, i) => { a.y = Math.round(A0 + span * (i + 1) / (live.length + 1)); });
     if (span > 8) s.flags.readyAt = s.year; // and the player is told the year the city is handed over (when it is not the age's first years)
   }
+  if (target >= 4) { // the Empire's chapters as history answered them: Luna's marble, the Altar of Peace, Augustus deified, Claudius' harbour, and Britain a province since 43
+    const K = s.flags.keep; for (const [id, k] of [['marmor', 'luna'], ['arapacis', 'pax'], ['divus', 'divus'], ['portus', 'portus']]) if (s.ev.seen[id]) K[k] = true;
+    if (s.world && s.ev.seen.britannia && !s.world.owned.includes('britannia')) s.world.owned.push('britannia');
+  }
   checkAchievements(s); // and keeps, quietly, the laurels those chapters bring
   if (target === 3 && opts.show) s.flags.triumph = { from: s.t, by: 'sicilia' }; // set last, so the Tour finds it fresh and marches it
   return s;
