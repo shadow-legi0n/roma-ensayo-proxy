@@ -19,7 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 11 (BRICK, V Empire) · doing: emperors' choices that cost and last, provinces strike back · next: gate at hour 81 = Mon 28 08:05 UTC
+Visit 11 done · resting until Mon 28 11:05 · next visit 12 (BRICK, VI Golden); at 11:05 start the hour-98 bell (Tue 29 01:05)
+
+## Visit 12 works (BRICK, VI Golden) — draft, biggest first
+- [ ] Choices that cost and last under Trajan, Hadrian and the Antonines: Dacian gold (106), the Wall (122) or abandon Trajan's east (117), the Antonine Plague (165) felt and fought
+- [ ] Provinces strike back: the Marcomanni cross the Danube (166–180) on the map; Dacia held or lost
+- [ ] Golden balance: slow bots from the ready-made Golden Age and from a lived Empire; wonders built in their years, never stuck on the shortfall
+- [ ] Golden events seen: Trajan's triumph, the Column's spiral rising, Hadrian's Pantheon dome, Marcus on horseback
+- [ ] Gate (hour 88 = Mon 28 15:05)
 
 ## Visit 11 works (BRICK, V Empire) — biggest first
 - [x] Augustus' reign lived (a city entering from the Expansion, 27 BC): Marble (28 BC, Luna +10% stone), the Ara Pacis (13 BC, +3 happy, drawn with tooltip), Augustus' death (AD 14, Divus: omens), Sejanus (31), Caligula's horse (39), Portus (42, +5% food); the Rhine held (−25% upkeep), latrine tax (+5% gold)
@@ -27,7 +34,7 @@ Visit 11 (BRICK, V Empire) · doing: emperors' choices that cost and last, provi
 - [x] Empire events seen: Sejanus' statue dragged to the Tiber (Watch ›); the Ara Pacis on open ground
 - [x] Balance: fires no longer endless (ordinary spread halved); 'Hold the games' glows and is named (a bot sat 500 s); lived Empire 27 BC→AD 79 in ~5 min at ▶▶▶, 0 errors
 - [x] Lived Empire unstuck (bot idled 12 min): hints and glow pass over the Colosseum waiting for AD 70 to the Palace (gold arrow on its hill) and Vigiles; shortfall named; quarry advised for wonders; ready-made Empire keeps history's answers (Ara Pacis, Britain since 43)
-- [ ] Gate (hour 81 = Mon 28 08:05)
+- [x] Gate (hour 81): great works refused across the Tiber, hint says 'the bar below'; the roofless named after a fire (homes glow); phone bar fades at its edge and scrolls to the glowing card; disabled side buttons opaque
 
 ## Visit 10 works (BRICK, IV Expansion)
 - [x] The Expansion lived: the calendar waits at its chapters; "Carthage falls (146 BC)" goal won on the map; Mylae, Mithridates, the Rubicon, the Ides added and chained 260→44; the rest read on the march (bot: Empire at 357 s, Punic Wars in play)
