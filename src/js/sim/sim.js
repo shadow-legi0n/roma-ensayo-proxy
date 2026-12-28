@@ -1,6 +1,6 @@
 // The simulation: pure, deterministic, DOM-free. Runs in the browser and in node tests.
 import { BUILDINGS, AGES, AGE_REQS, LEGACY_REQS, FOOD_PER_POP, RES } from './data.js';
-import { generateMap, N, T, idx, inBounds, HILLS } from './map.js';
+import { generateMap, N, T, idx, inBounds, HILLS, riverX } from './map.js';
 import { clamp, mulberry32 } from './util.js';
 import { stepEvents, EVENTS, chapterReady, passed } from './events.js';
 import { stepSenate, decreeEffects } from './senate.js';
@@ -125,6 +125,7 @@ export function canPlace(s, k, x, y) {
     if (t === T.MARSH && k !== 'cloaca') return { ok: false, why: 'marsh' };
     if (m.elev[i] > 1.05 || t === T.ROCK) hill = true;
   }
+  if ((B.cat === 'wonder' || k === 'colosseum') && x + sz / 2 < riverX(y + sz / 2) + 0.5) return { ok: false, why: 'farBank' }; // the great works rise in the city, not across the Tiber in the fields
   if (k === 'cloaca') {
     let nearMarsh = false;
     for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++)
@@ -431,7 +432,8 @@ export function step(s, dt) {
   let p = s.age < AGE_REQS.length ? reqProgress(s).frac : 1 / 0.97; // the Legacy's years simply walk on, through its chapters, to AD 476 itself
   if (s.age === 3) { const cy = conquestYear(s); p = cy === null ? 0 : clamp((cy - A.start) / (A.end - A.start), 0, 1) / 0.97; } // the Expansion's years are its wars: the latest province won sets the date
   if (p * 0.97 > s.yearF) s.yearF = Math.min(p * 0.97, s.yearF + dt * Math.min(0.02, (s.age === 4 || s.age === 5 ? 0.4 : s.age === 6 ? 1.2 : 1.5) / Math.max(1, Math.abs(A.end - A.start)))); // (the Empire's years walk, between its chapters) // the years run forward, a year and a half each second at most, never in a rush
-  if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * (s.age === 4 ? 0.05 : s.age === 5 ? 0.08 : 0.025) / 60); // (in the Empire about ten seconds a year, so Vespasian's Colosseum comes within minutes) // and time passes on its own, so reigns change even while the goals wait
+  const waitOnly = (s.age === 4 || s.age === 5) && (() => { const open = reqProgress(s).list.filter(q => !q.done); return open.length > 0 && open.every(q => (q.k === 'count' && yearLocked(s, q.b)) || (q.k === 'stat' && q.s === 'games' && !s.b.some(b => b.k === 'colosseum')) || q.k === 'year' || (q.k === 'wonders' && !Object.values(BUILDINGS).some((B, i) => B.cat === 'wonder' && B.age === s.age && B.yearFrom && !yearLocked(s, Object.keys(BUILDINGS)[i]) && !s.b.some(b => b.k === Object.keys(BUILDINGS)[i])))); })(); // all that is left waits for its year: the years hurry, the city has nothing to do but grow
+  if (s.yearF < 0.97) s.yearF = Math.min(0.97, s.yearF + dt * (s.age === 4 ? 0.05 : s.age === 5 ? 0.08 : 0.025) * (waitOnly ? 3 : 1) / 60); // (in the Empire about ten seconds a year, so Vespasian's Colosseum comes within minutes) // and time passes on its own, so reigns change even while the goals wait
   if (s.age >= 2 && !s.flags.noEvents) { // the Republic's, the Empire's (and the Golden Age's) calendar waits at each chapter until its card is read: no AD 64 announced in AD 78
     const ch = EVENTS.filter(e => e.story && e.y !== undefined && chapterReady(s, e) && s.year <= e.y + 35 && (e.until === undefined || s.year <= e.until)) // a lapsed chapter never holds the calendar
       .reduce((m, e) => Math.min(m, e.y), Infinity);

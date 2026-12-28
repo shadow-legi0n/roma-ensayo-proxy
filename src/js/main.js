@@ -371,6 +371,7 @@ class Game {
       btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } const built = done && this.s.b.find(z => z.k === k); if (built) { this.audio.play('click'); this.r.glideTo(built.x + B.size / 2, built.y + B.size / 2, 2); return; } /* (a stale button: the wonder was pulled down since, so it is for sale again) a click on a raised wonder flies to it */ if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(this.whyYear(k)); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
       tools.appendChild(btn);
     }
+    const more = () => tools.classList.toggle('more', tools.scrollLeft + tools.clientWidth < tools.scrollWidth - 4); tools.onscroll = more; requestAnimationFrame(more); // on a phone the bar fades at its edge while more cards lie beyond
   }
 
   selectTool(k) {
@@ -610,6 +611,7 @@ class Game {
       const warn = s.res.food <= 0 ? t('starving')
         : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
         : e.staff < 0.6 && s.pop > 12 ? t('idle')
+        : s.pop > e.housing * 1.2 + 20 ? t('roofless', { n: Math.round(s.pop - e.housing), b: L(BUILDINGS[s.age >= 2 ? 'insula' : 'domus'].name) }) /* after a great fire the homeless are named, and the way back */
         : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
         : null;
@@ -648,6 +650,7 @@ class Game {
       if (e.rate.wood <= 0.05 && s.res.wood < 25) hintK = 'woodcutter';
       else if (s.res.food < 25 && e.rate.food < 0.1) hintK = 'farm';
       else if (e.rate.stone <= 0.05 && s.res.stone < 15 && q && (BUILDINGS[q.b].cost.stone || 0) > s.res.stone && cnt('quarry') === 0) hintK = 'quarry';
+      else if (s.pop > e.housing * 1.2 + 20) hintK = s.age >= 2 ? 'insula' : 'domus'; // the homeless first: their homes glow
       else if (this.shortage(s, e)) hintK = this.shortage(s, e).k;
       else if (p.list.find(z => !z.done) && p.list.find(z => !z.done).k === 'wonders' && (hintK = WONDERS.find(k => BUILDINGS[k].age <= s.age && !yearLocked(s, k) && !s.b.some(b => b.k === k)))) { /* the next goal is a wonder whose year has come: its tab glows, not the Library's */ }
       else if (q) hintK = q.b;
@@ -655,6 +658,7 @@ class Game {
       else if (p.list.some(q => !q.done && q.k === 'pop')) hintK = s.res.food < 20 || e.rate.food < 0.2 ? 'farm' : (s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut');
     }
     document.querySelectorAll('#tools .tool').forEach(b => { b.classList.toggle('poor', !canAfford(s, b.dataset.k)); b.classList.toggle('hint', b.dataset.k === hintK && this.tool !== hintK); });
+    if (hintK !== this.lastHintK) { this.lastHintK = hintK; const hb = document.querySelector('#tools .tool.hint'), T = $('#tools'); if (hb && T && (hb.offsetLeft < T.scrollLeft || hb.offsetLeft + hb.offsetWidth > T.scrollLeft + T.clientWidth)) T.scrollTo({ left: hb.offsetLeft - 8, behavior: 'smooth' }); } // a glowing card off the edge of a narrow bar is brought into view
     document.querySelectorAll('#cats button').forEach(b => b.classList.toggle('hint', !!hintK && b.dataset.c === BUILDINGS[hintK].cat && this.cat !== b.dataset.c));
   }
 

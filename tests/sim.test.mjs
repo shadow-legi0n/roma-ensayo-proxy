@@ -1122,3 +1122,11 @@ test('Empire chapters last: Luna marble (+10% stone), Portus (+5% food), the Rhi
   o = pick('arapacis', 0); assert.ok(o.s.flags.keep.pax, 'the altar carved');
   const m = planCity(4); m.flags.keep = {}; m.ev.pending = 'marmor'; chooseEvent(m, 1); assert.ok(!(m.flags.keep && m.flags.keep.luna), 'brick keeps nothing');
 });
+
+test('the great works rise on the city side of the Tiber, not in the fields across it', async () => {
+  const { riverX } = await import('../src/js/sim/map.js');
+  const s = planCity(4); s.year = 80; s.res.stone = 5000; s.res.gold = 5000;
+  let far = null; for (let y = 6; y < 40 && !far; y++) for (let x = 1; x < riverX(y + 1.5) - 2; x++) { const c = canPlace(s, 'colosseum', x, y); if (c.why === 'farBank') { far = c; break; } }
+  assert.ok(far, 'a site across the river is refused as farBank');
+  assert.ok(canPlace(s, 'farm', 3, 30).why !== 'farBank', 'fields may still be laid there');
+});

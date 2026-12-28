@@ -63,7 +63,7 @@ export function playerTurn(s) {
   return false;
 }
 
-function answer(s) {
+export function answer(s) {
   if (s.ev.pending) {
     const e = eventById(s.ev.pending);
     const ok = e.choices.findIndex(c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); });
