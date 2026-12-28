@@ -126,6 +126,11 @@ export function canPlace(s, k, x, y) {
     if (m.elev[i] > 1.05 || t === T.ROCK) hill = true;
   }
   if ((B.cat === 'wonder' || k === 'colosseum') && x + sz / 2 < riverX(y + sz / 2) + 0.5) return { ok: false, why: 'farBank' }; // the great works rise in the city, not across the Tiber in the fields
+  if (B.cat === 'wonder' && s.b.some(b => b.k === 'road')) { // a great work joins the city: a street within three tiles of it, not a lone pile at the edge of the map
+    let road = false;
+    for (let dy = -3; dy < sz + 3 && !road; dy++) for (let dx = -3; dx < sz + 3; dx++) if (inBounds(x + dx, y + dy) && (buildingAt(s, x + dx, y + dy) || {}).k === 'road') { road = true; break; }
+    if (!road) return { ok: false, why: 'farRoad' };
+  }
   if (k === 'cloaca') {
     let nearMarsh = false;
     for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++)
