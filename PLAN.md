@@ -26,6 +26,7 @@ Visit 12 (BRICK, VI Golden) · doing: choices that cost under Trajan, Hadrian an
 - [x] Provinces strike back: the Marcomanni (169): raise II and III Italica (+2 legions, Dacia +50%), tax and one legion, or give up Dacia
 - [x] Golden balance: ready-made Golden → Legacy 341 s with all chapters in order; lived from the Empire; hint names the Library before wonders whose years have not come; 0 errors
 - [x] Golden events seen: Marcus Aurelius' gilded horseman before the Capitol from 176 (tooltip); Trajan's Dacian triumph; birthday games; laurels Italicae, Saeculum, Medicus
+- [x] More: the Antonine Wall (142) chapter and map line; lost provinces show the enemy's thrust on the map; plague named in the advice; arrows for any goal building, brought into view (bot Kingdom→Expansion in 300 s); Legacy chapters last (begun early); toasts above the bar on small laptops
 - [ ] Gate (hour 88 = Mon 28 15:05)
 
 ## Visit 11 works (BRICK, V Empire) — biggest first
