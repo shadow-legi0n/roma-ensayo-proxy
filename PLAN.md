@@ -22,10 +22,10 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 11 (BRICK, V Empire) · doing: emperors' choices that cost and last, provinces strike back · next: gate at hour 81 = Mon 28 08:05 UTC
 
 ## Visit 11 works (BRICK, V Empire) — biggest first
-- [ ] Emperors' choices that cost and last: Augustus' census and the Ara Pacis, Nero's Golden House vs rebuilding for the people (64), Vespasian's tax; each a free answer
-- [ ] Provinces strike back under the Empire: Boudica (60, exists: check it is met and seen); Teutoburg (AD 9, exists): make its choices cost and last
-- [ ] Empire balance: slow bots from the ready-made Expansion and the ready-made Empire, EN/ES; fuzz; phone
-- [ ] Empire events seen: what a chapter tells, drawn in the city (Watch ›)
+- [x] Augustus' reign lived (a city entering from the Expansion, 27 BC): Marble (28 BC, Luna +10% stone), the Ara Pacis (13 BC, +3 happy, drawn with tooltip), Augustus' death (AD 14, Divus: omens), Sejanus (31), Caligula's horse (39), Portus (42, +5% food); the Rhine held (−25% upkeep), latrine tax (+5% gold)
+- [x] Provinces strike back: Claudius wins Britain (43) so Boudica (60) really threatens it; a land won in the telling is announced with the map a click away
+- [x] Empire events seen: Sejanus' statue dragged to the Tiber (Watch ›); the Ara Pacis on open ground
+- [x] Balance: fires no longer endless (ordinary spread halved); 'Hold the games' glows and is named (a bot sat 500 s); lived Empire 27 BC→AD 79 in ~5 min at ▶▶▶, 0 errors
 - [ ] Gate (hour 81 = Mon 28 08:05)
 
 ## Visit 10 works (BRICK, IV Expansion)

@@ -1300,8 +1300,8 @@ class Game {
       }
       else if (ev.type === 'clash' && this.mode === 'play') this.audio.play('clash');
       else if (ev.type === 'geese' && this.mode === 'play') this.audio.play('geese');
-      else if (ev.type === 'pyre' && this.mode === 'play') {
-        this.toast(`${t('pyreGo')} <u>${t('watch')}</u>`, true, 12000);
+      else if ((ev.type === 'pyre' || ev.type === 'pyreAug') && this.mode === 'play') {
+        this.toast(`${t(ev.type === 'pyreAug' ? (this.s.flags.pyre && this.s.flags.pyre.eagle ? 'pyreAugEagle' : 'pyreAug') : 'pyreGo')} <u>${t('watch')}</u>`, true, 12000);
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const P = this.r.pyreAt; if (P) this.r.glideTo(P[0], P[1], 2.4); el.remove(); };
       }

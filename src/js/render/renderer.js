@@ -548,13 +548,16 @@ export class Renderer {
   // Caesar's funeral (March 44 BC): the crowd heaps the benches and the magistrates' chairs into a pyre in the Forum and burns him there, where the temple of the Deified Julius will stand (Suetonius, Caesar 84).
   drawPyre(g, tt) {
     const s = this.s, F = s.flags.pyre; if (!F || s.t - F.from > 45 || s.age < 3 || s.age > 4) return; // (read at the march, it burns as the Empire opens)
-    const f = s.b.find(b => b.k === 'forum'); if (!f) return;
+    const f = s.b.find(b => b.k === 'forum'); if (!f && !F.campus) return;
+    if (!F.at && F.campus) { const m = mapOf(s), c0 = this.campusSpot() || { x: 16, y: 17 }, cand = []; // Augustus burned on the Campus Martius (AD 14)
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const cx = c0.x + dx, cy = c0.y + dy; if (inBounds(cx, cy) && (dx || dy) && this.markClear(cx, cy) && m.terr[idx(cx, cy)] !== T.WATER) cand.push([Math.hypot(dx - 1.5, dy - 1.5), cx, cy]); }
+      cand.sort((a, b) => a[0] - b[0]); F.at = cand.length ? [cand[0][1], cand[0][2]] : [c0.x + 2, c0.y + 1]; }
     if (!F.at) { const fs = BUILDINGS.forum.size || 2, m = mapOf(s), cand = [];
       for (let dy = -1; dy <= fs; dy++) for (let dx = -1; dx <= fs; dx++) if (dx < 0 || dy < 0 || dx >= fs || dy >= fs) cand.push([f.x + dx, f.y + dy]);
       cand.sort((a, b) => (b[0] + b[1]) - (a[0] + a[1]));
       const free = cand.filter(([cx, cy]) => inBounds(cx, cy) && !buildingAt(s, cx, cy) && m.terr[idx(cx, cy)] !== T.WATER);
       F.at = free[2] || free[0] || [f.x + fs, f.y + fs]; }
-    if (!F.told) { F.told = true; (this.events = this.events || []).push({ type: 'pyre' }); }
+    if (!F.told) { F.told = true; (this.events = this.events || []).push({ type: F.campus ? 'pyreAug' : 'pyre' }); }
     const x = F.at[0] + 0.5, y = F.at[1] + 0.5, el = s.t - F.from, k = clamp(Math.min(el / 3, (45 - el) / 6), 0, 1), hid = this.occluder();
     this.pyreAt = [x, y];
     const ring = [];
@@ -567,6 +570,10 @@ export class Renderer {
       g.fillStyle = 'rgba(40,30,15,0.35)'; g.beginPath(); g.ellipse(0, 1, 13, 4, 0, 0, 7); g.fill();
       for (let l = 0; l < 4; l++) { g.fillStyle = l % 2 ? '#6a4a2a' : '#8a6038'; g.fillRect(-10 + l, -3 - l * 3, 20 - l * 2, 3); } // benches and chairs, heaped
       g.fillStyle = '#efe6d2'; g.fillRect(-6, -16, 12, 3); g.fillStyle = '#7a2a5a'; g.fillRect(-6, -16, 12, 0.9); // the body in its purple-bordered robe
+      if (F.eagle && el > 5 && el < 34) { const u = (el - 5) / 29, ey = -24 - u * 150, ex = Math.sin(u * 7) * 10 + u * 20, fl = Math.sin(tt * 10) * 4; // the eagle let loose from the pyre to carry his spirit to the gods (Cassius Dio 56.42)
+        g.save(); g.translate(ex, ey); g.globalAlpha = clamp(Math.min(u * 8, (1 - u) * 6), 0, 1); g.fillStyle = '#3a2a1a';
+        g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-6, -2 - fl, -12, -1 - fl * 1.4); g.quadraticCurveTo(-6, 1, 0, 2); g.quadraticCurveTo(6, 1, 12, -1 - fl * 1.4); g.quadraticCurveTo(6, -2 - fl, 0, 0); g.fill();
+        g.fillRect(-1, -1, 2, 5); g.fillStyle = '#e8d8b0'; g.beginPath(); g.arc(0, -1.6, 1.3, 0, 7); g.fill(); g.restore(); }
       for (let i = 0; i < 9; i++) { const ox = ((i * 37) % 19 - 9), ph = tt * 9 + i * 1.7, h = (18 + 10 * Math.sin(ph) + (i % 3) * 6) * k, yy = -10 - (i % 3) * 2;
         const fg = g.createLinearGradient(0, yy, 0, yy - h); fg.addColorStop(0, 'rgba(255,240,180,0.95)'); fg.addColorStop(0.5, 'rgba(255,150,40,0.9)'); fg.addColorStop(1, 'rgba(200,50,20,0.1)'); g.fillStyle = fg;
         const tx = ox + Math.sin(ph * 1.3) * 3; g.beginPath(); g.moveTo(ox - 4, yy); g.bezierCurveTo(ox - 7, yy - h * 0.35, ox - 2, yy - h * 0.7, tx, yy - h); g.bezierCurveTo(ox + 3, yy - h * 0.65, ox + 7, yy - h * 0.3, ox + 4, yy); g.fill(); }

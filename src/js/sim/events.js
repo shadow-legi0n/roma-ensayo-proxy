@@ -825,6 +825,7 @@ export function chooseEvent(s, i) {
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
   if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; if (c.mark === 'asylum') s.flags.asylumIn = s.t; // and the outlaws come walking in // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
   if (e.id === 'ides' && c.fx && c.fx.stone) s.flags.pyre = { from: s.t }; // Caesar burned in the Forum (44 BC)
+  if (e.id === 'divus') s.flags.pyre = { from: s.t, campus: true, eagle: c.keep === 'divus' }; // Augustus burned on the Campus Martius (AD 14)
   if (e.id === 'sejanus') s.flags.sejanus = { from: s.t }; // his statues dragged to the river (AD 31)
   if (e.id === 'coriolanus' && !c.siege) s.flags.matres = { from: s.t }; // Veturia and Volumnia go out to him (491 BC)
   if (e.id === 'cincinnatus' && c.triumph) s.flags.plough = { from: s.t + 24 }; // sixteen days a dictator, then back to his four acres (after his triumph)

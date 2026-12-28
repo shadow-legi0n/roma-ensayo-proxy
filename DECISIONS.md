@@ -260,3 +260,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Augustus' death (AD 14) and Caligula's horse (AD 39) as chapters:** deifying Augustus keeps the cult of Divus Augustus (omens +10%); paying for Incitatus' marble stable costs gold, refusing sours the Praetorians.
 - **Fire spread halved outside the Great Fire:** the balance bot lost a building a second to an endless blaze in an unguarded block of insulae (each burning insula lit each neighbour two times in three); ordinary fires now spread at half the Great Fire's rate, so blocks burn in patches. The Great Fire's first forty seconds keep the old fury.
 - **'Hold the games' glows when it is the goal,** and the hint names it (a bot sat 500 s on "Next: Games held.").
+- **Augustus' funeral seen (AD 14):** the pyre burns on the Campus Martius with the crowd round it; if he is made a god, an eagle rises from the flames (Cassius Dio 56.42), with 'Watch ›'.
