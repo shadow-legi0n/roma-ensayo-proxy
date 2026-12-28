@@ -367,7 +367,7 @@ class Game {
       const ic = document.createElement('canvas'); ic.width = 88; ic.height = 88; ic.getContext('2d').drawImage(this.iconCache[k], 0, 0);
       btn.appendChild(ic);
       btn.insertAdjacentHTML('beforeend', `<kbd>${++nKey}</kbd>${L(B.name)}<span class="c">${done ? `✔ ${t('why.builtOne')}` : costStr(costOf(this.s, k))}</span>${B.age > this.s.age || yl ? `<span class="lock">${LOCK}</span>` : ''}`);
-      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } if (done) { const b = this.s.b.find(z => z.k === k); this.audio.play('click'); this.r.glideTo(b.x + B.size / 2, b.y + B.size / 2, 2); return; } /* a click on a raised wonder flies to it */ if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(this.whyYear(k)); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
+      btn.onclick = () => { this.audio.start(); if (B.age > this.s.age) { this.audio.play('error'); return; } const built = done && this.s.b.find(z => z.k === k); if (built) { this.audio.play('click'); this.r.glideTo(built.x + B.size / 2, built.y + B.size / 2, 2); return; } /* (a stale button: the wonder was pulled down since, so it is for sale again) a click on a raised wonder flies to it */ if (yearLocked(this.s, k)) { this.audio.play('error'); this.toast(this.whyYear(k)); return; } this.audio.play('click'); this.selectTool(k); }; // always select: a second click must never silently put the tool away
       tools.appendChild(btn);
     }
   }
