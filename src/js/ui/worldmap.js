@@ -552,10 +552,11 @@ WorldMap.prototype.britain = function (g, s, W) {
   const sh = (pts, ox, oy, k) => { g.beginPath(); pts.forEach(([a, b], i) => (i ? g.lineTo(ox + a * k, oy + b * k) : g.moveTo(ox + a * k, oy + b * k))); g.closePath(); };
   sh(BRIT, cx, cy, 1.4); g.fillStyle = owned ? '#c98a6a' : '#e8d6a8'; g.fill(); g.strokeStyle = '#5b4224'; g.lineWidth = 1.2; g.stroke();
   if (owned) { g.fillStyle = 'rgba(168,50,42,0.35)'; g.fill(); }
-  if (owned && s.flags && s.flags.keep && s.flags.keep.vallum) { // Hadrian's Wall, sea to sea across the north (AD 122), a fort at every mile
+  const left = !owned && s.ev && s.ev.seen && s.ev.seen.alaric; // after 410 the legions are gone: the wall stands empty, its forts abandoned
+  if ((owned || left) && s.flags && s.flags.keep && s.flags.keep.vallum) { // Hadrian's Wall, sea to sea across the north (AD 122), a fort at every mile
     const k = 1.4, ax = cx - 7 * k, ay = cy - 9 * k, bx = cx + 11 * k, by = cy - 8.5 * k;
-    g.strokeStyle = '#4a3020'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, ay - 3, bx, by); g.stroke();
-    g.fillStyle = '#4a3020'; for (let i = 0; i <= 5; i++) { const t = i / 5, x = ax + (bx - ax) * t, y = ay + (by - ay) * t - 3 * 2 * t * (1 - t); g.fillRect(x - 1.5, y - 3, 3, 3); }
+    g.strokeStyle = left ? 'rgba(90,72,56,0.55)' : '#4a3020'; g.lineWidth = left ? 1.8 : 2.4; if (left) g.setLineDash([3, 3]); g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2, ay - 3, bx, by); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#4a3020'; if (!left) for (let i = 0; i <= 5; i++) { const t = i / 5, x = ax + (bx - ax) * t, y = ay + (by - ay) * t - 3 * 2 * t * (1 - t); g.fillRect(x - 1.5, y - 3, 3, 3); }
   }
   if (owned && s.flags && s.flags.keep && s.flags.keep.antonina) { // the Antonine Wall (142), turf between Forth and Clyde, shorter and further north
     const k = 1.4, ax = cx - 3 * k, ay = cy - 19 * k, bx = cx + 8 * k, by = cy - 19.5 * k;
