@@ -1096,6 +1096,31 @@ export class Renderer {
       g.fillStyle = 'rgba(60,40,10,0.5)'; for (let l = 0; l < 3; l++) g.fillRect(tx + 0.4, ty + 1.4 + l * 0.8, 1.6, 0.3); } // the lines of the law
     g.restore();
   }
+  drawAraPacis(g) { // the Altar of Augustan Peace (13–9 BC) on the Campus Martius, if the Senate's altar was carved: a white marble screen round the altar, the procession in relief along it
+    const s = this.s; this.paxAt = null; if (s.age < 4 || !(s.flags.keep && s.flags.keep.pax)) return;
+    if (this.paxKey !== mapVersion(s) + ':' + (this.drillAt ? this.drillAt.join() : '')) {
+      this.paxKey = mapVersion(s) + ':' + (this.drillAt ? this.drillAt.join() : ''); this.paxSpot = null; const m = mapOf(s), cs = this.campusSpot(), qs = this.quirinusSpot && this.quirinusSpot(), cand = [];
+      for (let y = 7; y <= 24; y++) for (let x = 8; x <= 25; x++) { if (cs && Math.abs(cs.x - x) < 3 && Math.abs(cs.y - y) < 3) continue; if (qs && Math.abs(qs.x - x) < 2 && Math.abs(qs.y - y) < 2) continue; const D = this.drillAt; if (D && x >= D[0] - 2 && x <= D[0] + 3 && y >= D[1] - 2 && y <= D[1] + 3) continue; /* (clear of the legions' drill field) */ let tree = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (m.terr[(y + dy) * N + x + dx] === T.MEADOW && hash2(x + dx, y + dy, 6) < 0.05) tree = true; /* no stray pine through the marble */ if (!tree && m.terr[y * N + x] === T.MEADOW) cand.push([Math.hypot(x + 0.5 - 16, y + 0.5 - 14), x, y]); }
+      cand.sort((a, b) => a[0] - b[0]);
+      const front = (x, y, n = 3) => { for (let dy = 0; dy <= n; dy++) for (let dx = 0; dx <= n; dx++) if (buildingAt(s, x + dx, y + dy)) return false; return true; }; // nothing in front to be painted over (the marks are drawn after the buildings)
+      for (const [, x, y] of cand) if (this.markClear(x, y) && front(x, y)) { this.paxSpot = [x, y]; break; }
+      if (!this.paxSpot) for (const [, x, y] of cand) if (this.markClear(x, y) && front(x, y, 2)) { this.paxSpot = [x, y]; break; }
+    }
+    if (!this.paxSpot) return; const [x, y] = this.paxSpot; if (this.occluder()(x + 0.5, y + 0.5)) return;
+    this.paxAt = this.paxSpot;
+    const c = [this.gp(x + 0.18, y + 0.18), this.gp(x + 0.82, y + 0.18), this.gp(x + 0.82, y + 0.82), this.gp(x + 0.18, y + 0.82)], H = 9;
+    const face = (a, b, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(b[0], b[1] - H); g.lineTo(a[0], a[1] - H); g.closePath(); g.fill(); };
+    g.fillStyle = 'rgba(30,20,10,0.25)'; g.beginPath(); g.moveTo(c[0][0], c[0][1] + 2); g.lineTo(c[1][0] + 3, c[1][1] + 2); g.lineTo(c[2][0], c[2][1] + 3); g.lineTo(c[3][0] - 3, c[3][1] + 2); g.closePath(); g.fill();
+    face(c[0], c[1], '#d8d2c4'); face(c[0], c[3], '#cfc8b8'); // the far walls, seen inside
+    const m0 = this.gp(x + 0.5, y + 0.5); g.fillStyle = '#e4ddcc'; g.fillRect(m0[0] - 5, m0[1] - 8, 10, 6); g.fillStyle = '#f2ecdc'; g.fillRect(m0[0] - 6, m0[1] - 9.5, 12, 2); // the altar itself, on its steps
+    face(c[3], c[2], '#ece6d6'); face(c[2], c[1], '#ddd6c6'); // the near walls
+    for (const [a, b] of [[c[3], c[2]], [c[2], c[1]]]) { // the relief: a frieze of acanthus below, the procession above
+      g.strokeStyle = 'rgba(120,105,80,0.55)'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(a[0], a[1] - H * 0.45); g.lineTo(b[0], b[1] - H * 0.45); g.stroke();
+      for (let i = 1; i < 9; i++) { const u = i / 9, px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u; g.fillStyle = 'rgba(110,95,70,0.6)'; g.fillRect(px - 0.4, py - H * 0.92, 0.9, H * 0.4); g.beginPath(); g.arc(px, py - H * 0.95, 0.6, 0, 7); g.fill(); }
+    }
+    const d = this.gp(x + 0.5, y + 0.82); g.fillStyle = '#5a4a38'; g.fillRect(d[0] - 1.6, d[1] - H * 0.8, 3.2, H * 0.8); // the doorway, up its steps
+    g.strokeStyle = '#f8f4ea'; g.lineWidth = 1; g.beginPath(); g.moveTo(c[3][0], c[3][1] - H); g.lineTo(c[2][0], c[2][1] - H); g.lineTo(c[1][0], c[1][1] - H); g.stroke(); // sun on the cornice
+  }
   drawRostrata(g) {
     const s = this.s, W = s.world; if (!W || s.age < 3 || s.age > 5) return;
     if (!W.owned.some(id => ['sicilia', 'sardinia', 'hispania', 'africa', 'graecia', 'asia', 'syria', 'aegyptus'].includes(id)) && !(s.flags.marks && s.flags.marks.rostrata)) return; // (or Duilius' own victory at Mylae, 260 BC, for which it was raised)
@@ -1534,7 +1559,7 @@ export class Renderer {
     this.drawComitia(g, tt);
     this.drawDrill(g, tt, n);
     this.drawRaces(g, tt, n);
-    this.drawRostrata(g); this.drawTables(g);
+    this.drawRostrata(g); this.drawTables(g); this.drawAraPacis(g);
     this.drawSenators(g, tt);
     this.drawSprings(g, tt); this.drawAqueductWater(g, tt);
     this.drawTombs(g);

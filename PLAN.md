@@ -19,9 +19,9 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 10 done · resting until Mon 28 04:05 · next visit 11 (BRICK, V Empire); at 04:05 start the hour-91 bell (Mon 28 18:05)
+Visit 11 (BRICK, V Empire) · doing: emperors' choices that cost and last, provinces strike back · next: gate at hour 81 = Mon 28 08:05 UTC
 
-## Visit 11 works draft (BRICK, V Empire) — biggest first
+## Visit 11 works (BRICK, V Empire) — biggest first
 - [ ] Emperors' choices that cost and last: Augustus' census and the Ara Pacis, Nero's Golden House vs rebuilding for the people (64), Vespasian's tax; each a free answer
 - [ ] Provinces strike back under the Empire: Boudica (60, exists: check it is met and seen); Teutoburg (AD 9, exists): make its choices cost and last
 - [ ] Empire balance: slow bots from the ready-made Expansion and the ready-made Empire, EN/ES; fuzz; phone

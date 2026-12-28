@@ -147,7 +147,7 @@ export function worldIncome(s) {
   const W = s.world; if (!W) return out;
   const port = hasPort(s);
   const army = W.legions + (W.campaign ? W.campaign.k : 0); // upkeep of the legions
-  const lim = s.flags && s.flags.keep && s.flags.keep.limes ? 0.67 : 1; // Hadrian's frontier, held instead of widened (117)
+  const lim = (s.flags && s.flags.keep && s.flags.keep.limes ? 0.67 : 1) * (s.flags && s.flags.keep && s.flags.keep.rhenus ? 0.75 : 1); // (and the Rhine held after Varus, AD 9) // Hadrian's frontier, held instead of widened (117)
   out.gold -= 0.25 * army * lim; out.food -= 0.3 * army * lim;
   for (const id of W.owned) {
     const R = regionById(id); if (!R) continue;

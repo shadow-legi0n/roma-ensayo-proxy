@@ -1111,3 +1111,14 @@ test('Mithridates: buying peace loses Asia and Greece; the Rubicon keeps the Jul
   const c = planCity(3), f0 = economy(c).rate.food; c.ev.pending = 'rubicon'; chooseEvent(c, 0);
   assert.ok(c.flags.keep.julian && economy(c).rate.food > f0 * 1.02, 'the Julian calendar feeds the city');
 });
+
+test('Empire chapters last: Luna marble (+10% stone), Portus (+5% food), the Rhine held (cheaper legions), "pecunia non olet" (+5% gold), the Ara Pacis (+3 happy)', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const pick = (id, i) => { const s = planCity(4); const r0 = economy(s).rate, w0 = W.worldIncome(s); s.ev.pending = id; chooseEvent(s, i); return { s, r0, r1: economy(s).rate, w0, w1: W.worldIncome(s) }; };
+  let o = pick('marmor', 0); assert.ok(o.s.flags.keep.luna && o.r1.stone > o.r0.stone * 1.08, 'Luna');
+  o = pick('portus', 0); assert.ok(o.s.flags.keep.portus && o.r1.food > o.r0.food * 1.03, 'Portus');
+  o = pick('pecunia', 0); assert.ok(o.s.flags.keep.vectigal && o.r1.gold > o.r0.gold * 1.03, 'vectigal');
+  const a = planCity(4); a.world.legions = 2; const g0 = W.worldIncome(a).gold; a.ev.pending = 'teutoburg'; chooseEvent(a, 1); assert.ok(a.flags.keep.rhenus && W.worldIncome(a).gold > g0, 'the Rhine held');
+  o = pick('arapacis', 0); assert.ok(o.s.flags.keep.pax, 'the altar carved');
+  const m = planCity(4); m.ev.pending = 'marmor'; chooseEvent(m, 1); assert.ok(!(m.flags.keep && m.flags.keep.luna), 'brick keeps nothing');
+});
