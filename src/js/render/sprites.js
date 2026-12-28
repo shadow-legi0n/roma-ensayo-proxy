@@ -47,6 +47,31 @@ function etruscanTemple(g) {
   for (const u of [0.02, 1.98]) { const e = P(u, 2.0, 34); g.fillStyle = '#9a4a2a'; g.fillRect(e[0] - 1, e[1] - 6, 2, 6); g.beginPath(); g.arc(e[0], e[1] - 7, 1.2, 0, 7); g.fill(); }
 }
 
+// An empty home of late antiquity: the plaster dulled, the roof broken open to the sky, ivy up the walls (drawn over the house's own paint only)
+function decay(cv) {
+  const g = cv.getContext('2d'), w = cv.width, h = cv.height, d = g.getImageData(0, 0, w, h).data;
+  let r0 = 0; scan: for (; r0 < h; r0++) for (let x = 0; x < w; x += 2) if (d[(r0 * w + x) * 4 + 3] > 60) break scan;
+  let r1 = h - 1; scan2: for (; r1 > r0; r1--) for (let x = 0; x < w; x += 2) if (d[(r1 * w + x) * 4 + 3] > 60) break scan2;
+  const row = r => { let a = -1, b = -1; for (let x = 0; x < w; x++) if (d[(r * w + x) * 4 + 3] > 60) { if (a < 0) a = x; b = x; } return [a, b]; };
+  let seed = w * 7 + h; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = 'rgba(92,82,66,0.42)'; g.fillRect(0, 0, w, h); // weathered, unswept, unpainted
+  const H = r1 - r0, roofRow = Math.round(r0 + H * 0.18), [a, b] = row(Math.min(r1, Math.round(r0 + H * 0.22)));
+  if (a >= 0) for (let i = 0; i < 2; i++) { // ragged holes where the tiles have fallen in, the rafters showing
+    const cx = a + (b - a) * (0.3 + rnd() * 0.4), cy = roofRow + H * (0.02 + rnd() * 0.1), rx = Math.max(2, (b - a) * (0.05 + rnd() * 0.04)), ry = rx * 0.6;
+    g.fillStyle = 'rgba(36,24,16,0.9)'; g.beginPath();
+    for (let k = 0; k < 9; k++) { const t = k / 9 * Math.PI * 2, f = 0.6 + rnd() * 0.5; k ? g.lineTo(cx + Math.cos(t) * rx * f, cy + Math.sin(t) * ry * f) : g.moveTo(cx + Math.cos(t) * rx * f, cy + Math.sin(t) * ry * f); }
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(128,92,58,0.95)'; g.lineWidth = Math.max(1, rx * 0.14); g.beginPath();
+    for (let k = -1; k <= 1; k++) { g.moveTo(cx + k * rx * 0.45 - ry * 0.3, cy - ry * 0.7); g.lineTo(cx + k * rx * 0.45 + ry * 0.3, cy + ry * 0.7); } g.stroke();
+  }
+  const [c, e] = row(Math.round(r0 + H * 0.8));
+  if (c >= 0) for (let i = 0; i < 7; i++) { // ivy and weeds climbing from the ground
+    const cx = c + (e - c) * rnd(), cy = r0 + H * (0.62 + rnd() * 0.3), r = Math.max(2, (e - c) * (0.03 + rnd() * 0.04));
+    g.fillStyle = `rgba(${60 + rnd() * 20 | 0},${88 + rnd() * 20 | 0},40,0.7)`; g.beginPath(); g.ellipse(cx, cy, r, r * 1.6, 0, 0, 7); g.fill();
+  }
+  g.restore();
+}
 export function sprite(k, variant = 0, mask = 0) {
   const key = k + '|' + variant + '|' + mask;
   let sp = cache.get(key);
@@ -57,7 +82,8 @@ export function sprite(k, variant = 0, mask = 0) {
   const g = cv.getContext('2d');
   g.scale(S, S); g.translate(W / 2, TOP);
   g.lineJoin = 'round';
-  (DRAW[k] || DRAW.generic)(g, sz, variant, mask);
+  (DRAW[k] || DRAW.generic)(g, sz, variant >= 100 ? variant - 100 : variant, mask);
+  if (variant >= 100) decay(cv); // an empty home of the late city
   sp = { cv, ax: W / 2, ay: TOP, w: W, h: Hh };
   cache.set(key, sp);
   return sp;

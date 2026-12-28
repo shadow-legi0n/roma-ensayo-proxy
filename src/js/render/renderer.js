@@ -9,6 +9,7 @@ import { T, N, idx, inBounds, HILLS, riverX } from '../sim/map.js';
 import { hash2, clamp, lerp } from '../sim/util.js';
 import { sh } from './draw.js';
 const LOADS = { quarry: 'stone', woodcutter: 'wood', farm: 'food' };
+const HOMES = new Set(['hut', 'domus', 'insula']);
 const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon', 'mausoleum', 'caracalla', 'aurelian', 'basilica', 'colosseum', 'library', 'port', 'warehouse', 'arch']);
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
@@ -115,14 +116,21 @@ export class Renderer {
   centerOn(gx, gy, z) { const p = iso(gx, gy, 1); this.cam.x = p.x; this.cam.y = p.y; if (z) this.cam.z = z; }
   fitAll() { this.cam.x = WORLD_W / 2; this.cam.y = WORLD_H / 2 - 30; this.cam.z = Math.min(this.cv.width / this.dpr / WORLD_W, this.cv.height / this.dpr / WORLD_H) * 1.05; }
 
+  // Late antiquity: Rome falls from near a million souls to perhaps a hundred thousand by 500. After the sack (410) some outer homes stand empty, more once Africa's grain is gone (439)
+  desertion() { const s = this.s, v = !this.replay && s && s.age >= 6 && s.ev && s.ev.seen; return !v ? 0 : v.carthago ? 2 : v.alaric ? 1 : 0; }
+  abandoned(b) {
+    const L = this.desertion(); if (!L || !HOMES.has(b.k)) return false;
+    const F = this.s.b.find(o => o.k === 'forum'); if (F && Math.hypot(b.x - F.x, b.y - F.y) < 5) return false; // the heart of the city stays lived in
+    return hash2(b.x, b.y, 11) < (L === 2 ? 0.28 : 0.16);
+  }
   // --- layers
   refresh() {
     const s = this.s, m = mapOf(s);
     // the Capitol's temple is rebuilt in marble under the late Republic; the fields change with the seasons
-    const v = mapVersion(s) + ':' + (s.age >= 4 ? 'm' : 'e') + ':' + seasonOf(s).i;
+    const v = mapVersion(s) + ':' + (s.age >= 4 ? 'm' : 'e') + ':' + seasonOf(s).i + ':' + this.desertion(); // (and the city empties after 410 and 439)
     if (v === this.mapVer) return;
     const was = String(this.mapVer).split(':'), now = v.split(':');
-    if (was[1] !== now[1]) this.terrFull = true;
+    if (was[1] !== now[1] || (was[3] !== undefined && was[3] !== now[3])) this.terrFull = true;
     const newSeason = was[2] !== undefined && was[2] !== now[2];
     const key = Object.keys(s.mods).length + ':' + s.seed;
     if (key !== this.terrKey) {
@@ -248,11 +256,11 @@ export class Renderer {
       const p = iso(b.x, b.y, e);
       const mask = LINE[b.k] ? this.mask(b) : 0;
       const variant = b.k === 'wall' ? ((b.x + b.y) % 4 === 0 ? 1 : 0) : b.k === 'temple' ? (s.age >= 4 ? 0 : 1) : b.k === 'forum' ? (s.age >= 4 ? 1 : s.age >= 2 ? 2 : 0) : b.k === 'farm' ? (b.id * 7) % 6 + 10 * seasonOf(s).i : (b.id * 7) % 6;
-      objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant, mask), x: p.x, y: p.y, b, e, anim: this.born.has(b.id) });
+      objs.push({ d: b.x + b.y + sz - 1 + 0.5, sp: sprite(b.k, variant + (this.abandoned(b) ? 100 : 0), mask), x: p.x, y: p.y, b, e, anim: this.born.has(b.id) });
     }
     objs.sort((a, b) => a.d - b.d);
     this.objs = objs;
-    this.homes = s.b.filter(b => BUILDINGS[b.k].house);
+    this.homes = s.b.filter(b => BUILDINGS[b.k].house && !this.abandoned(b)); // (no hearth smoke from the empty homes of the late city)
     this.works = s.b.filter(b => BUILDINGS[b.k].jobs || BUILDINGS[b.k].amen);
   }
 
