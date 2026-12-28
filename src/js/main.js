@@ -862,6 +862,9 @@ class Game {
     const gl = this.endKings ? endOfKings(s).length : 0; // the march's pages: how many are left before the new age
     this.modal(`${vaseSVG(e.id)}<h2>${L(e.title)}</h2><div class="date">${L(e.date)}${gl > 1 ? ` · <b>${t('pagesLeft', { n: gl - 1 })}</b>` : gl === 1 ? ` · <b>${t('pageLast')}</b>` : ''}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${[fxStr(choiceFx(s, c)), ((ls) => ls.length ? t('loseLand', { r: ls.map(id => L(regionById(id).name)).join(', ') }) : '')([].concat(c.loseLand || []).filter(id => s.world && s.world.owned.includes(id))), c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? ` · <b class="lasting">${L(c.lasting)}</b>` : ''}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
       card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; const own0 = s.world ? [...s.world.owned] : []; chooseEvent(s, +b.dataset.i);
+        { const won = s.world ? s.world.owned.filter(id => !own0.includes(id)) : []; if (won.length) setTimeout(() => { // a province won in the telling (Britain, 43; Dacia, 106): shown on the map
+          this.toast(`${t('landsWon', { p: won.map(id => L((regionById(id) || {}).name || { en: id })).join(', ') })} <u>${t('openMap')}</u>`, true, 12000);
+          const el = $('#toasts').lastChild; el.classList.add('click'); el.onclick = () => { $('#b-world').click(); el.remove(); }; }, 400); }
         { const lost = own0.filter(id => !s.world.owned.includes(id)); if (lost.length) setTimeout(() => { // provinces lost in the telling: say which, and where to win them back
           this.toast(`${t('landsLost', { p: lost.map(id => L((regionById(id) || {}).name || { en: id })).join(', ') })} <u>${t('openMap')}</u>`, true, 12000);
           const el = $('#toasts').lastChild; el.classList.add('click'); el.onclick = () => { $('#b-world').click(); el.remove(); }; }, 400); } this.closeModal(); this.updateHUD(true); this.renderPalette(); if (this.endKings && s.age >= 1 && s.age <= 3) { this.endKings = !!endOfKings(s).length; setTimeout(() => this.doAdvance(), 350); } if (tl) setTimeout(() => this.startTimelapse(), 400); })); // AD 476: the story ends with the city rising again from its first hut
@@ -1301,6 +1304,11 @@ class Game {
         this.toast(`${t('pyreGo')} <u>${t('watch')}</u>`, true, 12000);
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const P = this.r.pyreAt; if (P) this.r.glideTo(P[0], P[1], 2.4); el.remove(); };
+      }
+      else if (ev.type === 'sejanus' && this.mode === 'play') {
+        this.toast(`${t('sejanusGo')} <u>${t('watch')}</u>`, true, 12000);
+        const el = $('#toasts').lastChild; el.classList.add('click');
+        el.onclick = () => { const M = this.r.sejMid; if (M) this.r.glideTo(M[0], M[1], 2.8); el.remove(); };
       }
       else if (ev.type === 'matres' && this.mode === 'play') {
         this.toast(`${t('matresGo')} <u>${t('watch')}</u>`, true, 12000);

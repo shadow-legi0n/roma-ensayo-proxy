@@ -576,6 +576,41 @@ export class Renderer {
     g.restore();
   }
   // Coriolanus (491 BC): his mother Veturia, his wife Volumnia and the matrons of Rome walk out to the Volscian camp, veiled, and come back with Rome spared (Livy 2.40).
+  drawSejanus(g, tt) { // 18 October AD 31: the crowd drags the fallen prefect's bronze statue from the Forum to the Tiber (Cassius Dio 58.11)
+    const s = this.s, F = s.flags.sejanus; if (!F || s.t - F.from > 34 || s.age !== 4) return;
+    const f = s.b.find(b => b.k === 'forum'), A = f ? [f.x + 1, f.y + 1] : [21, 28], el = s.t - F.from;
+    if (!F.to) { // the nearest bank of the river, west or north of the Forum
+      const m = mapOf(s); let best = null;
+      for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++) { if (m.terr[idx(x, y)] === T.WATER || buildingAt(s, x, y)) continue; let wet = false; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (m.terr[idx(x + dx, y + dy)] === T.WATER) wet = true; if (!wet) continue; const d = Math.hypot(x - A[0], y - A[1]); if (d > 5 && (!best || d < best[0])) best = [d, x + 0.5, y + 0.5]; }
+      F.to = best ? [best[1], best[2]] : [A[0] - 8, A[1] - 6];
+    }
+    const B = F.to; if (!F.told) { F.told = true; (this.events = this.events || []).push({ type: 'sejanus' }); }
+    this.sejMid = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+    const go = clamp(el / 20, 0, 1), fade = clamp(Math.min(el, 34 - el) / 2, 0, 1), hid = this.occluder(), dir = B[0] >= A[0] ? 1 : -1;
+    const ux = (B[0] - A[0]), uy = (B[1] - A[1]), L = Math.hypot(ux, uy) || 1, at = (t) => [A[0] + ux * t, A[1] + uy * t];
+    g.save(); g.globalAlpha = fade;
+    const sT = clamp(go - 0.9 / L, 0, 1), sp = at(sT), sunk = clamp((el - 21) / 2.5, 0, 1); // the statue, a few steps behind the haulers; at the bank it tips in
+    if (!hid(sp[0], sp[1]) && sunk < 1) { const q = this.gp(sp[0], sp[1]); g.save(); g.translate(q[0], q[1] + sunk * 4); g.globalAlpha = fade * (1 - sunk); g.scale(2.2 * dir, 2.2);
+      g.fillStyle = 'rgba(30,20,10,0.25)'; g.beginPath(); g.ellipse(0, 0.4, 4.5, 1.1, 0, 0, 7); g.fill();
+      g.fillStyle = '#7a5a2a'; g.fillRect(-4, -1.6, 6.5, 1.6); g.fillStyle = '#a07a3a'; g.fillRect(-4, -1.6, 6.5, 0.5); // the bronze body, face up
+      g.beginPath(); g.arc(3.4, -0.9, 1.1, 0, 7); g.fillStyle = '#8a6a30'; g.fill(); // its head
+      g.fillStyle = '#6a4a22'; g.fillRect(-5.2, -2.2, 1.4, 2.2); g.fillStyle = '#b08a44'; g.fillRect(-1.5, -2.6, 1, 1.2); g.fillRect(0.5, -2.6, 1, 1.2); g.restore(); } // (its arms raised in the orator's salute, now to the sky)
+    if (sunk > 0 && sunk < 1) { const q = this.gp(B[0] + 0.5 * Math.sign(ux || 1) * 0.6, B[1]); g.strokeStyle = `rgba(230,240,250,${0.8 * (1 - sunk)})`; g.lineWidth = 1; for (let r = 0; r < 3; r++) { g.beginPath(); g.ellipse(q[0], q[1], 3 + r * 3 + sunk * 6, (3 + r * 3 + sunk * 6) * 0.45, 0, 0, 7); g.stroke(); } }
+    if (go < 1 && sunk === 0) { const h = at(clamp(go, 0, 1)), q0 = this.gp(sp[0], sp[1]), q1 = this.gp(h[0], h[1]); g.strokeStyle = '#6a5034'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(q0[0] + 4 * dir, q0[1] - 1.5); g.lineTo(q1[0], q1[1] - 3); g.stroke(); } // the rope
+    const tunic = ['#a8937a', '#8a6a4a', '#c8b898', '#6a5a4a', '#9a4a3a'];
+    for (let k = 0; k < 11; k++) {
+      const lag = k * 0.18 / L, side = ((k % 3) - 1) * 0.35, t = clamp(go - lag, 0, 1) + (el > 21 ? (el - 21) * 0.03 * (k % 2 ? 1 : -1) : 0), xy = at(clamp(t, 0, 1)), x = xy[0] + side * 0.7, y = xy[1] - side * 0.7;
+      if (hid(x, y)) continue;
+      const p = this.gp(x, y), walking = go > 0 && go < 1;
+      g.save(); g.translate(p[0], p[1] - (walking ? Math.abs(Math.sin(tt * 7 + k)) * 0.7 : 0)); g.scale(1.3 * dir, 1.3);
+      g.fillStyle = 'rgba(40,30,15,0.22)'; g.beginPath(); g.ellipse(0.4, 0, 2, 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = tunic[k % 5]; g.fillRect(-1.3, -5.2, 2.6, 4.2); g.fillStyle = '#3a2a1a'; g.fillRect(-1.1, -1, 0.8, 1); g.fillRect(0.3, -1, 0.8, 1);
+      g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(0.2, -6.2, 1.05, 0, 7); g.fill();
+      if (k % 3 === 0) { g.strokeStyle = '#d9a37a'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(0.8, -4.6); g.lineTo(2.2, -7.4 - Math.sin(tt * 8 + k)); g.stroke(); } // fists in the air
+      g.restore();
+    }
+    g.restore();
+  }
   drawMatrons(g, tt) {
     const s = this.s, F = s.flags.matres; if (!F || s.t - F.from > 40 || s.age !== 2) return;
     const f = s.b.find(b => b.k === 'forum'), A = f ? [f.x + 1, f.y + 1] : [21, 28], el = s.t - F.from;
@@ -1573,7 +1608,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawPyre(g, tt);
+    this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);

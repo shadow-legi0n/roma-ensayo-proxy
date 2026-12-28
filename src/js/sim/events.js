@@ -384,8 +384,8 @@ export const EVENTS = [
     text: { en: 'Four legions cross the Ocean to Britain. Claudius joins them for sixteen days with war elephants, takes the surrender of eleven kings at Camulodunum, and comes home to be hailed Britannicus.',
             es: 'Cuatro legiones cruzan el Océano hasta Britania. Claudio se une a ellas dieciséis días con elefantes de guerra, recibe la rendición de once reyes en Camuloduno y vuelve a Roma aclamado como Británico.' },
     choices: [
-      { label: { en: 'A triumph, elephants and all', es: 'Un triunfo, con elefantes y todo' }, triumph: true, fx: { gold: -40, happy: 10 } },
-      { label: { en: 'Tin and slaves for the treasury', es: 'Estaño y esclavos para el erario' }, fx: { gold: 90, stone: 40, happy: -2 } },
+      { label: { en: 'A triumph, elephants and all', es: 'Un triunfo, con elefantes y todo' }, gainLand: 'britannia', triumph: true, fx: { gold: -40, happy: 10 } },
+      { label: { en: 'Tin and slaves for the treasury', es: 'Estaño y esclavos para el erario' }, gainLand: 'britannia', fx: { gold: 90, stone: 40, happy: -2 } },
     ] },
   { id: 'greatfire', story: true, early: 0, y: 64, age: [4, 4], once: true, minPop: 200, date: { en: 'AD 64', es: '64 d. C.' },
     title: { en: 'The Great Fire', es: 'El gran incendio' },
@@ -808,6 +808,7 @@ export function chooseEvent(s, i) {
   if (c.keep) (s.flags.keep = s.flags.keep || {})[c.keep] = true;
   if (c.mark) (s.flags.marks = s.flags.marks || {})[c.mark] = 1; if (c.mark === 'asylum') s.flags.asylumIn = s.t; // and the outlaws come walking in // a choice that leaves a mark on the city's ground (the oak of Feretrius, the grove of the Asylum)
   if (e.id === 'ides' && c.fx && c.fx.stone) s.flags.pyre = { from: s.t }; // Caesar burned in the Forum (44 BC)
+  if (e.id === 'sejanus') s.flags.sejanus = { from: s.t }; // his statues dragged to the river (AD 31)
   if (e.id === 'coriolanus' && !c.siege) s.flags.matres = { from: s.t }; // Veturia and Volumnia go out to him (491 BC)
   if (e.id === 'cincinnatus' && c.triumph) s.flags.plough = { from: s.t + 24 }; // sixteen days a dictator, then back to his four acres (after his triumph)
   if (e.id === 'horatii') s.flags.duel = { from: s.t, won: !!c.albans }; // the triplets fight on the field between the cities
