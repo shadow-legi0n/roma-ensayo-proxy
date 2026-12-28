@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 11 done · resting until Mon 28 11:05 · next visit 12 (BRICK, VI Golden); at 11:05 start the hour-98 bell (Tue 29 01:05)
+Visit 12 (BRICK, VI Golden) · doing: choices that cost under Trajan, Hadrian and the Antonines; provinces strike back · next: gate at hour 88 = Mon 28 15:05 UTC
 
 ## Visit 12 works (BRICK, VI Golden) — draft, biggest first
 - [ ] Choices that cost and last under Trajan, Hadrian and the Antonines: Dacian gold (106), the Wall (122) or abandon Trajan's east (117), the Antonine Plague (165) felt and fought

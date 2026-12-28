@@ -155,7 +155,8 @@ export function worldIncome(s) {
     const gab = s.flags && s.flags.keep && s.flags.keep.gabinia ? 1.15 : 1; // the seas cleared of pirates (Lex Gabinia)
     const given = W.given && W.given.includes(id) ? 0 : 1; // lands history handed over in 27 BC pay into the emperor's own fiscus, not the city's treasury: the Empire's wealth must still be built at home
     const wall = id === 'britannia' && s.flags && s.flags.keep && s.flags.keep.vallum ? 1.5 : 1; // Hadrian's Wall (122) keeps the north quiet
-    for (const r in R.yield) out[r] += R.yield[r] * gab * given * wall;
+    const ital = id === 'dacia' && s.flags && s.flags.keep && s.flags.keep.italica ? 1.5 : 1; // and the two Italian legions (II and III Italica, 165) guard Dacia's gold mines
+    for (const r in R.yield) out[r] += R.yield[r] * gab * given * wall * ital;
   }
   return out;
 }

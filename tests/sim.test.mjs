@@ -1130,3 +1130,13 @@ test('the great works rise on the city side of the Tiber, not in the fields acro
   assert.ok(far, 'a site across the river is refused as farBank');
   assert.ok(canPlace(s, 'farm', 3, 30).why !== 'farBank', 'fields may still be laid there');
 });
+
+test('the Marcomanni strike back: two Italian legions guard Dacia (+50%), or Dacia is given up; the 900th year keeps +2 happiness', async () => {
+  const W = await import('../src/js/sim/world.js');
+  const mk = () => { const s = planCity(5); s.flags.keep = {}; if (!s.world.owned.includes('dacia')) s.world.owned.push('dacia'); s.ev.pending = 'marcomanni'; return s; };
+  const a = mk(), base = W.worldIncome(a).gold, L0 = a.world.legions; chooseEvent(a, 0);
+  assert.ok(a.flags.keep.italica && a.world.legions === L0 + 2, 'two legions raised and kept');
+  assert.ok(W.worldIncome(a).gold > base, 'Dacia pays more under their guard');
+  const c = mk(); chooseEvent(c, 2); assert.ok(!c.world.owned.includes('dacia'), 'Dacia given up');
+  const h = planCity(5); h.flags.keep = {}; h.ev.pending = 'roma900'; chooseEvent(h, 0); assert.ok(h.flags.keep.saeculum);
+});

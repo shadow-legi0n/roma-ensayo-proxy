@@ -541,7 +541,8 @@ export const EVENTS = [
     text: { en: 'On the Parilia of AD 148, Antoninus Pius celebrates nine hundred years since Romulus ploughed his furrow round the Palatine. His coins show the she-wolf and the twins, and Aeneas carrying his father out of Troy. His reign is so peaceful that its historians find little to write.',
             es: 'En las Parilia del 148 d. C., Antonino Pío celebra novecientos años desde que Rómulo trazó su surco alrededor del Palatino. Sus monedas muestran a la loba y los gemelos, y a Eneas sacando a su padre de Troya. Su reinado es tan pacífico que sus historiadores apenas hallan qué escribir.' },
     choices: [
-      { label: { en: 'Games for the nine hundredth year', es: 'Juegos por los novecientos años' }, fx: { gold: -200, food: -100, happy: 10 } },
+      { label: { en: 'Games for the nine hundredth year', es: 'Juegos por los novecientos años' }, keep: 'saeculum', fx: { gold: -200, food: -100, happy: 6 },
+        lasting: { en: 'for good: the new age is hailed on the coins, +2 happiness', es: 'para siempre: la nueva era se celebra en las monedas, +2 felicidad' } },
       { label: { en: 'Coins and a quiet sacrifice', es: 'Monedas y un sacrificio sencillo' }, fx: { gold: -40, happy: 4 } },
     ] },
   { id: 'marcomanni', story: true, early: 0, y: 169, age: [5, 5], once: true, minPop: 200, date: { en: 'AD 166–180', es: '166–180 d. C.' },
@@ -549,8 +550,10 @@ export const EVENTS = [
     text: { en: "While the plague empties the camps, Germanic tribes cross the Danube and besiege Aquileia, the first enemy in Italy for nearly three centuries. Rather than tax the provinces again, Marcus Aurelius sells the palace's treasures in Trajan's Forum for two months: gold cups, silk robes, the empress's jewels.",
             es: 'Mientras la peste vacía los campamentos, tribus germanas cruzan el Danubio y asedian Aquilea, el primer enemigo en Italia en casi tres siglos. En vez de volver a gravar a las provincias, Marco Aurelio vende durante dos meses los tesoros de palacio en el Foro de Trajano: copas de oro, túnicas de seda, las joyas de la emperatriz.' },
     choices: [
-      { label: { en: "Auction the palace's treasures", es: 'Subastar los tesoros de palacio' }, fx: { gold: 150, happy: 3 } },
-      { label: { en: 'A new war tax', es: 'Un nuevo impuesto de guerra' }, fx: { gold: 300, happy: -8 } },
+      { label: { en: "Auction the palace's treasures and raise two new legions, II and III Italica", es: 'Subastar los tesoros de palacio y alistar dos legiones nuevas, la II y la III Itálica' }, legion: 2, keep: 'italica', fx: { gold: 40, happy: 3 },
+        lasting: { en: 'for good: the two Italian legions guard the Danube; Dacia yields +50%', es: 'para siempre: las dos legiones itálicas guardan el Danubio; Dacia rinde +50 %' } },
+      { label: { en: 'A new war tax, and one legion', es: 'Un nuevo impuesto de guerra, y una legión' }, legion: 1, fx: { gold: 200, happy: -8 } },
+      { label: { en: 'Buy peace and pull back across the Danube (Dacia is lost until retaken)', es: 'Comprar la paz y replegarse tras el Danubio (Dacia se pierde hasta recuperarla)' }, loseLand: 'dacia', fx: { gold: -100, happy: -4 } },
     ] },
   // ---- VII Legacy: the long afternoon of Rome, from Commodus' death to the last emperor of the West (told in chapters, each in its year)
   { id: 'pertinax', story: true, early: 0, y: 193, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 193', es: '193 d. C.' },
