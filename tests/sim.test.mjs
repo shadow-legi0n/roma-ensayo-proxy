@@ -1183,3 +1183,15 @@ test('the Crisis of the Third Century: gold −30% from 235 to 284 in the Legacy
   const g0 = at(230), g1 = at(250), g2 = at(290);
   assert.ok(g1 < g0 * 0.8 && g1 < g2 * 0.8, `gold ${g0} → ${g1} → ${g2}`);
 });
+
+test('frontier raids: hold with a legion (win or lose the legion and the land), pay the raiders, or let the province go', async () => {
+  const { raidTarget } = await import('../src/js/sim/events.js');
+  const base = () => { const s = planCity(5); s.flags.noEvents = false; if (!s.world.owned.includes('britannia')) s.world.owned.push('britannia'); s.world.owned = s.world.owned.filter(id => ['britannia'].includes(id) || !['gallia', 'dacia', 'syria', 'africa', 'aegyptus', 'asia'].includes(id)); s.world.legions = 2; return s; };
+  const a = base(); assert.equal(raidTarget(a), 'britannia');
+  a.ev.pending = 'raid'; a.ev.raidOn = 'britannia'; chooseEvent(a, 2); assert.ok(!a.world.owned.includes('britannia'), 'let go');
+  const b = base(), g = b.res.gold; b.ev.pending = 'raid'; b.ev.raidOn = 'britannia'; chooseEvent(b, 1); assert.ok(b.world.owned.includes('britannia') && b.res.gold === g - 200, 'paid');
+  let held = 0, lost = 0;
+  for (let k = 0; k < 30; k++) { const c = base(); c.rng = 12345 + k * 7919; c.ev.pending = 'raid'; c.ev.raidOn = 'britannia'; chooseEvent(c, 0); if (c.world.owned.includes('britannia')) { held++; assert.equal(c.world.legions, 2); } else { lost++; assert.equal(c.world.legions, 1); } }
+  assert.ok(held > 0 && lost > 0 && held > lost, `held ${held}, lost ${lost}`);
+  const d = base(); d.world.owned = d.world.owned.filter(id => id !== 'britannia'); assert.equal(raidTarget(d), null, 'no frontier province, no raid');
+});

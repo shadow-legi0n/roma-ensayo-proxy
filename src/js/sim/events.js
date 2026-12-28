@@ -1,5 +1,6 @@
 // Events and omens drawn from Roman history. Each offers choices with real tradeoffs.
 import { RES } from './data.js';
+import { odds } from './world.js';
 
 const SECEDE = ['gallia', 'hispania', 'britannia', 'syria', 'aegyptus']; // AD 260: the Gallic Empire of Postumus and Zenobia's Palmyra
 export const EVENTS = [
@@ -52,6 +53,16 @@ export const EVENTS = [
     choices: [
       { label: { en: 'Make the offering', es: 'Hacer la ofrenda' }, fxFn: s => s.age >= 1 ? { food: -10, gold: -20, happy: 3 } : { food: -20, wood: -10, happy: 3 } },
       { label: { en: 'Trust to the weather (the rust takes its share)', es: 'Confiar en el tiempo (la roya se lleva su parte)' }, fx: { food: -35 } },
+    ] },
+  { id: 'raid', age: [4, 6], minPop: 200, cond: s => !!raidTarget(s), date: { en: 'The frontier, AD 1–476: raids across the Rhine, the Danube and the desert', es: 'La frontera, 1–476 d. C.: incursiones por el Rin, el Danubio y el desierto' },
+    title: { en: 'Raiders in {p}', es: 'Saqueadores en {p}' },
+    text: { en: 'Word comes by the imperial post: war bands have crossed the frontier into {p}, burning villas and driving off the herds. The governor asks what Rome will do.',
+            es: 'Llega la noticia por el correo imperial: bandas de guerreros han cruzado la frontera de {p}, quemando villas y llevándose los rebaños. El gobernador pregunta qué hará Roma.' },
+    choices: [
+      { label: { en: 'Send a legion to drive them out ({o}% to hold)', es: 'Enviar una legión a expulsarlos ({o}% de resistir)' }, defend: true, fx: {},
+        lasting: { en: 'if beaten, the legion and {p} are lost', es: 'si es derrotada, se pierden la legión y {p}' } },
+      { label: { en: 'Pay them to go home', es: 'Pagarles para que se vayan' }, fx: { gold: -200, happy: -2 } },
+      { label: { en: 'Let the frontier burn: {p} is lost until retaken', es: 'Dejar arder la frontera: {p} se pierde hasta recuperarla' }, fx: { happy: -4 }, abandon: true },
     ] },
   { id: 'insula', age: [4, 6], minPop: 150, need: 'insula', date: { en: 'Imperial Rome: the 4th-century registers count 46,602 insulae', es: 'La Roma imperial: los registros del siglo IV cuentan 46.602 ínsulas' },
     title: { en: 'An Insula Falls', es: 'Se derrumba una ínsula' },
@@ -834,10 +845,11 @@ export function stepEvents(s, dt) {
     && (!e.once || !s.ev.seen[e.id]) && s.pop >= (e.minPop || 0)
     && !e.gate && !(s.ev.at && s.ev.at[e.id] !== undefined && s.t - s.ev.at[e.id] < 300 && s.t >= s.ev.at[e.id]) && (!e.need || s.b.some(b => b.k === e.need)) && (!e.keepReq || !!(s.flags.keep && s.flags.keep[e.keepReq])) && s.ev.last !== e.id
     && (!e.season || e.season.includes(Math.floor((s.t || 0) / 90) % 4)) // festivals keep their season (see seasonOf)
-    && inItsTime(s, e));
+    && inItsTime(s, e) && (!e.cond || e.cond(s)));
   s.ev.next = (75 + r * 60) * (s.age === 2 || s.age === 3 ? 1.4 : 1); // where the Senate and the Comitia also call, fortune calls less often
   if (!pool.length) return;
   const e = pool[Math.floor(mulberryLike(s) * pool.length)];
+  if (e.id === 'raid') s.ev.raidOn = raidTarget(s); // which frontier burns
   s.ev.pending = e.id; (s.ev.at = s.ev.at || {})[e.id] = s.t; // the same fortune (the Tiber in flood) not twice within five minutes
 }
 
@@ -846,6 +858,10 @@ function mulberryLike(s) {
   return s.rng / 4294967296;
 }
 
+// Frontier raids (Empire to Legacy): a province of the city's on an open frontier
+const FRONTIER = ['britannia', 'gallia', 'dacia', 'syria', 'africa', 'aegyptus', 'asia'];
+export function raidTarget(s) { const W = s.world; if (!W || !W.owned) return null; const L = FRONTIER.filter(id => W.owned.includes(id) && !(W.campaign && W.campaign.id === id)); return L.length ? L[(s.rng >>> 3) % L.length] : null; }
+export function raidOdds(s, id) { return Math.min(0.9, odds(s, id, 1) + 0.25); } // defending a province is easier than taking one
 export function eventById(id) { return EVENTS.find(e => e.id === id); }
 
 function plagueSoft(s) { return (s.year >= 161 && s.year < 180 ? 0.5 : 1) * (s.flags && s.flags.keep && s.flags.keep.galen ? 0.7 : 1); } // Marcus Aurelius, the philosopher; and Galen at his side
@@ -889,6 +905,16 @@ export function chooseEvent(s, i) {
     if (c.secede && gone.length) s.flags.secession = gone; // to be won back, as Aurelian did by 274
     if (gone.length) s.flags.raid = { from: s.t, lands: gone, by: e.id }; if (gone.length) (s.flags.raid0 = s.flags.raid0 || {})[e.id] = gone; /* what each chapter took, for the laurels of winning it back */ // the enemy's thrust is drawn on the map for a minute
   }
+  const raidAt = e.id === 'raid' ? s.ev.raidOn : null; // (for the annals: which province)
+  if (e.id === 'raid' && s.world) { // the frontier: hold it with a legion, buy the raiders off, or let it go
+    const id = s.ev.raidOn && s.world.owned.includes(s.ev.raidOn) ? s.ev.raidOn : null, W = s.world;
+    if (id && c.defend && W.legions >= 1) {
+      const won = mulberryLike(s) < raidOdds(s, id);
+      if (won) { applyFx(s, { happy: 3 }); (s.feed = s.feed || []).push({ t: s.t, key: 'raidHeld', args: { id } }); }
+      else { W.legions -= 1; W.lost = (W.lost || 0) + 1; W.owned = W.owned.filter(x => x !== id); s.flags.raid = { from: s.t, lands: [id], by: 'raid' }; (s.feed = s.feed || []).push({ t: s.t, key: 'raidLost', args: { id } }); }
+    } else if (id && (c.abandon || (c.defend && W.legions < 1))) { W.owned = W.owned.filter(x => x !== id); s.flags.raid = { from: s.t, lands: [id], by: 'raid' }; }
+    s.ev.raidOn = null;
+  }
   if (e.id === 'alaric') s.flags.sack = true; // the Goths' torches: the houses by the Salarian Gate burn
   if (e.id === 'vandals') s.flags.vandals = { until: s.t + 45 }; // for the eye: the Vandal ships come up the Tiber
   if (e.id === 'fall') s.flags.storyDone = s.t; // AD 476: the story is told
@@ -904,7 +930,7 @@ export function chooseEvent(s, i) {
   s.ev.lastAt = s.t;
   s.ev.pending = null;
   s.feed.push({ t: s.t, key: 'eventDone', args: { id: e.id, i } });
-  (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'event', args: { id: e.id, i } });
+  (s.annals = s.annals || []).push({ y: s.year, t: Math.round(s.t), key: 'event', args: { id: e.id, i, ...(raidAt ? { p: raidAt } : {}) } });
   return true;
 }
 

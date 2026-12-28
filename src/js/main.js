@@ -1,7 +1,7 @@
 // ROMA — boot, title, input, HUD and the game loop.
 import { inCrisis, count, watered, yearLocked, newGame, step, seasonOf, bonusParts, TRADES, trade, canTrade, tradeFactor, build, demolish, canPlace, buildingAt, economy, reqProgress, advanceAge, mapOf, houseCap, bonusOf, costOf, canAfford, isFloodplain, flooding, canAuspice, takeAuspices, auspiceCost, omenFactor } from './sim/sim.js';
 import { AGES, BUILDINGS, AGE_REQS, RES, rulerAt, KINGS, FASTI } from './sim/data.js';
-import { eventById, chooseEvent, choiceFx, EVENTS, endOfKings } from './sim/events.js';
+import { eventById, chooseEvent, choiceFx, EVENTS, endOfKings, raidOdds } from './sim/events.js';
 import { decreeById, senateState, supportOf, persuade, persuadeCost, vote, withdraw } from './sim/senate.js';
 import { saveTo, loadFrom, serialize, deserialize, SAVE_KEY } from './sim/save.js';
 import { planCity, topUp } from './sim/planner.js';
@@ -680,7 +680,7 @@ class Game {
     if (a.key === 'campaign') { const R = regionById(a.args.id); return R ? t(a.args.won ? 'w.won' : 'w.lost', { p: L(R.name) }) : ''; }
     if (a.key === 'consul') return t('consulElected', { n: PN(a.args.n) });
     if (a.key === 'decree') { const d = decreeById(a.args.id); return d ? `${L(d.title)}: ${t(a.args.passed ? 'passed' : 'rejected')}` : ''; }
-    if (a.key === 'event') { const e = eventById(a.args.id); return e ? `${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}` : ''; }
+    if (a.key === 'event') { const e = eventById(a.args.id), R = a.args.p && regionById(a.args.p), sb = x => x.replaceAll('{p}', R ? L(R.name) : '—').replace(/ \(\{o\}[^)]*\)/, ''); return e ? sb(`${L(e.title)}: ${L(e.choices[a.args.i]?.label || e.choices[0].label)}`) : ''; }
     return '';
   }
   showAnnals() {
@@ -873,10 +873,11 @@ class Game {
     if (!e) { s.ev.pending = null; return; }
     this.audio.play('event');
     const fxStr = fx => Object.entries(fx).map(([k, v]) => k === 'flood' ? t('floodFx', { n: v }) : `${v > 0 ? '+' : '−'}${Math.abs(v)} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
-    const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]); };
+    const can = c => { const fx = choiceFx(s, c); return RES.every(r => !(fx[r] < 0) || s.res[r] >= -fx[r]) && !(c.defend && !(s.world && s.world.legions >= 1)); }; // (no legion at hand: none can be sent)
+    const RP = e.id === 'raid' && s.ev.raidOn ? regionById(s.ev.raidOn) : null, sub = x => RP ? x.replaceAll('{p}', L(RP.name)).replaceAll('{o}', Math.round(raidOdds(s, RP.id) * 100)) : x; // the raided province, and the chance a legion holds it
     const any = e.choices.some(can);
     const gl = this.endKings ? endOfKings(s).length : 0; // the march's pages: how many are left before the new age
-    this.modal(`${vaseSVG(e.id)}<h2>${L(e.title)}</h2><div class="date">${L(e.date)}${gl > 1 ? ` · <b>${t('pagesLeft', { n: gl - 1 })}</b>` : gl === 1 ? ` · <b>${t('pageLast')}</b>` : ''}</div><p>${L(e.text)}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${L(c.label)}<span class="fx">${[fxStr(choiceFx(s, c)), ((ls) => ls.length ? t('loseLand', { r: ls.map(id => L(regionById(id).name)).join(', ') }) : '')([].concat(c.loseLand || []).filter(id => s.world && s.world.owned.includes(id))), c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? ` · <b class="lasting">${L(c.lasting)}</b>` : ''}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
+    this.modal(`${vaseSVG(e.id)}<h2>${sub(L(e.title))}</h2><div class="date">${L(e.date)}${gl > 1 ? ` · <b>${t('pagesLeft', { n: gl - 1 })}</b>` : gl === 1 ? ` · <b>${t('pageLast')}</b>` : ''}</div><p>${sub(L(e.text))}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${sub(L(c.label))}<span class="fx">${[fxStr(choiceFx(s, c)), ((ls) => ls.length ? t('loseLand', { r: ls.map(id => L(regionById(id).name)).join(', ') }) : '')([].concat(c.loseLand || []).filter(id => s.world && s.world.owned.includes(id))), c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? `${fxStr(choiceFx(s, c)) || c.legion ? ' · ' : ''}<b class="lasting">${sub(L(c.lasting))}</b>` : ''}${any && !can(c) ? ' · ' + t('why.cost') : ''}</span></button>`).join('')}</div>`,
       card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; const own0 = s.world ? [...s.world.owned] : []; chooseEvent(s, +b.dataset.i); this.renderPalette(); /* a choice can change prices (the gold of Dacia): the bar shows them at once */
         { const won = s.world ? s.world.owned.filter(id => !own0.includes(id)) : []; if (won.length) setTimeout(() => { // a province won in the telling (Britain, 43; Dacia, 106): shown on the map
           this.toast(`${t('landsWon', { p: won.map(id => L((regionById(id) || {}).name || { en: id })).join(', ') })} <u>${t('openMap')}</u>`, true, 12000);
@@ -1218,6 +1219,7 @@ class Game {
       if (f.key === 'fire') { if (s.t - (this.fireToastT ?? -1e9) < 45) continue; this.fireToastT = s.t; if (s.b.some(b => b.k === 'vigiles')) f.key = 'fireV'; } // one alarm, not twenty: a crowded city burns often
       const args = { ...f.args };
       if (f.key === 'newAge') args.age = L(AGES[args.age].name);
+      if (args.id && regionById(args.id)) args.p = L(regionById(args.id).name); // a province named in the news
       this.toast(t('feed.' + f.key, args));
     }
   }
