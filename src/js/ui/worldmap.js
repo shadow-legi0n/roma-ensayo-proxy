@@ -72,7 +72,7 @@ export class WorldMap {
     this.el = document.getElementById('world');
     this.cv = this.el.querySelector('canvas');
     this.ctx = this.cv.getContext('2d');
-    this.sel = null; this.k = 1; this.time = 0;
+    this.sel = null; this.k = 99; this.time = 0; // (every legion at hand, unless the player holds some back)
     this.panX = 0; // on a phone the map is shown large and dragged east and west; a tap still picks a province
     this.cv.addEventListener('pointerdown', e => { this.down = { x: e.clientX, p: this.panX, moved: false }; try { this.cv.setPointerCapture(e.pointerId); } catch (err) { /* gone */ } });
     this.cv.addEventListener('pointermove', e => {
@@ -292,7 +292,7 @@ export class WorldMap {
     g.fillStyle = '#3b2414'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = 'italic 12px Georgia, serif'; g.fillText(txt, tx + 7, ty + 10.5);
     if (hist) { g.font = '11px Georgia, serif'; g.fillStyle = '#6a4a2a'; g.fillText(hist, tx + 7, ty + 26); } g.textAlign = 'center'; g.textBaseline = 'alphabetic';
   }
-  click(e) { const R = this.pick(e); if (R) { this.sel = R.id; this.k = 1; this.g.audio.play('click'); this.panel(); } }
+  click(e) { const R = this.pick(e); if (R) { this.sel = R.id; this.k = 99; this.g.audio.play('click'); this.panel(); } }
 
   panel() {
     const s = this.g.s, W = worldState(s), p = this.el.querySelector('.wpanel');
@@ -316,7 +316,7 @@ export class WorldMap {
         html += `<div>${t('strength')}: <b>${'⚔'.repeat(Math.ceil(R.str / 2))}</b> (${R.str})</div>`;
         if (ca.ok) {
           this.k = Math.min(Math.max(1, this.k), W.legions);
-          html += `<div class="send">${t('send')} <button data-a="minus">−</button> <b>${this.k}</b> <button data-a="plus">+</button> ${t('legionsShort')} · ${t('odds')}: <b>${Math.round(odds(s, R.id, this.k) * 100)}%</b></div>
+          html += `<div class="send">${t('send')} <button data-a="minus">−</button> <b>${this.k}</b> <button data-a="plus">+</button> ${t('legionsShort')} · ${t('odds')}: <b>${Math.round(odds(s, R.id, this.k) * 100)}%</b></div>${odds(s, R.id, this.k) < 0.5 ? `<div class="why">${t(this.k < W.legions ? 'oddsLowSend' : W.legions < legionCap(s) ? 'oddsLowRaise' : 'oddsLowBarracks')}</div>` : ''}
             <button class="wb go2" data-a="attack">${t('march')}</button>`;
         } else html += `<div class="why">${t('w.' + ca.why)}</div>`;
       }
@@ -331,7 +331,7 @@ export class WorldMap {
     html += `<button class="wb close" data-a="close">${t('backToCity')}</button>`;
     p.innerHTML = html;
     const on = (a, f) => { const b = p.querySelector(`[data-a=${a}]`); if (b) b.onclick = f; };
-    on('brit', () => { this.sel = 'britannia'; this.k = 1; this.g.audio.play('click'); if (this.wide) { this.panX = 1e4; this.layout(true); } this.panel(); }); // on a phone, slide the map to Britain's corner
+    on('brit', () => { this.sel = 'britannia'; this.k = 99; this.g.audio.play('click'); if (this.wide) { this.panX = 1e4; this.layout(true); } this.panel(); }); // on a phone, slide the map to Britain's corner
     on('recruit', () => { if (recruit(s).ok) { this.g.audio.play('build'); this.panel(); } });
     on('minus', () => { this.k = Math.max(1, this.k - 1); this.panel(); });
     on('plus', () => { this.k = Math.min(W.legions, this.k + 1); this.panel(); });

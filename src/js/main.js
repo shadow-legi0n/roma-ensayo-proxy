@@ -205,6 +205,7 @@ class Game {
       <div class="btns"><button data-a="next" title="→">${t('next')} ›</button><button data-a="play">${t('playThis')}</button><button data-a="exit">${t('exitTour')}</button></div>
       <div class="dots">${AGES.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div><div class="tbar"><i></i></div>`;
     el.querySelector('[data-a=next]').onclick = () => { this.audio.start(); this.nextTour(); };
+    clearTimeout(this.tourPre); this.tourPre = setTimeout(() => { const j = (i + 1) % 7; if (this.mode === 'tour' && !this.tourCities[j]) this.tourCities[j] = planCity(j, 753, { show: true }); }, 900); // the next age is laid out while this one is watched, so 'Next' answers at once
     el.querySelector('[data-a=play]').onclick = () => this.askReplace(() => this.startGame(planCity(i))); // the playable city, its last work left to do
     el.querySelector('[data-a=exit]').onclick = () => { history.replaceState(null, '', location.pathname); this.showTitle(); };
     // camera path: sweep from the Palatine across the city
@@ -443,6 +444,12 @@ class Game {
   anchor(tile, sz) {
     const sg = (this.r.suggest || []).find(c => c.sz === sz && tile.x >= c.x - sz / 2 && tile.x < c.x + sz / 2 && tile.y >= c.y - sz / 2 && tile.y < c.y + sz / 2);
     return sg ? { x: sg.x - sz / 2, y: sg.y - sz / 2 } : { x: tile.x - Math.floor((sz - 1) / 2), y: tile.y - Math.floor((sz - 1) / 2) };
+  }
+  unhurried() { // at ▶▶▶ the years fly, but the Senate, the Comitia and fortune keep their real-time spacing, and chapters come no faster than at ▶▶ (a tester counted 7 cards in 50 s)
+    const s = this.s, f = 0.25 * (1 - 1 / this.speed);
+    if (s.ev) { s.ev.next += f; if (typeof s.ev.lastAt === 'number') s.ev.lastAt += 0.25 * (1 - 2 / this.speed); }
+    if (s.senate && typeof s.senate.next === 'number') s.senate.next += f;
+    if (s.comitia && typeof s.comitia.next === 'number') s.comitia.next += f;
   }
   whyText(k, why) { // why a tile refuses: for a cost, what is missing and how much
     if (why === 'notYetY') return this.whyYear(k);
@@ -1228,7 +1235,7 @@ class Game {
       if (!this.modalOpen && this.speed > 0) {
         this.acc += dt * this.speed;
         let n = 0;
-        while (this.acc >= 0.25 && n++ < 20) { this.econ = step(this.s, 0.25); this.acc -= 0.25; }
+        while (this.acc >= 0.25 && n++ < 20) { this.econ = step(this.s, 0.25); this.acc -= 0.25; if (this.speed >= 4) this.unhurried(); }
       } else this.econ = economy(this.s);
       const busy = this.tool && performance.now() - (this.lastBuild || 0) < 6000; // never snatch the click of someone building
       const drawing = this.drag && performance.now() - (this.drag.at || 0) < 8000; // nor a line being drawn (a lost pointer-up cannot hold the Senate back for long)

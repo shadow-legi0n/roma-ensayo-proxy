@@ -250,3 +250,6 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **'Carthage falls' explains itself:** its goal row has a tooltip (the Expansion's years run with its wars; Carthage and Corinth fell in 146 BC) and a click opens the map.
 - **News off the map:** with the map of Mare Nostrum open on wider screens, toasts sit in the side panel's empty foot instead of over Egypt and the compass.
 - **Say what is missing:** a refused build names the shortfall ('Short of 45 Stone' / 'Faltan: 45 Piedra') instead of 'Not enough resources'.
+- **Gate 10 fault 1 (conquest set up to fail):** the send box now starts with every legion at hand; below 50% odds it says what to do (send more, raise another, build a second Barracks); each legion weighs 2.5 instead of 2, so two legions against four defenders are better than even (56%).
+- **Gate 10 fault 2 (cards every few seconds at ▶▶▶, a goal that looked like waiting):** at ▶▶▶ the Senate, the Comitia and fortune keep their real-time spacing and chapters come no faster than at ▶▶; the goal reads "Carthage falls (win Africa)".
+- **Gate 10 fault 3 (Tour Next and 'Watch ›' seemed dead):** the Tour lays out the next age while the current one is shown, so Next answers at once; 'Watch ›' is drawn as a button, and two gold rings spread where the camera lands.

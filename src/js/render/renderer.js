@@ -95,7 +95,7 @@ export class Renderer {
   }
   pan(dx, dy) { this.glide = null; this.cam.x -= dx / this.cam.z; this.cam.y -= dy / this.cam.z; this.clampCam(); }
   // an eased flight of the camera to a spot, for "Watch" and finished wonders; any pan by the player cancels it
-  glideTo(gx, gy, z, dur = 1.6) { const p = iso(gx, gy, 1); this.glide = { x0: this.cam.x, y0: this.cam.y, z0: this.cam.z, x1: p.x, y1: p.y, z1: z || this.cam.z, t: 0, dur }; }
+  glideTo(gx, gy, z, dur = 1.6) { const p = iso(gx, gy, 1); this.look = { x: gx, y: gy, at: performance.now() + dur * 1000 }; this.glide = { x0: this.cam.x, y0: this.cam.y, z0: this.cam.z, x1: p.x, y1: p.y, z1: z || this.cam.z, t: 0, dur }; }
   stepGlide(dt) {
     const G = this.glide; if (!G) return;
     G.t = Math.min(G.dur, G.t + dt); const u = G.t / G.dur, e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
@@ -1574,6 +1574,7 @@ export class Renderer {
     this.drawHillNames(g, n);
     this.drawOverlay(g);
     this.drawSuggest(g, tt);
+    this.drawLook(g);
     // cloud shadows, clipped to the land
     g.save();
     { const a = iso(0, 0), b = iso(N, 0), c = iso(N, N), d = iso(0, N); g.beginPath(); g.moveTo(a.x, a.y - 40); g.lineTo(b.x, b.y); g.lineTo(c.x, c.y + 40); g.lineTo(d.x, d.y); g.closePath(); g.clip(); }
@@ -1859,6 +1860,13 @@ export class Renderer {
     });
   }
 
+  drawLook(g) { // where a 'Watch ›' (or any glide) lands: two gold rings spread out, so the eye finds the scene
+    const L = this.look; if (!L) return; const u = (performance.now() - L.at) / 2200; if (u > 1) { this.look = null; return; } if (u < 0) return;
+    const m = mapOf(this.s), p = iso(L.x, L.y, tileElev(m, Math.floor(L.x), Math.floor(L.y)));
+    g.save(); g.lineWidth = 2.2;
+    for (const d of [0, 0.3]) { const v = u - d; if (v < 0 || v > 0.7) continue; const r = 10 + 70 * v; g.globalAlpha = 0.9 * (1 - v / 0.7); g.strokeStyle = '#f2c24a'; g.beginPath(); g.ellipse(p.x, p.y, r, r * 0.5, 0, 0, Math.PI * 2); g.stroke(); }
+    g.restore();
+  }
   drawSuggest(g, tt) { // bouncing gold markers over the best spots for a newcomer's first buildings
     if (!this.suggest || this.hideLabels) return;
     const m = mapOf(this.s);

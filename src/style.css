@@ -303,7 +303,8 @@ body.mapopen #toasts > * { max-width: 296px; }
 #palette.flash { animation: palflash 1.2s ease-out; }
 @keyframes palflash { 0%, 40% { box-shadow: 0 0 0 3px #f2c24a, 0 0 24px #f2c24aaa; } 100% { box-shadow: none; } }
 .toast.click { cursor: pointer; pointer-events: auto; }
-.toast.click u { color: #f0d080; text-decoration: none; margin-left: 4px; white-space: nowrap; }
+.toast.click u { color: #f7e0a0; text-decoration: none; margin-left: 6px; white-space: nowrap; padding: 1px 8px; border: 1px solid #d8b45a; border-radius: 10px; background: #5a3a1a; display: inline-block; }
+.toast.click:hover u { background: #8a5a22; color: #fff3cc; } /* 'Watch ›' looks like the button it is */
 #tip .kings { margin-top: 6px; border-top: 1px solid #c9a86a66; padding-top: 4px; font-size: 12px; }
 #tip .kings div { display: flex; justify-content: space-between; gap: 10px; opacity: 0.6; }
 #tip .kings div.past { opacity: 0.45; text-decoration: line-through; text-decoration-color: #8a6a3a88; }
