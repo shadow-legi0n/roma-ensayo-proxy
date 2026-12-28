@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 10 (BRICK, IV Expansion) · doing: gate 10 (from 01:05 UTC; brief .work/gate10/BRIEF.md) · next: fix its 3 faults, chronicle, rest until Mon 28 04:05
+Visit 10 done · resting until Mon 28 04:05 · next visit 11 (BRICK, V Empire); at 04:05 start the hour-91 bell (Mon 28 18:05)
 
 ## Visit 11 works draft (BRICK, V Empire) — biggest first
 - [ ] Emperors' choices that cost and last: Augustus' census and the Ara Pacis, Nero's Golden House vs rebuilding for the people (64), Vespasian's tax; each a free answer
@@ -33,7 +33,7 @@ Visit 10 (BRICK, IV Expansion) · doing: gate 10 (from 01:05 UTC; brief .work/ga
 - [x] Provinces strike back: the Asian Vespers (send Sulla, or lose Asia and Greece until retaken); lost lands named with the map a click away
 - [x] Expansion balance: slow bots from the ready-made Expansion (Empire at 357 s) and from the Republic (Expansion 132→452 s, river port shown and brought into view); 0 errors EN/ES
 - [x] Expansion events seen: Caesar's triumph after the Rubicon; his pyre beside the Forum after the Ides (Watch ›)
-- [ ] Gate (hour 74 = Mon 28 01:05); brief: cap every wait at 5 s
+- [x] Gate (hour 74): first conquest winnable (all legions sent, odds advice, 2.5/legion); ▶▶▶ calmer (sessions in real time), goal 'Carthage falls (win Africa)'; Tour Next instant, Watch › a button with rings
 
 ## Visit 9 works (BRICK, III Republic; begun early: chapters 508→280 in order, Coriolanus, Camillus, Campus altar)
 - [x] A quick Republic outruns its chapters: the outrun ones are read before marching out (Torquatus, Caudium, Pyrrhus), in their years
