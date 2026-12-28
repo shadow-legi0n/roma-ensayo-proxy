@@ -19,7 +19,14 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 12 (BRICK, VI Golden) · doing: choices that cost under Trajan, Hadrian and the Antonines; provinces strike back · next: gate at hour 88 = Mon 28 15:05 UTC
+Visit 12 done · resting until Mon 28 18:05 · next visit 13 (BRICK, VII Legacy); at 18:05 start the hour-105 bell (Tue 29 08:05)
+
+## Visit 13 · BRICK · VII Legacy · Mon 28 18:05 → gate hour 95 = Mon 28 22:05 UTC
+- [ ] Legacy choices that cost: audit the 13 chapters (pertinax…fall); antoniniana 212 and the debased coin (gold now, prices later); aurelian 271 walls (stone now, fires/raids later); ravenna 402 (court leaves: gold vs happiness); alaric 410 Britain let go; a new chapter: Abritus 251 (Decius falls to the Goths)
+- [ ] Barbarians strike provinces in the Legacy (Goths 251 Abritus, Alamanni 260, Vandals take Africa 439), each on the map with the thrust
+- [ ] Legacy balance: ready-made Legacy and lived from the Golden reach 476 in good time; fullbot per-age times; no dead waits
+- [ ] Legacy laurels for late deeds; GOALCUP and the old-save fixture of a BRICK Legacy city
+- [ ] Gate (hour 95 = 22:05 UTC): fresh tester plays title + Legacy 5 minutes; fix the 3 worst
 
 ## Visit 12 works (BRICK, VI Golden) — biggest first
 - [x] Choices that cost and last (most were in since v5: adoptio, dacica, limes, vallum): the 900th birthday games kept (+2 happy) and held in the arena; Galen a chapter before the plague
@@ -27,7 +34,7 @@ Visit 12 (BRICK, VI Golden) · doing: choices that cost under Trajan, Hadrian an
 - [x] Golden balance: ready-made Golden → Legacy 341 s with all chapters in order; lived from the Empire; hint names the Library before wonders whose years have not come; 0 errors
 - [x] Golden events seen: Marcus Aurelius' gilded horseman before the Capitol from 176 (tooltip); Trajan's Dacian triumph; birthday games; laurels Italicae, Saeculum, Medicus
 - [x] More: the Antonine Wall (142) chapter and map line; lost provinces show the enemy's thrust on the map; plague named in the advice; arrows for any goal building, brought into view (bot Kingdom→Expansion in 300 s); Legacy chapters last (begun early); toasts above the bar on small laptops
-- [ ] Gate (hour 88 = Mon 28 15:05)
+- [x] Gate (hour 88): retry tester (the first stalled); fixed bar prices after choices, chapters in 8 s once the year waits, wonders need a street (73025c1); Golden→Legacy 223 s
 
 ## Visit 11 works (BRICK, V Empire) — biggest first
 - [x] Augustus' reign lived (a city entering from the Expansion, 27 BC): Marble (28 BC, Luna +10% stone), the Ara Pacis (13 BC, +3 happy, drawn with tooltip), Augustus' death (AD 14, Divus: omens), Sejanus (31), Caligula's horse (39), Portus (42, +5% food); the Rhine held (−25% upkeep), latrine tax (+5% gold)
@@ -52,13 +59,8 @@ Visit 12 (BRICK, VI Golden) · doing: choices that cost under Trajan, Hadrian an
 - [x] Aqueducts draw from the springs (only joined arches carry water and count); one click on the gold route lays the line; famine shows farm spots in any age (long bots found the route vanishing at 11/12)
 - [x] Gate (hour 67): consul vote buttons translated as on the card; Escape ends the replay (shorter); ready-made cities say their year, annals spread; hills tell their history
 
-## Visit 8 works (biggest first)
-- [x] The Kingdom's end tied to 509: "Proclaim the Republic" opens Tarquin's fall as its gateway (Lucretia, Brutus, the expulsion), so no player misses it; the Sibyl comes before (520) with the calendar waiting
-- [x] Lasting choices in the Kingdom (Ostia's salt, the Albans on the Caelian; every chapter has a free answer, none costs nothing): the census's classes (gold), the Sibyl's books consulted in later crises (plague, famine), Numa's Vestals refused weakens the shrine; each with a mark on the map like Tatius' Sabines and the Albans on the Caelian
-- [x] Kingdom balance (bots: ready at 336 s, all chapters in their years; 0 errors EN/ES; fuzz clean; Horatius moved to 508 under the Republic): bots at paces 1/4/8/15 s reach the Republic within reason; every chapter is seen by a 12 s-per-action player; no famine; gold enough for the auspices
-- [x] Kingdom events seen (the duel drawn; eagle and stones already were; Tarquinius Priscus' Circus Maximus laid out, the games run on it): the Horatii's duel, the rain of stones, Tanaquil's eagle drawn on the map for a moment
-- [x] More while waiting: fuller texts from Livy; duel and bridge 'Watch ›'; the gateway reads the reigns a quick city outran (Ostia, eagle, census); the Campus Martius altar and Comitia; Juno's geese; Coriolanus and Camillus (Republic, early)
-- [x] Gate (hour 60; retried 11:55 after a stalled tester): arrow near-miss → builds on the arrow; gateway years held (no 563→509 leap); laurels read as won, no doubled refusals
+## Visit 8 (done)
+Kingdom BRICK: chapters in order, kings' lasting choices, Regia, Cloaca, Circus from Priscus, Kingdom laurels; gate fixed
 
 ## Visit 7 (done)
 Founding in BRICK: Romulus' reign as costly chapters 752→716, the Sabine war seen, balance at five paces, gate fixed
