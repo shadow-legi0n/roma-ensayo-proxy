@@ -1163,6 +1163,35 @@ export class Renderer {
     const d = this.gp(x + 0.5, y + 0.82); g.fillStyle = '#5a4a38'; g.fillRect(d[0] - 1.6, d[1] - H * 0.8, 3.2, H * 0.8); // the doorway, up its steps
     g.strokeStyle = '#f8f4ea'; g.lineWidth = 1; g.beginPath(); g.moveTo(c[3][0], c[3][1] - H); g.lineTo(c[2][0], c[2][1] - H); g.lineTo(c[1][0], c[1][1] - H); g.stroke(); // sun on the cornice
   }
+  drawAurea(g, tt) { // Nero's Golden House (AD 64–68), if it was built on the ashes: its lake, a gilded portico, and the bronze Colossus; Vespasian drains the lake for the Colosseum
+    const s = this.s; this.aureaAt = null; if (s.age !== 4 || !(s.flags.keep && s.flags.keep.aurea) || s.b.some(b => b.k === 'colosseum')) return;
+    if (this.aurKey !== mapVersion(s)) {
+      this.aurKey = mapVersion(s); this.aurSpot = null; const m = mapOf(s), cand = [];
+      const free = (x, y) => { for (let dy = -1; dy <= 2; dy++) for (let dx = -1; dx <= 3; dx++) { const X = x + dx, Y = y + dy; if (!inBounds(X, Y) || buildingAt(s, X, Y) || m.terr[idx(X, Y)] !== T.MEADOW || hash2(X, Y, 6) < 0.05) return false; } for (let dy = 0; dy <= 4; dy++) for (let dx = 0; dx <= 5; dx++) if (buildingAt(s, x + dx, y + dy)) return false; return true; };
+      for (let y = 14; y <= 34; y++) for (let x = 18; x <= 38; x++) if (free(x, y)) cand.push([Math.hypot(x + 1.5 - 28, y + 1 - 26), x, y]);
+      cand.sort((a, b) => a[0] - b[0]); if (cand.length) this.aurSpot = [cand[0][1], cand[0][2]];
+    }
+    if (!this.aurSpot) return; const [x, y] = this.aurSpot; if (this.occluder()(x + 1.5, y + 1)) return;
+    this.aureaAt = this.aurSpot;
+    const c = this.gp(x + 1.5, y + 1), q = [this.gp(x + 0.1, y + 0.1), this.gp(x + 2.9, y + 0.1), this.gp(x + 2.9, y + 1.9), this.gp(x + 0.1, y + 1.9)];
+    g.save(); g.fillStyle = '#c8b890'; g.beginPath(); q.forEach((v, i) => i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); g.closePath(); g.fill(); // the lake's stone rim
+    const w = [this.gp(x + 0.35, y + 0.35), this.gp(x + 2.65, y + 0.35), this.gp(x + 2.65, y + 1.65), this.gp(x + 0.35, y + 1.65)];
+    const lg = g.createLinearGradient(w[0][0], w[0][1], w[2][0], w[2][1]); lg.addColorStop(0, '#5a8ab0'); lg.addColorStop(1, '#3a6a90'); g.fillStyle = lg;
+    g.beginPath(); w.forEach((v, i) => i ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1])); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(230,240,250,0.5)'; g.lineWidth = 0.8; for (let i = 0; i < 4; i++) { const ph = (tt * 0.4 + i * 0.27) % 1, px = c[0] - 18 + i * 12, py = c[1] - 2 + Math.sin(i * 2) * 3; g.beginPath(); g.moveTo(px - 4 * ph, py); g.lineTo(px + 4 * ph, py); g.stroke(); }
+    const back = [q[0], q[1]], H = 8; // the gilded portico along the far shore
+    g.fillStyle = '#e8dcc0'; g.beginPath(); g.moveTo(back[0][0], back[0][1]); g.lineTo(back[1][0], back[1][1]); g.lineTo(back[1][0], back[1][1] - H); g.lineTo(back[0][0], back[0][1] - H); g.closePath(); g.fill();
+    g.fillStyle = '#9a8a6a'; for (let i = 1; i < 12; i++) { const u = i / 12, px = back[0][0] + (back[1][0] - back[0][0]) * u, py = back[0][1] + (back[1][1] - back[0][1]) * u; g.fillRect(px - 0.4, py - H + 1.5, 0.9, H - 1.5); }
+    g.fillStyle = '#d8a830'; g.beginPath(); g.moveTo(back[0][0] - 1, back[0][1] - H); g.lineTo(back[1][0] + 1, back[1][1] - H); g.lineTo(back[1][0], back[1][1] - H - 3); g.lineTo(back[0][0], back[0][1] - H - 3); g.closePath(); g.fill(); // the gilded roof
+    g.fillStyle = 'rgba(255,240,160,0.7)'; g.fillRect((back[0][0] + back[1][0]) / 2 - 3, (back[0][1] + back[1][1]) / 2 - H - 2.6, 6, 0.8);
+    const k = this.gp(x + 3.3, y + 1.9); g.translate(k[0], k[1]); // the Colossus of Nero, thirty metres of bronze as the sun god
+    g.fillStyle = 'rgba(30,20,10,0.3)'; g.beginPath(); g.ellipse(0, 0, 5, 1.6, 0, 0, 7); g.fill();
+    g.fillStyle = '#b8b0a0'; g.fillRect(-3, -4, 6, 4); g.fillStyle = '#8a6a32'; g.fillRect(-1.6, -24, 3.2, 20); g.fillRect(-2.6, -18, 5.2, 7);
+    g.strokeStyle = '#8a6a32'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(1.6, -20); g.lineTo(4.5, -27); g.stroke(); // the raised arm
+    g.fillStyle = '#9a7a3a'; g.beginPath(); g.arc(0, -26, 2, 0, 7); g.fill();
+    g.strokeStyle = '#f0c850'; g.lineWidth = 0.7; for (let i = 0; i < 7; i++) { const a = Math.PI + i * Math.PI / 6; g.beginPath(); g.moveTo(Math.cos(a) * 2.4, -26 + Math.sin(a) * 2.4); g.lineTo(Math.cos(a) * 4.6, -26 + Math.sin(a) * 4.6); g.stroke(); } // its crown of rays
+    g.restore();
+  }
   drawRostrata(g) {
     const s = this.s, W = s.world; if (!W || s.age < 3 || s.age > 5) return;
     if (!W.owned.some(id => ['sicilia', 'sardinia', 'hispania', 'africa', 'graecia', 'asia', 'syria', 'aegyptus'].includes(id)) && !(s.flags.marks && s.flags.marks.rostrata)) return; // (or Duilius' own victory at Mylae, 260 BC, for which it was raised)
@@ -1601,7 +1630,7 @@ export class Renderer {
     this.drawComitia(g, tt);
     this.drawDrill(g, tt, n);
     this.drawRaces(g, tt, n);
-    this.drawRostrata(g); this.drawTables(g); this.drawAraPacis(g);
+    this.drawRostrata(g); this.drawTables(g); this.drawAraPacis(g); this.drawAurea(g, tt);
     this.drawSenators(g, tt);
     this.drawSprings(g, tt); this.drawAqueductWater(g, tt);
     this.drawTombs(g);
