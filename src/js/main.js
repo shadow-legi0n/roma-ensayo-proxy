@@ -900,7 +900,7 @@ class Game {
           this.toast(`${t('landsWon', { p: won.map(id => L((regionById(id) || {}).name || { en: id })).join(', ') })} <u>${t('openMap')}</u>`, true, 12000);
           const el = $('#toasts').lastChild; el.classList.add('click', 'tomap'); el.onclick = () => { $('#b-world').click(); el.remove(); }; }, 400); }
         { const lost = own0.filter(id => !s.world.owned.includes(id)); if (lost.length) setTimeout(() => { this.audio.play('clash'); /* the frontier breaks: the clash of arms */ // provinces lost in the telling: say which, and where to win them back
-          this.toast(`${t('landsLost', { p: lost.map(id => L((regionById(id) || {}).name || { en: id })).join(', ') })} <u>${t('openMap')}</u>`, true, 12000);
+          this.toast(`${t(lost.length === 1 ? 'landLost1' : 'landsLost', { p: lost.map(id => L((regionById(id) || {}).name || { en: id })).join(', ') })} <u>${t('openMap')}</u>`, true, 12000);
           const el = $('#toasts').lastChild; el.classList.add('click', 'tomap'); el.onclick = () => { $('#b-world').click(); el.remove(); }; }, 400); } this.closeModal(); this.updateHUD(true); this.renderPalette(); if (this.endKings && s.age >= 1 && s.age <= 3) { this.endKings = !!endOfKings(s).length; setTimeout(() => this.doAdvance(), 350); } if (tl) setTimeout(() => this.startTimelapse(), 400); })); // AD 476: the story ends with the city rising again from its first hut
   }
 
