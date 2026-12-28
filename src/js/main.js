@@ -824,6 +824,22 @@ class Game {
     this.modal(`<h2>${t('helpTitle')}</h2>${t('helpBody')}<div style="text-align:center"><button class="go">${t('close')}</button></div>`, card => card.querySelector('.go').onclick = () => this.closeModal(), 'help');
   }
 
+  hasteBtn(card, gl, can) { // a long march (a rushed Republic reads eight chapters before the Empire): the rest may be answered in haste, each still written in the Annals
+    if (!this.endKings || gl < 3) return;
+    card.insertAdjacentHTML('beforeend', `<button class="haste">${t('haste', { n: gl })}</button>`);
+    card.querySelector('.haste').onclick = () => {
+      const s = this.s; let k = 0;
+      for (let g = 0; g < 20 && s.ev.pending; g++) {
+        const e = eventById(s.ev.pending); if (!e) break;
+        const ey = e.y; if (ey !== undefined && s.year < ey - 0.5) { const A1 = AGES[s.age]; s.year = ey - 0.5; s.yearF = Math.max(s.yearF, (ey - 1 - A1.start) / (A1.end - A1.start)); }
+        const i = Math.max(0, e.choices.findIndex(c => can(c))); chooseEvent(s, i); k++;
+        s.ev.pending = endOfKings(s)[0] || null;
+      }
+      this.endKings = false; this.closeModal(); this.updateHUD(true); this.renderPalette();
+      this.toast(t('hasteDone', { n: k })); setTimeout(() => this.doAdvance(), 350);
+    };
+  }
+
   doAdvance() {
     const s = this.s, y0 = Math.round(s.year);
     const ek = reqProgress(s).ready ? endOfKings(s) : [];
@@ -879,7 +895,7 @@ class Game {
     const any = e.choices.some(can);
     const gl = this.endKings ? endOfKings(s).length : 0; // the march's pages: how many are left before the new age
     this.modal(`${vaseSVG(e.id)}<h2>${sub(L(e.title))}</h2><div class="date">${L(e.date)}${gl > 1 ? ` · <b>${t('pagesLeft', { n: gl - 1 })}</b>` : gl === 1 ? ` · <b>${t('pageLast')}</b>` : ''}</div><p>${sub(L(e.text))}</p><div class="choices">${e.choices.map((c, i) => `<button data-i="${i}" ${any && !can(c) ? 'disabled' : ''}>${sub(L(c.label))}<span class="fx">${[fxStr(choiceFx(s, c)), ((ls) => ls.length ? t('loseLand', { r: ls.map(id => L(regionById(id).name)).join(', ') }) : '')([].concat(c.loseLand || []).filter(id => s.world && s.world.owned.includes(id))), c.legion ? t('plusLegion', { n: c.legion }) : ''].filter(Boolean).join(', ')}${c.lasting ? `${fxStr(choiceFx(s, c)) || c.legion ? ' · ' : ''}<b class="lasting">${sub(L(c.lasting))}</b>` : ''}${any && !can(c) ? ' · ' + t(c.defend && !(s.world && s.world.legions >= 1) ? 'why.noLegion' : 'why.cost') : ''}</span></button>`).join('')}</div>`,
-      card => card.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; const own0 = s.world ? [...s.world.owned] : []; chooseEvent(s, +b.dataset.i); this.renderPalette(); /* a choice can change prices (the gold of Dacia): the bar shows them at once */
+      card => (this.hasteBtn(card, gl, can), card).querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const tl = (e.choices[+b.dataset.i] || {}).timelapse; const own0 = s.world ? [...s.world.owned] : []; chooseEvent(s, +b.dataset.i); this.renderPalette(); /* a choice can change prices (the gold of Dacia): the bar shows them at once */
         { const won = s.world ? s.world.owned.filter(id => !own0.includes(id)) : []; if (won.length) setTimeout(() => { // a province won in the telling (Britain, 43; Dacia, 106): shown on the map
           this.toast(`${t('landsWon', { p: won.map(id => L((regionById(id) || {}).name || { en: id })).join(', ') })} <u>${t('openMap')}</u>`, true, 12000);
           const el = $('#toasts').lastChild; el.classList.add('click', 'tomap'); el.onclick = () => { $('#b-world').click(); el.remove(); }; }, 400); }

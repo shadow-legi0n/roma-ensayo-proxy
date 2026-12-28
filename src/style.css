@@ -96,6 +96,8 @@ body.mapopen #toasts > * { max-width: 296px; }
 #modal .choices button, #modal .go { padding: 10px 14px; font-size: 15px; border-radius: 8px; border: 1px solid #7a1f19; background: #fbf3df; color: #5a160f; text-align: left; }
 #modal .choices button:hover, #modal .go:hover { background: #7a1f19; color: #fff2cc; }
 #modal .go { text-align: center; background: #7a1f19; color: #fff2cc; min-width: 160px; margin-top: 10px; }
+#modal .haste { display: block; margin: 10px auto 0; background: none; border: none; color: #7a1f19; font: italic 14px Georgia, serif; text-decoration: underline; cursor: pointer; padding: 4px 8px; }
+#modal .haste:hover { color: #a8321e; }
 #modal .fx { font-size: 12.5px; opacity: 0.75; display: block; }
 #modal .numeral { font-size: 64px; color: #a8322a; text-align: center; line-height: 1; margin-top: 4px; }
 
