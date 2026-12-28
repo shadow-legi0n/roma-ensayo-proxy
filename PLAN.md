@@ -22,10 +22,10 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 13 (BRICK, VII Legacy) · doing: Legacy choices that cost, barbarians strike provinces · next: gate at hour 95 = Mon 28 22:05 UTC
 
 ## Visit 13 · BRICK · VII Legacy · Mon 28 18:05 → gate hour 95 = Mon 28 22:05 UTC
-- [ ] Legacy choices that cost: audit the 13 chapters (pertinax…fall); antoniniana 212 and the debased coin (gold now, prices later); aurelian 271 walls (stone now, fires/raids later); ravenna 402 (court leaves: gold vs happiness); alaric 410 Britain let go; a new chapter: Abritus 251 (Decius falls to the Goths)
-- [ ] Barbarians strike provinces in the Legacy (Goths 251 Abritus, Alamanni 260, Vandals take Africa 439), each on the map with the thrust
-- [ ] Legacy balance: ready-made Legacy and lived from the Golden reach 476 in good time; fullbot per-age times; no dead waits
-- [ ] Legacy laurels for late deeds; GOALCUP and the old-save fixture of a BRICK Legacy city
+- [x] Legacy choices that cost (civitas gold +10%, muri walls −33%, chiRho odds +5%): audit the 13 chapters (pertinax…fall); antoniniana 212 and the debased coin (gold now, prices later); aurelian 271 walls (stone now, fires/raids later); ravenna 402 (court leaves: gold vs happiness); alaric 410 Britain let go; a new chapter: Abritus 251 (Decius falls to the Goths)
+- [x] Barbarians strike provinces in the Legacy (abritus 251 Greece, carthago 439 Africa; arrows from where they came) (Goths 251 Abritus, Alamanni 260, Vandals take Africa 439), each on the map with the thrust
+- [x] Legacy balance (ready-made → 476 in 386 s, chapters in order): ready-made Legacy and lived from the Golden reach 476 in good time; fullbot per-age times; no dead waits
+- [x] Legacy laurels for late deeds (Gothicus, Africa Recepta); GOALCUP and the old-save fixture of a BRICK Legacy city
 - [ ] Gate (hour 95 = 22:05 UTC): fresh tester plays title + Legacy 5 minutes; fix the 3 worst
 
 ## Visit 12 works (BRICK, VI Golden) — biggest first

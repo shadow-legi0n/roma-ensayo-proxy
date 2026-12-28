@@ -1185,6 +1185,32 @@ export class Renderer {
     g.strokeStyle = gold; g.lineWidth = 1; g.beginPath(); g.moveTo(X + 1, Y - 18.5); g.lineTo(X + 4, Y - 19.8); g.stroke(); // his arm out, in the gesture of clemency
     g.fillStyle = 'rgba(255,240,190,0.7)'; g.fillRect(X - 3, Y - 14.6, 4, 0.8); // sun on the gilding
   }
+  drawLateran(g) { // the Lateran basilica (begun c. 312–324): Constantine gives the Laterani's palace by the walls to the bishop of Rome after the Milvian Bridge; a long brick hall, clerestory and apse, timber roof
+    const s = this.s; this.lateranAt = null; if (s.age < 6 || !(s.ev && s.ev.seen && s.ev.seen.milvian)) return;
+    const C = s.b.find(b => b.k === 'colosseum') || s.b.find(b => b.k === 'forum'); if (!C) return;
+    if (this.latKey !== mapVersion(s)) {
+      this.latKey = mapVersion(s); this.latSpot = null; const m = mapOf(s), cand = [];
+      const free = (x, y) => { for (let dy = 0; dy <= 2; dy++) for (let dx = 0; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (!inBounds(X, Y) || buildingAt(s, X, Y) || (dx < 2 && dy < 2 && (m.terr[idx(X, Y)] === T.WATER || m.terr[idx(X, Y)] === T.MARSH))) return false; } return true; };
+      for (let y = C.y - 6; y <= C.y + 10; y++) for (let x = C.x - 2; x <= C.x + 12; x++) if (free(x, y) && !(this.marSpot && Math.abs(this.marSpot[0] - x) < 2 && Math.abs(this.marSpot[1] - y) < 2)) cand.push([Math.hypot(x - C.x - 5, y - C.y - 3), x, y]); // a little beyond the amphitheatre, toward the walls, as the Lateran lies from the Colosseum
+      cand.sort((a, b) => a[0] - b[0]); if (cand.length) this.latSpot = [cand[0][1], cand[0][2]];
+    }
+    if (!this.latSpot) return; const [x, y] = this.latSpot; if (this.occluder()(x + 0.5, y + 0.5)) return;
+    this.lateranAt = this.latSpot;
+    const P = (u, v, h = 0) => { const q = this.gp(x + u, y + v); return [q[0], q[1] - h]; };
+    const quad = (a, b, c, d, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.lineTo(d[0], d[1]); g.closePath(); g.fill(); };
+    const box = (u0, v0, u1, v1, h0, h1, wall, side, roof) => { // a brick block: two lit walls and a red-tiled pitched roof along u
+      quad(P(u0, v1, h0), P(u1, v1, h0), P(u1, v1, h1), P(u0, v1, h1), wall); quad(P(u1, v0, h0), P(u1, v1, h0), P(u1, v1, h1), P(u1, v0, h1), side);
+      const vm = (v0 + v1) / 2, r = h1 + (v1 - v0) * 5; quad(P(u0, v0, h1), P(u1, v0, h1), P(u1, vm, r), P(u0, vm, r), '#9a4a32'); quad(P(u0, vm, r), P(u1, vm, r), P(u1, v1, h1), P(u0, v1, h1), roof);
+      g.fillStyle = '#7e3a26'; g.beginPath(); const e0 = P(u1, v0, h1), e1 = P(u1, vm, r), e2 = P(u1, v1, h1); g.moveTo(e0[0], e0[1]); g.lineTo(e1[0], e1[1]); g.lineTo(e2[0], e2[1]); g.closePath(); g.fill(); };
+    const sh = P(0.15, 1.85); g.fillStyle = 'rgba(30,20,10,0.25)'; g.beginPath(); g.ellipse(sh[0] + 6, sh[1] - 8, 20, 7, -0.45, 0, 7); g.fill();
+    box(0.15, 0.3, 1.85, 0.62, 0, 6, '#b8754e', '#a0623e', '#b65a3c'); // the north aisle
+    box(0.15, 1.38, 1.85, 1.7, 0, 6, '#c07e56', '#a8694a', '#c0643f'); // the south aisle, in the light
+    box(0.15, 0.62, 1.85, 1.38, 0, 13, '#c88a60', '#ad714c', '#c86a44'); // the nave rises above them
+    for (let i = 0; i < 6; i++) { const a = P(0.35 + i * 0.25, 1.38, 9), b = P(0.35 + i * 0.25, 1.38, 11.5); g.strokeStyle = 'rgba(70,40,24,0.75)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } // the clerestory windows
+    const ap = P(0.1, 1, 0); g.fillStyle = '#a8673f'; g.beginPath(); g.ellipse(ap[0] - 1, ap[1] - 5, 6, 7.5, 0, Math.PI * 0.5, Math.PI * 1.5); g.fill(); // the apse at the west end (the Lateran faced east)
+    const f = P(1.85, 1, 13); g.strokeStyle = '#f0e0b0'; g.lineWidth = 1; g.beginPath(); g.moveTo(f[0], f[1] + 3); g.lineTo(f[0], f[1] + 8); g.moveTo(f[0] - 2, f[1] + 4.5); g.lineTo(f[0] + 2, f[1] + 6.5); g.moveTo(f[0] + 2, f[1] + 4.5); g.lineTo(f[0] - 2, f[1] + 6.5); g.stroke(); // the Chi-Rho over the door
+    const d = P(1.85, 1, 0); g.fillStyle = '#4a3020'; g.fillRect(d[0] - 1.5, d[1] - 5, 3, 5); // the door
+  }
   drawAurea(g, tt) { // Nero's Golden House (AD 64–68), if it was built on the ashes: its lake, a gilded portico, and the bronze Colossus; Vespasian drains the lake for the Colosseum
     const s = this.s; this.aureaAt = null; if (s.age !== 4 || !(s.flags.keep && s.flags.keep.aurea) || s.b.some(b => b.k === 'colosseum')) return;
     if (this.aurKey !== mapVersion(s)) {
@@ -1652,7 +1678,7 @@ export class Renderer {
     this.drawComitia(g, tt);
     this.drawDrill(g, tt, n);
     this.drawRaces(g, tt, n);
-    this.drawRostrata(g); this.drawTables(g); this.drawAraPacis(g); this.drawAurea(g, tt); this.drawMarcus(g);
+    this.drawRostrata(g); this.drawTables(g); this.drawAraPacis(g); this.drawAurea(g, tt); this.drawMarcus(g); this.drawLateran(g);
     this.drawSenators(g, tt);
     this.drawSprings(g, tt); this.drawAqueductWater(g, tt);
     this.drawTombs(g);
