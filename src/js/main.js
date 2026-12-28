@@ -1221,6 +1221,7 @@ class Game {
       const args = { ...f.args };
       if (f.key === 'newAge') args.age = L(AGES[args.age].name);
       if (args.id && regionById(args.id)) args.p = L(regionById(args.id).name); // a province named in the news
+      if (f.key === 'raidHeld') this.audio.play('cheer');
       this.toast(t('feed.' + f.key, args));
     }
   }
