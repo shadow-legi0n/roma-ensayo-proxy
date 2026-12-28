@@ -579,7 +579,8 @@ export const EVENTS = [
     text: { en: 'By the Constitutio Antoniniana, Caracalla makes every free man of the empire a Roman citizen, from Britain to Syria. Cassius Dio says he did it to make them all pay the inheritance tax, which only citizens owed.',
             es: 'Por la Constitutio Antoniniana, Caracalla hace ciudadano romano a todo hombre libre del imperio, de Britania a Siria. Casio Dión dice que lo hizo para que todos pagaran el impuesto de herencias, que solo debían los ciudadanos.' },
     choices: [
-      { label: { en: 'Citizens all, and taxpayers all', es: 'Todos ciudadanos, y todos contribuyentes' }, keep: 'civitas', fx: { gold: 200, happy: -2 } },
+      { label: { en: 'Citizens all, and taxpayers all', es: 'Todos ciudadanos, y todos contribuyentes' }, keep: 'civitas', fx: { gold: 200, happy: -2 },
+        lasting: { en: 'for good: every Roman pays the inheritance tax, gold +10%', es: 'para siempre: todo romano paga el impuesto de herencias, oro +10%' } },
       { label: { en: 'Keep the old privileges', es: 'Conservar los viejos privilegios' }, fx: { happy: 4 } },
     ] },
   { id: 'millennium', story: true, early: 0, y: 248, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 248', es: '248 d. C.' },
@@ -604,7 +605,8 @@ export const EVENTS = [
     text: { en: 'The Juthungi have reached Italy, and Rome has no wall worth the name: the city long ago outgrew the old Servian ring. Aurelian sets the guilds to build a new one, nineteen kilometres of brick with a tower every hundred Roman feet. He also gives up Dacia beyond the Danube, Trajan\'s province, which can no longer be held.',
             es: 'Los yutungos han llegado a Italia, y Roma no tiene muralla digna de ese nombre: hace mucho que la ciudad desbordó el viejo cerco serviano. Aureliano pone a los gremios a construir uno nuevo, diecinueve kilómetros de ladrillo con una torre cada cien pies romanos. También abandona Dacia, al otro lado del Danubio, la provincia de Trajano, que ya no puede defenderse.' },
     choices: [
-      { label: { en: 'Brick by brick, all the guilds at work', es: 'Ladrillo a ladrillo, todos los gremios a la obra' }, keep: 'muri', loseLand: 'dacia', fx: { stone: -150, happy: 3 } },
+      { label: { en: 'Brick by brick, all the guilds at work', es: 'Ladrillo a ladrillo, todos los gremios a la obra' }, keep: 'muri', loseLand: 'dacia', fx: { stone: -150, happy: 3 },
+        lasting: { en: 'for good: the Aurelian Walls cost a third less', es: 'para siempre: la Muralla Aureliana cuesta un tercio menos' } },
       { label: { en: 'Trust the legions on the frontier', es: 'Confiar en las legiones de la frontera' }, loseLand: 'dacia', fx: { happy: -3 } },
     ] },
   { id: 'tetrarchy', story: true, early: 0, y: 293, age: [6, 6], once: true, minPop: 200, date: { en: 'AD 293', es: '293 d. C.' },
@@ -621,7 +623,8 @@ export const EVENTS = [
     text: { en: 'Constantine marches on Rome against Maxentius. Lactantius says he was told in a dream to paint the sign of Christ on his soldiers\' shields. At the Milvian Bridge, Maxentius\' army breaks, and Maxentius drowns in the Tiber. Constantine enters Rome and completes his rival\'s great basilica in his own name.',
             es: 'Constantino marcha sobre Roma contra Majencio. Lactancio dice que en un sueño se le ordenó pintar el signo de Cristo en los escudos de sus soldados. En el puente Milvio, el ejército de Majencio se rompe y Majencio se ahoga en el Tíber. Constantino entra en Roma y termina en su propio nombre la gran basílica de su rival.' },
     choices: [
-      { label: { en: 'In hoc signo vinces', es: 'In hoc signo vinces' }, keep: 'chiRho', fx: { happy: 5 } },
+      { label: { en: 'In hoc signo vinces', es: 'In hoc signo vinces' }, keep: 'chiRho', fx: { happy: 5 },
+        lasting: { en: 'for good: the legions fight under the sign, campaign odds +5%', es: 'para siempre: las legiones luchan bajo el signo, +5% en campaña' } },
       { label: { en: 'A sacrifice to Sol Invictus', es: 'Un sacrificio al Sol Invicto' }, fx: { happy: 2, gold: 120 } },
     ] },
   { id: 'constantinople', story: true, early: 0, y: 330, age: [6, 6], once: true, minPop: 200, date: { en: '11 May AD 330', es: '11 de mayo del 330 d. C.' },

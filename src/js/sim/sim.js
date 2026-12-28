@@ -95,6 +95,7 @@ export function costOf(s, k) {
   if (tr && tr.cost) for (const r in c) c[r] = Math.ceil(c[r] * tr.cost);
   if (k === 'colosseum' && s.flags.keep && s.flags.keep.spoils) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // paid for with the treasure of Jerusalem (AD 71)
   if (k === 'colosseum' && s.flags.keep && s.flags.keep.aurea) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // Vespasian drains Nero's lake and raises the amphitheatre in its bed
+  if (k === 'aurelian' && s.flags.keep && s.flags.keep.muri) for (const r in c) c[r] = Math.ceil(c[r] * 0.67); // the guilds already at work on the circuit (271)
   if (k === 'column' && s.flags.keep && s.flags.keep.dacica) for (const r in c) c[r] = Math.ceil(c[r] * 0.5); // the gold of Dacia (106) pays for Trajan's Forum and its Column
   if (k === 'woodcutter' && count(s, 'woodcutter') >= 2) c.wood = 8; // the first two are free, so no village is ever stuck without timber
   if (s.flags.etruscanArts && BUILDINGS[k].cat === 'civic') for (const r in c) c[r] = Math.ceil(c[r] * 0.85); // the eagle's choice, kept for good
@@ -361,7 +362,7 @@ export function economy(s) {
   const rate = {};
   const tr = traitOf(s) || {};
   const keep = s.flags.keep || {}; // lasting choices from the kings' events
-  const kept = { food: (keep.julian ? 1.05 : 1) * (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1) * (keep.veientanus ? 1.05 : 1) * (keep.portus ? 1.05 : 1) * (keep.oleum ? 1.05 : 1), gold: (keep.philippus ? 1.05 : 1) * (keep.byzantium ? 1.05 : 1) * (keep.moneta ? 1.05 : 1) * (keep.census ? 1.05 : 1) * (keep.ostia ? 1.05 : 1) * (keep.tarentum ? 1.05 : 1) * (keep.vectigal ? 1.05 : 1), stone: (keep.torquatus ? 1.05 : 1) * (keep.luna ? 1.1 : 1) }; // Manlian discipline (340 BC) drives the quarry gangs
+  const kept = { food: (keep.julian ? 1.05 : 1) * (keep.calendar ? 1.05 : 1) * (keep.alimenta ? 1.05 : 1) * (keep.tatius ? 1.05 : 1) * (keep.veientanus ? 1.05 : 1) * (keep.portus ? 1.05 : 1) * (keep.oleum ? 1.05 : 1), gold: (keep.philippus ? 1.05 : 1) * (keep.civitas ? 1.1 : 1) * (keep.byzantium ? 1.05 : 1) * (keep.moneta ? 1.05 : 1) * (keep.census ? 1.05 : 1) * (keep.ostia ? 1.05 : 1) * (keep.tarentum ? 1.05 : 1) * (keep.vectigal ? 1.05 : 1), stone: (keep.torquatus ? 1.05 : 1) * (keep.luna ? 1.1 : 1) }; // Manlian discipline (340 BC) drives the quarry gangs
   const sick = s.flags.plague && s.t < s.flags.plague.until ? 0.85 : 1; // while the plague lingers, fewer hands come to work
   for (const r of RES) rate[r] = prod[r] * dfx.rate[r] * om * ((tr.rate && tr.rate[r]) || 1) * (kept[r] || 1) * sick;
   rate.food -= s.pop * FOOD_PER_POP;

@@ -110,8 +110,8 @@ export function canAttack(s, id) {
 export function odds(s, id, k) {
   const R = regionById(id); const power = 2.5 * k + (worldState(s).won * 0.25); // (two legions against four defenders: better than even)
   const tr = traitOf(s);
-  const resolve = s.flags && s.flags.keep && s.flags.keep.resolve ? 0.08 : 0; // after Cannae: no ransom, no peace
-  return Math.max(0.1, Math.min(0.95, power / (power + R.str) + ((tr && tr.odds) || 0) + resolve));
+  const resolve = s.flags && s.flags.keep && s.flags.keep.resolve ? 0.08 : 0; const sign = s.flags && s.flags.keep && s.flags.keep.chiRho ? 0.05 : 0; // the legions fight under the sign (312) // after Cannae: no ransom, no peace
+  return Math.max(0.1, Math.min(0.95, power / (power + R.str) + ((tr && tr.odds) || 0) + resolve + sign));
 }
 export function attack(s, id, k) {
   const c = canAttack(s, id); if (!c.ok) return c;

@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 12 done · resting until Mon 28 18:05 · next visit 13 (BRICK, VII Legacy); at 18:05 start the hour-105 bell (Tue 29 08:05)
+Visit 13 (BRICK, VII Legacy) · doing: Legacy choices that cost, barbarians strike provinces · next: gate at hour 95 = Mon 28 22:05 UTC
 
 ## Visit 13 · BRICK · VII Legacy · Mon 28 18:05 → gate hour 95 = Mon 28 22:05 UTC
 - [ ] Legacy choices that cost: audit the 13 chapters (pertinax…fall); antoniniana 212 and the debased coin (gold now, prices later); aurelian 271 walls (stone now, fires/raids later); ravenna 402 (court leaves: gold vs happiness); alaric 410 Britain let go; a new chapter: Abritus 251 (Decius falls to the Goths)

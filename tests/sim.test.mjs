@@ -1157,3 +1157,11 @@ test('Legacy chapters last: Severus\' oil (+5% food), the millennium coins (+5% 
   const b = base(), gb = economy(b).rate.gold; b.ev.pending = 'millennium'; chooseEvent(b, 0); assert.ok(b.flags.keep.philippus && economy(b).rate.gold > gb);
   const c = base(), r0 = fireRisk(c); c.ev.pending = 'vandals'; chooseEvent(c, 0); assert.ok(c.flags.keep.leo && fireRisk(c) < r0);
 });
+
+test('Legacy keeps that bite: citizenship for all (+10% gold), the guilds on the walls (Aurelian Walls a third cheaper), the sign at the bridge (+5% odds)', async () => {
+  const { odds } = await import('../src/js/sim/world.js');
+  const base = () => { const s = planCity(6); s.flags.keep = {}; s.flags.noEvents = false; return s; };
+  const a = base(), ga = economy(a).rate.gold; a.ev.pending = 'antoniniana'; chooseEvent(a, 0); assert.ok(a.flags.keep.civitas && economy(a).rate.gold > ga * 1.05);
+  const b = base(), cb = costOf(b, 'aurelian').stone; b.ev.pending = 'aurelian'; chooseEvent(b, 0); assert.ok(b.flags.keep.muri && costOf(b, 'aurelian').stone < cb * 0.7);
+  const c = base(), oc = odds(c, 'sicilia', 1); c.ev.pending = 'milvian'; chooseEvent(c, 0); assert.ok(c.flags.keep.chiRho && odds(c, 'sicilia', 1) > oc);
+});
