@@ -26,6 +26,7 @@ Visit 13 (BRICK, VII Legacy) · doing: Legacy choices that cost, barbarians stri
 - [x] Barbarians strike provinces in the Legacy (abritus 251 Greece, carthago 439 Africa; arrows from where they came) (Goths 251 Abritus, Alamanni 260, Vandals take Africa 439), each on the map with the thrust
 - [x] Legacy balance (ready-made → 476 in 386 s, chapters in order): ready-made Legacy and lived from the Golden reach 476 in good time; fullbot per-age times; no dead waits
 - [x] Legacy laurels for late deeds (Gothicus, Africa Recepta); GOALCUP and the old-save fixture of a BRICK Legacy city
+- [x] More: the Lateran rises after 312; Rome empties after 410/439 (abandoned homes); Stilicho's walls last; honest late dates; the open map clears its invitations
 - [ ] Gate (hour 95 = 22:05 UTC): fresh tester plays title + Legacy 5 minutes; fix the 3 worst
 
 ## Visit 12 works (BRICK, VI Golden) — biggest first
