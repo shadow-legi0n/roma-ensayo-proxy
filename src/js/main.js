@@ -836,7 +836,7 @@ class Game {
     const card = m.querySelector('.card'); card.innerHTML = html;
     if (bind) bind(card);
   }
-  closeModal() { this.modalOpen = false; this.modalKind = null; $('#modal').hidden = true; this.audio.play('click'); }
+  closeModal() { const S = this.s, later = S && ((S.senate && S.senate.motion && this.herald && this.herald.startsWith('sen:')) || (S.comitia && S.comitia.cand && this.herald && this.herald.startsWith('com:'))); this.modalOpen = false; this.modalKind = null; $('#modal').hidden = true; this.audio.play('click'); if (later) this.heraldAt = performance.now() + 40000; } // the Senate or the Comitia put aside: they sit again in forty seconds, not at once
 
   // a new emperor: a purple band with his aureus, how he came to the throne and what his character means for the city
   proclaim(emp) {
