@@ -480,7 +480,7 @@ export class WorldMap {
       else { g.strokeStyle = '#3b2414'; g.lineWidth = 2; g.beginPath(); g.moveTo(-10, 6); g.lineTo(-1, -2); g.moveTo(1, 0); g.lineTo(10, -8); g.stroke(); g.fillStyle = '#7a7a80'; g.beginPath(); g.moveTo(10, -8); g.lineTo(14, -12); g.lineTo(12, -6); g.closePath(); g.fill(); }
       g.restore();
     }
-    this.britain(g, s, W);
+    this.britain(g, s, W); this.raid(g, s); // (after the inset: Britain's raiders cross it)
     // markers
     for (const R of REGIONS) {
       const [x, y] = proj(R.lon, R.lat), owned = W.owned.includes(R.id), sel = this.sel === R.id, hov = this.hov === R.id;
@@ -500,6 +500,25 @@ export class WorldMap {
 
 // Britannia, beyond the map's northern edge, in a framed inset over the Atlantic as old maps did; its seat (pin) is the region's lon/lat
 const BRIT = [[0, -30], [7, -27], [4, -19], [10, -12], [12, -4], [17, 4], [22, 13], [25, 21], [17, 24], [6, 25], [-8, 29], [-5, 22], [-11, 17], [-5, 10], [-9, 3], [-4, -5], [-9, -12], [-5, -21]];
+WorldMap.prototype.raid = function (g, s) {
+    // a province lost in the telling (Mithridates, Boudica, the Marcomanni, the Goths): the enemy's thrust from beyond the frontier, for a minute
+  const Rd = s.flags && s.flags.raid;
+    if (Rd && s.t >= Rd.from && s.t - Rd.from < 60) {
+      const f = clamp01((s.t - Rd.from) / 4), fade = clamp01((60 - (s.t - Rd.from)) / 8); g.save(); g.beginPath(); g.rect(10, 10, MW - 20, MH - 20); g.clip(); // (from beyond the frame's edge)
+      for (const id of Rd.lands) {
+        const R = regionById(id); if (!R) continue;
+        const dl = R.lon - 12.5, db = R.lat - 41.9, n = Math.hypot(dl, db) || 1, [x1, y1] = proj(R.lon, R.lat), [x0, y0] = proj(R.lon + dl / n * 7, R.lat + db / n * 7);
+        const hx = x0 + (x1 - x0) * f, hy = y0 + (y1 - y0) * f, a = Math.atan2(y1 - y0, x1 - x0);
+        g.globalAlpha = fade; g.strokeStyle = 'rgba(140,24,18,0.9)'; g.lineWidth = 4; g.setLineDash([9, 5]); g.lineDashOffset = -this.time * 14;
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(hx - Math.cos(a) * 6, hy - Math.sin(a) * 6); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;
+        g.fillStyle = '#8c1812'; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx - Math.cos(a - 0.5) * 13, hy - Math.sin(a - 0.5) * 13); g.lineTo(hx - Math.cos(a + 0.5) * 13, hy - Math.sin(a + 0.5) * 13); g.closePath(); g.fill();
+        if (f >= 1) { const r = 10 + (this.time * 12) % 14; g.strokeStyle = `rgba(140,24,18,${0.8 * (1 - (r - 10) / 14)})`; g.lineWidth = 2.5; g.beginPath(); g.arc(x1, y1, r, 0, 7); g.stroke(); }
+        g.globalAlpha = 1;
+      }
+      g.restore();
+    }
+};
+
 WorldMap.prototype.britain = function (g, s, W) {
   const R = regionById('britannia'); if (!R) return;
   const [px, py] = proj(R.lon, R.lat), x0 = 14, y0 = 13, w = 150, h = 88, owned = W.owned.includes('britannia'), cx = px - 6, cy = py - 6; // the island drawn round its seat
