@@ -5,7 +5,7 @@ const KIND = { pertinax: 'march', antoniniana: 'senate', millennium: 'chariot', 
   flood: 'river', vestal: 'rite', asylum: 'rite', sibyl: 'omen', parilia: 'bonfire', census: 'omen', plague: 'sick',
   secession: 'senate', cincinnatus: 'plough', caudine: 'war', pyrrhus: 'march', torquatus: 'war',
   hannibal: 'elephant', adportas: 'elephant', cannae: 'war', zama: 'elephant', delenda: 'senate', gracchi: 'senate', marius: 'march', pirates: 'galley', spartacus: 'war', mylae: 'galley', mithridates: 'war', rubicon: 'march', ides: 'senate',
-  marmor: 'rite', arapacis: 'laurel', sejanus: 'senate', portus: 'galley', teutoburg: 'war', boudica: 'war', insula: 'blaze', annona: 'galley', saturnalia: 'feast', pecunia: 'scribe', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley',
+  divus: 'eagle', incitatus: 'chariot', marmor: 'rite', arapacis: 'laurel', sejanus: 'senate', portus: 'galley', teutoburg: 'war', boudica: 'war', insula: 'blaze', annona: 'galley', saturnalia: 'feast', pecunia: 'scribe', britannia: 'elephant', greatfire: 'blaze', fouremperors: 'senate', jerusalem: 'march', vesuvius: 'volcano', plague80: 'sick', hundreddays: 'galley',
   nerva: 'senate', dacia: 'bridge', parthia: 'march', vallum: 'wall', roma900: 'bonfire', marcomanni: 'war',
   alimenta: 'feast', antinous: 'river', galen: 'scribe' };
 

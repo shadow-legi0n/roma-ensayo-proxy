@@ -180,7 +180,7 @@ body.mapopen #toasts > * { max-width: 296px; }
 #omen { position: fixed; left: 12px; z-index: 4; width: 250px; }
 #auspice, #games { width: 100%; padding: 7px 10px; border-radius: 10px; border: 1px solid #c9a24a88; background: var(--dark); color: var(--parch); font-size: 14px; text-align: left; }
 #auspice small { float: right; opacity: 0.75; margin-top: 2px; }
-#auspice.hint { border-color: #ffe08a; animation: glow 0.9s infinite alternate; }
+#auspice.hint, #games.hint { border-color: #ffe08a; animation: glow 0.9s infinite alternate; }
 #auspice:not([disabled]):hover { border-color: #f0d080; box-shadow: 0 0 10px #f0c06066; }
 #auspice[disabled] { opacity: 0.6; cursor: default; }
 #omen .st { margin-top: 4px; padding: 4px 10px; border-radius: 8px; font-size: 13px; background: var(--dark); }

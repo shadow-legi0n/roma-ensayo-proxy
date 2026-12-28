@@ -112,7 +112,8 @@ export function stepFire(s, dt, rnd) {
       F[id] += dt;
       if (guarded && F[id] > 4.5) { delete F[id]; s.stats.firesOut = (s.stats.firesOut || 0) + 1; continue; }
       // spread to neighbours
-      const p = (guarded ? 0.01 : 0.06) * dt * (FLAMMABLE[b.k] || 0.5);
+      const great = s.flags.greatFireAt !== undefined && s.t - s.flags.greatFireAt < 40;
+      const p = (guarded ? 0.01 : great ? 0.06 : 0.03) * dt * (FLAMMABLE[b.k] || 0.5); // an ordinary fire spreads at half the Great Fire's pace, so an unguarded block burns down in patches, not forever (a balance bot lost a building a second to an endless blaze)
       for (const n of s.b) {
         if (n === b || F[n.id] !== undefined || !FLAMMABLE[n.k]) continue;
         const B = BUILDINGS[n.k];

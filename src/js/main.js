@@ -577,7 +577,7 @@ class Game {
       }
       const hint = g.querySelector('.hint');
       // with the citizens counted, point at the first goal still open
-      const nextUp = () => { if (p.ready) return ''; const q = p.list.find(q => !q.done && q.k !== 'pop'); if (!q) return ''; if (q.k === 'stat' && q.s === 'auspices') return t('nextAuspice');
+      const nextUp = () => { if (p.ready) return ''; const q = p.list.find(q => !q.done && q.k !== 'pop'); if (!q) return ''; if (q.k === 'stat' && q.s === 'auspices') return t('nextAuspice'); if (q.k === 'stat' && q.s === 'games' && s.b.some(b => b.k === 'colosseum')) return t(canHoldGames(s).ok || gamesOn(s) ? 'nextGames' : 'nextGamesCost', { g: GAMES_COST.gold, f: GAMES_COST.food });
         if (q.k === 'stat' && q.s === 'provinces') { // the wars are fought on the map: say which button, and what to do there
           const W = s.world || { legions: 0, campaign: null };
           return W.campaign ? t('warOn') : W.legions > 0 ? t('warMarch') : t('warRaise');
@@ -694,7 +694,7 @@ class Game {
     this.omenKey = key;
     const gc = canHoldGames(s), arena = gc.why !== 'needArena', gon = gamesOn(s);
     el.innerHTML = `<button id="auspice" class="${glowA ? 'hint' : ''}" ${c.ok ? '' : 'disabled'} data-tip="omen">${BIRD} ${t(s.age === 6 && s.year >= 392 ? 'prayers' : 'auspices')} <small>${c.ok ? cost : c.why === 'wait' ? c.left + 's' : cost}</small></button>${status}`
-      + (arena ? `<button id="games" ${gc.ok ? '' : 'disabled'} data-tip="games">${t('holdGames')} <small>${gon ? Math.ceil(s.flags.games.until - s.t) + 's' : `${GAMES_COST.gold} ${t('gold')}, ${GAMES_COST.food} ${t('food')}`}</small></button>` : '');
+      + (arena ? `<button id="games" class="${gc.ok && reqProgress(s).list.some(q => !q.done && q.k === 'stat' && q.s === 'games') ? 'hint' : ''}" ${gc.ok ? '' : 'disabled'} data-tip="games">${t('holdGames')} <small>${gon ? Math.ceil(s.flags.games.until - s.t) + 's' : `${GAMES_COST.gold} ${t('gold')}, ${GAMES_COST.food} ${t('food')}`}</small></button>` : '');
     const gb = $('#games');
     if (gb) gb.onclick = () => { if (holdGames(s).ok) { this.audio.play('games'); this.toast(t(s.year >= 404 ? 'gamesBeginLate' : 'gamesBegin')); this.omenKey = null; this.updateHUD(true); } };
     $('#auspice').onclick = () => {
