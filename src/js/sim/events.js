@@ -490,7 +490,7 @@ export const EVENTS = [
       { label: { en: 'Raise his statues in the city', es: 'Alzar sus estatuas en la ciudad' }, fx: { stone: -80, happy: 3 } },
       { label: { en: 'Mourn in private', es: 'Llorarlo en privado' }, fx: { happy: -1 } },
     ] },
-  { id: 'galen', y: 162, until: 165, age: [5, 5], once: true, minPop: 150, date: { en: 'AD 162', es: '162 d. C.' },
+  { id: 'galen', story: true, early: 0, y: 162, age: [5, 5], once: true, minPop: 150, date: { en: 'AD 162', es: '162 d. C.' },
     title: { en: 'Galen Comes to Rome', es: 'Galeno llega a Roma' },
     text: { en: 'A physician from Pergamum, who learned his trade on wounded gladiators, dissects animals before crowds of senators and wins every debate. Marcus Aurelius will make him the doctor of his household.',
             es: 'Un médico de Pérgamo, que aprendió su oficio con gladiadores heridos, diseca animales ante multitudes de senadores y gana todos los debates. Marco Aurelio lo hará médico de su casa.' },
