@@ -285,3 +285,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **The plague explained in the advice while it lasts** ('Plague in the city: production −15% for 58 s more'), so a halved food income has a reason in front of the player.
 - **Gold arrows for whatever the next goal asks for** (an insula in a crowded Republic: a bot found no room near the Palatine for 240 s); the roofless advice speaks of burnt ground only after a fire.
 - **Arrows follow the player:** a goal's building with no site in view brings the nearest good one into view, and while a tool is held without arrows they are looked for again every 2 s (after a pan or a build). A Kingdom→Republic bot went from 8 actions in 300 s (stuck on 'Next: Insula') to the Expansion with 51.
+- **A one-legion defeat says why:** 'One legion was too few: raise another and march with both' (the from-scratch bot threw single legions at Sicily five times).
