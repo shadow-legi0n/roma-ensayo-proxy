@@ -1102,3 +1102,12 @@ test('Gauls: holding the walls keeps Juno Moneta (gold +5% for good); paying doe
   assert.ok(a.flags.keep.moneta); assert.ok(!(b.flags.keep && b.flags.keep.moneta));
   assert.ok(economy(a).rate.gold > g0 * 1.02, 'the mint adds gold');
 });
+
+test('Mithridates: buying peace loses Asia and Greece; the Rubicon keeps the Julian calendar (+5% harvests)', async () => {
+  const { economy } = await import('../src/js/sim/sim.js');
+  const a = planCity(3); a.world.owned.push('asia', 'graecia'); a.ev.pending = 'mithridates'; chooseEvent(a, 1);
+  assert.ok(!a.world.owned.includes('asia') && !a.world.owned.includes('graecia'), 'Asia and Greece go over to the king');
+  const b = planCity(3); b.world.owned.push('asia'); b.ev.pending = 'mithridates'; chooseEvent(b, 0); assert.ok(b.world.owned.includes('asia'), 'Sulla keeps Asia');
+  const c = planCity(3), f0 = economy(c).rate.food; c.ev.pending = 'rubicon'; chooseEvent(c, 0);
+  assert.ok(c.flags.keep.julian && economy(c).rate.food > f0 * 1.02, 'the Julian calendar feeds the city');
+});

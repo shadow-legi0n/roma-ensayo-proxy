@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 10 (BRICK, IV Expansion) · doing: chapters in order, provinces strike back, balance · next: gate at hour 74 = Mon 28 01:05 UTC
+Visit 10 (BRICK, IV Expansion) · doing: gate 10 (from 01:05 UTC; brief .work/gate10/BRIEF.md) · next: fix its 3 faults, chronicle, rest until Mon 28 04:05
 
 ## Visit 10 works (BRICK, IV Expansion)
 - [x] The Expansion lived: the calendar waits at its chapters; "Carthage falls (146 BC)" goal won on the map; Mylae, Mithridates, the Rubicon, the Ides added and chained 260→44; the rest read on the march (bot: Empire at 357 s, Punic Wars in play)
