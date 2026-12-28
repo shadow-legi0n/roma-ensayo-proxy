@@ -910,7 +910,7 @@ export function chooseEvent(s, i) {
     const id = s.ev.raidOn && s.world.owned.includes(s.ev.raidOn) ? s.ev.raidOn : null, W = s.world;
     if (id && c.defend && W.legions >= 1) {
       const won = mulberryLike(s) < raidOdds(s, id);
-      if (won) { applyFx(s, { happy: 3 }); (s.feed = s.feed || []).push({ t: s.t, key: 'raidHeld', args: { id } }); }
+      if (won) { applyFx(s, { happy: 3 }); s.flags.held = { from: s.t, id }; (s.feed = s.feed || []).push({ t: s.t, key: 'raidHeld', args: { id } }); }
       else { W.legions -= 1; W.lost = (W.lost || 0) + 1; W.owned = W.owned.filter(x => x !== id); s.flags.raid = { from: s.t, lands: [id], by: 'raid' }; } // (the city's news says the land is lost, with the map a click away)
     } else if (id && (c.abandon || (c.defend && W.legions < 1))) { W.owned = W.owned.filter(x => x !== id); s.flags.raid = { from: s.t, lands: [id], by: 'raid' }; }
     s.ev.raidOn = null;

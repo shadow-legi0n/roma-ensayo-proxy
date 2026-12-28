@@ -524,6 +524,8 @@ export class WorldMap {
 const BRIT = [[0, -30], [7, -27], [4, -19], [10, -12], [12, -4], [17, 4], [22, 13], [25, 21], [17, 24], [6, 25], [-8, 29], [-5, 22], [-11, 17], [-5, 10], [-9, 3], [-4, -5], [-9, -12], [-5, -21]];
 const RAID_FROM = { carthago: [-1, 0.35], abritus: [0.3, 1] }; // the Vandals along the coast from Spain (429–439); the Goths by sea from the north (the Aegean raids of the 250s–260s)
 WorldMap.prototype.raid = function (g, s) {
+  const Hd = s.flags && s.flags.held; // a frontier held by the legion: a ring of gold over the province for half a minute
+  if (Hd && s.t >= Hd.from && s.t - Hd.from < 30) { const R = regionById(Hd.id); if (R) { const [x, y] = proj(R.lon, R.lat), a = clamp01((30 - (s.t - Hd.from)) / 6), r = 11 + Math.sin(this.time * 3) * 1.5; g.save(); g.globalAlpha = a; g.strokeStyle = '#d8a830'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.strokeStyle = 'rgba(80,120,40,0.9)'; g.lineWidth = 1.2; for (let i = 0; i < 10; i++) { const t = i / 10 * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(t) * (r + 3), y + Math.sin(t) * (r + 3), 2.6, 1.2, t + 1.2, 0, 7); g.stroke(); } g.restore(); } }
     // a province lost in the telling (Mithridates, Boudica, the Marcomanni, the Goths): the enemy's thrust from beyond the frontier, for a minute
   const Rd = s.flags && s.flags.raid;
     if (Rd && s.t >= Rd.from && s.t - Rd.from < 60) {
