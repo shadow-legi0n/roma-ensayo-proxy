@@ -1165,3 +1165,14 @@ test('Legacy keeps that bite: citizenship for all (+10% gold), the guilds on the
   const b = base(), cb = costOf(b, 'aurelian').stone; b.ev.pending = 'aurelian'; chooseEvent(b, 0); assert.ok(b.flags.keep.muri && costOf(b, 'aurelian').stone < cb * 0.7);
   const c = base(), oc = odds(c, 'sicilia', 1); c.ev.pending = 'milvian'; chooseEvent(c, 0); assert.ok(c.flags.keep.chiRho && odds(c, 'sicilia', 1) > oc);
 });
+
+test('Legacy laurels for winning back: Gothicus (Greece after Abritus) and Africa Recepta (Africa after 439)', async () => {
+  const { checkAchievements } = await import('../src/js/sim/achievements.js');
+  const s = planCity(6); s.flags.noEvents = false;
+  for (const id of ['graecia', 'africa']) if (!s.world.owned.includes(id)) s.world.owned.push(id);
+  s.ev.pending = 'abritus'; chooseEvent(s, 1); assert.ok(!s.world.owned.includes('graecia') && s.flags.raid0.abritus);
+  s.ev.pending = 'carthago'; chooseEvent(s, 0); assert.ok(!s.world.owned.includes('africa'));
+  const before = checkAchievements(s); assert.ok(!before.includes('gothicus') && !before.includes('africaRecepta'), 'not while the lands are lost');
+  s.world.owned.push('graecia', 'africa'); const got = checkAchievements(s);
+  assert.ok(got.includes('gothicus'), 'Gothicus'); assert.ok(got.includes('africaRecepta'), 'Africa Recepta');
+});

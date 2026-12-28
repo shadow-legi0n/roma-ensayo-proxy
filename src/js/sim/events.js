@@ -886,7 +886,7 @@ export function chooseEvent(s, i) {
     if (s.world.given) s.world.given = s.world.given.filter(id => !gone.includes(id)); // won back by the city's own legions, they will pay the city, not the emperor's fiscus
     if (s.world.campaign && gone.includes(s.world.campaign.id)) { s.world.legions += s.world.campaign.k; s.world.campaign = null; }
     if (c.secede && gone.length) s.flags.secession = gone; // to be won back, as Aurelian did by 274
-    if (gone.length) s.flags.raid = { from: s.t, lands: gone, by: e.id }; // the enemy's thrust is drawn on the map for a minute
+    if (gone.length) s.flags.raid = { from: s.t, lands: gone, by: e.id }; if (gone.length) (s.flags.raid0 = s.flags.raid0 || {})[e.id] = gone; /* what each chapter took, for the laurels of winning it back */ // the enemy's thrust is drawn on the map for a minute
   }
   if (e.id === 'alaric') s.flags.sack = true; // the Goths' torches: the houses by the Salarian Gate burn
   if (e.id === 'vandals') s.flags.vandals = { until: s.t + 45 }; // for the eye: the Vandal ships come up the Tiber
