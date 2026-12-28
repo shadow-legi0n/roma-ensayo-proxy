@@ -263,3 +263,4 @@ A fresh player, given only the live URL, played the Republic for about five minu
 - **Augustus' funeral seen (AD 14):** the pyre burns on the Campus Martius with the crowd round it; if he is made a god, an eagle rises from the flames (Cassius Dio 56.42), with 'Watch ›'.
 - **Empire laurels:** Pax Augusta (carve the altar), Divus Augustus (deify him), Britannicus (hold Britain through Boudica's revolt).
 - **Nero's Golden House drawn:** built on the ashes, it shows its lake, a gilded portico and the crowned bronze Colossus on open meadow (with a dated tooltip); once the Colosseum is built the lake is gone, as Vespasian drained it for the amphitheatre.
+- **A goal waiting for its year gives way in the hint:** in a lived Empire (27 BC) 'Next: Colosseum (AD 70)' hid the Imperial Palace and the Vigiles that could be built at once; a bot idled 740 s. The hint now names the first goal that can be done now.

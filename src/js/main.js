@@ -577,7 +577,7 @@ class Game {
       }
       const hint = g.querySelector('.hint');
       // with the citizens counted, point at the first goal still open
-      const nextUp = () => { if (p.ready) return ''; const q = p.list.find(q => !q.done && q.k !== 'pop'); if (!q) return ''; if (q.k === 'stat' && q.s === 'auspices') return t('nextAuspice'); if (q.k === 'stat' && q.s === 'games' && s.b.some(b => b.k === 'colosseum')) return t(canHoldGames(s).ok || gamesOn(s) ? 'nextGames' : 'nextGamesCost', { g: GAMES_COST.gold, f: GAMES_COST.food });
+      const nextUp = () => { if (p.ready) return ''; const open = p.list.filter(q => !q.done && q.k !== 'pop'), q = open.find(q => !(q.k === 'count' && BUILDINGS[q.b] && yearLocked(s, q.b)) && !(q.k === 'stat' && q.s === 'games' && !s.b.some(b => b.k === 'colosseum'))) || open[0]; if (!q) return ''; // a goal waiting for its year (Vespasian's Colosseum) gives way to one that can be done now if (q.k === 'stat' && q.s === 'auspices') return t('nextAuspice'); if (q.k === 'stat' && q.s === 'games' && s.b.some(b => b.k === 'colosseum')) return t(canHoldGames(s).ok || gamesOn(s) ? 'nextGames' : 'nextGamesCost', { g: GAMES_COST.gold, f: GAMES_COST.food });
         if (q.k === 'stat' && q.s === 'provinces') { // the wars are fought on the map: say which button, and what to do there
           const W = s.world || { legions: 0, campaign: null };
           return W.campaign ? t('warOn') : W.legions > 0 ? t('warMarch') : t('warRaise');
