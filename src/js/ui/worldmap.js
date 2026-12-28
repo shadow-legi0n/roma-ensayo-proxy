@@ -500,6 +500,7 @@ export class WorldMap {
 
 // Britannia, beyond the map's northern edge, in a framed inset over the Atlantic as old maps did; its seat (pin) is the region's lon/lat
 const BRIT = [[0, -30], [7, -27], [4, -19], [10, -12], [12, -4], [17, 4], [22, 13], [25, 21], [17, 24], [6, 25], [-8, 29], [-5, 22], [-11, 17], [-5, 10], [-9, 3], [-4, -5], [-9, -12], [-5, -21]];
+const RAID_FROM = { carthago: [-1, 0.35], abritus: [0.3, 1] }; // the Vandals along the coast from Spain (429–439); the Goths by sea from the north (the Aegean raids of the 250s–260s)
 WorldMap.prototype.raid = function (g, s) {
     // a province lost in the telling (Mithridates, Boudica, the Marcomanni, the Goths): the enemy's thrust from beyond the frontier, for a minute
   const Rd = s.flags && s.flags.raid;
@@ -507,7 +508,7 @@ WorldMap.prototype.raid = function (g, s) {
       const f = clamp01((s.t - Rd.from) / 4), fade = clamp01((60 - (s.t - Rd.from)) / 8); g.save(); g.beginPath(); g.rect(10, 10, MW - 20, MH - 20); g.clip(); // (from beyond the frame's edge)
       for (const id of Rd.lands) {
         const R = regionById(id); if (!R) continue;
-        const dl = R.lon - 12.5, db = R.lat - 41.9, n = Math.hypot(dl, db) || 1, [x1, y1] = proj(R.lon, R.lat), [x0, y0] = proj(R.lon + dl / n * 7, R.lat + db / n * 7);
+        const RF = RAID_FROM[Rd.by], dl = RF ? RF[0] : R.lon - 12.5, db = RF ? RF[1] : R.lat - 41.9, n = Math.hypot(dl, db) || 1, [x1, y1] = proj(R.lon, R.lat), [x0, y0] = proj(R.lon + dl / n * 7, R.lat + db / n * 7); // (from where the enemy truly came, or else away from Rome)
         const hx = x0 + (x1 - x0) * f, hy = y0 + (y1 - y0) * f, a = Math.atan2(y1 - y0, x1 - x0);
         g.globalAlpha = fade; g.strokeStyle = 'rgba(140,24,18,0.9)'; g.lineWidth = 4; g.setLineDash([9, 5]); g.lineDashOffset = -this.time * 14;
         g.beginPath(); g.moveTo(x0, y0); g.lineTo(hx - Math.cos(a) * 6, hy - Math.sin(a) * 6); g.stroke(); g.setLineDash([]); g.lineDashOffset = 0;

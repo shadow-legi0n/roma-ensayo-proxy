@@ -112,7 +112,7 @@ try {
   // the Legacy's story: its goals, its last card in AD 476, and the end panel after it
   const lg = await page.evaluate(() => document.querySelectorAll('#goals .goal').length);
   if (lg !== 4) await fail('the Legacy should show its four goals, got ' + lg);
-  await page.evaluate(() => { const s = window.roma.s; for (const e of ['pertinax','antoniniana','millennium','valerian','aurelian','tetrarchy','milvian','constantinople','altar','alaric','vandals']) s.ev.seen[e] = 1; s.yearF = (475 - 180) / 296; s.year = 475; s.ev.next = s.t + 1; s.ev.lastAt = -1e9; s.ev.pending = null; delete s.flags.noEvents; window.roma.closeModal(); });
+  await page.evaluate(() => { const s = window.roma.s; for (const e of ['pertinax','antoniniana','millennium','abritus','valerian','aurelian','tetrarchy','milvian','constantinople','altar','alaric','carthago','vandals']) s.ev.seen[e] = 1; s.yearF = (475 - 180) / 296; s.year = 475; s.ev.next = s.t + 1; s.ev.lastAt = -1e9; s.ev.pending = null; delete s.flags.noEvents; window.roma.closeModal(); });
   for (let i = 0; i < 40 && !await page.evaluate(() => window.roma.s.ev.pending === 'fall'); i++) await page.waitForTimeout(300);
   if (!await page.evaluate(() => window.roma.s.ev.pending === 'fall')) await fail('the last card (AD 476) never came: year ' + await page.evaluate(() => window.roma.s.year));
   await page.waitForTimeout(600);
