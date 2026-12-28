@@ -1163,6 +1163,28 @@ export class Renderer {
     const d = this.gp(x + 0.5, y + 0.82); g.fillStyle = '#5a4a38'; g.fillRect(d[0] - 1.6, d[1] - H * 0.8, 3.2, H * 0.8); // the doorway, up its steps
     g.strokeStyle = '#f8f4ea'; g.lineWidth = 1; g.beginPath(); g.moveTo(c[3][0], c[3][1] - H); g.lineTo(c[2][0], c[2][1] - H); g.lineTo(c[1][0], c[1][1] - H); g.stroke(); // sun on the cornice
   }
+  drawMarcus(g) { // the gilded bronze of Marcus Aurelius on horseback (c. AD 176), raised near the Capitol; it survived because it was taken for Constantine
+    const s = this.s; this.marcusAt = null; if (s.age < 5 || s.year < 176) return;
+    const T0 = s.b.find(b => b.k === 'temple'); if (!T0) return;
+    if (this.marKey !== mapVersion(s)) {
+      this.marKey = mapVersion(s); this.marSpot = null; const m = mapOf(s), cand = [];
+      for (let y = T0.y - 4; y <= T0.y + 6; y++) for (let x = T0.x - 4; x <= T0.x + 6; x++) { if (!inBounds(x, y) || buildingAt(s, x, y) || m.terr[idx(x, y)] === T.WATER || m.terr[idx(x, y)] === T.MARSH || hash2(x, y, 6) < 0.05) continue; if (buildingAt(s, x + 1, y) || buildingAt(s, x, y + 1) || buildingAt(s, x + 1, y + 1)) continue; cand.push([Math.hypot(x - T0.x - 1, y - T0.y - 2.5), x, y]); }
+      cand.sort((a, b) => a[0] - b[0]); if (cand.length) this.marSpot = [cand[0][1], cand[0][2]];
+    }
+    if (!this.marSpot) return; const [x, y] = this.marSpot; if (this.occluder()(x + 0.5, y + 0.5)) return;
+    this.marcusAt = this.marSpot;
+    const p = this.gp(x + 0.5, y + 0.5), X = p[0], Y = p[1];
+    g.fillStyle = 'rgba(30,20,10,0.25)'; g.beginPath(); g.ellipse(X + 2, Y + 1, 9, 3.5, 0, 0, 7); g.fill();
+    g.fillStyle = '#cfc6b2'; g.fillRect(X - 6, Y - 7, 12, 7); g.fillStyle = '#e6dfcd'; g.fillRect(X - 7, Y - 8.5, 14, 2); g.fillStyle = '#b6ac96'; g.fillRect(X + 2, Y - 7, 4, 7); // the marble pedestal
+    const gold = g.createLinearGradient(X - 6, Y - 22, X + 6, Y - 9); gold.addColorStop(0, '#f4d47a'); gold.addColorStop(0.5, '#b88a2c'); gold.addColorStop(1, '#6e5418'); g.fillStyle = gold;
+    g.beginPath(); g.ellipse(X, Y - 13, 5.2, 2.4, 0, 0, 7); g.fill(); // the horse's body
+    g.fillRect(X - 4.2, Y - 12, 1.1, 3.5); g.fillRect(X - 1.8, Y - 12, 1.1, 3.5); g.fillRect(X + 2.6, Y - 12, 1.1, 3.5); // legs on the plinth
+    g.save(); g.translate(X + 3.6, Y - 13); g.rotate(-0.6); g.fillRect(0, -1, 1.4, -4.2); g.restore(); // the raised foreleg
+    g.beginPath(); g.moveTo(X + 4, Y - 14); g.lineTo(X + 6.5, Y - 18.5); g.lineTo(X + 7.8, Y - 17.6); g.lineTo(X + 5.8, Y - 13.2); g.closePath(); g.fill(); // neck and head
+    g.fillRect(X - 1, Y - 19.5, 2.2, 5); g.beginPath(); g.arc(X + 0.1, Y - 20.6, 1.4, 0, 7); g.fill(); // the emperor
+    g.strokeStyle = gold; g.lineWidth = 1; g.beginPath(); g.moveTo(X + 1, Y - 18.5); g.lineTo(X + 4, Y - 19.8); g.stroke(); // his arm out, in the gesture of clemency
+    g.fillStyle = 'rgba(255,240,190,0.7)'; g.fillRect(X - 3, Y - 14.6, 4, 0.8); // sun on the gilding
+  }
   drawAurea(g, tt) { // Nero's Golden House (AD 64–68), if it was built on the ashes: its lake, a gilded portico, and the bronze Colossus; Vespasian drains the lake for the Colosseum
     const s = this.s; this.aureaAt = null; if (s.age !== 4 || !(s.flags.keep && s.flags.keep.aurea) || s.b.some(b => b.k === 'colosseum')) return;
     if (this.aurKey !== mapVersion(s)) {
@@ -1630,7 +1652,7 @@ export class Renderer {
     this.drawComitia(g, tt);
     this.drawDrill(g, tt, n);
     this.drawRaces(g, tt, n);
-    this.drawRostrata(g); this.drawTables(g); this.drawAraPacis(g); this.drawAurea(g, tt);
+    this.drawRostrata(g); this.drawTables(g); this.drawAraPacis(g); this.drawAurea(g, tt); this.drawMarcus(g);
     this.drawSenators(g, tt);
     this.drawSprings(g, tt); this.drawAqueductWater(g, tt);
     this.drawTombs(g);

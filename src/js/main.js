@@ -1082,6 +1082,7 @@ class Game {
       if (this.r.tombs && this.r.tombs.some(o => o.x === tile.x && o.y === tile.y)) { tip.innerHTML = `<h4>${t('tombsT')}</h4>${t('tombs')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       if (!b && this.s.age >= 2 && this.s.age <= 5 && tile.x === 45 && tile.y === 20) { tip.innerHTML = `<h4>${t('springsT')}</h4>${t('springsH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       { const Au = this.r.aureaAt; if (!b && Au && tile.x >= Au[0] && tile.x <= Au[0] + 3 && tile.y >= Au[1] && tile.y <= Au[1] + 2) { tip.innerHTML = `<h4>${t('aureaT')}</h4>${t('aureaH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; } }
+      { const Ma = this.r.marcusAt; if (!b && Ma && tile.x === Ma[0] && tile.y === Ma[1]) { tip.innerHTML = `<h4>${t('marcusT')}</h4>${t('marcusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; } }
       { const Pa = this.r.paxAt; if (!b && Pa && tile.x === Pa[0] && tile.y === Pa[1]) { tip.innerHTML = `<h4>${t('paxT')}</h4>${t('paxH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; } }
       { const Tb = this.r.tablesAt; if (!b && Tb && tile.x === Tb[0] && tile.y === Tb[1]) { tip.innerHTML = `<h4>${t('tablesT')}</h4>${t('tablesH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; } }
       const Mk = this.s.flags.marks; // Romulus' marks on the Capitoline (see drawCapitolMarks)
