@@ -21,22 +21,23 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 ## NOW
 Visit 13 done · resting until Tue 29 01:05 UTC · next visit 14 (MARBLE, I Founding); at 01:05 start the hour-112 bell (Tue 29 15:05)
 
+## Visit 15 · MARBLE · II Kingdom · Tue 29 08:05 → gate hour 109 = Tue 29 12:05 UTC
+- [ ] Kingdom spectacle, greater: a triumph of the kings up the Via Sacra (Priscus' first, 616: the general in a four-horse chariot, painted red, slave at his ear), or the Cloaca Maxima dug before the player's eyes (gangs, the marsh draining, the Forum paved); the Servian walls built course by course; Tarquin's expulsion 509 staged (the people at the Forum, the king's party riding off)
+- [ ] Kingdom light polish (begun v14: crimson dusk, violet night): torches carried along roads at dusk, temple lamps, the Vestal flame always lit; dawn smoke over the potters' quarter
+- [ ] Kingdom music polish (begun v14: Etruscan double pipes): a second theme for war/triumph cards, the lituus at a new king; night variant (the pipes alone, a cicada drone in summer)
+- [ ] Polish: screenshots dawn/noon/dusk/night desktop and phone; 4× throttle; Kingdom→Republic times unchanged
+- [ ] Gate (hour 109 = 12:05 UTC): fresh tester plays title + Kingdom 5 minutes; fix the 3 worst
+
 ## Visit 14 · MARBLE · I Founding · Tue 29 01:05 → gate hour 102 = Tue 29 05:05 UTC
 - [x] Founding light (done: own day keys, rose dawn glow, mist on the marsh, fireflies, hut sparks, moon on the Tiber): the age's own palette (pale dawn mist on the Tiber marsh, golden dusk, deep blue night); huts glow from within at night (hearth light through doors, sparks from smoke holes)
 - [x] Founding music (done: reed pipe theme over a reed drone, dusk drum, night frogs): its own pastoral voice (reed pipe over a drone, frame drum at dusk), distinct from the Kingdom's; night quieter, crickets and frogs by the marsh
 - [x] Founding spectacle (done: the furrow ploughed with bull and cow, twelve vultures, also on the Tour; Parilia bonfires; Lupercalia): Romulus' augury staged at the start (twelve vultures over the Palatine; the auspice flight exists, make it an opening); Romulus' plough cutting the sacred furrow (pomerium) as the first walls rise; shepherds' Parilia bonfire on 21 April
-- [x] More: Romulus' storm (716), the Lupercal grotto, hearth-lit doorways, flocks and owl sounds; early for v15: the Kingdom's own light (crimson dusk, violet night) and music (Etruscan double pipes)
+- [x] More: Romulus' storm (716), the Lupercal grotto, hearth-lit doorways, flocks and owl sounds; early for v15: the Kingdom's own light (crimson dusk, violet night), music (Etruscan double pipes), and the dedication of Jupiter's temple (procession, white bull; also on the Tour)
 - [x] Founding polish (bots: Kingdom 51–55 s, phone ES 54 s; 4× throttle 3–4 ms; furrow on phone): screenshots day/dusk/night on desktop and phone; 60 fps at 4× throttle; a newcomer reaches Age II within 5 min
 - [ ] Gate (hour 102 = 05:05 UTC): fresh tester plays title + Founding 5 minutes; fix the 3 worst
 
-## Visit 13 · BRICK · VII Legacy · Mon 28 18:05 → gate hour 95 = Mon 28 22:05 UTC
-- [x] Legacy choices that cost (civitas gold +10%, muri walls −33%, chiRho odds +5%): audit the 13 chapters (pertinax…fall); antoniniana 212 and the debased coin (gold now, prices later); aurelian 271 walls (stone now, fires/raids later); ravenna 402 (court leaves: gold vs happiness); alaric 410 Britain let go; a new chapter: Abritus 251 (Decius falls to the Goths)
-- [x] Barbarians strike provinces in the Legacy (abritus 251 Greece, carthago 439 Africa; arrows from where they came) (Goths 251 Abritus, Alamanni 260, Vandals take Africa 439), each on the map with the thrust
-- [x] Legacy balance (ready-made → 476 in 386 s, chapters in order): ready-made Legacy and lived from the Golden reach 476 in good time; fullbot per-age times; no dead waits
-- [x] Legacy laurels for late deeds (Gothicus, Africa Recepta); GOALCUP and the old-save fixture of a BRICK Legacy city
-- [x] Frontier raids (Empire→Legacy): a legion can hold a province, or pay, or lose it; the Crisis debases the coin (235–284); Caesar in Gaul on the map; Hadrian's Wall abandoned after 410
-- [x] More: the Lateran rises after 312; Rome empties after 410/439 (abandoned homes); Stilicho's walls last; honest late dates; the open map clears its invitations
-- [x] Gate (hour 95): card moods felt in rich cities (happiness was stuck at 100%); a refused great work offers good ground; the fall tallies the late works; ▶▶ or ▶▶▶ (721495d)
+## Visit 13 (done)
+Legacy BRICK: costly chapters, barbarians strike provinces, balance to 476, late laurels, frontier raids, gate fixed (721495d)
 
 ## Visit 12 (done)
 Golden BRICK: lasting choices, the Marcomanni strike Dacia, Golden balance, Marcus' horseman, Antonine Wall, plague advice, gate fixed (73025c1)

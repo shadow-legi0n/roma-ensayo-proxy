@@ -1601,6 +1601,42 @@ export class Renderer {
       }
     }
   }
+  // 509 BC: the gates are shut on Tarquin the Proud, and his house leaves Rome for Caere (Livy 1.60): out from the Forum
+  // along the triumph's road reversed go outriders, the king in purple in his two-horse chariot, his sons riding, a cart
+  // of goods and his household on foot; at the Forum the people gather and raise their arms, Brutus before them.
+  drawExile(g, dt, tt) {
+    const F = this.s.flags && this.s.flags.exile;
+    if (!F || this.replay) { this.exile = null; return; }
+    if (!this.exile || this.exile.from !== F.from) {
+      const tp = this.s.t - F.from < 10 ? this.triumphPath() : null, path = tp ? tp.slice().reverse() : null;
+      this.exile = { from: F.from, path, head: 0, t: 0 };
+      if (path) (this.events = this.events || []).push({ type: 'exile' });
+    }
+    const E = this.exile, P = E.path; if (!P) return;
+    if (this.s.t < F.from) return; // (it waits for the cards to close)
+    E.t += dt; E.head += dt * 0.85;
+    const len = P.length - 1, ROW = 0.55, who = ['rider', 'rider', 'chariot', 'rider', 'rider', 'cart', 'foot', 'foot', 'foot', 'foot'];
+    if (E.head - who.length * ROW > len + 1 && E.t > 24) { E.path = null; return; }
+    const at = d => { d = clamp(d, 0, len); const i = Math.min(len - 1, Math.floor(d)), f = d - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f, Math.sign((this.gp(P[i + 1][0], P[i + 1][1])[0] - this.gp(P[i][0], P[i][1])[0])) || 1]; };
+    const hid = this.occluder();
+    // the people at the Forum, where the march began
+    const fade = clamp((26 - E.t) / 4, 0, 1);
+    if (fade > 0) { g.globalAlpha = fade; const [fx, fy] = P[0];
+      for (let i = 0; i < 22; i++) { const a = i * 2.4, r = 1 + (i % 4) * 0.35, x = fx + Math.cos(a) * r, y = fy + Math.sin(a) * r * 0.8; if (hid(x, y)) continue; const q = this.gp(x, y), up = Math.sin(tt * 4 + i) > 0.2; person(g, q[0], q[1], i % 6); if (up) { g.strokeStyle = '#d9a37a'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(q[0] + 1, q[1] - 6); g.lineTo(q[0] + 2, q[1] - 9); g.stroke(); } }
+      const q = this.gp(fx, fy - 0.2); person(g, q[0], q[1], 5); g.strokeStyle = '#d8d8e0'; g.lineWidth = 1; g.beginPath(); g.moveTo(q[0] + 1.5, q[1] - 7); g.lineTo(q[0] + 2.5, q[1] - 11); g.stroke(); // Brutus with Lucretia's dagger raised
+      g.globalAlpha = 1; }
+    const horse = (x, y, dir, col, gal) => { g.save(); g.translate(x, y); g.scale(dir, 1); g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(0, 0.5, 4.5, 1.4, 0, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.ellipse(0, -4, 3.6, 1.8, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(3.6, -6, 1.2, 2, 0.5, 0, 7); g.fill(); for (const lx of [-2.6, -1.4, 1.4, 2.6]) g.fillRect(lx, -2.6, 0.7, 2.6 + (lx > 0 ? gal : -gal) * 0.4); g.restore(); };
+    for (let k = who.length - 1; k >= 0; k--) {
+      const d = E.head - k * ROW; if (d < 0 || d > len + 0.3) continue;
+      const [x, y, dir] = at(d); if (hid(x, y)) continue;
+      const p = this.gp(x, y), gal = Math.sin(tt * 12 + k), w = who[k];
+      if (w === 'rider') { horse(p[0], p[1], dir, k === 1 ? '#5a3a24' : '#7a5a3a', gal); g.fillStyle = k < 2 ? '#8a3020' : '#6a2a6a'; g.fillRect(p[0] - 1.4, p[1] - 9.5, 2.8, 4); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(p[0], p[1] - 10.6, 1.2, 0, 7); g.fill(); }
+      else if (w === 'chariot') { horse(p[0] + dir * 5, p[1] - 0.4, dir, '#f0ece4', gal); horse(p[0] + dir * 6, p[1] + 0.8, dir, '#e4ddd0', -gal); g.fillStyle = '#7a3a1a'; g.beginPath(); g.arc(p[0] - dir * 1, p[1] - 1.5, 1.7, 0, 7); g.fill(); g.fillStyle = '#a04a2a'; g.fillRect(p[0] - 3, p[1] - 5, 4.5, 3); g.fillStyle = '#5a1a5a'; g.fillRect(p[0] - 2.2, p[1] - 10, 3, 5.4); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(p[0] - 0.7, p[1] - 11.2, 1.3, 0, 7); g.fill(); g.fillStyle = '#e8c040'; g.fillRect(p[0] - 1.9, p[1] - 12.8, 2.4, 0.9); } // the king in purple, his golden wreath
+      else if (w === 'cart') { horse(p[0] + dir * 6, p[1], dir, '#6a5040', gal * 0.4); g.fillStyle = '#7a5a34'; g.fillRect(p[0] - 4, p[1] - 4.5, 7, 2.5); g.fillStyle = '#c8a050'; g.fillRect(p[0] - 3.5, p[1] - 7, 3, 2.5); g.fillStyle = '#8a2a2a'; g.fillRect(p[0] - 0.2, p[1] - 6.5, 2.6, 2); g.fillStyle = '#4a3020'; g.beginPath(); g.arc(p[0] - 2, p[1] - 1.5, 1.5, 0, 7); g.arc(p[0] + 2, p[1] - 1.5, 1.5, 0, 7); g.fill(); }
+      else person(g, p[0], p[1] - Math.abs(Math.sin(tt * 7 + k)) * 0.8, k % 6);
+      if (w !== 'foot' && Math.random() < 0.3) this.smoke.push({ x: p[0] - dir * 5, y: p[1], a: 0.3, r: 2, vx: -dir * 6, col: '210,185,140' });
+    }
+  }
   // After the Secession (494 BC) the plebs come back down from the Sacred Mount: a long column of families with bundles,
   // in the triumph's path, back to the Forum.
   drawPlebs(g, dt, tt) {
@@ -1923,7 +1959,7 @@ export class Renderer {
     this.drawExile(g, dt, tt);
     this.drawMarch(g, dt, tt);
     this.drawGoths(g, dt, tt);
-    this.drawPlebs(g, dt, tt);
+    this.drawPlebs(g, dt, tt); this.drawExile(g, dt, tt);
     this.drawLustrum(g, dt, tt);
     this.drawCircusTrack(g);
     this.drawLudi(g, dt, tt);
