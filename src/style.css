@@ -160,7 +160,8 @@ body.mapopen #toasts > * { max-width: 296px; }
 #cats button.hint::after { content: ""; position: absolute; right: -1px; top: 0; width: 6px; height: 6px; border-radius: 50%; background: #ffe08a; box-shadow: 0 0 6px #ffe08a; animation: glow 0.9s infinite alternate; } /* a dot, not an outline: an outline looks chosen */
 
 #goals h3 { cursor: pointer; }
-#goals.mini h3::after { content: ' ▸'; color: #e8c878; }
+#goals.mini h3::after, #goals.fold h3::after { content: ' ▸'; color: #e8c878; }
+#goals.fold .goal, #goals.fold .hint { display: none !important; } /* folded to its title: the map is the player's */
 #tip .good { color: #4a7a1a; font-weight: bold; }
 #goals.mini .goal { display: none; }
 #goals.mini .hint { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px; } /* phones keep the guidance, in two lines */

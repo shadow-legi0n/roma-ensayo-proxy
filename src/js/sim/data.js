@@ -51,7 +51,7 @@ export const BUILDINGS = {
     hist: { en: 'Early Romans ate puls, a porridge of emmer wheat (far) — hence "farina". The Twelve Tables (451 BC) punished night-time theft of crops with death.', es: 'Los primeros romanos comían puls, gachas de escanda (far), de donde viene «harina». Las Doce Tablas (451 a. C.) castigaban con la muerte robar cosechas de noche.' } },
   woodcutter: { age: 0, size: 1, cost: {}, jobs: 2, prod: { wood: 0.7 }, cat: 'prod', near: 'forest',
     name: { en: 'Woodcutter', es: 'Leñador' },
-    desc: { en: 'Free to build. Fells oak and beech: +60% beside forest.', es: 'Gratis. Tala robles y hayas: +60% junto al bosque.' },
+    desc: { en: 'Free to build, but only within 2 tiles of the forest (gold arrows show where). Fells oak and beech.', es: 'Gratis, pero solo a 2 casillas del bosque como mucho (las flechas doradas lo indican). Tala robles y hayas.' },
     hist: { en: 'Latium was densely wooded; in 310 BC Livy calls the Ciminian forest beyond Rome as dreadful as the German woods.', es: 'El Lacio era muy boscoso; en el 310 a. C. Livio llama al bosque Ciminio, más allá de Roma, tan temible como los de Germania.' } },
   quarry: { age: 0, size: 1, cost: { wood: 15 }, jobs: 3, prod: { stone: 0.45 }, cat: 'prod', place: 'hill',
     name: { en: 'Tuff Quarry', es: 'Cantera de toba' },

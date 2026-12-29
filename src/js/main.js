@@ -577,7 +577,7 @@ class Game {
         { const tb = g.querySelector('.tl-btn'); if (tb) tb.onclick = () => this.startTimelapse(); } // the Legacy: the city's own story can be watched at any time
         const adv = $('#advance'); if (adv) adv.onclick = () => this.doAdvance();
         g.dataset.legacy = '';
-        g.querySelector('h3').onclick = () => g.classList.toggle('mini');
+        g.querySelector('h3').onclick = () => { if (innerWidth < 760) { const st = g.classList.contains('mini') ? 'fold' : g.classList.contains('fold') ? 'full' : 'mini'; g.classList.toggle('mini', st === 'mini'); g.classList.toggle('fold', st === 'fold'); } else g.classList.toggle('mini'); }; // phones: the next goal → folded to its title → all the goals
         g.querySelectorAll('.goal[data-s=provinces]').forEach(el => el.onclick = () => this.openWorld());
         g.querySelectorAll('.goal[data-s=auspices]').forEach(el => el.onclick = () => { const b = $('#auspice'); if (b && !b.disabled) b.click(); });
         g.querySelectorAll('.goal[data-map]').forEach(el => el.onclick = () => $('#b-world').click()); // Carthage falls on the map
@@ -588,6 +588,10 @@ class Game {
         g.querySelectorAll('.goal[data-tip]').forEach(el => el.onclick = () => { const k = el.dataset.tip.slice(2); if (BUILDINGS[k].age <= s.age) { this.cat = BUILDINGS[k].cat; this.selectTool(k); } });
       }
       const hint = g.querySelector('.hint');
+      if (p.ready && AGES[s.age + 1] && this.mode === 'play' && !this.modalOpen) { // every goal met: if the player lingers, say plainly that the age waits on them
+        const now = performance.now(); if (this.readySince === undefined || this.readyAge !== s.age) { this.readySince = now; this.readyAge = s.age; this.readyToldAt = -Infinity; }
+        if (now - this.readySince > 12000 && now - this.readyToldAt > 40000) { this.readyToldAt = now; this.toast(`${t('readyNow', { a: L(AGES[s.age + 1].name) })} <u>${t('proclaim')[s.age + 1] || t('advance')} ›</u>`, true, 12000); const el = $('#toasts').lastChild; if (el) { el.classList.add('click'); el.onclick = () => { el.remove(); this.doAdvance(); }; } }
+      } else this.readySince = undefined;
       // with the citizens counted, point at the first goal still open
       const nextUp = () => { if (p.ready) return ''; const open = p.list.filter(q => !q.done && q.k !== 'pop'), q = open.find(q => !(q.k === 'count' && BUILDINGS[q.b] && yearLocked(s, q.b)) && !(q.k === 'stat' && q.s === 'games' && !s.b.some(b => b.k === 'colosseum')) && !(q.k === 'wonders' && !WONDERS.some(k => BUILDINGS[k].age <= s.age && !yearLocked(s, k) && !s.b.some(b => b.k === k)))) || open[0]; if (!q) return ''; /* a goal waiting for its year (Vespasian's Colosseum) gives way to one that can be done now */ if (q.k === 'stat' && q.s === 'auspices') return t('nextAuspice'); if (q.k === 'stat' && q.s === 'games' && s.b.some(b => b.k === 'colosseum')) return t(canHoldGames(s).ok || gamesOn(s) ? 'nextGames' : 'nextGamesCost', { g: GAMES_COST.gold, f: GAMES_COST.food });
         if (q.k === 'stat' && q.s === 'provinces') { // the wars are fought on the map: say which button, and what to do there
@@ -624,6 +628,7 @@ class Game {
         : s.flags.plague && s.t < s.flags.plague.until ? t('plagueNow', { n: Math.ceil(s.flags.plague.until - s.t) }) /* the sickness explains the slow work */
         : inCrisis(s) && !p.ready ? t('crisisNow') /* the debased coin explains the thin treasury */
         : s.pop > e.housing * 1.2 + 20 ? t(s.flags.greatFireAt !== undefined || Object.keys(s.fire || {}).length ? 'rooflessFire' : 'roofless', { n: Math.round(s.pop - e.housing), b: L(BUILDINGS[s.age >= 2 ? 'insula' : 'domus'].name) }) /* after a great fire the homeless are named, and the way back */
+        : s.age === 0 && !count(s, 'woodcutter') && s.res.wood < 45 && !(qb && qb.b === 'woodcutter') ? t('needWoodcutter') /* the goals spend the first 60 wood: the free woodcutter comes first */
         : pq && this.homesFull && !(qb && qb.b === homeK) ? t('homesFull', { b: L(BUILDINGS[homeK].name), n: pq.n })
         : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
@@ -660,7 +665,7 @@ class Game {
       const p = reqProgress(s);
       const qs = p.list.filter(q => !q.done && q.k === 'count' && BUILDINGS[q.b].age <= s.age), q = qs.find(q => !yearLocked(s, q.b)) || qs[0]; // the glow, like the words, passes over a work still waiting for its year
       const cnt = k => s.b.filter(b => b.k === k).length;
-      if (e.rate.wood <= 0.05 && s.res.wood < 25) hintK = 'woodcutter';
+      if (e.rate.wood <= 0.05 && (s.res.wood < 25 || (s.age === 0 && s.res.wood < 45 && !cnt('woodcutter')))) hintK = 'woodcutter';
       else if (s.res.food < 25 && e.rate.food < 0.1) hintK = 'farm';
       else if (e.rate.stone <= 0.05 && s.res.stone < 15 && q && (BUILDINGS[q.b].cost.stone || 0) > s.res.stone && cnt('quarry') === 0) hintK = 'quarry';
       else if (s.pop > e.housing * 1.2 + 20) hintK = s.age >= 2 ? 'insula' : 'domus'; // the homeless first: their homes glow
