@@ -521,7 +521,7 @@ class Game {
     if (performance.now() - this.trackT < 3000) this.lastF = fi;
     else if (fi > (this.lastF ?? fi) && this.mode === 'play' && s.year < -27) { const f = FASTI[fi]; setTimeout(() => { if (this.mode === 'play') this.toast(t('consuls', { y: fmtYear(f.y), n: PN(f.n), e: L(f.epi) }), false, 7000); }, 2500); } // after the burst of a new age
     this.lastF = fi;
-    if (king && this.lastKing && this.lastKing !== king && this.mode === 'play') { const kt = TRAITS[ru.trait]; this.toast(`<span class="wr">${WREATH}</span> ${t('newKing', { n: PN(king), e: L(ru.epi), a: fmtYear(ru.from), b: fmtYear(ru.to) })}${kt ? `<br><small><b>${L(kt.name)}</b>: ${L(kt.desc)}</small>` : ''}`, true, 9000); this.audio.play('laurel'); }
+    if (king && this.lastKing && this.lastKing !== king && this.mode === 'play') { const kt = TRAITS[ru.trait]; this.toast(`<span class="wr">${WREATH}</span> ${t('newKing', { n: PN(king), e: L(ru.epi), a: fmtYear(ru.from), b: fmtYear(ru.to) })}${kt ? `<br><small><b>${L(kt.name)}</b>: ${L(kt.desc)}</small>` : ''}`, true, 9000); this.audio.play(this.s.age <= 1 ? 'lituus' : 'laurel'); }
     this.lastKing = king;
     const so = seasonOf(s), se = so.i;
     const sk = se + ':' + Math.floor(so.f * 12);

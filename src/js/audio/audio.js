@@ -327,6 +327,7 @@ export class Audio {
       this.drone(t, 45, 5);
     }
     else if (name === 'stones') { for (let i = 0; i < 40; i++) this.noise(t + Math.random() * 5, 1800 + Math.random() * 2000, 0.05 + Math.random() * 0.05, 0.05); this.drone(t, 36, 4); }
+    else if (name === 'lituus') { this.cornu(t, [55, 62, 67, 74], 0.22); this.drum(t + 0.9, 0.3, true); } // the augur's curved horn hails a new king
     else if (name === 'laurel') { this.cornu(t, [67, 72, 76, 79], 0.14); }
     else if (name === 'coin') { this.bell(t, 2093, 0.04); this.bell(t + 0.07, 2637, 0.04); }
   }
