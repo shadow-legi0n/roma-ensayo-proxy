@@ -1983,6 +1983,7 @@ export class Renderer {
       g.globalCompositeOperation = 'source-over';
       if (this.s.fire && Object.keys(this.s.fire).length) { g.globalAlpha = Math.min(1, n * 1.2); this.drawFire(g, tt, true); g.globalAlpha = 1; } // a fire is its own light: night must not swallow it
     }
+    this.drawStorm(g, dt, W, Hh);
     this.drawFlight(g, dt, W, Hh);
     this.drawStoneRain(g, W, Hh);
     this.drawVesuvius(g, W, Hh);
@@ -2509,6 +2510,27 @@ export class Renderer {
       g.fillStyle = `rgba(200,190,170,${0.5 * a})`; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.3, 0, 7); g.fill();
     }
   }
+  // 716 BC: reviewing his army by the Goat's Marsh, Romulus is wrapped in a sudden storm and seen no more (Livy 1.16)
+  drawStorm(g, dt, W, Hh) {
+    const S = this.storm; if (!S) return;
+    S.t += dt; if (S.t > S.len) { this.storm = null; return; }
+    this.raining = true; this.rainT = Math.max(this.rainT, 20);
+    const k = Math.min(1, S.t / 1.5, (S.len - S.t) / 3);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = `rgba(20,24,40,${0.42 * k})`; g.fillRect(0, 0, W, Hh); // the storm cloud
+    if (!S.next) S.next = 0.8;
+    if (S.t >= S.next) { S.next = S.t + 1.2 + Math.random() * 2.2; S.bolt = { t: 0, x: W * (0.25 + Math.random() * 0.5), seed: Math.random() * 1000 }; (this.events = this.events || []).push({ type: 'thunder' }); }
+    const B = S.bolt;
+    if (B && B.t < 0.35) {
+      B.t += dt; const fl = B.t < 0.06 || (B.t > 0.12 && B.t < 0.17) ? 1 : 0.25;
+      g.fillStyle = `rgba(235,240,255,${0.35 * fl * k})`; g.fillRect(0, 0, W, Hh);
+      g.strokeStyle = `rgba(250,250,255,${0.95 * fl})`; g.lineWidth = 2.2 * this.dpr; g.shadowColor = 'rgba(200,210,255,0.9)'; g.shadowBlur = 12 * this.dpr;
+      g.beginPath(); let x = B.x, y = 0; g.moveTo(x, y); const end = Hh * 0.55;
+      for (let i = 1; i <= 12; i++) { x += (hash2(B.seed, i, 7) - 0.5) * 60 * this.dpr; y = end * i / 12; g.lineTo(x, y); if (i === 6) { g.moveTo(x, y); g.lineTo(x + 40 * this.dpr, y + 50 * this.dpr); g.moveTo(x, y); } }
+      g.stroke(); g.shadowBlur = 0;
+    }
+  }
+
   drawFlight(g, dt, W, Hh) {
     const f = this.flight; if (!f) return;
     f.t += dt;

@@ -890,6 +890,7 @@ class Game {
   showEvent() {
     const s = this.s, e = eventById(s.ev.pending);
     if (!e) { s.ev.pending = null; return; }
+    if (e.id === 'quirinus' && !this.r.replay) this.r.storm = { t: 0, len: 14 }; // Romulus is wrapped in the storm cloud
     if (e.id === 'raid' && !(s.ev.raidOn && s.world && s.world.owned.includes(s.ev.raidOn))) { s.ev.raidOn = raidTarget(s); if (!s.ev.raidOn) { s.ev.pending = null; return; } } // the raided province must still be the city's
     this.audio.play('event');
     const fxStr = fx => Object.entries(fx).map(([k, v]) => k === 'flood' ? t('floodFx', { n: v }) : `${v > 0 ? '+' : '−'}${Math.abs(v)} ${k === 'pop' ? t('pop') : k === 'happy' ? t('happy') : t(k)}`).join(', ');
@@ -1362,6 +1363,7 @@ class Game {
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const M = this.r.matresMid; if (M) this.r.glideTo(M[0], M[1], 1.4); el.remove(); };
       }
+      else if (ev.type === 'thunder') { if (this.audio.ctx) this.audio.thunder(this.audio.ctx.currentTime + 0.05 + Math.random() * 0.3); }
       else if (ev.type === 'vultures') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('furrowDone')}`, true, 11000); }
       else if (ev.type === 'plough' && this.mode === 'play') {
         this.toast(`${t('ploughBack')} <u>${t('watch')}</u>`, true, 14000);

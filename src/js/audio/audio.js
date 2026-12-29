@@ -176,6 +176,14 @@ export class Audio {
     const c = this.ctx;
     for (const [d, len, f] of [[0, 0.32, 410], [0.5, 0.12, 390], [0.7, 0.5, 400]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.05, t + d); o.frequency.linearRampToValueAtTime(f * 0.95, t + d + len); g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.02, t + d + 0.05); g.gain.linearRampToValueAtTime(0, t + d + len); o.connect(g); g.connect(this.master); o.start(t + d); o.stop(t + d + len + 0.05); }
   }
+  thunder(t) { // a crack, then the long roll of thunder
+    const c = this.ctx;
+    const cr = c.createBufferSource(); cr.buffer = this.noiseBuf; const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900; const cg = c.createGain(); cg.gain.setValueAtTime(0.14, t); cg.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    cr.connect(hp); hp.connect(cg); cg.connect(this.master); cr.start(t, Math.random()); cr.stop(t + 0.3);
+    const ro = c.createBufferSource(); ro.buffer = this.noiseBuf; ro.playbackRate.value = 0.35; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(380, t); lp.frequency.exponentialRampToValueAtTime(90, t + 3.5);
+    const rg = c.createGain(); rg.gain.setValueAtTime(0, t); rg.gain.linearRampToValueAtTime(0.32, t + 0.18); rg.gain.exponentialRampToValueAtTime(0.0001, t + 4);
+    ro.connect(lp); lp.connect(rg); rg.connect(this.master); ro.start(t, Math.random()); ro.stop(t + 4.1);
+  }
   croak(t) { // a frog in the Velabrum marsh
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), am = c.createOscillator(), ag = c.createGain();
     o.type = 'square'; o.frequency.setValueAtTime(190 + Math.random() * 60, t); o.frequency.linearRampToValueAtTime(150, t + 0.18);
