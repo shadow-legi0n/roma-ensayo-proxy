@@ -1774,6 +1774,15 @@ export class Renderer {
         g.globalAlpha = a * 0.35; g.beginPath(); g.arc(p.x, p.y - 4 - Math.sin(tt + h * 7) * 3, 4, 0, 7); g.fill();
       }
     }
+    for (const o of this.objs) { // the hearth seen through the doorway: the dark arch of a hut's door glows at night, flickering
+      if (!o.b || o.b.k !== 'hut' || (this.abandoned && this.abandoned(o.b))) continue;
+      if (o.x < view.x0 - 30 || o.x > view.x1 + 30 || o.y < view.y0 - 60 || o.y > view.y1 + 30) continue;
+      const d = iso(o.b.x + 0.5, o.b.y + 0.82, o.e), fl = 0.75 + 0.25 * Math.sin(tt * 9 + o.b.id * 3) * Math.sin(tt * 5.3 + o.b.id);
+      g.globalAlpha = Math.min(1, (n - 0.3) * 2) * fl * 0.6; if (g.globalAlpha <= 0) continue;
+      const dx = d.x, dy = d.y - 0.5;
+      g.fillStyle = '#c8601c'; g.beginPath(); g.ellipse(dx, dy - 3.2, 1.6, 3, 0, Math.PI, 0); g.lineTo(dx + 1.6, dy); g.lineTo(dx - 1.6, dy); g.fill();
+      g.fillStyle = '#ffb860'; g.fillRect(dx - 0.6, dy - 2.2, 1.2, 2.2); // the fire itself, low on the floor
+    }
     if (age <= 1) for (const o of this.objs) { // a hut's hearth breathes sparks through the thatch
       if (!o.b || o.b.k !== 'hut' || o.b.v >= 100) continue;
       if (o.x < view.x0 - 30 || o.x > view.x1 + 30 || o.y < view.y0 - 60 || o.y > view.y1 + 30) continue;
