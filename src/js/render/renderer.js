@@ -18,6 +18,11 @@ const FOUNDING_LIGHT = [ // tod, colour, amount, night
   [0.0, [255, 168, 150], 0.36, 0.08], [0.1, [255, 226, 196], 0.14, 0.0], [0.38, [255, 228, 182], 0.12, 0.0],
   [0.5, [255, 132, 60], 0.42, 0.15], [0.58, [58, 66, 150], 0.6, 0.88], [0.9, [44, 52, 128], 0.66, 1.0], [1.0, [255, 168, 150], 0.36, 0.08],
 ];
+const KINGDOM_LIGHT = [ // the Etruscan kings' Rome: an amber dawn, terracotta afternoons, a crimson dusk, a violet night of torches
+  [0.0, [255, 186, 120], 0.32, 0.06], [0.1, [255, 230, 186], 0.12, 0.0], [0.38, [255, 216, 164], 0.15, 0.0],
+  [0.5, [236, 104, 84], 0.44, 0.18], [0.58, [78, 58, 132], 0.58, 0.86], [0.9, [52, 50, 118], 0.62, 1.0], [1.0, [255, 186, 120], 0.32, 0.06],
+];
+const AGE_LIGHT = { 0: { keys: FOUNDING_LIGHT, dawn: [255, 150, 140], dusk: [255, 130, 40] }, 1: { keys: KINGDOM_LIGHT, dawn: [255, 170, 90], dusk: [230, 70, 70] } }; // each age its own day, as each comes to marble
 export class Renderer {
   constructor(canvas) {
     this.cv = canvas;
@@ -1828,7 +1833,7 @@ export class Renderer {
   light() {
     // tod: 0 dawn, .25 noon, .5 dusk, .75 midnight
     const t = this.tod;
-    const keys = this.s && this.s.age === 0 && !this.replay ? FOUNDING_LIGHT : [
+    const AL = this.s && !this.replay && AGE_LIGHT[this.s.age], keys = AL ? AL.keys : [
       [0.0, [255, 170, 110], 0.28, 0.0],
       [0.1, [255, 235, 200], 0.10, 0.0],
       [0.38, [255, 225, 185], 0.12, 0.0],
@@ -1980,11 +1985,12 @@ export class Renderer {
       g.fillRect(0, 0, W, Hh);
       g.globalCompositeOperation = 'source-over';
     }
-    if (this.s.age === 0 && !this.replay) { // the Founding's low sun: a rose glow from the east at sunrise, an ember glow from the west at sunset
-      const t = this.tod, dw = t < 0.12 ? 1 - t / 0.12 : t > 0.93 ? (t - 0.93) / 0.07 : 0, du = clamp(1 - Math.abs(t - 0.49) / 0.07, 0, 1);
+    const AL = !this.replay && AGE_LIGHT[this.s.age];
+    if (AL) { // the age's low sun: a glow from the east at sunrise, from the west at sunset, in the age's own colours
+      const t = this.tod, dw = t < 0.12 ? 1 - t / 0.12 : t > 0.93 ? (t - 0.93) / 0.07 : 0, du = clamp(1 - Math.abs(t - 0.49) / 0.07, 0, 1), A = AL.dawn.join(','), U = AL.dusk.join(',');
       g.globalCompositeOperation = 'screen';
-      if (dw > 0.01) { const gr = g.createLinearGradient(0, 0, W * 0.75, Hh * 0.6); gr.addColorStop(0, `rgba(255,150,140,${0.34 * dw})`); gr.addColorStop(1, 'rgba(255,150,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh); }
-      if (du > 0.01) { const gr = g.createLinearGradient(W, Hh * 0.1, W * 0.2, Hh * 0.8); gr.addColorStop(0, `rgba(255,130,40,${0.3 * du})`); gr.addColorStop(1, 'rgba(255,130,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh); }
+      if (dw > 0.01) { const gr = g.createLinearGradient(0, 0, W * 0.75, Hh * 0.6); gr.addColorStop(0, `rgba(${A},${0.34 * dw})`); gr.addColorStop(1, `rgba(${A},0)`); g.fillStyle = gr; g.fillRect(0, 0, W, Hh); }
+      if (du > 0.01) { const gr = g.createLinearGradient(W, Hh * 0.1, W * 0.2, Hh * 0.8); gr.addColorStop(0, `rgba(${U},${0.3 * du})`); gr.addColorStop(1, `rgba(${U},0)`); g.fillStyle = gr; g.fillRect(0, 0, W, Hh); }
       g.globalCompositeOperation = 'source-over';
     }
     if (n > 0.05) {
