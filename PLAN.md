@@ -25,6 +25,7 @@ Visit 13 done · resting until Tue 29 01:05 UTC · next visit 14 (MARBLE, I Foun
 - [ ] Kingdom spectacle, greater: a triumph of the kings up the Via Sacra (Priscus' first, 616: the general in a four-horse chariot, painted red, slave at his ear), or the Cloaca Maxima dug before the player's eyes (gangs, the marsh draining, the Forum paved); the Servian walls built course by course; Tarquin's expulsion 509 staged (the people at the Forum, the king's party riding off)
 - [ ] Kingdom light polish (begun v14: crimson dusk, violet night): torches carried along roads at dusk, temple lamps, the Vestal flame always lit; dawn smoke over the potters' quarter
 - [ ] Kingdom music polish (begun v14: Etruscan double pipes): a second theme for war/triumph cards, the lituus at a new king; night variant (the pipes alone, a cicada drone in summer)
+- [ ] Kingdom balance: a hint-only newcomer reached 82 citizens at 300 s but waited on stone with one quarry (Forum 36, temple 50): consider a second quarry hint at the Forum, or the Kingdom's first goal asking for it; bot run2 Republic time back near 230 s
 - [ ] Polish: screenshots dawn/noon/dusk/night desktop and phone; 4× throttle; Kingdom→Republic times unchanged
 - [ ] Gate (hour 109 = 12:05 UTC): fresh tester plays title + Kingdom 5 minutes; fix the 3 worst
 
