@@ -891,7 +891,6 @@ class Game {
   showEvent() {
     const s = this.s, e = eventById(s.ev.pending);
     if (!e) { s.ev.pending = null; return; }
-    if (e.id === 'tarquin' && !this.r.replay) this.s.flags.exile = { from: this.s.t + 1 }; // the king's house rides out when the cards close
     if (e.id === 'quirinus' && !this.r.replay) this.r.storm = { t: 0, len: 14 }; // Romulus is wrapped in the storm cloud
     if (e.id === 'raid' && !(s.ev.raidOn && s.world && s.world.owned.includes(s.ev.raidOn))) { s.ev.raidOn = raidTarget(s); if (!s.ev.raidOn) { s.ev.pending = null; return; } } // the raided province must still be the city's
     this.audio.play('event');
@@ -1368,7 +1367,6 @@ class Game {
         el.onclick = () => { const M = this.r.matresMid; if (M) this.r.glideTo(M[0], M[1], 1.4); el.remove(); };
       }
       else if (ev.type === 'thunder') { if (this.audio.ctx) this.audio.thunder(this.audio.ctx.currentTime + 0.05 + Math.random() * 0.3); }
-      else if (ev.type === 'exile') { if (this.mode === 'play') setTimeout(() => this.toast(t('exileGo'), false, 10000), 1500); }
       else if (ev.type === 'dedic') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('dedicDone')}`, true, 11000); }
       else if (ev.type === 'vultures') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('furrowDone')}`, true, 11000); }
       else if (ev.type === 'plough' && this.mode === 'play') {
