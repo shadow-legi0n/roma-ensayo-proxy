@@ -710,7 +710,7 @@ export class Renderer {
   // The Parilia (21 April), the shepherds' feast on Rome's birthday: on spring evenings in the first ages, bonfires of straw
   // on the Palatine, and the young leap through the flames three times to be cleansed (Ovid, Fasti 4.721–862)
   parSpots() {
-    const s = this.s, key = mapVersion(s);
+    const s = this.s, key = mapVersion(s) + ':' + s.b.length; // (a hut raised on the spot puts the fire elsewhere)
     if (this.parKey === key) return this.parS;
     const out = [], m = mapOf(s);
     for (const [dx, dy] of [[-2, 2], [2, 2.5], [0.5, -2.5], [-3, -0.5], [3, 0], [-1, 3.5]]) { const x = Math.round(21 + dx), y = Math.round(28 + dy); if (out.length < 3 && inBounds(x, y) && !buildingAt(s, x, y) && m.terr[idx(x, y)] !== T.WATER && !(s.roads && s.roads[idx(x, y)])) out.push([x + 0.5, y + 0.5]); }
