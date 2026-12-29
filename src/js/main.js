@@ -1125,6 +1125,7 @@ class Game {
       if (Mk && !b && Mk.campus && this.r.cs && tile.x === this.r.cs.x && tile.y === this.r.cs.y) { tip.innerHTML = `<h4>${t('campusT')}</h4>${t('campusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       if (Mk && !b && Mk.feretrius && this.r.markClear && this.r.markClear(17, 23) && Math.hypot(tile.x + 0.5 - 17.5, tile.y + 0.5 - 23.2) < 1) { tip.innerHTML = `<h4>${t('feretriusT')}</h4>${t('feretriusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const h = hillAt(tile.x, tile.y);
+      if (!b && this.r.parilia(this.r.light().night) && this.r.parSpots().some(([x, y]) => Math.abs(tile.x + 0.5 - x) < 1 && Math.abs(tile.y + 0.5 - y) < 1)) { tip.innerHTML = `<h4>${t('parT')}</h4>${t('parH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
       if (Math.abs(d - 3.3) < 0.45) { const Fu = this.s.flags.furrow, live = Fu && this.s.t >= Fu.from && this.s.t < Fu.from + (Fu.dur || 24) + 8; tip.innerHTML = live ? `<h4>${t('furrowT')} · 753 BC</h4>${t('furrowH')}` : `<h4>Pomerium</h4>${t('pomerium')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const br = this.r.bridge; // the bridge over the Tiber, once it stands

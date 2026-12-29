@@ -707,6 +707,37 @@ export class Renderer {
     } else if (e < D) this.furrowCried = false;
   }
 
+  // The Parilia (21 April), the shepherds' feast on Rome's birthday: on spring evenings in the first ages, bonfires of straw
+  // on the Palatine, and the young leap through the flames three times to be cleansed (Ovid, Fasti 4.721–862)
+  parSpots() {
+    const s = this.s, key = mapVersion(s);
+    if (this.parKey === key) return this.parS;
+    const out = [], m = mapOf(s);
+    for (const [dx, dy] of [[-2, 2], [2, 2.5], [0.5, -2.5], [-3, -0.5], [3, 0], [-1, 3.5]]) { const x = Math.round(21 + dx), y = Math.round(28 + dy); if (out.length < 3 && inBounds(x, y) && !buildingAt(s, x, y) && m.terr[idx(x, y)] !== T.WATER && !(s.roads && s.roads[idx(x, y)])) out.push([x + 0.5, y + 0.5]); }
+    this.parKey = key; this.parS = out; return out;
+  }
+  parilia(n) { const s = this.s; return !this.replay && s.age <= 1 && seasonOf(s).i === 0 && n > 0.2 ? Math.min(1, (n - 0.2) * 2.5) : 0; }
+  drawParilia(g, tt, n) {
+    const k = this.parilia(n); if (!k) return;
+    for (const [i, [x, y]] of this.parSpots().entries()) {
+      const c = this.gp(x, y);
+      g.fillStyle = 'rgba(60,40,20,0.5)'; g.beginPath(); g.ellipse(c[0], c[1], 6, 2.4, 0, 0, 7); g.fill(); // the pile of straw and bean stalks
+      for (let j = 0; j < 5; j++) { // flames
+        const f = Math.sin(tt * (7 + j) + j * 2 + i) * 0.5 + 0.5, h = (7 + f * 6) * k, w = 2.6 - j * 0.3;
+        g.fillStyle = j < 2 ? 'rgba(255,120,30,0.85)' : j < 4 ? 'rgba(255,190,60,0.85)' : 'rgba(255,245,190,0.9)';
+        const ox = (j - 2) * 1.4; g.beginPath(); g.moveTo(c[0] + ox - w, c[1]); g.quadraticCurveTo(c[0] + ox + Math.sin(tt * 5 + j) * 1.5, c[1] - h * 1.2, c[0] + ox + w, c[1]); g.fill();
+      }
+      for (let j = 0; j < 5; j++) { // shepherds round the fire
+        const a = j / 5 * Math.PI * 2 + i, px = c[0] + Math.cos(a) * 11, py = c[1] + Math.sin(a) * 4.5;
+        if (j === 0) { // one leaps through: a hop across the flames, every few seconds
+          const L = ((tt * 0.45 + i * 0.37) % 1), jump = L < 0.35 ? L / 0.35 : -1;
+          if (jump >= 0) { const qx = c[0] - 12 + jump * 24, qy = c[1] + 2 - Math.sin(jump * Math.PI) * 10 * k; person(g, qx, qy, 3 + i); continue; }
+        }
+        person(g, px, py, j + i);
+      }
+    }
+  }
+
   drawPlough(g, tt) {
     const s = this.s, F = s.flags.plough; if (!F || s.t < F.from || s.t > F.from + 40) { this.ploughFarm = null; return; }
     if (!this.ploughFarm || !s.b.includes(this.ploughFarm)) {
@@ -1814,7 +1845,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawFurrow(g, tt); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
+    this.drawFurrow(g, tt); this.drawParilia(g, tt, n); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
@@ -1921,6 +1952,7 @@ export class Renderer {
         g.drawImage(this.glow, c.x - r, c.y - r * 0.7 - (hut ? 2 : 6), r * 2, r * 1.4);
         if (hut) g.globalAlpha = Math.min(1, n * 1.1);
       }
+      { const pk = this.parilia(n); if (pk) for (const [x, y] of this.parSpots()) { const c = this.gp(x, y); g.globalAlpha = 0.9 * pk; g.drawImage(this.glow, c[0] - 34, c[1] - 30, 68, 48); } } // the Parilia fires light the hill
       g.globalAlpha = 1;
       this.drawNightLife(g, tt, n, view);
       g.globalCompositeOperation = 'source-over';
