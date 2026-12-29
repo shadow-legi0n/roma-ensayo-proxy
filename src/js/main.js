@@ -665,6 +665,7 @@ class Game {
       else if (s.pop > e.housing * 1.2 + 20) hintK = s.age >= 2 ? 'insula' : 'domus'; // the homeless first: their homes glow
       else if (this.shortage(s, e)) hintK = this.shortage(s, e).k;
       else if (p.list.find(z => !z.done) && p.list.find(z => !z.done).k === 'wonders' && (hintK = WONDERS.find(k => BUILDINGS[k].age <= s.age && !yearLocked(s, k) && !s.b.some(b => b.k === k)))) { /* the next goal is a wonder whose year has come: its tab glows, not the Library's */ }
+      else if (q && !canAfford(s, q.b) && (() => { const pq = p.list.find(z => !z.done && z.k === 'pop'), hk = s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut'; return pq && e.housing < pq.n && s.pop >= e.housing - 2 && BUILDINGS[hk].age <= s.age && canAfford(s, hk) && (hintK = hk); })()) { /* the next work must wait for its stone, the homes are full: a home glows meanwhile */ }
       else if (q) hintK = q.b;
       else if (this.needGold(s)) hintK = 'market';
       else if (p.list.some(q => !q.done && q.k === 'pop')) hintK = s.res.food < 20 || e.rate.food < 0.2 ? 'farm' : (s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut');
