@@ -22,9 +22,9 @@ Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only
 Visit 13 done · resting until Tue 29 01:05 UTC · next visit 14 (MARBLE, I Founding); at 01:05 start the hour-112 bell (Tue 29 15:05)
 
 ## Visit 14 · MARBLE · I Founding · Tue 29 01:05 → gate hour 102 = Tue 29 05:05 UTC
-- [ ] Founding light: the age's own palette (pale dawn mist on the Tiber marsh, golden dusk, deep blue night); huts glow from within at night (hearth light through doors, sparks from smoke holes)
-- [ ] Founding music: its own pastoral voice (reed pipe over a drone, frame drum at dusk), distinct from the Kingdom's; night quieter, crickets and frogs by the marsh
-- [ ] Founding spectacle: Romulus' augury staged at the start (twelve vultures over the Palatine; the auspice flight exists, make it an opening); Romulus' plough cutting the sacred furrow (pomerium) as the first walls rise; shepherds' Parilia bonfire on 21 April
+- [x] Founding light (done: own day keys, rose dawn glow, mist on the marsh, fireflies, hut sparks, moon on the Tiber): the age's own palette (pale dawn mist on the Tiber marsh, golden dusk, deep blue night); huts glow from within at night (hearth light through doors, sparks from smoke holes)
+- [x] Founding music (done: reed pipe theme over a reed drone, dusk drum, night frogs): its own pastoral voice (reed pipe over a drone, frame drum at dusk), distinct from the Kingdom's; night quieter, crickets and frogs by the marsh
+- [x] Founding spectacle (done: the furrow ploughed with bull and cow, twelve vultures, also on the Tour; Parilia bonfires; Lupercalia): Romulus' augury staged at the start (twelve vultures over the Palatine; the auspice flight exists, make it an opening); Romulus' plough cutting the sacred furrow (pomerium) as the first walls rise; shepherds' Parilia bonfire on 21 April
 - [ ] Founding polish: screenshots day/dusk/night on desktop and phone; 60 fps at 4× throttle; a newcomer reaches Age II within 5 min
 - [ ] Gate (hour 102 = 05:05 UTC): fresh tester plays title + Founding 5 minutes; fix the 3 worst
 

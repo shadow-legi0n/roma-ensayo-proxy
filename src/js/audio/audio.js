@@ -164,6 +164,18 @@ export class Audio {
     lp.connect(g); g.connect(this.mus);
     for (const [m, d] of [[root - 12, 0], [root - 5, 4], [root - 12, -5]]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = d; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); }
   }
+  bleat(t) { // a ewe on the hillside: a wavering nasal 'baa'
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), vib = c.createOscillator(), vg = c.createGain(), bp = c.createBiquadFilter();
+    const f = 340 + Math.random() * 120; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 0.92, t + 0.5);
+    vib.frequency.value = 7 + Math.random() * 3; vg.gain.value = f * 0.04; vib.connect(vg); vg.connect(o.frequency);
+    bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2.5;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.012, t + 0.06); g.gain.setValueAtTime(0.011, t + 0.38); g.gain.linearRampToValueAtTime(0, t + 0.55);
+    o.connect(bp); bp.connect(g); g.connect(this.master); o.start(t); vib.start(t); o.stop(t + 0.6); vib.stop(t + 0.6);
+  }
+  owl(t) { // the strix, an owl of ill omen, from the woods of the Aventine
+    const c = this.ctx;
+    for (const [d, len, f] of [[0, 0.32, 410], [0.5, 0.12, 390], [0.7, 0.5, 400]]) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.05, t + d); o.frequency.linearRampToValueAtTime(f * 0.95, t + d + len); g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(0.02, t + d + 0.05); g.gain.linearRampToValueAtTime(0, t + d + len); o.connect(g); g.connect(this.master); o.start(t + d); o.stop(t + d + len + 0.05); }
+  }
   croak(t) { // a frog in the Velabrum marsh
     const c = this.ctx, o = c.createOscillator(), g = c.createGain(), am = c.createOscillator(), ag = c.createGain();
     o.type = 'square'; o.frequency.setValueAtTime(190 + Math.random() * 60, t); o.frequency.linearRampToValueAtTime(150, t + 0.18);
@@ -188,6 +200,9 @@ export class Audio {
     if (b % 16 === 0) this.lyre(t, M.root, 0.06, 3);
     if (dusk && this.musicOn) { if (b % 8 === 0) this.drum(t, 0.14, true); if (b % 8 === 3 || b % 8 === 6) this.drum(t, 0.1, false); } // the hearth drum at dusk
     if (night > 0.5 && Math.random() < 0.06 * night) this.croak(t + Math.random() * 0.3);
+    if (night < 0.4 && Math.random() < 0.012) { this.bleat(t); if (Math.random() < 0.5) this.bleat(t + 0.7 + Math.random()); } // the flocks of the Palatine
+    if (night < 0.4 && Math.random() < 0.02) this.bell(t, 1900 + Math.random() * 500, 0.008, 0.4); // a bell on the lead ewe
+    if (night > 0.7 && Math.random() < 0.004) this.owl(t);
     if (night < 0.5 && Math.random() < 0.05) this.chirp(t + Math.random() * 0.2);
   }
 
