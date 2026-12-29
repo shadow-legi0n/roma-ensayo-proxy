@@ -616,12 +616,14 @@ class Game {
       const foodLeft = e.rate.food < -0.05 ? s.res.food / -e.rate.food : Infinity; // seconds until the granaries are empty
       $('#r-food') && $('#r-food').classList.toggle('warn', foodLeft < 60);
       if (foodLeft < 60 && s.res.food > 0 && (this.foodWarnAt === undefined || performance.now() - this.foodWarnAt > 90000)) { this.foodWarnAt = performance.now(); this.audio.play('error'); this.toast(t('foodLow', { n: Math.ceil(foodLeft) })); }
+      const pq = p.list.find(q => !q.done && q.k === 'pop'), homeK = s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut'; // the citizens' goal waits on roofs: say so when every home is full
       const warn = s.res.food <= 0 ? t('starving')
         : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
         : e.staff < 0.6 && s.pop > 12 ? t('idle')
         : s.flags.plague && s.t < s.flags.plague.until ? t('plagueNow', { n: Math.ceil(s.flags.plague.until - s.t) }) /* the sickness explains the slow work */
         : inCrisis(s) && !p.ready ? t('crisisNow') /* the debased coin explains the thin treasury */
         : s.pop > e.housing * 1.2 + 20 ? t(s.flags.greatFireAt !== undefined || Object.keys(s.fire || {}).length ? 'rooflessFire' : 'roofless', { n: Math.round(s.pop - e.housing), b: L(BUILDINGS[s.age >= 2 ? 'insula' : 'domus'].name) }) /* after a great fire the homeless are named, and the way back */
+        : pq && e.housing < pq.n && s.pop >= e.housing - 2 && !(qb && qb.b === homeK) ? t('homesFull', { b: L(BUILDINGS[homeK].name), n: pq.n })
         : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
         : null;
