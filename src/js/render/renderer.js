@@ -1805,6 +1805,13 @@ export class Renderer {
   drawNightLife(g, tt, n, view) { // after dark, additive: fireflies over the wet meadows in spring and summer; sparks from the huts' smoke holes
     if (this.replay) return;
     const age = this.s.age, se = seasonOf(this.s).i;
+    if (n > 0.3 && age >= 1) { // walkers abroad after dark carry a torch (a lantern of horn, later): each third one a moving flame
+      const hid = this.occluder(), k = Math.min(1, (n - 0.3) * 2.5);
+      for (let i = 0; i < this.walkers.length; i += 3) { const w = this.walkers[i], p = this.gp(w.x, w.y); if (p[0] < view.x0 - 20 || p[0] > view.x1 + 20 || p[1] < view.y0 - 20 || p[1] > view.y1 + 20 || hid(w.x, w.y)) continue;
+        const fl = 0.8 + Math.sin(tt * 13 + i) * 0.12 + Math.sin(tt * 29 + i * 3) * 0.08;
+        g.globalAlpha = 0.55 * k * fl; g.drawImage(this.glow, p[0] + 1 - 9, p[1] - 10 - 9, 18, 18); g.globalAlpha = 0.9 * k; g.fillStyle = '#ffd890'; g.fillRect(p[0] + 0.6, p[1] - 11, 1.2, 1.6); }
+      g.globalAlpha = 1;
+    }
     if (age === 0 && n > 0.6 && this.water) { // the moon's road on the Tiber
       const k = (n - 0.6) * 2.5;
       g.fillStyle = '#c8d4ff';
