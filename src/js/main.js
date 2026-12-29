@@ -854,6 +854,7 @@ class Game {
       this.showEvent(); return;
     }
     if (!advanceAge(s)) return;
+    if (s.age === 1 && this.mode === 'play' && !this.r.replay) s.flags.inaug = { from: s.t + 15 }; // Numa is inaugurated on the citadel once Romulus' storm has passed
     this.r.suggest = null; // the first-step arrows belong to the Founding
     if (s.age === 4) this.firstEmp = true; // Augustus is hailed once the age's card is read
     this.audio.play('age'); this.audio.setAge(s.age);
@@ -1367,6 +1368,7 @@ class Game {
         el.onclick = () => { const M = this.r.matresMid; if (M) this.r.glideTo(M[0], M[1], 1.4); el.remove(); };
       }
       else if (ev.type === 'thunder') { if (this.audio.ctx) this.audio.thunder(this.audio.ctx.currentTime + 0.05 + Math.random() * 0.3); }
+      else if (ev.type === 'inaug') { this.audio.play('lituus'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('inaugDone')}`, true, 11000); }
       else if (ev.type === 'dedic') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('dedicDone')}`, true, 11000); }
       else if (ev.type === 'vultures') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('furrowDone')}`, true, 11000); }
       else if (ev.type === 'plough' && this.mode === 'play') {

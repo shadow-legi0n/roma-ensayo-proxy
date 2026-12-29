@@ -721,6 +721,38 @@ export class Renderer {
     for (const [dx, dy] of [[-2, 2], [2, 2.5], [0.5, -2.5], [-3, -0.5], [3, 0], [-1, 3.5]]) { const x = Math.round(21 + dx), y = Math.round(28 + dy); if (out.length < 3 && inBounds(x, y) && !buildingAt(s, x, y) && m.terr[idx(x, y)] !== T.WATER && !(s.roads && s.roads[idx(x, y)])) out.push([x + 0.5, y + 0.5]); }
     this.parKey = key; this.parS = out; return out;
   }
+  // 715 BC, the inauguration of Numa (Livy 1.18): on the citadel the augur, head veiled, the lituus in his left hand, lays his
+  // right on the head of Numa seated on a stone facing south, and asks Jupiter for clear signs; birds cross from the left, and
+  // Numa is declared king. Shepherds and senators watch from below.
+  drawInaug(g, tt) {
+    const s = this.s, F = s.flags && s.flags.inaug; if (!F || this.replay) return;
+    const e = s.t - F.from; if (e < 0 || e > 26) return;
+    if (this.inaugKey !== F.from) { this.inaugKey = F.from; this.inaugAt = null; const m = mapOf(s); let best = 1e9;
+      const clear5 = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (buildingAt(s, x + dx, y + dy)) return false; return true; };
+      for (const wide of [true, false]) { if (this.inaugAt) break; for (let y = 18; y <= 26; y++) for (let x = 12; x <= 21; x++) { if (!inBounds(x, y) || !(wide ? clear5(x, y) : this.markClear(x, y)) || m.terr[idx(x, y)] === T.WATER || m.terr[idx(x, y)] === T.MARSH || Math.hypot(x - 16, y - 21) < 1.5 || Math.hypot(x - 17, y - 23) < 1.5) continue; const d = Math.hypot(x + 0.5 - 15.4, y + 0.5 - 22.8) - tileElev(m, x, y) * 0.3; /* (the summit holds the Asylum's grove and the spoils' oak, marks of Romulus' choices: the western brow) */ if (d < best) { best = d; this.inaugAt = [x + 0.5, y + 0.5]; } } } }
+    if (!this.inaugAt) return;
+    const [cx, cy] = this.inaugAt, hid = this.occluder(), fade = Math.min(1, e / 1.5, (26 - e) / 2.5); g.globalAlpha = fade;
+    // the onlookers, in an arc below
+    for (let i = 0; i < 10; i++) { const a = 0.3 + i / 9 * 2.5, x = cx + Math.cos(a) * 0.95, y = cy + Math.sin(a) * 0.75 + 0.25; if (hid(x, y)) continue; const q = this.gp(x, y); person(g, q[0], q[1], i % 3 ? i % 6 : 5); }
+    const P = this.gp(cx, cy), A = this.gp(cx - 0.35, cy - 0.1);
+    // Numa on his stone
+    g.fillStyle = 'rgba(40,30,15,0.3)'; g.beginPath(); g.ellipse(P[0], P[1] + 0.5, 4, 1.4, 0, 0, 7); g.fill();
+    g.fillStyle = '#a8a090'; g.fillRect(P[0] - 2.6, P[1] - 2.6, 5.2, 3); g.fillStyle = '#8a8272'; g.fillRect(P[0] - 2.6, P[1] - 0.6, 5.2, 1);
+    g.fillStyle = '#ece6d8'; g.fillRect(P[0] - 1.8, P[1] - 7.4, 3.6, 4.8); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(P[0], P[1] - 8.6, 1.4, 0, 7); g.fill(); g.fillStyle = '#d8d0c0'; g.fillRect(P[0] - 1.2, P[1] - 7.8, 2.4, 2.2); // the old man's beard, white
+    // the augur, veiled, his right hand on Numa's head, the lituus raised toward the quarters of the sky
+    const raise = Math.min(1, e / 3), sweep = e > 3 && e < 9 ? Math.sin((e - 3) * 0.9) * 0.9 : 0;
+    g.fillStyle = '#f2ede0'; g.fillRect(A[0] - 2, A[1] - 9.5, 4, 9.5); g.fillStyle = '#7a2a6a'; g.fillRect(A[0] - 2, A[1] - 3, 4, 0.8); g.fillStyle = '#f2ede0'; g.beginPath(); g.arc(A[0], A[1] - 10.8, 1.9, Math.PI, 0); g.fill(); g.fillStyle = '#d9a37a'; g.beginPath(); g.arc(A[0] + 0.5, A[1] - 10.4, 1.1, 0, 7); g.fill();
+    g.strokeStyle = '#d9a37a'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(A[0] + 1.6, A[1] - 8); g.lineTo(P[0] - 0.4, P[1] - 10); g.stroke(); // the hand laid on his head
+    const la = -1.9 - raise * 0.5 + sweep, lx = A[0] - 1.6, ly = A[1] - 7.5, tx = lx + Math.cos(la) * 7, ty = ly + Math.sin(la) * 7;
+    g.strokeStyle = '#8a6a30'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(lx, ly); g.lineTo(tx, ty); g.arc(tx + 1.2, ty, 1.2, Math.PI, Math.PI * 2.6); g.stroke(); // the lituus, curled at its head
+    // the signs: birds from the left, high and then over the hill
+    if (e > 7) for (let i = 0; i < 5; i++) { const f = (e - 7 - i * 0.35) / 7; if (f < 0 || f > 1) continue; const bx = P[0] - 80 + f * 160 + i * 5, by = P[1] - 34 + Math.sin(f * 3 + i) * 6 - i * 3, w = Math.sin(tt * 9 + i) * 2.4;
+      g.strokeStyle = '#2a2420'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(bx - 5, by - w); g.quadraticCurveTo(bx - 2, by - 2, bx, by); g.quadraticCurveTo(bx + 2, by - 2, bx + 5, by - w); g.stroke(); }
+    if (e > 9 && !this.inaugCried) { this.inaugCried = true; (this.events = this.events || []).push({ type: 'inaug' }); }
+    if (e < 9) this.inaugCried = false;
+    g.globalAlpha = 1;
+  }
+
   // The dedication of Jupiter Best and Greatest on the Capitol: priests in white, the flamen Dialis in his spiked cap,
   // a white bull for the sacrifice, lictors, smoke from the altar; on the ridge, Vulca of Veii's terracotta four-horse
   // chariot (Pliny 35.157), which shines out when the rite is done
@@ -1936,7 +1968,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawFurrow(g, tt); this.drawLupercal(g, tt, n); this.drawDedication(g, tt); this.drawParilia(g, tt, n); this.drawLupercalia(g, tt, n); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
+    this.drawFurrow(g, tt); this.drawLupercal(g, tt, n); this.drawDedication(g, tt); this.drawInaug(g, tt); this.drawParilia(g, tt, n); this.drawLupercalia(g, tt, n); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
