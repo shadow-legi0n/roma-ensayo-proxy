@@ -726,13 +726,13 @@ export class Renderer {
   // chariot (Pliny 35.157), which shines out when the rite is done
   drawDedication(g, tt) {
     const s = this.s, F = s.flags && s.flags.dedic; if (!F || this.replay) return;
-    const e = s.t - F.from; if (e < 0 || e > 30) return;
+    const D = F.dur || 18, e = F.wall !== undefined ? performance.now() / 1000 - F.wall : s.t - F.from; if (e < 0 || e > D + 12) return; // (the Tour's s.t stands still: it runs on the wall clock)
     const T0 = s.b.find(b => b.k === 'temple'); if (!T0) return;
-    const m = mapOf(s), el = tileElev(m, T0.x, T0.y), front = iso(T0.x + 1, T0.y + 2.25, el), D = 18, p = clamp(e / D, 0, 1);
+    const m = mapOf(s), el = tileElev(m, T0.x, T0.y), front = iso(T0.x + 1, T0.y + 2.25, el), p = clamp(e / D, 0, 1);
     const path = k => { const q = iso(T0.x + 1 + Math.sin(k * 2) * 0.15, T0.y + 2.25 + (1 - k) * 5, el); return [q.x, q.y]; };
     // the altar before the steps, and its smoke
     g.fillStyle = '#d8ccb0'; g.fillRect(front.x - 3, front.y + 2, 6, 3); g.fillStyle = '#b8a888'; g.fillRect(front.x - 3, front.y + 4, 6, 1);
-    if (e > D - 4) { for (let i = 0; i < 6; i++) { const f = ((tt * 0.4 + i / 6) % 1); g.fillStyle = `rgba(230,225,215,${0.5 * (1 - f) * Math.min(1, (e - D + 4) / 2) * (e > 26 ? (30 - e) / 4 : 1)})`; g.beginPath(); g.arc(front.x + Math.sin(f * 6 + i) * 3 * f, front.y + 1 - f * 34, 2 + f * 6, 0, 7); g.fill(); } g.fillStyle = `rgba(255,150,50,${0.8 * Math.min(1, e - D + 4)})`; g.fillRect(front.x - 1.5, front.y + 0.5, 3, 1.6); }
+    if (e > D - 4) { for (let i = 0; i < 6; i++) { const f = ((tt * 0.4 + i / 6) % 1); g.fillStyle = `rgba(230,225,215,${0.5 * (1 - f) * Math.min(1, (e - D + 4) / 2) * (e > D + 8 ? (D + 12 - e) / 4 : 1)})`; g.beginPath(); g.arc(front.x + Math.sin(f * 6 + i) * 3 * f, front.y + 1 - f * 34, 2 + f * 6, 0, 7); g.fill(); } g.fillStyle = `rgba(255,150,50,${0.8 * Math.min(1, e - D + 4)})`; g.fillRect(front.x - 1.5, front.y + 0.5, 3, 1.6); }
     // the procession: lictors with fasces, the flamen, priests, the white bull led by its halter
     const who = [['lictor', 0], ['lictor', 0.05], ['flamen', 0.11], ['priest', 0.16], ['priest', 0.2], ['bull', 0.27], ['priest', 0.33], ['priest', 0.37]];
     for (const [k, off] of who) {
@@ -744,7 +744,7 @@ export class Renderer {
       if (k === 'flamen') { g.strokeStyle = '#f0ece0'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y - 6.5 - bob); g.lineTo(x, y - 9 - bob); g.stroke(); g.fillStyle = '#6a2a8a'; g.fillRect(x - 1.2, y - 4 - bob, 2.4, 0.8); } // the apex on his cap, the purple-bordered laena
     }
     // the terracotta quadriga on the ridge, glowing as the rite ends
-    if (e > D) { const k = Math.min(1, (e - D) / 2) * (e > 27 ? (30 - e) / 3 : 1), top = iso(T0.x + 1, T0.y + 1, el); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * k; g.drawImage(this.glow, top.x - 26, top.y - 66, 52, 36); g.restore(); if (!this.dedicCried) { this.dedicCried = true; (this.events = this.events || []).push({ type: 'dedic' }); } }
+    if (e > D) { const k = Math.min(1, (e - D) / 2) * (e > D + 9 ? (D + 12 - e) / 3 : 1), top = iso(T0.x + 1, T0.y + 1, el); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45 * k; g.drawImage(this.glow, top.x - 30, top.y - 70, 60, 40); g.restore(); if (!this.dedicCried) { this.dedicCried = true; (this.events = this.events || []).push({ type: 'dedic' }); } }
     else this.dedicCried = false;
   }
 

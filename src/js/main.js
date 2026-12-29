@@ -212,6 +212,7 @@ class Game {
     // camera path: sweep from the Palatine across the city
     const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[32, 23, 2.0], [24.5, 24, 1.8]], [[20, 24, 2.0], [26, 24, 1.2]], [[17, 16, 1.3], [26, 26, 0.95]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[27, 34, 1.6], [24, 25, 0.7]]]; /* the Legacy: from the Baths of Caracalla out over the late city */
     this.tourPath = paths[i];
+    if (i === 1 && this.s.b.some(b => b.k === 'temple')) { const T = this.s.b.find(b => b.k === 'temple'); this.s.flags.dedic = { wall: performance.now() / 1000 + 0.3, dur: 8 }; this.tourPath = [[T.x + 5, T.y + 7, 1.7], [T.x + 1.5, T.y + 4, 2.1]]; } // the Kingdom's stop: Jupiter's temple is dedicated
     if (i === 0) { this.s.flags.furrow = { wall: performance.now() / 1000 + 0.5, dur: 8 }; this.tourPath = [[21, 27.5, 1.7], [20.5, 28.5, 1.45]]; } // the Founding's stop: Romulus cuts the furrow, and the vultures come
     if (i === 1) { this.s.flags.triumph = { from: this.s.t, head: 11 }; this.audio.play('triumph'); } // the Kingdom's stop: a triumph marches in from the Esquiline gate
     if (i === 2) { this.s.flags.exile = this.s.t; this.audio.play('exile'); } // the Republic's stop: the Tarquins ride out
