@@ -20,6 +20,12 @@ const FOUNDING_THEME = [
   [[0, 2], [2, 2], [4, 3], [5, 1], [4, 2], [2, 2], [3, 4], [1, 2], [0, 2], [-1, 2], [0, 6], [null, 4]],
   [[7, 3], [5, 1], [4, 2], [5, 2], [4, 2], [2, 2], [3, 4], [2, 2], [1, 2], [0, 8], [null, 4]],
 ];
+// The Kingdom's processional, C mixolydian: [degree, eighths], verses A, B, A, A varied
+const KINGDOM_THEME = [
+  [[0, 4], [2, 2], [4, 2], [5, 4], [4, 4], [6, 2], [5, 2], [4, 4], [2, 4], [null, 4]],
+  [[4, 4], [5, 2], [4, 2], [2, 4], [1, 4], [2, 2], [3, 2], [2, 2], [1, 2], [0, 4], [null, 4]],
+  [[7, 4], [6, 2], [5, 2], [4, 4], [5, 4], [4, 2], [2, 2], [1, 4], [0, 4], [null, 4]],
+];
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
 export class Audio {
@@ -192,6 +198,25 @@ export class Audio {
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.012, t + 0.02); g.gain.linearRampToValueAtTime(0, t + 0.2);
     o.connect(lp); lp.connect(g); g.connect(this.master); o.start(t); am.start(t); o.stop(t + 0.22); am.stop(t + 0.22);
   }
+  // --- the Kingdom's own voice: the Etruscan tibicen's double pipes, sounding a melody over its own drone a fifth below,
+  // a processional frame drum, and the lituus horn at the verse's end (the kings' pomp came from Etruria: Livy 1.8)
+  scheduleKingdom(M, t, b, spb) {
+    const sc = MODES[M.mode], note = d => M.root + 12 + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+    const night = this.night || 0;
+    if (b % 32 === 0) {
+      this.drone(t, M.root, spb * 32);
+      const k = this.kPhrase = ((this.kPhrase ?? -1) + 1) % 4;
+      let ph = KINGDOM_THEME[[0, 1, 0, 2][k]];
+      if (k === 3) ph = ph.map(([d, l]) => [d !== null && Math.random() < 0.3 ? d + (Math.random() < 0.5 ? 1 : -1) : d, l]);
+      const vel = night > 0.6 ? 0.035 : 0.05;
+      let o = 0;
+      for (const [d, l] of ph) { if (d !== null) { this.aulos(t + o * spb, note(d) + 12, l * spb * 0.92, vel); this.aulos(t + o * spb, note(d - 4) + 12, l * spb * 0.92, vel * 0.55); } o += l; } // the second pipe a fifth below
+      if (k === 2 && night < 0.6) this.cornu(t + spb * 28, [M.root + 12, M.root + 19, M.root + 24], spb * 1.2); // the lituus
+    }
+    if (b % 8 === 0) this.lyre(t, M.root, 0.06, 2.6);
+    if (this.musicOn && night < 0.7) { if (b % 8 === 0 || b % 8 === 4) this.drum(t, 0.16, true); if (b % 8 === 6 && Math.random() < 0.7) this.drum(t, 0.1, false); } // the procession's step
+    if (night < 0.5 && Math.random() < 0.04) this.chirp(t + Math.random() * 0.2);
+  }
   scheduleFounding(M, t, b, spb) {
     const sc = MODES[M.mode], note = d => M.root + 24 + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
     const night = this.night || 0, dusk = Math.abs((this.tod ?? 0.3) - 0.5) < 0.07;
@@ -221,6 +246,7 @@ export class Audio {
     while (this.nextNote < c.currentTime + 0.5) {
       const t = this.nextNote, b = this.beat;
       if (this.age === 0) { this.scheduleFounding(M, t, b, spb); this.nextNote += spb; this.beat++; continue; }
+      if (this.age === 1) { this.scheduleKingdom(M, t, b, spb); this.nextNote += spb; this.beat++; continue; }
       if (b % 32 === 0) {
         this.drone(t, M.root, spb * 32);
         // compose a phrase: a stepwise walk in the mode

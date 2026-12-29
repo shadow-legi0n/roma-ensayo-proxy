@@ -62,7 +62,7 @@ node serve.mjs dist 8080
 - Small figures (walkers, carts, sheep) are drawn over the scene rather than depth-sorted; those that would stand inside or just behind a building are hidden instead, so one may vanish for a moment as it passes behind a house.
 - Rome's enemies strike at your provinces in chapters (Mithridates, Boudica, the Marcomanni, the Goths at Abritus, the breakaway of 260, Alaric, the Vandals in Africa) and in recurring frontier raids from the Empire on, which a legion can repel; but these are fought on cards, not as battles on the map (the enemy's thrust into a lost land is drawn there for a minute).
 - The Legacy's three wonders are goals, but the story reaches AD 476 whether or not they are raised.
-- Only the Founding has its own light and music so far, and the Kingdom its own light; the other ages share one day-and-night palette, and all but the Founding one lyre-and-aulos score (each with its own mode and tempo), until their marble visits.
+- The Founding and the Kingdom have their own light and music so far; the other five ages share one day-and-night palette and one lyre-and-aulos score (each with its own mode and tempo) until their marble visits.
 
 ## Records
 - [PLAN.md](PLAN.md): calendar, this visit's works, backlog per age.
