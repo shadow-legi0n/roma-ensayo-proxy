@@ -14,6 +14,12 @@ export const AGE_MUSIC = [
   { mode: 'ionian', root: 48, bpm: 60, drum: 0.2, aulos: 0.5 },
 ];
 
+// The Founding's tune: [degree, eighths] in D dorian, three verses of four bars (A, B, A, and A varied)
+const FOUNDING_THEME = [
+  [[4, 2], [3, 1], [2, 1], [3, 2], [4, 2], [5, 4], [4, 2], [2, 2], [0, 6], [null, 2], [1, 2], [2, 2], [null, 4]],
+  [[0, 2], [2, 2], [4, 3], [5, 1], [4, 2], [2, 2], [3, 4], [1, 2], [0, 2], [-1, 2], [0, 6], [null, 4]],
+  [[7, 3], [5, 1], [4, 2], [5, 2], [4, 2], [2, 2], [3, 4], [2, 2], [1, 2], [0, 8], [null, 4]],
+];
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
 export class Audio {
@@ -47,6 +53,7 @@ export class Audio {
   setMusic(v) { this.musicOn = v; this.persist(); if (this.mus) this.mus.gain.setTargetAtTime(v ? 0.38 : 0, this.ctx.currentTime, 0.3); }
   setRain(r) { if (this.rainG && Math.abs((this.rainV || 0) - r) > 0.01) { this.rainV = r; this.rainG.gain.setTargetAtTime(r * 0.09, this.ctx.currentTime, 0.5); } }
   setAge(a) { this.age = a; this.phrase = []; }
+  setTod(t) { this.tod = t; }
   setNight(n, season = 0) {
     // crickets by night all year; in summer the cicadas sing through the heat of the day too, and winter is hushed
     const v = 0.012 * (season === 3 ? 0.3 * n : season === 1 ? Math.max(n, 0.7) : n);
@@ -138,12 +145,59 @@ export class Audio {
     }
   }
 
+  // --- the Founding's own voice: a shepherd's reed pipe over a reed drone, the hut-dwellers' song of the Palatine
+  pipe(t, m, dur, vel = 0.06, grace = null) {
+    const c = this.ctx, f = mtof(m);
+    if (grace !== null) this.pipe(t - 0.07, grace, 0.09, vel * 0.7);
+    const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 0.975, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.07); // a breath's scoop up to the note
+    const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 2 * 0.975, t); o2.frequency.exponentialRampToValueAtTime(f * 2, t + 0.07);
+    const vib = c.createOscillator(); vib.frequency.value = 4.6; const vg = c.createGain(); vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(dur > 0.5 ? 9 : 0, t + Math.min(dur, 0.6)); vib.connect(vg); vg.connect(o.detune); vg.connect(o2.detune);
+    const br = c.createBufferSource(); br.buffer = this.noiseBuf; const bb = c.createBiquadFilter(); bb.type = 'bandpass'; bb.frequency.value = f * 1.5; bb.Q.value = 3; // the breath in the reed
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + 0.05); g.gain.setValueAtTime(vel * 0.85, t + Math.max(0.06, dur - 0.12)); g.gain.linearRampToValueAtTime(0, t + dur);
+    const g2 = c.createGain(); g2.gain.value = 0.12; const gb = c.createGain(); gb.gain.setValueAtTime(0, t); gb.gain.linearRampToValueAtTime(vel * 0.5, t + 0.03); gb.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); o2.connect(g2); g2.connect(g); br.connect(bb); bb.connect(gb); gb.connect(this.mus); g.connect(this.mus);
+    for (const x of [o, o2, vib]) { x.start(t); x.stop(t + dur + 0.05); } br.start(t, Math.random() * 1.5); br.stop(t + dur + 0.05);
+  }
+  reedDrone(t, root, dur) {
+    const c = this.ctx, lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.Q.value = 0.7;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.022, t + 2); g.gain.setValueAtTime(0.022, t + dur - 2); g.gain.linearRampToValueAtTime(0, t + dur);
+    lp.connect(g); g.connect(this.mus);
+    for (const [m, d] of [[root - 12, 0], [root - 5, 4], [root - 12, -5]]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = d; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); }
+  }
+  croak(t) { // a frog in the Velabrum marsh
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain(), am = c.createOscillator(), ag = c.createGain();
+    o.type = 'square'; o.frequency.setValueAtTime(190 + Math.random() * 60, t); o.frequency.linearRampToValueAtTime(150, t + 0.18);
+    am.frequency.value = 38; ag.gain.value = 0.5; am.connect(ag); ag.connect(g.gain);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.012, t + 0.02); g.gain.linearRampToValueAtTime(0, t + 0.2);
+    o.connect(lp); lp.connect(g); g.connect(this.master); o.start(t); am.start(t); o.stop(t + 0.22); am.stop(t + 0.22);
+  }
+  scheduleFounding(M, t, b, spb) {
+    const sc = MODES[M.mode], note = d => M.root + 24 + sc[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+    const night = this.night || 0, dusk = Math.abs((this.tod ?? 0.3) - 0.5) < 0.07;
+    if (b % 32 === 0) {
+      this.reedDrone(t, M.root, spb * 32);
+      const k = this.fPhrase = ((this.fPhrase ?? -1) + 1) % 4;
+      let ph = FOUNDING_THEME[[0, 1, 0, 2][k]];
+      if (k === 3 || (k === 2 && Math.random() < 0.5)) ph = ph.map(([d, l]) => [d !== null && Math.random() < 0.25 ? d + (Math.random() < 0.5 ? 1 : -1) : d, l]); // the shepherd varies the tune
+      const quiet = night > 0.6 && k % 2 === 1; // at night the pipe falls silent every other verse, and the marsh sings
+      let o = 0;
+      if (!quiet) for (const [d, l] of ph) { if (d !== null) this.pipe(t + o * spb, note(d), l * spb * 0.95, (night > 0.6 ? 0.04 : 0.06) * (0.9 + Math.random() * 0.2), l >= 3 && Math.random() < 0.6 ? note(d + 1) : null); o += l; }
+    }
+    if (b % 16 === 8) this.lyre(t, M.root + 7, 0.05, 2.6);
+    if (b % 16 === 0) this.lyre(t, M.root, 0.06, 3);
+    if (dusk && this.musicOn) { if (b % 8 === 0) this.drum(t, 0.14, true); if (b % 8 === 3 || b % 8 === 6) this.drum(t, 0.1, false); } // the hearth drum at dusk
+    if (night > 0.5 && Math.random() < 0.06 * night) this.croak(t + Math.random() * 0.3);
+    if (night < 0.5 && Math.random() < 0.05) this.chirp(t + Math.random() * 0.2);
+  }
+
   schedule() {
     const c = this.ctx; if (!c) return;
     const M = AGE_MUSIC[this.age] || AGE_MUSIC[0];
     const sc = MODES[M.mode], spb = 60 / M.bpm / 2; // eighth notes
     while (this.nextNote < c.currentTime + 0.5) {
       const t = this.nextNote, b = this.beat;
+      if (this.age === 0) { this.scheduleFounding(M, t, b, spb); this.nextNote += spb; this.beat++; continue; }
       if (b % 32 === 0) {
         this.drone(t, M.root, spb * 32);
         // compose a phrase: a stepwise walk in the mode
