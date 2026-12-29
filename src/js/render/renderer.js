@@ -716,6 +716,22 @@ export class Renderer {
     for (const [dx, dy] of [[-2, 2], [2, 2.5], [0.5, -2.5], [-3, -0.5], [3, 0], [-1, 3.5]]) { const x = Math.round(21 + dx), y = Math.round(28 + dy); if (out.length < 3 && inBounds(x, y) && !buildingAt(s, x, y) && m.terr[idx(x, y)] !== T.WATER && !(s.roads && s.roads[idx(x, y)])) out.push([x + 0.5, y + 0.5]); }
     this.parKey = key; this.parS = out; return out;
   }
+  // The Lupercalia (15 February): in the first weeks of winter, the Luperci, naked but for goatskins, run round the
+  // Palatine from the Lupercal cave, striking with thongs of hide the women who line the way (Plutarch, Romulus 21)
+  lupercalia() { const s = this.s; if (this.replay || s.age > 1) return -1; const { i, f } = seasonOf(s); return i === 3 && f < 0.42 && f > 0.05 ? (f - 0.05) / 0.37 : -1; }
+  drawLupercalia(g, tt, n) {
+    const p = this.lupercalia(); if (p < 0 || n > 0.6) return;
+    const P0 = HILLS.find(h => h.id === 'palatine'), at = a => { const r = 3.7 + Math.sin(a * 3) * 0.25; return this.gp(P0.x + Math.cos(a) * r, P0.y + Math.sin(a) * r * 0.9); };
+    const a0 = Math.PI * 0.95; // from the Lupercal, below the hill's west face
+    for (let i = 0; i < 8; i++) { const q = at(a0 + i * 0.7 + 0.35); person(g, q[0] + 4, q[1] + 3, i % 2 ? 1 : 5); person(g, q[0] + 7, q[1] + 5, i % 3 ? 2 : 0); } // women waiting to be struck: a blessing for children
+    for (let i = 0; i < 10; i++) {
+      const a = a0 + p * Math.PI * 2 - i * 0.07, q = at(a), bob = Math.abs(Math.sin(tt * 12 + i)) * 1.6;
+      g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(q[0] + 1, q[1], 2, 0.8, 0, 0, 7); g.fill();
+      g.fillStyle = '#c89a70'; g.fillRect(q[0] - 1, q[1] - 5 - bob, 2, 5); g.beginPath(); g.arc(q[0], q[1] - 6 - bob, 1.2, 0, 7); g.fill(); // bare skin
+      g.fillStyle = '#7a6040'; g.fillRect(q[0] - 1.2, q[1] - 2.6 - bob, 2.4, 1.4); // the goatskin
+      g.strokeStyle = '#6a5030'; g.lineWidth = 0.6; g.beginPath(); g.moveTo(q[0] + 1, q[1] - 4 - bob); g.lineTo(q[0] + 3 + Math.sin(tt * 14 + i) * 1.5, q[1] - 6 - bob); g.stroke(); // the februa, thongs of hide
+    }
+  }
   parilia(n) { const s = this.s; return !this.replay && s.age <= 1 && seasonOf(s).i === 0 && n > 0.2 ? Math.min(1, (n - 0.2) * 2.5) : 0; }
   drawParilia(g, tt, n) {
     const k = this.parilia(n); if (!k) return;
@@ -1845,7 +1861,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawFurrow(g, tt); this.drawParilia(g, tt, n); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
+    this.drawFurrow(g, tt); this.drawParilia(g, tt, n); this.drawLupercalia(g, tt, n); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
