@@ -616,6 +616,7 @@ class Game {
       const foodLeft = e.rate.food < -0.05 ? s.res.food / -e.rate.food : Infinity; // seconds until the granaries are empty
       $('#r-food') && $('#r-food').classList.toggle('warn', foodLeft < 60);
       if (foodLeft < 60 && s.res.food > 0 && (this.foodWarnAt === undefined || performance.now() - this.foodWarnAt > 90000)) { this.foodWarnAt = performance.now(); this.audio.play('error'); this.toast(t('foodLow', { n: Math.ceil(foodLeft) })); }
+      { const pq0 = p.list.find(q => !q.done && q.k === 'pop'); this.homesFull = !!(pq0 && e.housing < pq0.n && s.pop >= e.housing - (this.homesFull ? 6 : 2)); } // (held until the homes are clearly roomier again: the words do not flicker)
       const pq = p.list.find(q => !q.done && q.k === 'pop'), homeK = s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut'; // the citizens' goal waits on roofs: say so when every home is full
       const warn = s.res.food <= 0 ? t('starving')
         : foodLeft < 60 ? t('foodLow', { n: Math.ceil(foodLeft) })
@@ -623,7 +624,7 @@ class Game {
         : s.flags.plague && s.t < s.flags.plague.until ? t('plagueNow', { n: Math.ceil(s.flags.plague.until - s.t) }) /* the sickness explains the slow work */
         : inCrisis(s) && !p.ready ? t('crisisNow') /* the debased coin explains the thin treasury */
         : s.pop > e.housing * 1.2 + 20 ? t(s.flags.greatFireAt !== undefined || Object.keys(s.fire || {}).length ? 'rooflessFire' : 'roofless', { n: Math.round(s.pop - e.housing), b: L(BUILDINGS[s.age >= 2 ? 'insula' : 'domus'].name) }) /* after a great fire the homeless are named, and the way back */
-        : pq && e.housing < pq.n && s.pop >= e.housing - 2 && !(qb && qb.b === homeK) ? t('homesFull', { b: L(BUILDINGS[homeK].name), n: pq.n })
+        : pq && this.homesFull && !(qb && qb.b === homeK) ? t('homesFull', { b: L(BUILDINGS[homeK].name), n: pq.n })
         : sh ? t(count(s, sh.k) ? 'shortOf' : 'shortOf1', { r: t(sh.r), b: L(BUILDINGS[sh.k].name) })
         : s.happy < 30 && s.pop > 20 && this.cheer(s) ? t('unrest', { n: Math.round(s.happy), b: L(BUILDINGS[this.cheer(s)].name) })
         : null;
@@ -665,7 +666,7 @@ class Game {
       else if (s.pop > e.housing * 1.2 + 20) hintK = s.age >= 2 ? 'insula' : 'domus'; // the homeless first: their homes glow
       else if (this.shortage(s, e)) hintK = this.shortage(s, e).k;
       else if (p.list.find(z => !z.done) && p.list.find(z => !z.done).k === 'wonders' && (hintK = WONDERS.find(k => BUILDINGS[k].age <= s.age && !yearLocked(s, k) && !s.b.some(b => b.k === k)))) { /* the next goal is a wonder whose year has come: its tab glows, not the Library's */ }
-      else if (q && !canAfford(s, q.b) && (() => { const pq = p.list.find(z => !z.done && z.k === 'pop'), hk = s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut'; return pq && e.housing < pq.n && s.pop >= e.housing - 2 && BUILDINGS[hk].age <= s.age && canAfford(s, hk) && (hintK = hk); })()) { /* the next work must wait for its stone, the homes are full: a home glows meanwhile */ }
+      else if (q && !canAfford(s, q.b) && (() => { const pq = p.list.find(z => !z.done && z.k === 'pop'), hk = s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut'; return pq && this.homesFull && BUILDINGS[hk].age <= s.age && canAfford(s, hk) && (hintK = hk); })()) { /* the next work must wait for its stone, the homes are full: a home glows meanwhile */ }
       else if (q) hintK = q.b;
       else if (this.needGold(s)) hintK = 'market';
       else if (p.list.some(q => !q.done && q.k === 'pop')) hintK = s.res.food < 20 || e.rate.food < 0.2 ? 'farm' : (s.age >= 2 ? 'insula' : s.age >= 1 ? 'domus' : 'hut');
