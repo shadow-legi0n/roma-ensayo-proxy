@@ -14,6 +14,10 @@ const TALL = new Set(['insula', 'temple', 'baths', 'curia', 'palace', 'pantheon'
 
 const LINE = { road: 1, wall: 1, aqueduct: 1 };
 
+const FOUNDING_LIGHT = [ // tod, colour, amount, night
+  [0.0, [255, 168, 150], 0.36, 0.08], [0.1, [255, 226, 196], 0.14, 0.0], [0.38, [255, 228, 182], 0.12, 0.0],
+  [0.5, [255, 132, 60], 0.42, 0.15], [0.58, [58, 66, 150], 0.6, 0.88], [0.9, [44, 52, 128], 0.66, 1.0], [1.0, [255, 168, 150], 0.36, 0.08],
+];
 export class Renderer {
   constructor(canvas) {
     this.cv = canvas;
@@ -142,6 +146,7 @@ export class Renderer {
       this.prevMods = { ...s.mods }; this.terrKey = key; this.seed = s.seed;
       this.H = cornerHeights(m); this.Hmax = 0;
       this.water = waterTiles(m);
+      { const pts = []; for (let y = 1; y < m.n - 1; y++) for (let x = 1; x < m.n - 1; x++) { const t = m.terr[y * m.n + x]; if ((t === T.MARSH ? hash2(x, y, 43) < 0.5 : t === T.WATER ? hash2(x, y, 41) < 0.16 : isFloodplain(s, x, y) && hash2(x, y, 42) < 0.05)) pts.push([x + hash2(x, y, 44), y + hash2(x, y, 45), hash2(x, y, 46)]); } this.mistPts = pts; } // where the morning mist lies: the Tiber and its marshes
     }
     // which buildings changed since the last refresh? only their neighbourhood needs repainting
     const cur = new Map(s.b.map(b => [b.id, b]));
@@ -1627,11 +1632,74 @@ export class Renderer {
     void night;
   }
 
+  // The Founding's own day: a pink dawn in the mist off the marshes, a long gold dusk, and a night of deep blue
+  // with no lamp but the hearths (Varro: the shepherds' huts of the Palatine, c. 753 BC)
+  drawMist(g, tt, L) {
+    if (!this.mistPts || this.replay) return;
+    const t = this.tod, age = this.s.age, se = seasonOf(this.s).i;
+    const dawn = t < 0.16 ? 1 - t / 0.16 : t > 0.9 ? (t - 0.9) / 0.1 : 0, m = (Math.max(dawn, L.night * 0.35)) * [1, 0.75, 0.45, 0.3, 0.25, 0.25, 0.3][age] * (se >= 2 ? 1.2 : se === 1 ? 0.7 : 1);
+    if (m < 0.03) return;
+    if (!this.mistImg) { const c = makeCanvas(160, 64), x = c.getContext('2d'), gr = x.createRadialGradient(80, 32, 4, 80, 32, 78); gr.addColorStop(0, 'rgba(250,248,240,0.55)'); gr.addColorStop(0.5, 'rgba(245,244,238,0.25)'); gr.addColorStop(1, 'rgba(240,240,235,0)'); x.setTransform(1, 0, 0, 0.42, 0, 18.5); x.fillStyle = gr; x.beginPath(); x.arc(80, 32, 78, 0, 7); x.fill(); this.mistImg = c; }
+    const v = this.viewRect();
+    for (const [x, y, h] of this.mistPts) {
+      const p = iso(x + Math.sin(tt * 0.05 + h * 6) * 1.2, y + Math.cos(tt * 0.04 + h * 5) * 0.6, 0.15);
+      if (p.x < v.x0 - 120 || p.x > v.x1 + 120 || p.y < v.y0 - 60 || p.y > v.y1 + 60) continue;
+      const k = 1.4 + h * 1.6;
+      g.globalAlpha = Math.min(1, m * (0.55 + 0.45 * Math.sin(tt * 0.3 + h * 9)));
+      g.drawImage(this.mistImg, p.x - 80 * k, p.y - 32 * k, 160 * k, 64 * k);
+    }
+    g.globalAlpha = 1;
+  }
+  drawNightLife(g, tt, n, view) { // after dark, additive: fireflies over the wet meadows in spring and summer; sparks from the huts' smoke holes
+    if (this.replay) return;
+    const age = this.s.age, se = seasonOf(this.s).i;
+    if (age === 0 && n > 0.6 && this.water) { // the moon's road on the Tiber
+      const k = (n - 0.6) * 2.5;
+      g.fillStyle = '#c8d4ff';
+      const mx = view.x0 + (view.x1 - view.x0) * 0.62, wd = (view.x1 - view.x0) * 0.07; // the moon stands over the river, a little east of the viewer
+      for (const [x, y] of this.water) {
+        const c = iso(x + 0.5, y + 0.5, -0.05); if (Math.abs(c.x - mx) > wd + 40 || c.y < view.y0 - 20 || c.y > view.y1 + 20) continue;
+        for (let j = 0; j < 4; j++) {
+          const p = iso(x + hash2(x, y, 62 + j), y + hash2(x, y, 66 + j), -0.05), d = Math.abs(p.x - mx + Math.sin(p.y * 0.08) * 6) / wd;
+          if (d > 1) continue;
+          const a = Math.max(0, Math.sin(tt * (1.8 + j * 0.4) + hash2(x, y, 70 + j) * 30)) * k * (1 - d * d) * 0.85;
+          if (a < 0.03) continue;
+          g.globalAlpha = a; g.fillRect(p.x - 5 * (1 - d * 0.5), p.y, 10 * (1 - d * 0.5), 1.3);
+        }
+      }
+      g.globalAlpha = 1;
+    }
+    if (this.mistPts && se <= 1 && age <= 3) {
+      const k = (n - 0.5) * 2 * [1, 0.8, 0.5, 0.3][age];
+      if (k > 0) for (let i = 0; i < this.mistPts.length && i < 160; i++) {
+        const [x, y, h] = this.mistPts[i]; if (h > 0.55) continue;
+        const p = iso(x + Math.sin(tt * 0.4 + h * 20) * 0.9, y + Math.cos(tt * 0.33 + h * 17) * 0.9, 0.4);
+        if (p.x < view.x0 || p.x > view.x1 || p.y < view.y0 || p.y > view.y1) continue;
+        const a = Math.pow(Math.max(0, Math.sin(tt * (1.3 + h) + h * 40)), 6) * k;
+        if (a < 0.02) continue;
+        g.globalAlpha = a; g.fillStyle = '#e8ff90'; g.beginPath(); g.arc(p.x, p.y - 4 - Math.sin(tt + h * 7) * 3, 1.3, 0, 7); g.fill();
+        g.globalAlpha = a * 0.35; g.beginPath(); g.arc(p.x, p.y - 4 - Math.sin(tt + h * 7) * 3, 4, 0, 7); g.fill();
+      }
+    }
+    if (age <= 1) for (const o of this.objs) { // a hut's hearth breathes sparks through the thatch
+      if (!o.b || o.b.k !== 'hut' || o.b.v >= 100) continue;
+      if (o.x < view.x0 - 30 || o.x > view.x1 + 30 || o.y < view.y0 - 60 || o.y > view.y1 + 30) continue;
+      const c = iso(o.b.x + 0.5, o.b.y + 0.5, o.e);
+      for (let j = 0; j < 3; j++) {
+        const h = hash2(o.b.id, j, 51), f = (tt * (0.35 + h * 0.2) + h) % 1;
+        g.globalAlpha = (1 - f) * Math.min(1, (n - 0.4) * 2.5) * 0.9; if (g.globalAlpha <= 0) continue;
+        g.fillStyle = f < 0.3 ? '#fff0b0' : '#ff9a40';
+        g.fillRect(c.x + Math.sin(f * 9 + h * 20) * 3 * f - 0.7, c.y - 24 - f * 26, 1.4, 1.4);
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
   // --- light
   light() {
     // tod: 0 dawn, .25 noon, .5 dusk, .75 midnight
     const t = this.tod;
-    const keys = [
+    const keys = this.s && this.s.age === 0 && !this.replay ? FOUNDING_LIGHT : [
       [0.0, [255, 170, 110], 0.28, 0.0],
       [0.1, [255, 235, 200], 0.10, 0.0],
       [0.38, [255, 225, 185], 0.12, 0.0],
@@ -1737,6 +1805,7 @@ export class Renderer {
     }
     g.globalAlpha = 1;
     g.restore();
+    this.drawMist(g, tt, L);
     // birds
     this.birds.t += dt;
     if (this.birds.x > WORLD_W + 200 || this.birds.t > 60) { this.birds = { x: -100, y: 200 + Math.random() * 700, t: 0 }; }
@@ -1782,6 +1851,13 @@ export class Renderer {
       g.fillRect(0, 0, W, Hh);
       g.globalCompositeOperation = 'source-over';
     }
+    if (this.s.age === 0 && !this.replay) { // the Founding's low sun: a rose glow from the east at sunrise, an ember glow from the west at sunset
+      const t = this.tod, dw = t < 0.12 ? 1 - t / 0.12 : t > 0.93 ? (t - 0.93) / 0.07 : 0, du = clamp(1 - Math.abs(t - 0.49) / 0.07, 0, 1);
+      g.globalCompositeOperation = 'screen';
+      if (dw > 0.01) { const gr = g.createLinearGradient(0, 0, W * 0.75, Hh * 0.6); gr.addColorStop(0, `rgba(255,150,140,${0.34 * dw})`); gr.addColorStop(1, 'rgba(255,150,140,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh); }
+      if (du > 0.01) { const gr = g.createLinearGradient(W, Hh * 0.1, W * 0.2, Hh * 0.8); gr.addColorStop(0, `rgba(255,130,40,${0.3 * du})`); gr.addColorStop(1, 'rgba(255,130,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, Hh); }
+      g.globalCompositeOperation = 'source-over';
+    }
     if (n > 0.05) {
       g.setTransform(z, 0, 0, z, W / 2 - this.cam.x * z, Hh / 2 - this.cam.y * z);
       g.globalCompositeOperation = 'lighter';
@@ -1800,6 +1876,7 @@ export class Renderer {
         if (hut) g.globalAlpha = Math.min(1, n * 1.1);
       }
       g.globalAlpha = 1;
+      this.drawNightLife(g, tt, n, view);
       g.globalCompositeOperation = 'source-over';
       if (this.s.fire && Object.keys(this.s.fire).length) { g.globalAlpha = Math.min(1, n * 1.2); this.drawFire(g, tt, true); g.globalAlpha = 1; } // a fire is its own light: night must not swallow it
     }
