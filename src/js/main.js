@@ -1018,6 +1018,7 @@ class Game {
       const sp = this.r.suggest.find(p => p.sz === sz && Math.max(Math.abs(p.x - sz / 2 - x), Math.abs(p.y - sz / 2 - y)) <= 1);
       if (sp) { const r2 = build(this.s, k, sp.x - sz / 2, sp.y - sz / 2); if (r2.ok) r = r2; }
     }
+    if (r.ok && k === 'temple' && this.s.b.filter(b => b.k === 'temple').length === 1 && this.s.age <= 3) this.s.flags.dedic = { from: this.s.t + 1 }; // Jupiter's temple is dedicated with a procession
     if (r.ok) { this.audio.play('build'); this.lastBuild = performance.now(); this.updateHUD(); this.r.suggest = this.suggestSpots(k); }
     else if (this.drag.painted.size === 1) { this.audio.play('error'); const tp = $('#tip'), shown = tp && !tp.hidden && tp.querySelector('.bad');
       if (shown) { tp.classList.remove('shake'); void tp.offsetWidth; tp.classList.add('shake'); } // the refusal is felt: the pointer's note shakes
@@ -1365,6 +1366,7 @@ class Game {
         el.onclick = () => { const M = this.r.matresMid; if (M) this.r.glideTo(M[0], M[1], 1.4); el.remove(); };
       }
       else if (ev.type === 'thunder') { if (this.audio.ctx) this.audio.thunder(this.audio.ctx.currentTime + 0.05 + Math.random() * 0.3); }
+      else if (ev.type === 'dedic') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('dedicDone')}`, true, 11000); }
       else if (ev.type === 'vultures') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('furrowDone')}`, true, 11000); }
       else if (ev.type === 'plough' && this.mode === 'play') {
         this.toast(`${t('ploughBack')} <u>${t('watch')}</u>`, true, 14000);
