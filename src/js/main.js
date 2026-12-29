@@ -181,7 +181,7 @@ class Game {
 
   showWelcome() {
     this.modal(`${vaseAge(0)}<h2>${t('welcomeTitle')}</h2><div class="date">${fmtYear(-753)} · ${L(AGES[0].name)}</div><p>${t('welcomeText')}</p><ol>${t('welcomeSteps').map(x => `<li>${x}</li>`).join('')}</ol><div style="text-align:center"><button class="go">${t('begin')}</button></div>`,
-      card => { card.querySelector('.go').onclick = () => { this.closeModal(); this.selectTool('hut'); }; });
+      card => { card.querySelector('.go').onclick = () => { this.closeModal(); this.selectTool('hut'); const F = this.s.flags.furrow; if (F && F.wall === undefined && this.s.t < F.from + 6) F.from = this.s.t + 1.5; }; }); // the furrow is cut before the player's eyes, not behind the welcome
   }
 
   // ---------------------------------------------------------------- tour
