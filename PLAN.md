@@ -19,7 +19,7 @@ Live: https://shadow-legi0n.github.io/roma-ensayo-proxy/ · Hour 0 = Thu 24 Dec 
 Hour 165 = Thu 31 20:05 title fixes only · hour 167 = Thu 31 22:05 reverts only · end Thu 31 23:05
 
 ## NOW
-Visit 13 done · resting until Tue 29 01:05 UTC · next visit 14 (MARBLE, I Founding); at 01:05 start the hour-112 bell (Tue 29 15:05)
+Visit 14 done · resting until Tue 29 08:05 UTC · next visit 15 (MARBLE, II Kingdom); at 08:05 start the hour-119 bell (Tue 29 22:05)
 
 ## Visit 15 · MARBLE · II Kingdom · Tue 29 08:05 → gate hour 109 = Tue 29 12:05 UTC
 - [ ] Kingdom spectacle, greater: a triumph of the kings up the Via Sacra (Priscus' first, 616: the general in a four-horse chariot, painted red, slave at his ear), or the Cloaca Maxima dug before the player's eyes (gangs, the marsh draining, the Forum paved); the Servian walls built course by course; Tarquin's expulsion 509 staged (the people at the Forum, the king's party riding off)
@@ -35,7 +35,7 @@ Visit 13 done · resting until Tue 29 01:05 UTC · next visit 14 (MARBLE, I Foun
 - [x] Founding spectacle (done: the furrow ploughed with bull and cow, twelve vultures, also on the Tour; Parilia bonfires; Lupercalia): Romulus' augury staged at the start (twelve vultures over the Palatine; the auspice flight exists, make it an opening); Romulus' plough cutting the sacred furrow (pomerium) as the first walls rise; shepherds' Parilia bonfire on 21 April
 - [x] More: Romulus' storm (716), the Lupercal grotto, hearth-lit doorways, flocks and owl sounds; early for v15: the Kingdom's own light (crimson dusk, violet night), music (Etruscan double pipes), and the dedication of Jupiter's temple (procession, white bull; also on the Tour)
 - [x] Founding polish (bots: Kingdom 51–55 s, phone ES 54 s; 4× throttle 3–4 ms; furrow on phone): screenshots day/dusk/night on desktop and phone; 60 fps at 4× throttle; a newcomer reaches Age II within 5 min
-- [ ] Gate (hour 102 = 05:05 UTC): fresh tester plays title + Founding 5 minutes; fix the 3 worst
+- [x] Gate (hour 102): woodcutter asked for before the wood runs out; a nudge to proclaim the age; goals fold on phones; homes-full hint (found by our own scout)
 
 ## Visit 13 (done)
 Legacy BRICK: costly chapters, barbarians strike provinces, balance to 476, late laurels, frontier raids, gate fixed (721495d)

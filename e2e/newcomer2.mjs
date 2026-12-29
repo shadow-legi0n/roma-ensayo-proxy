@@ -33,9 +33,11 @@ while (Date.now() - t0 < limit) {
   const tool = await page.evaluate(() => window.roma.tool);
   if (tool) {
     const line = ['road', 'wall', 'aqueduct'].includes(tool);
-    for (const [x, y] of ring(22, 26)) {
+    const arrows = await page.evaluate(() => (window.roma.r.suggest || []).map(q => [Math.floor(q.x - q.sz / 2 + 0.01), Math.floor(q.y - q.sz / 2 + 0.01)])); // a newcomer clicks where the gold arrows point, then near the city
+    for (const [x, y] of [...arrows, ...ring(22, 26)]) {
       const p = await page.evaluate(([x, y]) => window.roma.tileToScreen(x, y), [x, y]);
-      if (p.x < 270 || p.y > 640 || p.y < 70 || p.x > 1270) continue;
+      if (p.x < 270 || p.y > 640 || p.y < 70 || p.x > 1270) { if (arrows.some(([ax, ay]) => ax === x && ay === y)) { await page.evaluate(([x, y]) => window.roma.r.centerOn(x + 0.5, y + 0.5), [x, y]); await page.waitForTimeout(200); } else continue; } // (an arrow off screen: the player pans to it)
+      const p2 = await page.evaluate(([x, y]) => window.roma.tileToScreen(x, y), [x, y]); p.x = p2.x; p.y = p2.y;
       await page.mouse.move(p.x, p.y);
       const ok = await page.evaluate(() => window.roma.r.ghost && window.roma.r.ghost.tiles[0] && window.roma.r.ghost.tiles[0].ok);
       if (!ok) continue;
