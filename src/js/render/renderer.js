@@ -716,6 +716,33 @@ export class Renderer {
     for (const [dx, dy] of [[-2, 2], [2, 2.5], [0.5, -2.5], [-3, -0.5], [3, 0], [-1, 3.5]]) { const x = Math.round(21 + dx), y = Math.round(28 + dy); if (out.length < 3 && inBounds(x, y) && !buildingAt(s, x, y) && m.terr[idx(x, y)] !== T.WATER && !(s.roads && s.roads[idx(x, y)])) out.push([x + 0.5, y + 0.5]); }
     this.parKey = key; this.parS = out; return out;
   }
+  // The Lupercal: the grotto under the Palatine's south-west face where the she-wolf nursed the twins, beneath the
+  // Ruminal fig (Livy 1.4; Dionysius 1.79); Augustus restored it, and it was shown to visitors for centuries
+  lupSpot() {
+    const s = this.s, key = mapVersion(s) + ':' + s.b.length;
+    if (this.lupKey === key) return this.lupS;
+    const m = mapOf(s); let out = null;
+    for (const [x, y] of [[18, 29], [18, 30], [19, 30], [18, 28], [19, 31]]) if (inBounds(x, y) && !buildingAt(s, x, y) && m.terr[idx(x, y)] !== T.WATER && m.terr[idx(x, y)] !== T.MARSH && !(s.roads && s.roads[idx(x, y)])) { out = [x + 0.5, y + 0.5]; break; }
+    this.lupKey = key; this.lupS = out; return out;
+  }
+  drawLupercal(g, tt, n) {
+    if (this.replay || this.s.age > 2) return; const L = this.lupSpot(); if (!L) return;
+    const m = mapOf(this.s), c = iso(L[0], L[1], tileElev(m, Math.floor(L[0]), Math.floor(L[1]))), x = c.x, y = c.y;
+    g.fillStyle = '#8a7a62'; g.beginPath(); g.moveTo(x - 14, y + 3); g.lineTo(x - 11, y - 9); g.lineTo(x - 3, y - 14); g.lineTo(x + 7, y - 12); g.lineTo(x + 14, y - 4); g.lineTo(x + 12, y + 4); g.closePath(); g.fill(); // the tufa outcrop
+    g.fillStyle = '#a8977a'; g.beginPath(); g.moveTo(x - 11, y - 9); g.lineTo(x - 3, y - 14); g.lineTo(x + 7, y - 12); g.lineTo(x + 2, y - 8); g.closePath(); g.fill();
+    g.fillStyle = '#1e1610'; g.beginPath(); g.ellipse(x - 1, y - 1, 5.5, 5, 0, Math.PI, 0); g.lineTo(x + 4.5, y + 1); g.lineTo(x - 6.5, y + 1); g.fill(); // the cave mouth
+    g.fillStyle = '#5a3e26'; g.fillRect(x + 9, y - 16, 1.6, 12); // the Ruminal fig
+    g.fillStyle = '#4e6e30'; for (const [dx, dy, r] of [[10, -19, 5], [6, -17, 4], [13, -16, 4], [9, -22, 3.5]]) { g.beginPath(); g.arc(x + dx, y + dy, r, 0, 7); g.fill(); }
+    // the she-wolf, standing, head turned back; the twins beneath her
+    const wx = x - 2, wy = y + 4;
+    g.fillStyle = '#6e5a44'; g.beginPath(); g.ellipse(wx, wy - 3.2, 4.2, 1.8, 0, 0, 7); g.fill();
+    g.fillRect(wx - 3.6, wy - 2.6, 0.9, 3); g.fillRect(wx - 1.8, wy - 2.6, 0.9, 3); g.fillRect(wx + 1.6, wy - 2.6, 0.9, 3); g.fillRect(wx + 3.2, wy - 2.6, 0.9, 3);
+    g.beginPath(); g.ellipse(wx + 4.6, wy - 4.6, 1.6, 1.2, -0.4, 0, 7); g.fill(); g.beginPath(); g.moveTo(wx + 5.5, wy - 5.5); g.lineTo(wx + 5.9, wy - 7); g.lineTo(wx + 4.8, wy - 5.8); g.fill(); // head and ear
+    g.strokeStyle = '#6e5a44'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(wx - 4, wy - 3.5); g.quadraticCurveTo(wx - 6.5, wy - 4, wx - 6.5, wy - 1.5); g.stroke(); // tail
+    g.fillStyle = '#e0b890'; g.beginPath(); g.arc(wx - 0.8, wy - 0.4, 0.8, 0, 7); g.fill(); g.beginPath(); g.arc(wx + 1, wy - 0.3, 0.8, 0, 7); g.fill(); // Romulus and Remus
+    if (n > 0.55) { g.fillStyle = `rgba(255,220,120,${(n - 0.55) * 2 * (0.6 + 0.4 * Math.sin(tt * 2))})`; g.fillRect(wx + 5.1, wy - 5, 0.8, 0.6); } // her eye catches the light
+  }
+
   // The Lupercalia (15 February): in the first weeks of winter, the Luperci, naked but for goatskins, run round the
   // Palatine from the Lupercal cave, striking with thongs of hide the women who line the way (Plutarch, Romulus 21)
   lupercalia() { const s = this.s; if (this.replay || s.age > 1) return -1; const { i, f } = seasonOf(s); return i === 3 && f < 0.42 && f > 0.05 ? (f - 0.05) / 0.37 : -1; }
@@ -1870,7 +1897,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawFurrow(g, tt); this.drawParilia(g, tt, n); this.drawLupercalia(g, tt, n); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
+    this.drawFurrow(g, tt); this.drawLupercal(g, tt, n); this.drawParilia(g, tt, n); this.drawLupercalia(g, tt, n); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);

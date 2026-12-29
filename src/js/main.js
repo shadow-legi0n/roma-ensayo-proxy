@@ -1126,6 +1126,7 @@ class Game {
       if (Mk && !b && Mk.campus && this.r.cs && tile.x === this.r.cs.x && tile.y === this.r.cs.y) { tip.innerHTML = `<h4>${t('campusT')}</h4>${t('campusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       if (Mk && !b && Mk.feretrius && this.r.markClear && this.r.markClear(17, 23) && Math.hypot(tile.x + 0.5 - 17.5, tile.y + 0.5 - 23.2) < 1) { tip.innerHTML = `<h4>${t('feretriusT')}</h4>${t('feretriusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const h = hillAt(tile.x, tile.y);
+      { const Lu = this.s.age <= 2 && this.r.lupSpot(); if (!b && Lu && Math.abs(tile.x + 0.5 - Lu[0]) < 1 && Math.abs(tile.y + 0.5 - Lu[1]) < 1) { tip.innerHTML = `<h4>${t('lupcT')}</h4>${t('lupcH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; } }
       if (!b && this.r.parilia(this.r.light().night) && this.r.parSpots().some(([x, y]) => Math.abs(tile.x + 0.5 - x) < 1 && Math.abs(tile.y + 0.5 - y) < 1)) { tip.innerHTML = `<h4>${t('parT')}</h4>${t('parH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
       if (this.r.lupercalia() >= 0 && Math.abs(d - 3.7) < 0.6) { tip.innerHTML = `<h4>${t('lupT')}</h4>${t('lupH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
