@@ -171,6 +171,7 @@ class Game {
     this.speed = 1;
     this.renderPalette(); this.updateHUD(true);
     $('#goals').classList.toggle('mini', innerWidth < 760); // phones: the next goal only, tap the title for all
+    if (fresh) this.s.flags.furrow = { from: this.s.t + 2 }; // a new Rome begins as Rome began: the sacred furrow round the Palatine
     this.save();
     if (fresh) {
       if (this.params.has('noprologue')) this.showWelcome();
@@ -211,6 +212,7 @@ class Game {
     // camera path: sweep from the Palatine across the city
     const paths = [[[21, 27, 1.5], [18, 31, 1.2]], [[32, 23, 2.0], [24.5, 24, 1.8]], [[20, 24, 2.0], [26, 24, 1.2]], [[17, 16, 1.3], [26, 26, 0.95]], [[25, 27, 1.6], [22, 28, 1.0]], [[14, 18, 1.4], [18, 30, 1.0]], [[27, 34, 1.6], [24, 25, 0.7]]]; /* the Legacy: from the Baths of Caracalla out over the late city */
     this.tourPath = paths[i];
+    if (i === 0) { this.s.flags.furrow = { wall: performance.now() / 1000 + 0.5, dur: 8 }; this.tourPath = [[21, 27.5, 1.7], [20.5, 28.5, 1.45]]; } // the Founding's stop: Romulus cuts the furrow, and the vultures come
     if (i === 1) { this.s.flags.triumph = { from: this.s.t, head: 11 }; this.audio.play('triumph'); } // the Kingdom's stop: a triumph marches in from the Esquiline gate
     if (i === 2) { this.s.flags.exile = this.s.t; this.audio.play('exile'); } // the Republic's stop: the Tarquins ride out
     if (i === 3) { this.s.flags.triumph = { from: this.s.t, by: 'sicilia' }; this.audio.play('triumph'); }
@@ -1124,7 +1126,7 @@ class Game {
       if (Mk && !b && Mk.feretrius && this.r.markClear && this.r.markClear(17, 23) && Math.hypot(tile.x + 0.5 - 17.5, tile.y + 0.5 - 23.2) < 1) { tip.innerHTML = `<h4>${t('feretriusT')}</h4>${t('feretriusH')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const h = hillAt(tile.x, tile.y);
       const P0 = { x: 21, y: 28 }, d = Math.hypot(tile.x + 0.5 - P0.x, (tile.y + 0.5 - P0.y) / 0.9);
-      if (Math.abs(d - 3.3) < 0.45) { tip.innerHTML = `<h4>Pomerium</h4>${t('pomerium')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
+      if (Math.abs(d - 3.3) < 0.45) { const Fu = this.s.flags.furrow, live = Fu && this.s.t >= Fu.from && this.s.t < Fu.from + (Fu.dur || 24) + 8; tip.innerHTML = live ? `<h4>${t('furrowT')} · 753 BC</h4>${t('furrowH')}` : `<h4>Pomerium</h4>${t('pomerium')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return; }
       const br = this.r.bridge; // the bridge over the Tiber, once it stands
       if (br && br.x0 >= 0 && tile.y === 31 && tile.x >= br.x0 - 1 && tile.x <= br.x1 + 1 && (this.s.age > 1 || (this.s.age === 1 && this.s.year >= -642))) {
         tip.innerHTML = `<h4>${this.s.age >= 3 ? 'Pons Aemilius' : 'Pons Sublicius'}</h4>${t(this.s.age >= 3 ? 'pontAem' : 'pontSub')}`; this.placeTip(e.clientX + 16, e.clientY + 16); tip.hidden = false; return;
@@ -1358,6 +1360,7 @@ class Game {
         const el = $('#toasts').lastChild; el.classList.add('click');
         el.onclick = () => { const M = this.r.matresMid; if (M) this.r.glideTo(M[0], M[1], 1.4); el.remove(); };
       }
+      else if (ev.type === 'vultures') { this.audio.play('omenGood'); if (this.mode === 'play') this.toast(`<span class="wr">${WREATH}</span> ${t('furrowDone')}`, true, 11000); }
       else if (ev.type === 'plough' && this.mode === 'play') {
         this.toast(`${t('ploughBack')} <u>${t('watch')}</u>`, true, 14000);
         const el = $('#toasts').lastChild; el.classList.add('click');

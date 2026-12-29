@@ -661,6 +661,52 @@ export class Renderer {
     g.restore();
   }
   // Cincinnatus at his plough (458 BC): the dictator gives up his power after sixteen days and goes home to plough his four acres.
+  // 21 April 753 BC, the Parilia: Romulus yokes a white bull (outside) and a white cow (inside) to a bronze ploughshare
+  // and cuts the sacred furrow round the Palatine, lifting the plough where the gates will be (Plutarch, Romulus 11);
+  // then the twelve vultures of his augury wheel over the hill (Livy 1.7)
+  drawFurrow(g, tt) {
+    const s = this.s, F = s.flags && s.flags.furrow; if (!F || this.replay) return;
+    const e = F.wall !== undefined ? tt - F.wall : s.t - F.from; if (e < 0 || e > (F.dur || 24) + 16) return; // (on the Tour the city's clock stands still: the furrow keeps the wall clock)
+    const P0 = HILLS.find(h => h.id === 'palatine'), D = F.dur || 24, p = clamp(e / D, 0, 1), a0 = Math.PI * 0.6, END = D + 16;
+    const at = a => { const r = 3.3 + Math.sin(a * 3) * 0.25; return this.gp(P0.x + Math.cos(a) * r, P0.y + Math.sin(a) * r * 0.9); };
+    const fade = e > END - 8 ? 1 - (e - END + 8) / 8 : 1, n = Math.ceil(72 * p);
+    // the fresh furrow: dark turned earth, with a pale lip of clods; lifted at the three gates
+    g.save(); g.lineCap = 'round'; g.globalAlpha = fade;
+    for (const [w, col] of [[5.5, 'rgba(58,36,18,0.9)'], [1.4, 'rgba(200,170,120,0.8)']]) {
+      g.strokeStyle = col; g.lineWidth = w; g.beginPath(); let pen = false;
+      for (let i = 0; i <= n; i++) { const a = a0 + (i / 72) * Math.PI * 2, gate = [18, 42, 62].some(k => Math.abs(i - k) < 1.5); const q = at(a); if (gate) { pen = false; continue; } if (pen) g.lineTo(q[0], q[1]); else { g.moveTo(q[0], q[1]); pen = true; } }
+      g.stroke();
+    }
+    g.restore();
+    // the onlookers: shepherds of the Palatine, gathered by the start
+    const st = at(a0 - 0.35);
+    for (let i = 0; i < 9; i++) { const px = st[0] + (hash2(i, 3, 81) - 0.3) * 46, py = st[1] + 10 + hash2(i, 4, 81) * 18; g.globalAlpha = fade; person(g, px, py, i % 5 === 0 ? 5 : i); }
+    g.globalAlpha = 1;
+    if (p < 1) { // the team, the plough and the founder
+      const a = a0 + p * Math.PI * 2, q = at(a), q2 = at(a + 0.08), dir = Math.sign(q2[0] - q[0]) || 1, bob = Math.sin(tt * 6) * 0.6;
+      const ox = (x, y, col) => { g.save(); g.translate(x, y); g.scale(0.55, 0.55); g.translate(-x, -y); /* an ox stands little taller than its driver */ g.fillStyle = 'rgba(40,30,15,0.25)'; g.beginPath(); g.ellipse(x + 1, y + 1, 6, 2, 0, 0, 7); g.fill(); g.fillStyle = '#5a4a3a'; for (const lx of [-3.5, -1.5, 2, 4]) g.fillRect(x + lx * dir, y - 2, 1, 3 + (lx > 0 ? bob : -bob) * 0.5); g.fillStyle = col; g.beginPath(); g.ellipse(x, y - 4, 5.5, 2.8, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(x + 5.5 * dir, y - 5, 2.2, 1.8, 0, 0, 7); g.fill(); g.strokeStyle = '#d8cfb8'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(x + 5 * dir, y - 6.5); g.quadraticCurveTo(x + 6 * dir, y - 9, x + 8 * dir, y - 8.5); g.stroke(); g.restore(); };
+      const ahead = at(a + 0.14);
+      ox(ahead[0] - 1.5, ahead[1] - 1.5, '#f4efe4'); ox(ahead[0] + 1.5, ahead[1] + 2, '#ebe3d2'); // the bull outside, the cow within
+      g.strokeStyle = '#6a4a28'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ahead[0], ahead[1] - 4); g.lineTo(q[0], q[1] - 2); g.stroke(); // the pole
+      g.strokeStyle = '#b08040'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[0] - 4 * dir, q[1] - 5); g.stroke(); // the share and the stilt
+      const r = at(a - 0.06); person(g, r[0], r[1], 5); g.fillStyle = '#7a1f19'; g.fillRect(r[0] - 1.2, r[1] - 3.5, 2.4, 0.8); // Romulus, his toga girt in the Gabine manner
+      g.strokeStyle = '#d8b860'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(r[0] + 1.5, r[1] - 2.5); g.lineTo(r[0] + 1.5, r[1] - 7); g.arc(r[0] + 2.3, r[1] - 7, 0.8, Math.PI, 0); g.stroke(); // the lituus
+    }
+    if (e > D - 2 && e < END) { // the twelve vultures wheel over the hill
+      const c = this.gp(P0.x, P0.y), k = clamp((e - D + 2) / 3, 0, 1) * (e > END - 4 ? (END - e) / 4 : 1);
+      for (let i = 0; i < 12; i++) {
+        const ang = tt * 0.35 + i / 12 * Math.PI * 2 + Math.sin(i * 7) * 0.2, R = 46 + (i % 3) * 14;
+        const x = c[0] + Math.cos(ang) * R, y = c[1] - 70 - (i % 4) * 8 + Math.sin(ang) * R * 0.45, flap = Math.sin(tt * 3 + i) * 0.5;
+        g.globalAlpha = 0.18 * k; g.fillStyle = '#20180f'; g.beginPath(); g.ellipse(c[0] + Math.cos(ang) * R, c[1] + Math.sin(ang) * R * 0.45, 5, 1.6, 0, 0, 7); g.fill();
+        g.globalAlpha = 0.9 * k; g.fillStyle = '#231a12'; g.save(); g.translate(x, y); g.rotate(ang + Math.PI / 2);
+        g.beginPath(); g.moveTo(-9, -flap * 3); g.quadraticCurveTo(-4, -2.5, 0, 0); g.quadraticCurveTo(4, -2.5, 9, -flap * 3); g.quadraticCurveTo(4, 0, 0, 2); g.quadraticCurveTo(-4, 0, -9, -flap * 3); g.fill();
+        g.restore();
+      }
+      g.globalAlpha = 1;
+      if (!this.furrowCried && e > D) { this.furrowCried = true; (this.events = this.events || []).push({ type: 'vultures' }); }
+    } else if (e < D) this.furrowCried = false;
+  }
+
   drawPlough(g, tt) {
     const s = this.s, F = s.flags.plough; if (!F || s.t < F.from || s.t > F.from + 40) { this.ploughFarm = null; return; }
     if (!this.ploughFarm || !s.b.includes(this.ploughFarm)) {
@@ -1768,7 +1814,7 @@ export class Renderer {
     this.drawLudi(g, dt, tt);
     this.drawSiege(g, dt, tt);
     this.drawDuel(g, dt, tt);
-    this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
+    this.drawFurrow(g, tt); this.drawPlough(g, tt); this.drawMatrons(g, tt); this.drawSejanus(g, tt); this.drawPyre(g, tt);
     if (n < 0.5) { this.drawForumLife(g, tt, view); this.drawHerons(g, tt, view); this.drawFishers(g, tt, view); }
     if (!this.replay) this.drawDrain(g, tt); // in a timelapse the marsh is gone before its pools could ebb
     this.drawAsh(g, tt);
